@@ -16,6 +16,7 @@ Target launch: **Sunday, 20 Dec 2026** (training session at the gym). Everything
 | `docs/CONTENT.md` | Programs, replacements, machines, foods | touching content |
 | `docs/ROADMAP.md` | Work order | start of each session |
 | `docs/FEEDBACK.md` | Idea/bug inbox with status tracking | start of each session; when Dito says "add to feedback" |
+| `docs/LAUNCH.md` | Launch sign-off checklist (assumptions, sources, deploy, dry run) | changing an assumed number; before deploying |
 
 ## OpenSpec
 Spec-driven workflow is set up (`openspec/`, skills in `.claude/skills/`, sources in `.agents/skills/`; commit both).

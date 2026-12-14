@@ -11,7 +11,8 @@
     "test": "vitest run",
     "e2e": "playwright test --trace off",
     "test:rls": "bash scripts/test-rls.sh",
-    "test:ai": "node scripts/ai-food-test.ts"
+    "test:ai": "node scripts/ai-food-test.ts",
+    "check:all": "pnpm typecheck && pnpm test && pnpm build && pnpm e2e && pnpm test:rls"
   },
   "dependencies": {
     "@solidjs/router": "2.0.1",

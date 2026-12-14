@@ -22,7 +22,7 @@
 | cp07 backend, sync and privacy | 29-31 Dec | Privacy toggle and RLS tests pass; installed on 2 phones via Netlify |
 | cp08 AI food estimate | 1 Jan | 20-food test runs |
 | cp09 exercise media | 2 Jan | Media shows for every exercise |
-| cp10 launch readiness | 3-4 Jan | Full feature set; wife completes 1 session without help |
+| cp10 launch readiness | 3-4 Jan | Full feature set; one person completes 1 session without help. Checklist: `docs/LAUNCH.md` |
 
 The milestone prompts below (M0-M6) are from the first plan; M1 is cp02, M2 cp03 + cp08, M3 cp04, M4 cp05, M5 cp06 + cp07, M6 cp10.
 
