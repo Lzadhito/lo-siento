@@ -1,5 +1,5 @@
 import { list } from "../../data/repo";
-import type { ExerciseSetting, PainCheck, SetLog, WorkoutSession } from "../../data/types";
+import type { ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, WorkoutSession } from "../../data/types";
 import { isHeavySoreness, kneeModeOn, type KneeCheck } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import type { Load } from "../../domain/progression/progression";
@@ -9,19 +9,25 @@ export type Training = {
   sets: SetLog[];
   settings: ExerciseSetting[];
   pains: PainCheck[];
+  /** Today-only and permanent swaps (cp04). */
+  swaps: Swap[];
+  /** Household machine statuses, shared by everyone on the phone. */
+  machines: GymMachine[];
 };
 
-export const emptyTraining: Training = { sessions: [], sets: [], settings: [], pains: [] };
+export const emptyTraining: Training = { sessions: [], sets: [], settings: [], pains: [], swaps: [], machines: [] };
 
 export async function readTraining(profileId: string): Promise<Training> {
   const mine = <T extends { profile_id: string }>(r: T) => r.profile_id === profileId;
-  const [sessions, sets, settings, pains] = await Promise.all([
+  const [sessions, sets, settings, pains, swaps, machines] = await Promise.all([
     list("workout_sessions", mine),
     list("set_logs", mine),
     list("exercise_settings", mine),
     list("pain_checks", mine),
+    list("swaps", mine),
+    list("gym_machines"),
   ]);
-  return { sessions, sets, settings, pains };
+  return { sessions, sets, settings, pains, swaps, machines };
 }
 
 const byTime = <T extends { created_at: string }>(a: T, b: T) => a.created_at.localeCompare(b.created_at);
@@ -82,3 +88,16 @@ export const hasScreening = (t: Training) => t.pains.some((p) => p.session_id ==
 /** True when sharp pain stopped this exercise in this session. */
 export const painStoppedExercise = (t: Training, sessionId: string, exerciseId: string) =>
   t.pains.some((p) => p.session_id === sessionId && p.area === `exercise:${exerciseId}`);
+
+/** Household status of a machine; unknown when nobody has said yet. */
+export const machineRow = (t: Training, machineId: string) => t.machines.find((m) => m.machine_id === machineId);
+export const machineStatus = (t: Training, machineId: string) => machineRow(t, machineId)?.status ?? "unknown";
+
+/** Active permanent swaps, newest last. */
+export const permanentSwaps = (t: Training) => t.swaps.filter((s) => s.permanent).sort(byTime);
+
+/** The exercise standing in for a program slot: today's swap first, then a permanent one. */
+export function swapFor(t: Training, slot: string, sessionId: string | undefined): Swap | undefined {
+  const today = sessionId ? t.swaps.filter((s) => s.session_id === sessionId && s.from_exercise === slot && !s.permanent).sort(byTime).at(-1) : undefined;
+  return today ?? permanentSwaps(t).filter((s) => s.from_exercise === slot).at(-1);
+}

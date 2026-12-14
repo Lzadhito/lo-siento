@@ -1,0 +1,72 @@
+import { create, softDelete, update } from "../../data/repo";
+import type { GymMachine, Profile, Swap } from "../../data/types";
+import { allExercises, findExercise, machines, programSwaps, replacements } from "../../content";
+import { isLegExercise } from "../../domain/safety/safety";
+import {
+  afterFound,
+  afterMiss,
+  afterPermanent,
+  afterUndo,
+  swapOffers,
+  type Candidate,
+  type MachineState,
+  type SwapReason,
+} from "../../domain/replacement/replacement";
+import { machineRow, machineStatus, type Training } from "./history";
+
+/** Everything that can stand in for a program slot: other program exercises, then replacements. */
+export function candidatesFor(slot: string): Candidate[] {
+  const fromProgram = (programSwaps[slot] ?? []).map((id) => {
+    const e = findExercise(id)!;
+    return { id, machine_id: e.machine_id, knee_friendly: !isLegExercise(e.pattern) };
+  });
+  const fromReplacements = replacements
+    .filter((r) => r.replaces.includes(slot))
+    .map((r) => ({ id: r.id, machine_id: r.machine_id, knee_friendly: r.knee_friendly }));
+  return [...fromProgram, ...fromReplacements];
+}
+
+/** 2-3 offers for a slot, given what's showing now. */
+export const offersFor = (t: Training, slot: string, currentId: string, kneeMode: boolean) =>
+  swapOffers(candidatesFor(slot), (m) => machineStatus(t, m), { kneeMode, exclude: [currentId] }).map((c) => findExercise(c.id)!);
+
+/** "I see a different machine": same body group, an exercise with the same pattern, not absent, not this one. */
+export function otherMachines(t: Training, slot: string, currentMachineId: string | null) {
+  const current = machines.find((m) => m.id === currentMachineId);
+  const pattern = findExercise(slot)?.pattern;
+  const allowed = new Set([slot, ...candidatesFor(slot).map((c) => c.id)]);
+  return machines
+    .filter((m) => m.id !== currentMachineId && (!current || m.body_group === current.body_group))
+    .filter((m) => machineStatus(t, m.id) !== "absent")
+    .flatMap((m) =>
+      m.exercise_ids
+        .filter((id) => allowed.has(id) && allExercises.find((e) => e.id === id)?.pattern === pattern)
+        .map((id) => ({ machine: m, exercise: findExercise(id)! })),
+    );
+}
+
+async function setMachine(t: Training, machineId: string, next: (m: MachineState) => MachineState): Promise<GymMachine> {
+  const row = machineRow(t, machineId);
+  const state = next(row ? { status: row.status, miss_count: row.miss_count } : { status: "unknown", miss_count: 0 });
+  if (row) return update("gym_machines", row.id, state);
+  return create("gym_machines", { machine_id: machineId, photo_path: null, ...state });
+}
+
+export const markFound = (t: Training, machineId: string) => setMachine(t, machineId, afterFound);
+export const markMissing = (t: Training, machineId: string) => setMachine(t, machineId, afterMiss);
+
+export function swapToday(profile: Profile, sessionId: string, slot: string, to: string, reason: SwapReason): Promise<Swap> {
+  return create("swaps", { profile_id: profile.id, session_id: sessionId, from_exercise: slot, to_exercise: to, reason });
+}
+
+/** Swap for good: the machine is absent from this gym. Undo from the profile. */
+export async function swapForGood(t: Training, profile: Profile, sessionId: string, slot: string, to: string, machineId: string): Promise<Swap> {
+  await setMachine(t, machineId, afterPermanent);
+  return create("swaps", { profile_id: profile.id, session_id: sessionId, from_exercise: slot, to_exercise: to, reason: "not_found", permanent: true });
+}
+
+export async function undoPermanent(t: Training, swap: Swap): Promise<void> {
+  await softDelete("swaps", swap.id);
+  const machineId = findExercise(swap.from_exercise)?.machine_id;
+  if (machineId) await setMachine(t, machineId, afterUndo);
+}

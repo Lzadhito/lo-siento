@@ -29,3 +29,13 @@ export const calibrationMove = {
   down: "A bit heavy. Easing the weight for the next set.",
   keep: "Good weight. Keep going.",
 } as const;
+
+// Gym adaptation (cp04).
+export const swapCopy = {
+  painNote: "If it's sharp pain, stop this exercise instead. These options go easier on the same muscles.",
+  permanentOffer: "This machine hasn't turned up two times now. Swap it for good? You can undo it in your profile.",
+  noOffers: "No other option fits today. It's fine to skip this one.",
+  noMachines: "No other machine fits this one.",
+  retryMachine: "Try finding it again",
+  machineQuestion: "Is the machine here?",
+};

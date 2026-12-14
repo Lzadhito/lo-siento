@@ -7,7 +7,11 @@ import { calibrationMove } from "../safety/copy";
 import { calibrateAfterSet1, logSet, saveLoad, saveSeatNote, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
-import { sessionsDoneOn, setsInSession, settingFor, type Training } from "./history";
+import { machineStatus, sessionsDoneOn, setsInSession, settingFor, type Training } from "./history";
+import { Gallery, SwapPanel } from "./SwapPanel";
+import { markFound, markMissing } from "./swap";
+import type { SwapReason } from "../../domain/replacement/replacement";
+import { swapCopy } from "../safety/copy";
 
 type Props = {
   profile: Profile;
@@ -16,6 +20,10 @@ type Props = {
   training: Training;
   onNext: () => void;
   onChoose: (slot: string, exerciseId: string) => void;
+  kneeMode?: boolean;
+  /** There is another exercise after this one to do first. */
+  canMoveLater?: boolean;
+  onMoveLater?: () => void;
 };
 
 const RIR = [0, 1, 2, 3, 4, 5];
@@ -33,6 +41,8 @@ export function ExerciseStep(props: Props) {
   const [now, setNow] = createSignal(Date.now());
   const [message, setMessage] = createSignal<string | null>(null);
   const [stopped, setStopped] = createSignal(false);
+  const [swapping, setSwapping] = createSignal<SwapReason | "ask" | null>(null);
+  const [gallery, setGallery] = createSignal(false);
 
   // The timer stores an end time, so it stays right even if the screen sleeps.
   const tick = setInterval(() => setNow(Date.now()), 250);
@@ -44,6 +54,14 @@ export function ExerciseStep(props: Props) {
   const restLeft = () => restRemaining(restEnds(), now());
   const calibrating = () => isCalibrating(sessionsDoneOn(props.training, ex().id)) && !isBodyweightOnly(ex().id) && !timed();
   const seat = () => settingFor(props.training, ex().id)?.seat_note ?? "";
+  const machineUnconfirmed = () => ex().machine_id !== null && machineStatus(props.training, ex().machine_id!) !== "found";
+  // Swaps are saved against the open session, so wait until it has loaded.
+  const canSwap = () => !!props.sessionId && logged().length === 0 && !stopped();
+
+  async function cantFind() {
+    await markMissing(props.training, ex().machine_id!);
+    setSwapping("not_found");
+  }
 
   async function log(rir: number | null) {
     const n = setNo();
@@ -75,9 +93,58 @@ export function ExerciseStep(props: Props) {
         <p class="mt-1">{ex().why}</p>
       </div>
 
-      <div class="flex h-24 items-center justify-center rounded-box bg-base-200 text-sm opacity-70" role="img" aria-label="Photo coming soon">
-        Photo coming soon
-      </div>
+      <Show when={props.item.retryMachine && !swapping()}>
+        <span class="badge badge-info badge-soft">{swapCopy.retryMachine}</span>
+      </Show>
+
+      <Show
+        when={gallery()}
+        fallback={
+          <div class="flex h-24 items-center justify-center rounded-box bg-base-200 text-sm opacity-70" role="img" aria-label="Photo coming soon">
+            Photo coming soon
+          </div>
+        }
+      >
+        <Gallery name={ex().name} />
+      </Show>
+      <button type="button" class="btn btn-ghost btn-sm self-start" onClick={() => setGallery(!gallery())}>
+        {gallery() ? "Hide other angles" : "See other angles"}
+      </button>
+
+      <Show when={canSwap() && machineUnconfirmed() && !swapping()}>
+        <div class="flex flex-col gap-2 rounded-box border border-base-300 p-3">
+          <p class="font-semibold">{swapCopy.machineQuestion}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="btn btn-primary" onClick={() => void markFound(props.training, ex().machine_id!)}>
+              Found it
+            </button>
+            <button type="button" class="btn btn-outline" onClick={() => void cantFind()}>
+              Can't find it
+            </button>
+          </div>
+        </div>
+      </Show>
+
+      <Show when={swapping()}>
+        {(r) => (
+          <SwapPanel
+            profile={props.profile}
+            sessionId={props.sessionId}
+            item={props.item}
+            training={props.training}
+            kneeMode={props.kneeMode ?? false}
+            initialReason={r() === "ask" ? undefined : (r() as SwapReason)}
+            canMoveLater={props.canMoveLater ?? false}
+            onMoveLater={() => props.onMoveLater?.()}
+            onClose={() => setSwapping(null)}
+          />
+        )}
+      </Show>
+      <Show when={canSwap() && !swapping()}>
+        <button type="button" class="btn btn-outline self-start" onClick={() => setSwapping("ask")}>
+          Swap
+        </button>
+      </Show>
 
       <details class="collapse collapse-arrow rounded-box border border-base-300" open>
         <summary class="collapse-title font-semibold">Technique</summary>

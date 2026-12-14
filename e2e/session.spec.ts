@@ -52,3 +52,36 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.reload();
   await expect(page.getByText("Today: Session B")).toBeVisible();
 });
+
+test("a missing machine is swapped mid-session, offline", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await context.setOffline(true);
+  await completeSetup(page);
+
+  await page.getByRole("link", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Done, next" }).click();
+  await page.getByRole("button", { name: "Done, next" }).click();
+
+  await expect(page.getByRole("heading", { name: "Leg press" })).toBeVisible();
+  await page.getByRole("button", { name: "Can't find it" }).click();
+  await page.getByRole("button", { name: "Use Goblet squat to bench" }).click();
+  await expect(page.getByRole("heading", { name: "Goblet squat to bench" })).toBeVisible();
+  await logAllSets(page);
+
+  await expect(page.getByRole("heading", { name: "Machine chest press" })).toBeVisible();
+  await page.getByRole("button", { name: "Swap" }).click();
+  await page.getByRole("button", { name: "Someone's using it" }).click();
+  await page.getByRole("button", { name: "Do another exercise first" }).click();
+  await expect(page.getByRole("heading", { name: "Lat pulldown" })).toBeVisible();
+  for (const name of ["Lat pulldown", "Machine chest press", "Glute bridge", "Farmer carry"]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await logAllSets(page);
+  }
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "A little" }).click();
+  await page.getByRole("button", { name: "Finish session" }).click();
+  await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
+});

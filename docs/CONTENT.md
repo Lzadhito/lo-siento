@@ -84,6 +84,7 @@ Loaded sit-ups/crunches, Russian twists, deadlifts, back squats, barbell good mo
 Create 2-3 replacements per exercise. Each replacement must have:
 `pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[], media`.
 Only `back_friendly: true`. Include at least one that needs no machine.
+**Proposed in cp04** (`src/content/replacements.ts`, table in `openspec/changes/cp04-gym-adaptation/design.md`): 12 new back-friendly exercises plus swaps between program exercises. Waiting for Dito's review; start loads are assumptions.
 
 ## Machines
 `id, name_id, aliases[], body_group, image, exercise_ids[]`.

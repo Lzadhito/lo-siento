@@ -111,7 +111,11 @@ export const MachineSchema = z.strictObject({
 export const ReplacementSchema = z.strictObject({
   id,
   name: text,
+  /** Program exercises this can stand in for. */
+  replaces: z.array(id).min(1),
   pattern: text,
+  /** The "why" line shown when it is picked. */
+  why: text,
   muscles: z.array(text).min(1),
   machine_id: id.nullable(),
   /** Only back-friendly replacements may exist (CLAUDE.md rule 5). */
@@ -119,6 +123,8 @@ export const ReplacementSchema = z.strictObject({
   knee_friendly: z.boolean(),
   cues: z.array(text).min(1),
   media: text.nullable(),
+  /** Starting load per tier, calibrated like any new exercise (RULES.md). */
+  start_load: z.record(z.string().regex(/^tier_\d+$/), z.union([z.number().nonnegative(), z.literal("bodyweight")])),
 });
 
 export const foodPlaces = ["warteg", "minimarket", "kaki_lima", "padang", "ojol", "rumah"] as const;

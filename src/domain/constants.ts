@@ -66,3 +66,9 @@ export const RECALC_WEIGHT_CHANGE_KG = 2;
 /** PRD F14: 3-5 options for the rest of today. */
 export const OPTIONS_MIN = 3;
 export const OPTIONS_MAX = 5;
+
+// Gym adaptation (cp04).
+/** RULES.md: not found 2 sessions in a row offers a permanent swap. */
+export const PERMANENT_SWAP_MISSES = 2;
+/** PRD F08: offer 2-3 replacements. */
+export const SWAP_OFFERS_MAX = 3;

@@ -40,6 +40,7 @@ function TodayCard(props: { profile: Profile }) {
                 {today().items.map((i) => (
                   <li>
                     <strong>{i.exercise.name}</strong>
+                    {i.retryMachine ? <span class="badge badge-info badge-soft badge-sm ml-2">Try finding it again</span> : null}
                     <span class="block pl-5 text-sm opacity-70">{i.exercise.why}</span>
                   </li>
                 ))}

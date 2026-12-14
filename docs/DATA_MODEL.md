@@ -17,7 +17,7 @@ Personal data has `user_id`.
 | workout_sessions | user_id, template (A/B), variant (full/short), started_at, finished_at, soreness (1-5), back_note, low_energy |
 | set_logs | session_id, user_id, exercise_id, pattern, set_no, weight_kg, reps, reps_in_reserve |
 | exercise_settings | user_id, exercise_id, current_weight_kg, calibrated, seat_note, photo_path |
-| swaps | session_id, user_id, from_exercise, to_exercise, reason (not_found/busy/pain/bored) |
+| swaps | session_id, user_id, from_exercise, to_exercise, reason (not_found/busy/pain/bored), permanent (swap for good, undo = soft delete) |
 | pain_checks | user_id, session_id, area, score, sharp, swelling, unstable |
 | gym_machines (household) | machine_id, status (unknown/found/not_found_yet/absent), miss_count, photo_path |
 | doubts | user_id, exercise_id, question, reply, replied_at |

@@ -6,6 +6,7 @@ import { hasScreening, heavySorenessLast, kneeChecks, openSession, readTraining,
 import { buildToday, type PlanItem } from "./plan";
 import { dropSession, finishSession, startSession, savePain, type LoadChange } from "./actions";
 import { kneeStatus, type KneeStatus } from "../../domain/safety/safety";
+import { moveLater } from "../../domain/replacement/replacement";
 import { PreSessionCheck, type CheckResult } from "../safety/PreSessionCheck";
 import { DangerStop } from "../safety/DangerStop";
 import { ExerciseStep } from "./ExerciseStep";
@@ -27,6 +28,8 @@ function SessionFlow(props: { profile: Profile }) {
   const [step, setStep] = createSignal<number | null>(null);
   const [chosen, setChosen] = createSignal<Record<string, string>>({});
   const [changes, setChanges] = createSignal<LoadChange[]>([]);
+  /** "Do another exercise first": slot order for this session only. */
+  const [order, setOrder] = createSignal<string[] | null>(null);
   const startedAt = new Date().toISOString();
 
   const open = () => (training() ? openSession(training()!) : undefined);
@@ -45,7 +48,7 @@ function SessionFlow(props: { profile: Profile }) {
   const knee = (): KneeStatus => fresh()?.knee ?? (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
 
   const today = createMemo(() =>
-    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen() }) : null,
+    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id }) : null,
   );
 
   const steps = () => {
@@ -54,10 +57,19 @@ function SessionFlow(props: { profile: Profile }) {
     return [
       { kind: "warmup" as const },
       { kind: "core" as const },
-      ...t.items.filter((i) => !i.skipped).map((item) => ({ kind: "load" as const, item })),
+      ...ordered(t.items.filter((i) => !i.skipped)).map((item) => ({ kind: "load" as const, item })),
       { kind: "cardio" as const },
       { kind: "finish" as const },
     ];
+  };
+
+  const ordered = (items: PlanItem[]) => {
+    const o = order();
+    return o ? [...items].sort((a, b) => o.indexOf(a.slot) - o.indexOf(b.slot)) : items;
+  };
+  const moveLaterAt = (slot: string) => {
+    const items = ordered(today()!.items.filter((i) => !i.skipped)).map((i) => i.slot);
+    setOrder(moveLater(items, items.indexOf(slot)));
   };
 
   // Resume at the first load exercise that still has sets to log.
@@ -171,6 +183,12 @@ function SessionFlow(props: { profile: Profile }) {
                 training={training()!}
                 onNext={next}
                 onChoose={(slot, exerciseId) => setChosen({ ...chosen(), [slot]: exerciseId })}
+                kneeMode={p.today.kneeMode}
+                canMoveLater={(() => {
+                  const loads = steps().filter((x) => x.kind === "load");
+                  return loads.findIndex((x) => x.kind === "load" && x.item.exercise.id === id) < loads.length - 1;
+                })()}
+                onMoveLater={() => moveLaterAt(item().slot)}
               />
             );
           }}

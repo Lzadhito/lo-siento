@@ -72,6 +72,8 @@ export interface Swap extends Personal {
   from_exercise: string;
   to_exercise: string;
   reason: "not_found" | "busy" | "pain" | "bored";
+  /** cp04: a swap for good (machine absent). Undo soft-deletes the row. Missing on today-only swaps. */
+  permanent?: boolean;
 }
 
 export interface PainCheck extends Personal {
