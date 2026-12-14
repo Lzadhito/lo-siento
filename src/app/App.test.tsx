@@ -43,11 +43,11 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("dock links to the three main screens and marks the current one", async () => {
+  test("dock links to the main screens and marks the current one", async () => {
     const { findByRole } = renderAt("/profile");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/profile", "/settings"]);
+    expect(links).toEqual(["/", "/food", "/profile", "/settings"]);
     expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/profile");
   });
 
