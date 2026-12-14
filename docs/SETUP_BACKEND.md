@@ -1,0 +1,38 @@
+# Backend setup (cp07, one-time, done by a person)
+
+The app works fully offline without any of this. These steps turn on login, sync and partner sharing.
+
+## 1. Supabase project (free plan)
+1. Create a project at supabase.com. Note the **Project URL** and the **anon public key** (Project Settings → API).
+2. Open **SQL Editor** and run, in order, the files in `supabase/migrations/` (or use the Supabase CLI: `supabase link` then `supabase db push`).
+3. Add your household and the two Google emails (SQL Editor):
+   ```sql
+   insert into households (name) values ('home') returning id;
+   insert into allowed_emails (email, household_id) values
+     ('first.person@gmail.com', '<id from above>'),
+     ('second.person@gmail.com', '<id from above>');
+   ```
+   Only these emails can sign up. Anyone else is refused.
+
+## 2. Google login
+1. In Google Cloud Console, create an OAuth client (Web application). Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. In Supabase → Authentication → Sign In / Providers → Google: paste the client id and secret, enable it.
+3. In Supabase → Authentication → URL Configuration: set **Site URL** to the Netlify URL and add it (plus `http://localhost:5173` for dev) to **Redirect URLs**.
+
+## 3. Netlify
+1. Create a site from the GitHub repo. Build command and publish folder come from `netlify.toml`.
+2. Site configuration → Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Both are public by design; privacy is enforced by RLS.
+3. Never put `MODEL_API_KEY` or the service role key in Netlify.
+4. Budget: production deploys cost credits on the free plan. Deploy from `master` only (see ARCHITECTURE.md).
+
+## 4. Check on both phones
+- Install from Safari/Chrome → Add to Home Screen.
+- Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
+- After signing in once, turn on airplane mode and reopen the app: it should still open and work.
+- Settings → **Share my progress with my partner** is off by default. Turn it on, then on the other phone open Settings → Partner and pull to sync (Sync now).
+
+## 5. Run the privacy tests yourself
+`pnpm test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.
+
+## Limit to understand
+RLS doesn't restrict the Supabase project owner. Anyone with dashboard access or the service key can read all data. Talk this through before turning sharing on (ARCHITECTURE.md "Privacy").

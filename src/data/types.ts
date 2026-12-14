@@ -178,3 +178,28 @@ export type TableName = keyof Tables;
 export type Row<T extends TableName> = Tables[T];
 /** What a caller provides when creating a row: everything except what the repo sets. */
 export type NewRow<T extends TableName> = Omit<Row<T>, keyof BaseRow>;
+
+/** cp07 partner caches. They only exist while the partner shares, and are cleared when they stop. */
+export interface PartnerMember {
+  user_id: string;
+  display_name: string;
+  share_with_partner: boolean;
+}
+
+export interface PartnerSession {
+  id: string;
+  user_id: string;
+  template: "A" | "B";
+  variant: "full" | "short";
+  finished_at: string;
+}
+
+export interface PartnerDoubt {
+  id: string;
+  user_id: string;
+  exercise_id: string;
+  question: string;
+  reply: string | null;
+  replied_at: string | null;
+  created_at: string;
+}

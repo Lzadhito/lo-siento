@@ -12,6 +12,7 @@ import { Gallery, SwapPanel } from "./SwapPanel";
 import { markFound, markMissing } from "./swap";
 import type { SwapReason } from "../../domain/replacement/replacement";
 import { swapCopy } from "../safety/copy";
+import { UnsureBox } from "../partner/UnsureBox";
 
 type Props = {
   profile: Profile;
@@ -164,6 +165,8 @@ export function ExerciseStep(props: Props) {
           Back to the bridge
         </button>
       </Show>
+
+      <UnsureBox profile={props.profile} exerciseId={ex().id} />
 
       <label class="floating-label">
         <span>Seat or pad setting</span>
