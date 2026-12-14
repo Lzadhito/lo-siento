@@ -2,16 +2,16 @@
 
 ## 1. Scaffold and quality gates
 
-- [ ] 1.1 Scaffold Vite + React + TypeScript (strict) with Framework7 React under `src/app/`, pin versions in the lockfile, and verify `npm run build` succeeds
-- [ ] 1.2 Add `typecheck`, `test` (Vitest) and `build` scripts and verify all three pass on a fresh install
-- [ ] 1.3 Add a placeholder home screen in Framework7 at 390 px and verify it renders without horizontal scroll
+- [x] 1.1 Scaffold Vite + React + TypeScript (strict) with Framework7 React under `src/app/`, pin versions in the lockfile, and verify `npm run build` succeeds
+- [x] 1.2 Add `typecheck`, `test` (Vitest) and `build` scripts and verify all three pass on a fresh install
+- [x] 1.3 Add a placeholder home screen in Framework7 at 390 px and verify it renders without horizontal scroll
 
 ## 2. PWA and offline shell
 
-- [ ] 2.1 Configure vite-plugin-pwa to precache the app shell and content only, with a manifest and icons, and verify the built output contains no exercise media
-- [ ] 2.2 Request `navigator.storage.persist()` on first run and verify a unit test shows the app still starts when it is refused
-- [ ] 2.3 Add an update prompt for new versions and verify a manual check of reload after a rebuild
-- [ ] 2.4 Add a Playwright test against `vite preview`: load online, go offline, reload at 390 px, and verify the home screen renders (`--trace off`)
+- [x] 2.1 Configure vite-plugin-pwa to precache the app shell and content only, with a manifest and icons, and verify the built output contains no exercise media
+- [x] 2.2 Request `navigator.storage.persist()` on first run and verify a unit test shows the app still starts when it is refused
+- [x] 2.3 Add an update prompt for new versions and verify a manual check of reload after a rebuild
+- [x] 2.4 Add a Playwright test against `vite preview`: load online, go offline, reload at 390 px, and verify the home screen renders (`--trace off`)
 
 ## 3. Local data store
 
