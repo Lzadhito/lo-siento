@@ -2,6 +2,7 @@ import { list } from "../../data/repo";
 import type { ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, WorkoutSession } from "../../data/types";
 import { isHeavySoreness, kneeModeOn, type KneeCheck } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
+import { findExercise } from "../../content";
 import type { Load } from "../../domain/progression/progression";
 
 export type Training = {
@@ -101,3 +102,9 @@ export function swapFor(t: Training, slot: string, sessionId: string | undefined
   const today = sessionId ? t.swaps.filter((s) => s.session_id === sessionId && s.from_exercise === slot && !s.permanent).sort(byTime).at(-1) : undefined;
   return today ?? permanentSwaps(t).filter((s) => s.from_exercise === slot).at(-1);
 }
+
+/** RULES.md (assumption): a session counts once finished with at least one set of a weighted exercise. Finish times, oldest first. */
+export const countedSessions = (t: Training): string[] =>
+  finishedSessions(t)
+    .filter((s) => t.sets.some((x) => x.session_id === s.id && findExercise(x.exercise_id)?.kind === "load"))
+    .map((s) => s.finished_at!);

@@ -1,8 +1,9 @@
 import { createMemo, createSignal, Show } from "solid-js";
+import { useLocation } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { useProfile } from "../profile/profileStore";
-import { hasScreening, heavySorenessLast, kneeChecks, openSession, readTraining, setsInSession, type Training } from "./history";
+import { countedSessions, hasScreening, heavySorenessLast, kneeChecks, openSession, readTraining, setsInSession, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
 import { dropSession, finishSession, startSession, savePain, type LoadChange } from "./actions";
 import { kneeStatus, type KneeStatus } from "../../domain/safety/safety";
@@ -11,17 +12,21 @@ import { PreSessionCheck, type CheckResult } from "../safety/PreSessionCheck";
 import { DangerStop } from "../safety/DangerStop";
 import { ExerciseStep } from "./ExerciseStep";
 import { WarmupStep, CoreStep, CardioStep } from "./SimpleSteps";
-import { FinishStep, DoneScreen } from "./FinishStep";
+import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
+import { findExercise } from "../../content";
+import { weeks } from "../../domain/consistency/consistency";
 import { heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
 
 export function SessionScreen() {
   const { profile } = useProfile();
-  return <Show when={profile()}>{(p) => <SessionFlow profile={p()} />}</Show>;
+  const location = useLocation();
+  const short = () => new URLSearchParams(location.search).get("short") === "1";
+  return <Show when={profile()}>{(p) => <SessionFlow profile={p()} short={short()} />}</Show>;
 }
 
 type Phase = "auto" | "blocked" | "run" | "done";
 
-function SessionFlow(props: { profile: Profile }) {
+function SessionFlow(props: { profile: Profile; short: boolean }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
   const [phase, setPhase] = createSignal<Phase>("auto");
   const [fresh, setFresh] = createSignal<{ lowEnergy: boolean; knee: KneeStatus } | null>(null);
@@ -44,11 +49,13 @@ function SessionFlow(props: { profile: Profile }) {
     if (p !== "auto") return p;
     return open() ? "run" : "check";
   };
+  /** An open session keeps its own variant; a new one follows the link it was started from. */
+  const isShort = () => (open() ? open()!.variant === "short" : props.short);
   const lowEnergy = () => fresh()?.lowEnergy ?? open()?.low_energy ?? false;
   const knee = (): KneeStatus => fresh()?.knee ?? (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
 
   const today = createMemo(() =>
-    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id }) : null,
+    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id, short: isShort() }) : null,
   );
 
   const steps = () => {
@@ -58,7 +65,7 @@ function SessionFlow(props: { profile: Profile }) {
       { kind: "warmup" as const },
       { kind: "core" as const },
       ...ordered(t.items.filter((i) => !i.skipped)).map((item) => ({ kind: "load" as const, item })),
-      { kind: "cardio" as const },
+      ...(t.short ? [] : [{ kind: "cardio" as const }]),
       { kind: "finish" as const },
     ];
   };
@@ -96,15 +103,29 @@ function SessionFlow(props: { profile: Profile }) {
     setFresh({ lowEnergy: r.lowEnergy, knee: status });
     setStep(0);
     setPhase("run");
-    const s = await startSession(profile, today()!.template, r.lowEnergy);
+    const s = await startSession(profile, today()!.template, r.lowEnergy, isShort() ? "short" : "full");
     await savePain(profile, s.id, "knee", r.knee);
     if (r.back) await savePain(profile, s.id, "back", { score: 3 });
   }
 
+  const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
+
   async function onFinish(soreness: number) {
     const s = open();
     if (!s) return;
+    const t = training()!;
+    const sets = t.sets.filter((x) => x.session_id === s.id);
+    const ids = [...new Set(sets.map((x) => x.exercise_id))];
     setChanges(await finishSession(props.profile, s.id, soreness));
+    const after = await readTraining(props.profile.id);
+    const thisWeek = weeks(countedSessions(after), props.profile.sessions_per_week, new Date()).at(-1)!;
+    setRecap({
+      template: s.template,
+      exercises: ids.map((id) => findExercise(id)?.name ?? id),
+      sets: sets.length,
+      week: { count: thisWeek.count, target: props.profile.sessions_per_week },
+      shareButton: props.profile.share_button ?? false,
+    });
     setPhase("done");
   }
 
@@ -134,7 +155,7 @@ function SessionFlow(props: { profile: Profile }) {
               {(t) => <Run today={t()} notes={notes()} />}
             </Show>
             <Show when={m() === "done"}>
-              <DoneScreen changes={changes()} />
+              <DoneScreen changes={changes()} recap={recap()} />
             </Show>
           </>
         )}

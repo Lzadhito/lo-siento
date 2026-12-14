@@ -47,7 +47,7 @@ describe("with a profile", () => {
     const { findByRole } = renderAt("/profile");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/food", "/profile", "/settings"]);
+    expect(links).toEqual(["/", "/food", "/progress", "/profile", "/settings"]);
     expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/profile");
   });
 

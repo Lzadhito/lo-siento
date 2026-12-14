@@ -2,7 +2,8 @@ import { findExercise, machines, programs, replacements, sessionOrder, type Exer
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { setsForToday, isLegExercise, type KneeStatus } from "../../domain/safety/safety";
-import { glutePick, nextTemplate, warmupChoices, type Template } from "../../domain/session/session";
+import { glutePick, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
+import { SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import type { EquipmentKind, Load } from "../../domain/progression/progression";
 import {
   finishedSessions,
@@ -37,6 +38,9 @@ export type PlanItem = {
 
 export type Today = {
   template: Template;
+  /** ±30-minute version: short warm-up, first 3 weighted exercises, no cardio (RULES.md, assumption). */
+  short: boolean;
+  warmupMinutes: number;
   sets: number;
   kneeMode: boolean;
   warmup: { recommended: string; options: { id: string; name: string }[] };
@@ -76,6 +80,8 @@ export type TodayInput = {
   chosen?: Record<string, string>;
   /** The open session, so today's swaps apply. */
   sessionId?: string;
+  /** The ±30-minute version. */
+  short?: boolean;
 };
 
 /** Starting load of any exercise for a tier: a program item's, or a replacement's own. */
@@ -91,7 +97,7 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
   return "bodyweight";
 }
 
-export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId }: TodayInput): Today {
+export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false }: TodayInput): Today {
   const finished = finishedSessions(training);
   const template = nextTemplate(
     finished.map((s) => ({ template: s.template, finished_at: s.finished_at! })),
@@ -104,7 +110,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const tier = profile.tier ?? "tier_2";
   const program = programs.find((p) => p.id === template)!;
 
-  const items = program.items.map((item): PlanItem => {
+  const all = program.items.map((item): PlanItem => {
     const rec = pickChoice(item.exercise);
     const glute = rec === "glute_bridge" ? glutePick(lastSetsFor(training, "glute_bridge")) : null;
     const slotKey = glute ? "glute" : rec;
@@ -128,6 +134,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     };
   });
 
+  const items = short ? shortItems(all, SHORT_LOAD_EXERCISES) : all;
+
   const wu = warmupChoices(
     sessionOrder.warmup.options.map((id) => {
       const e = exercise(id);
@@ -139,6 +147,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
 
   return {
     template,
+    short,
+    warmupMinutes: short ? SHORT_WARMUP_MINUTES : sessionOrder.warmup_minutes,
     sets,
     kneeMode,
     warmup: { recommended: wu.recommended, options: wu.options.map((id) => ({ id, name: exercise(id).name })) },

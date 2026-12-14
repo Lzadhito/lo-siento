@@ -1,3 +1,4 @@
+import { shareText, weekProgress } from "../progress/copy";
 import { createSignal, Show } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
 import { loadReason, sessionStopped } from "../safety/copy";
@@ -46,11 +47,32 @@ export function FinishStep(props: { canFinish: boolean; onFinish: (soreness: num
   );
 }
 
-export function DoneScreen(props: { changes: LoadChange[] }) {
+export type SessionRecap = { template: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean };
+
+/** F25: screenshot-friendly. Never shows body weight or food. */
+export function DoneScreen(props: { changes: LoadChange[]; recap?: SessionRecap }) {
+  const share = async () => {
+    const r = props.recap!;
+    const text = shareText(r.template, r.exercises.length, r.sets);
+    if (navigator.share) await navigator.share({ text }).catch(() => undefined);
+  };
   return (
     <div class="flex flex-col gap-4">
       <h1 class="text-2xl font-bold">Nice work</h1>
-      <p>Session saved. See you next time.</p>
+      <Show when={props.recap} fallback={<p>Session saved. See you next time.</p>}>
+        {(r) => (
+          <div class="card bg-primary text-primary-content p-5" aria-label="Session recap">
+            <p class="text-sm opacity-80">Session {r().template} done</p>
+            <p class="text-4xl font-bold">{r().sets} sets</p>
+            <ul class="mt-2 text-sm">
+              {r().exercises.map((e) => (
+                <li>{e}</li>
+              ))}
+            </ul>
+            <p class="mt-3 font-semibold">{weekProgress(r().week.count, r().week.target)}</p>
+          </div>
+        )}
+      </Show>
       <Show when={props.changes.length > 0}>
         <div class="rounded-box border border-base-300 p-3">
           <p class="font-semibold">Next time</p>
@@ -62,6 +84,11 @@ export function DoneScreen(props: { changes: LoadChange[] }) {
             ))}
           </ul>
         </div>
+      </Show>
+      <Show when={props.recap?.shareButton}>
+        <button type="button" class="btn btn-outline btn-lg w-full" onClick={() => void share()}>
+          Share
+        </button>
       </Show>
       <a href="/" class="btn btn-primary btn-lg w-full">
         Back home

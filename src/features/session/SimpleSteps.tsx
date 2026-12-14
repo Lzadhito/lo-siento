@@ -12,7 +12,7 @@ export function WarmupStep(props: { today: Today; onNext: () => void }) {
   const chosen = () => pick() ?? props.today.warmup.recommended;
   return (
     <div class="flex flex-col gap-3">
-      <h2 class="text-xl font-bold">Warm-up, 5 minutes</h2>
+      <h2 class="text-xl font-bold">Warm-up, {props.today.warmupMinutes} minutes</h2>
       <p class="opacity-70">Easy pace, you can still talk. Pick whatever is free.</p>
       {props.today.warmup.options.map((o) => (
         <label class="label cursor-pointer justify-start gap-3 rounded-box border border-base-300 p-3">
