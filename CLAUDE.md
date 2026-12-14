@@ -22,8 +22,8 @@ Use `/openspec-propose "idea"` to plan a change, `/openspec-apply-change` to imp
 The proposal is the plan Dito approves before coding. CLI: `npx -y @fission-ai/openspec@latest <cmd>`.
 
 ## Stack
-Vite, React, TypeScript (strict), Framework7 React, Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright.
-Use the latest stable versions when scaffolding, then pin them in the lockfile.
+Vite, Solid 2.0 (`@solidjs/web`, `@solidjs/router`), TypeScript (strict), Tailwind CSS 4 + daisyUI 5 (`cupcake` theme), Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright. Hosted on Netlify (static build).
+Use the latest stable versions when scaffolding, then pin them in the lockfile. Exception: `vite-plugin-solid` and `@solidjs/testing-library` are pinned to a prerelease (see `docs/ARCHITECTURE.md`) because their stable releases don't yet support Solid 2.0 — move both to stable once published.
 
 ## Rules that must not be broken
 1. **Wife's privacy.** Visibility is enforced in the database (RLS), not just hidden in the UI. Default: hidden.
@@ -33,11 +33,11 @@ Use the latest stable versions when scaffolding, then pin them in the lockfile.
 5. **Back-friendly.** Don't add exercises beyond `docs/CONTENT.md`.
 6. **No manual steps outside the app.** No spreadsheets. Content lives in `src/content/`.
 7. **Don't make up nutrition numbers.** Every food item has a `source`; if none exists yet, mark it `verified: false`.
-8. **Don't design components from scratch** when Framework7 already has them.
+8. **Don't design components from scratch** when daisyUI already has them.
 
 ## How to work
 - UI language: English, casual, short. Code and variable names: English.
-- Mobile first (360-430 px width). Big buttons, usable one-handed.
+- **Mobile only for now** (and always mobile first): design and test at 360-430 px width. Big buttons, usable one-handed. No desktop/tablet layouts or breakpoints until Dito says so; wider screens just show the same mobile layout.
 - Work on one milestone at a time. Make a plan first, wait for approval, then code.
 - Logic in `RULES.md` is written as pure functions in `src/domain/` with unit tests.
 - When done: run `typecheck`, `test`, `build`. Report failures exactly as they are.

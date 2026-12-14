@@ -1,5 +1,7 @@
 # Content
 
+> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+
 ## Session order (±50-55 minutes)
 1. 5-minute warm-up: easy bike.
 2. McGill Big 3, 3 x hold 10 seconds each: curl-up, side plank on knees, bird dog.

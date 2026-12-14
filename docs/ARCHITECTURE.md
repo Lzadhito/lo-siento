@@ -1,22 +1,28 @@
 # Architecture
 
+> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+
 ```
 Phone (PWA)
-  UI (Framework7 React)
+  UI (Solid 2.0 + daisyUI, cupcake theme)
    -> Dexie (UI data source)
    -> outbox --sync--> Supabase (Auth, Postgres + RLS, Storage)
                           -> Edge Function estimate-food -> Meta Model API
+
+Netlify serves the built static files (HTML/JS/CSS/media) only.
 ```
 
 ## Why these choices
 | Part | Choice | Reason |
 |---|---|---|
-| UI | Framework7 React | Mobile components already built |
+| UI | Solid 2.0 (`@solidjs/web`, `@solidjs/router`) | Fine-grained signals; chosen for this project |
+| UI kit | Tailwind CSS 4 + daisyUI 5, theme `cupcake` | CSS-only components, no JS to debug |
 | Local | Dexie (IndexedDB) | The gym works without signal |
 | Backend | Supabase | Auth, Postgres, RLS for privacy, functions to keep keys safe |
 | PWA | vite-plugin-pwa | Install to home screen, cache media |
+| Hosting | Netlify (Free plan, static build) | Free; `vite build` output only, no server-side code |
 
-Note: this stack is a proposal. If you want to change it, change it at the start (M0).
+Picked for M0 (14-15 Dec 2026) after a Solid 2.0 compatibility spike (router, Dexie `liveQuery`, offline reload, a component test, daisyUI) passed. See `openspec/changes/choose-tech-stack/` for the full proposal and design.
 
 ## Sync
 - Row IDs are created on the phone (UUID).
@@ -51,3 +57,13 @@ Note: this stack is a proposal. If you want to change it, change it at the start
 ## Media and offline
 - Precache: app shell, content, exercise media in the programs + their replacements.
 - GIF source: ExerciseDB V1 (personal use only; not in a public repo or a sold app). Free fallback: free-exercise-db (public domain, 2 photos per exercise).
+
+## Hosting and free-tier limits
+Every service is on a permanent free plan (not a trial). Checked 14 Dec 2026.
+
+- **Supabase Free pauses after ~7 days with no activity.** Supabase emails a warning first; opening the project in the dashboard cancels the pause. The app keeps working offline while paused; sync just waits until someone restores the project. Don't add a keep-alive cron — whether Supabase allows that hasn't been checked.
+- **Supabase Free has no automatic backups.** Each phone's Dexie database is a partial backup. See `docs/FEEDBACK.md` FB-005 for a "download my data" export (P2, not part of M0-M6).
+- **Netlify Free gives 300 credits/month, no overage.** The site pauses for the rest of the month once they run out (an already-installed PWA keeps running from its own cache; new installs and updates stop). Costs: a production deploy is 15 credits, so budget for 10 or fewer a month. Only merges to `main` should trigger a production deploy; branch/preview deploys are free and fine to leave on for testing on a phone.
+- **SPA + privacy, not server-rendered:** Netlify serves static files only, so `_redirects` needs `/* /index.html 200` for client-side routing. `sw.js` and the PWA manifest get `Cache-Control: no-cache`; hashed build assets get long caching.
+- **Public vs secret env vars:** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are safe to set at Netlify build time — they're public by design, and privacy is enforced by RLS, not by hiding them. `MODEL_API_KEY` stays a Supabase secret and is never sent to Netlify (rule 4).
+- **Two Solid 2.0 build tools are still prerelease**, pinned to exact versions in the lockfile: `vite-plugin-solid@3.0.0-next.27` and `@solidjs/testing-library@1.0.0-rc.2`. Move both to stable once published for Solid 2.0.

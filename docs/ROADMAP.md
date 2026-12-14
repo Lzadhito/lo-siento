@@ -1,8 +1,10 @@
 # Roadmap 14 Dec 2026 - 3 Jan 2027
 
+> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+
 | M | Dates | Features | Done when |
 |---|---|---|---|
-| M0 | 14-15 Dec | Scaffold, PWA, login, Dexie, sync, RLS | Installed on 2 phones; privacy tests pass |
+| M0 | 14-15 Dec | Scaffold, PWA, login, Dexie, sync, RLS, Netlify site linked to `main` | Installed on 2 phones via the deployed Netlify URL; privacy tests pass |
 | M1 | 16-19 Dec | F01, F02, F04, F05, F06, F09 | One full session can be done offline at the gym |
 | M2 | 20-22 Dec | F12, F13, F14, F18 | Log food in < 15 seconds; 20-food test runs |
 | M3 | 23-25 Dec | F07, F08, F10, F03 | All Swap reasons work |
@@ -37,6 +39,7 @@ Start using M1 at the gym as soon as it's ready. Early feedback is worth more.
 
 ## What you need to prepare
 - [ ] Supabase account
+- [ ] Netlify account
 - [ ] Meta Model API key
 - [ ] Birth year for you and your wife (entered in the app)
 - [ ] Answer: do you have knee or back pain right now?

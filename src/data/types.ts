@@ -1,0 +1,169 @@
+// Row shapes for every table in docs/DATA_MODEL.md. Timestamps are ISO strings.
+// Personal rows carry `profile_id` (the local profile). In CP07 it maps to the Supabase user; see the cp01 design, D5.
+
+export interface BaseRow {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface Household extends BaseRow {
+  name: string;
+}
+
+export interface Profile extends BaseRow {
+  /** Which person this phone belongs to. A local label, not an account. */
+  who: "dito" | "partner";
+  /** Null until login in CP07. */
+  user_id: string | null;
+  household_id: string | null;
+  display_name: string;
+  sex: "M" | "F";
+  birth_year: number;
+  height_cm: number;
+  weight_kg: number;
+  activity_factor: number;
+  sessions_per_week: number;
+  is_pregnant_or_breastfeeding: boolean;
+  share_with_partner: boolean;
+}
+
+interface Personal extends BaseRow {
+  profile_id: string;
+}
+
+export interface WorkoutSession extends Personal {
+  template: "A" | "B";
+  variant: "full" | "short";
+  started_at: string;
+  finished_at: string | null;
+  soreness: number | null;
+  back_note: string | null;
+}
+
+export interface SetLog extends Personal {
+  session_id: string;
+  exercise_id: string;
+  pattern: string | null;
+  set_no: number;
+  weight_kg: number | null;
+  reps: number;
+  reps_in_reserve: number | null;
+}
+
+export interface ExerciseSetting extends Personal {
+  exercise_id: string;
+  current_weight_kg: number | null;
+  calibrated: boolean;
+  seat_note: string | null;
+  photo_path: string | null;
+}
+
+export interface Swap extends Personal {
+  session_id: string;
+  from_exercise: string;
+  to_exercise: string;
+  reason: "not_found" | "busy" | "pain" | "bored";
+}
+
+export interface PainCheck extends Personal {
+  session_id: string | null;
+  area: string;
+  score: number;
+  sharp: boolean;
+  swelling: boolean;
+  unstable: boolean;
+}
+
+/** Shared by the household, so it has no profile_id. */
+export interface GymMachine extends BaseRow {
+  machine_id: string;
+  status: "unknown" | "found" | "not_found_yet" | "absent";
+  miss_count: number;
+  photo_path: string | null;
+}
+
+export interface Doubt extends Personal {
+  exercise_id: string;
+  question: string;
+  reply: string | null;
+  replied_at: string | null;
+}
+
+export interface FoodLog extends Personal {
+  eaten_at: string;
+  text: string;
+  items: unknown;
+  kcal: number | null;
+  protein_g: number | null;
+  source: "saved" | "catalog" | "ai" | "manual";
+  status: "ok" | "pending";
+  corrected: boolean;
+}
+
+export interface MyFood extends Personal {
+  name: string;
+  kcal: number;
+  protein_g: number;
+  use_count: number;
+}
+
+export interface BodyMetric extends Personal {
+  date: string;
+  weight_kg: number | null;
+  waist_cm: number | null;
+}
+
+export interface Checkin extends Personal {
+  date: string;
+  answers: unknown;
+  photo_path: string | null;
+}
+
+export interface Reward extends Personal {
+  milestone_type: string;
+  milestone_value: number;
+  text: string;
+  shared: boolean;
+  claimed_at: string | null;
+}
+
+export interface Reaction extends BaseRow {
+  from_user: string;
+  to_user: string;
+  session_id: string;
+  emoji: string;
+}
+
+export interface OutboxEntry {
+  id: string;
+  table: TableName;
+  row_id: string;
+  op: "upsert" | "delete";
+  payload: unknown;
+  created_at: string;
+}
+
+export interface Tables {
+  households: Household;
+  profiles: Profile;
+  workout_sessions: WorkoutSession;
+  set_logs: SetLog;
+  exercise_settings: ExerciseSetting;
+  swaps: Swap;
+  pain_checks: PainCheck;
+  gym_machines: GymMachine;
+  doubts: Doubt;
+  food_logs: FoodLog;
+  my_foods: MyFood;
+  body_metrics: BodyMetric;
+  checkins: Checkin;
+  rewards: Reward;
+  reactions: Reaction;
+}
+
+export type TableName = keyof Tables;
+export type Row<T extends TableName> = Tables[T];
+/** What a caller provides when creating a row: everything except what the repo sets. */
+export type NewRow<T extends TableName> = Omit<Row<T>, keyof BaseRow>;
