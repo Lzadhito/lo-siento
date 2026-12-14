@@ -25,9 +25,9 @@
 
 ## 5. Content catalog
 
-- [ ] 5.1 Write Zod schemas for exercises, programs, machines, replacements and foods, with failing tests first for missing fields, wrong types and a food without `source` or `verified: false`; verify the tests pass once the schemas exist
-- [ ] 5.2 Add the content files from `docs/CONTENT.md` (10 load exercises, core, warm-up, cardio, programs A and B with per-person starting loads, machines used) and empty `replacements` and `foods`; verify a test loads every file through its schema
-- [ ] 5.3 Add a test that exercise ids equal the `docs/CONTENT.md` list and that none of the "not allowed in the first 4 weeks" exercises appear; verify it passes and fails when a fake exercise is added
+- [x] 5.1 Write Zod schemas for exercises, programs, machines, replacements and foods, with failing tests first for missing fields, wrong types and a food without `source` or `verified: false`; verify the tests pass once the schemas exist
+- [x] 5.2 Add the content files from `docs/CONTENT.md` (10 load exercises, core, warm-up, cardio, programs A and B with per-person starting loads, machines used) and empty `replacements` and `foods`; verify a test loads every file through its schema
+- [x] 5.3 Add a test that exercise ids equal the `docs/CONTENT.md` list and that none of the "not allowed in the first 4 weeks" exercises appear; verify it passes and fails when a fake exercise is added
 
 ## 6. Local store
 
