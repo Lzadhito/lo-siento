@@ -1,4 +1,4 @@
-# Proposal: CP08 AI food estimate (31 Dec)
+# Proposal: CP08 AI food estimate (1 Jan, after launch)
 
 **Third party: Meta Model API. Human: API key, read the official docs, pricing and data terms.**
 

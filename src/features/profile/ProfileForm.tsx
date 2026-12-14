@@ -4,7 +4,6 @@ import { makeProfileSchema } from "./profileSchema";
 import { saveProfile } from "./profileStore";
 
 type Props = {
-  who: "dito" | "partner";
   /** Present when editing. */
   initial?: Profile;
   submitLabel: string;
@@ -15,7 +14,7 @@ const num = (s: string) => (s.trim() === "" ? undefined : Number(s));
 
 export function ProfileForm(props: Props) {
   const initial = props.initial;
-  const [name, setName] = createSignal(initial?.display_name ?? (props.who === "dito" ? "Dito" : ""));
+  const [name, setName] = createSignal(initial?.display_name ?? "");
   const [sex, setSex] = createSignal<string>(initial?.sex ?? "");
   const [birthYear, setBirthYear] = createSignal(initial ? String(initial.birth_year) : "");
   const [height, setHeight] = createSignal(initial ? String(initial.height_cm) : "");
@@ -28,7 +27,7 @@ export function ProfileForm(props: Props) {
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     const result = makeProfileSchema(new Date().getFullYear()).safeParse({
-      who: props.who,
+      who: initial?.who,
       display_name: name(),
       sex: sex() || undefined,
       birth_year: num(birthYear()),

@@ -31,7 +31,7 @@ test("profile setup works offline and survives a reload", async ({ page, context
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" }).click();
-  await expect(page.getByLabel("Name")).toHaveValue("Dito");
+  await expect(page.getByLabel("Name")).toHaveValue("Budi");
   await expect(page.getByLabel("Height (cm)")).toHaveValue("167");
   await expect(page.getByLabel("Weight (kg)")).toHaveValue("76");
   await expect(page.getByLabel("Birth year")).toHaveValue("1990");

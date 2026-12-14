@@ -1,4 +1,4 @@
-# Proposal: CP04 Gym adaptation (22-23 Dec)
+# Proposal: CP04 Gym adaptation (23-24 Dec, after launch)
 
 ## Why
 Problems P21-P23, P30, P31: machines missing or busy, pain, boredom. Without swaps a missing machine ends the session.

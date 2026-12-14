@@ -34,7 +34,7 @@ const submit = (u: Utils, name = "Save and start") => {
 describe("setup form", () => {
   test("missing fields are pointed out and nothing is saved", async () => {
     const onSaved = vi.fn();
-    const u = render(() => <ProfileForm who="partner" submitLabel="Save and start" onSaved={onSaved} />);
+    const u = render(() => <ProfileForm submitLabel="Save and start" onSaved={onSaved} />);
     submit(u);
     expect(await u.findByText("Add a name")).toBeTruthy();
     expect(u.getByText("Pick one", { selector: "p" })).toBeTruthy();
@@ -47,8 +47,8 @@ describe("setup form", () => {
   });
 
   test("an invalid birth year is rejected with a reason", async () => {
-    const u = render(() => <ProfileForm who="partner" submitLabel="Save and start" />);
-    fill(u, { Name: "Wife", ...complete, "Birth year": String(new Date().getFullYear() + 1) });
+    const u = render(() => <ProfileForm submitLabel="Save and start" />);
+    fill(u, { Name: "Rina", ...complete, "Birth year": String(new Date().getFullYear() + 1) });
     pickSex(u, "F");
     submit(u);
     expect(await u.findByText("That year hasn't happened yet")).toBeTruthy();
@@ -56,7 +56,7 @@ describe("setup form", () => {
   });
 
   test("the pregnant/breastfeeding toggle shows only for female", async () => {
-    const u = render(() => <ProfileForm who="partner" submitLabel="Save and start" />);
+    const u = render(() => <ProfileForm submitLabel="Save and start" />);
     expect(u.queryByLabelText("Pregnant or breastfeeding")).toBeNull();
     pickSex(u, "F");
     expect(await u.findByLabelText("Pregnant or breastfeeding")).toBeTruthy();
@@ -66,17 +66,17 @@ describe("setup form", () => {
 
   test("a valid form saves a hidden-by-default profile on the phone", async () => {
     const onSaved = vi.fn();
-    const u = render(() => <ProfileForm who="partner" submitLabel="Save and start" onSaved={onSaved} />);
-    fill(u, { Name: "Wife", ...complete });
+    const u = render(() => <ProfileForm submitLabel="Save and start" onSaved={onSaved} />);
+    fill(u, { Name: "Rina", ...complete });
     pickSex(u, "F");
     fireEvent.click(u.getByLabelText("Pregnant or breastfeeding"));
     flush();
     submit(u);
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     const [saved] = await list("profiles");
+    expect(saved!.who).toBeUndefined();
     expect(saved).toMatchObject({
-      who: "partner",
-      display_name: "Wife",
+      display_name: "Rina",
       sex: "F",
       birth_year: 1993,
       height_cm: 153,
@@ -89,19 +89,16 @@ describe("setup form", () => {
     });
   });
 
-  test("Dito's name is prefilled, the wife's is not", () => {
-    const dito = render(() => <ProfileForm who="dito" submitLabel="Save and start" />);
-    expect((dito.getByLabelText("Name") as HTMLInputElement).value).toBe("Dito");
-    dito.unmount();
-    const wife = render(() => <ProfileForm who="partner" submitLabel="Save and start" />);
-    expect((wife.getByLabelText("Name") as HTMLInputElement).value).toBe("");
+  test("the name field starts empty, with no one prefilled", () => {
+    const u = render(() => <ProfileForm submitLabel="Save and start" />);
+    expect((u.getByLabelText("Name") as HTMLInputElement).value).toBe("");
   });
 });
 
 describe("edit form", () => {
   test("changing weight saves it and leaves the other fields alone", async () => {
-    const first = render(() => <ProfileForm who="dito" submitLabel="Save and start" />);
-    fill(first, { Name: "Dito", ...complete, "Birth year": "1990", "Height (cm)": "167", "Weight (kg)": "76", "Sessions per week": "3" });
+    const first = render(() => <ProfileForm submitLabel="Save and start" />);
+    fill(first, { Name: "Budi", ...complete, "Birth year": "1990", "Height (cm)": "167", "Weight (kg)": "76", "Sessions per week": "3" });
     pickSex(first, "M");
     submit(first);
     await waitFor(async () => expect(await list("profiles")).toHaveLength(1));
@@ -109,7 +106,7 @@ describe("edit form", () => {
     first.unmount();
 
     const onSaved = vi.fn();
-    const u = render(() => <ProfileForm who="dito" initial={original} submitLabel="Save" onSaved={onSaved} />);
+    const u = render(() => <ProfileForm initial={original} submitLabel="Save" onSaved={onSaved} />);
     expect((u.getByLabelText("Weight (kg)") as HTMLInputElement).value).toBe("76");
     fill(u, { "Weight (kg)": "74.5" });
     submit(u, "Save");
@@ -117,21 +114,21 @@ describe("edit form", () => {
 
     const rows = await list("profiles");
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ id: original!.id, weight_kg: 74.5, height_cm: 167, birth_year: 1990, display_name: "Dito" });
+    expect(rows[0]).toMatchObject({ id: original!.id, weight_kg: 74.5, height_cm: 167, birth_year: 1990, display_name: "Budi" });
     expect(rows[0]!.updated_at >= original!.updated_at).toBe(true);
     expect(rows[0]!.created_at).toBe(original!.created_at);
   });
 
   test("editing uses the same validation", async () => {
-    const first = render(() => <ProfileForm who="dito" submitLabel="Save and start" />);
-    fill(first, { Name: "Dito", ...complete });
+    const first = render(() => <ProfileForm submitLabel="Save and start" />);
+    fill(first, { Name: "Budi", ...complete });
     pickSex(first, "M");
     submit(first);
     await waitFor(async () => expect(await list("profiles")).toHaveLength(1));
     const [original] = await list("profiles");
     first.unmount();
 
-    const u = render(() => <ProfileForm who="dito" initial={original} submitLabel="Save" />);
+    const u = render(() => <ProfileForm initial={original} submitLabel="Save" />);
     fill(u, { "Birth year": "" });
     submit(u, "Save");
     expect(await u.findByText("Add your birth year")).toBeTruthy();

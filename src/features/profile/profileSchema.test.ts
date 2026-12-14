@@ -4,8 +4,7 @@ import { DEFAULT_ACTIVITY_FACTOR, makeProfileSchema } from "./profileSchema";
 const schema = makeProfileSchema(2026);
 
 const valid = {
-  who: "partner",
-  display_name: "Wife",
+  display_name: "Rina",
   sex: "F",
   birth_year: 1993,
   height_cm: 153,
@@ -33,7 +32,7 @@ describe("profile schema", () => {
     expect(DEFAULT_ACTIVITY_FACTOR).toBe(1.375);
   });
 
-  test.each(["who", "display_name", "sex", "birth_year", "height_cm", "weight_kg", "sessions_per_week"])(
+  test.each(["display_name", "sex", "birth_year", "height_cm", "weight_kg", "sessions_per_week"])(
     "%s is required",
     (field) => {
       const input: Record<string, unknown> = { ...valid };
@@ -41,6 +40,11 @@ describe("profile schema", () => {
       expect(errorPaths(input)).toContain(field);
     },
   );
+
+  test("no person label is needed, and an old profile's label still reads", () => {
+    expect(schema.parse(valid).who).toBeUndefined();
+    expect(schema.parse({ ...valid, who: "partner" }).who).toBe("partner");
+  });
 
   test("a blank name is rejected", () => {
     expect(errorPaths({ ...valid, display_name: "   " })).toContain("display_name");
@@ -72,7 +76,7 @@ describe("profile schema", () => {
   });
 
   test("the flag is forced off for male profiles", () => {
-    const r = schema.parse({ ...valid, who: "dito", sex: "M", is_pregnant_or_breastfeeding: true });
+    const r = schema.parse({ ...valid, sex: "M", is_pregnant_or_breastfeeding: true });
     expect(r.is_pregnant_or_breastfeeding).toBe(false);
   });
 });

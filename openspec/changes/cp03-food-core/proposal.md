@@ -1,4 +1,4 @@
-# Proposal: CP03 Food core (20-21 Dec)
+# Proposal: CP03 Food core (21-22 Dec, after launch)
 
 ## Why
 Problems P13, P28, P29: losing weight together while staying strong. Food logging must be fast and work offline.

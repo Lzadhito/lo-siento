@@ -1,35 +1,71 @@
-import type { Program, SessionOrder } from "./schemas";
+import type { Program, SessionOrder, Target } from "./schemas";
 
-const reps = { min: 10, max: 12 };
+const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
+const secondsPer = (seconds: number, per: "side" | "hand"): Target => ({ reps: null, seconds, per });
 
 // Source: docs/CONTENT.md ("Session A", "Session B", "Session order").
+// tier_1 is the heavier starting column, tier_2 the lighter one. Tiers are load columns, not people.
 // Sets are not here: they come from the progression rules (docs/RULES.md), built in CP02.
 export const programs: Program[] = [
   {
     id: "A",
     items: [
-      { exercise_id: "leg_press", start_kg: { dito: 40, partner: 20 }, reps, seconds: null, note: null },
-      { exercise_id: "chest_press", start_kg: { dito: 20, partner: 10 }, reps, seconds: null, note: null },
-      { exercise_id: "lat_pulldown", start_kg: { dito: 30, partner: 15 }, reps, seconds: null, note: null },
-      { exercise_id: "glute_bridge", start_kg: { dito: null, partner: null }, reps, seconds: null, note: "No load" },
-      { exercise_id: "farmer_carry", start_kg: { dito: 10, partner: 6 }, reps: null, seconds: 30, note: "3 x 30 sec, weight per hand" },
+      { exercise: "leg_press", start_load: { tier_1: 40, tier_2: 20 }, target: reps },
+      { exercise: "chest_press", start_load: { tier_1: 20, tier_2: 10 }, target: reps },
+      { exercise: "lat_pulldown", start_load: { tier_1: 30, tier_2: 15 }, target: reps },
+      {
+        exercise: {
+          recommended: "glute_bridge",
+          options: ["glute_bridge", "hip_thrust"],
+          why: "Start with the bridge on the floor. The hip thrust is the next step.",
+        },
+        start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
+        target: reps,
+      },
+      { exercise: "farmer_carry", start_load: { tier_1: 10, tier_2: 6 }, target: secondsPer(30, "hand") },
     ],
   },
   {
     id: "B",
     items: [
-      { exercise_id: "goblet_squat", start_kg: { dito: 8, partner: 4 }, reps, seconds: null, note: "Wife: 4 kg or no weight" },
-      { exercise_id: "shoulder_press", start_kg: { dito: 10, partner: 5 }, reps, seconds: null, note: null },
-      { exercise_id: "cable_row", start_kg: { dito: 25, partner: 15 }, reps, seconds: null, note: null },
-      { exercise_id: "leg_curl", start_kg: { dito: 15, partner: 10 }, reps, seconds: null, note: null },
-      { exercise_id: "suitcase_carry", start_kg: { dito: 8, partner: 5 }, reps: null, seconds: 20, note: "3 x 20 sec per side" },
+      {
+        exercise: "goblet_squat",
+        start_load: {
+          tier_1: 8,
+          tier_2: {
+            recommended: "bodyweight",
+            options: ["bodyweight", 4],
+            why: "Learn the movement first, then hold a light dumbbell.",
+            assumption: true,
+          },
+        },
+        target: reps,
+      },
+      { exercise: "shoulder_press", start_load: { tier_1: 10, tier_2: 5 }, target: reps },
+      { exercise: "cable_row", start_load: { tier_1: 25, tier_2: 15 }, target: reps },
+      { exercise: "leg_curl", start_load: { tier_1: 15, tier_2: 10 }, target: reps },
+      { exercise: "suitcase_carry", start_load: { tier_1: 8, tier_2: 5 }, target: secondsPer(20, "side") },
     ],
   },
 ];
 
 export const sessionOrder: SessionOrder = {
   warmup_minutes: 5,
-  warmup_exercise_id: "bike_warmup",
+  // Stair climber is knee-heavy and rowing is experienced-only (flags in exercises.ts); filtering is CP02.
+  warmup: {
+    recommended: "bike_warmup",
+    options: [
+      "bike_warmup",
+      "incline_walk",
+      "recumbent_bike",
+      "elliptical",
+      "flat_walk",
+      "arm_bike",
+      "stair_climber",
+      "rowing_warmup",
+    ],
+    why: "Any of these, 5 min, easy pace. Pick whatever is free.",
+  },
   core: { exercise_ids: ["curl_up", "side_plank", "bird_dog"], rounds: 3, hold_seconds: 10 },
   cardio: { exercise_id: "zone2_cardio", minutes: { min: 10, max: 15 } },
 };

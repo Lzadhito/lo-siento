@@ -1,4 +1,4 @@
-# Proposal: CP10 Launch readiness (2-3 Jan)
+# Proposal: CP10 Launch readiness (3-4 Jan, after launch)
 
 **Human checkpoint.**
 
@@ -21,4 +21,4 @@ None.
 None (rule values may change; requirement deltas added here if they do).
 
 ## Impact
-- Done when: installed on 2 phones, privacy tests pass, wife completes a session alone. Launch 4 Jan.
+- Done when: installed on 2 phones, privacy tests pass, wife completes a session alone. Full feature set 4 Jan; launch was 20 Dec.

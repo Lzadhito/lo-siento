@@ -1,10 +1,15 @@
 import { describe, expect, test } from "vitest";
+import { z } from "zod";
 import {
+  choice,
   ExerciseSchema,
   FoodSchema,
   MachineSchema,
   ProgramSchema,
   ReplacementSchema,
+  SessionOrderSchema,
+  StartLoadSchema,
+  TargetSchema,
 } from "./schemas";
 
 const exercise = {
@@ -57,13 +62,52 @@ describe("ExerciseSchema", () => {
   });
 });
 
+describe("choice", () => {
+  const ExerciseChoice = choice(z.string());
+
+  test("accepts a recommended value that is one of the options", () => {
+    expect(ExerciseChoice.safeParse({ recommended: "a", options: ["a", "b"], why: "Start easy" }).success).toBe(true);
+  });
+
+  test("rejects a recommended value that is not an option", () => {
+    const result = ExerciseChoice.safeParse({ recommended: "c", options: ["a", "b"], why: "Start easy" });
+    expect(result.success).toBe(false);
+    expect(JSON.stringify(result.error?.issues)).toContain("recommended");
+  });
+
+  test("needs a reason and at least one option", () => {
+    expect(ExerciseChoice.safeParse({ recommended: "a", options: ["a"], why: "" }).success).toBe(false);
+    expect(ExerciseChoice.safeParse({ recommended: "a", options: [], why: "x" }).success).toBe(false);
+  });
+
+  test("works for mixed values like bodyweight and kg", () => {
+    const LoadChoice = choice(StartLoadSchema);
+    expect(LoadChoice.safeParse({ recommended: "bodyweight", options: ["bodyweight", 4], why: "x", assumption: true }).success).toBe(true);
+    expect(LoadChoice.safeParse({ recommended: 6, options: ["bodyweight", 4], why: "x" }).success).toBe(false);
+  });
+});
+
+describe("TargetSchema", () => {
+  test("accepts reps or seconds, with per side or hand", () => {
+    expect(TargetSchema.safeParse({ reps: { min: 10, max: 12 }, seconds: null, per: null }).success).toBe(true);
+    expect(TargetSchema.safeParse({ reps: null, seconds: 30, per: "hand" }).success).toBe(true);
+  });
+
+  test("rejects both reps and seconds, or neither", () => {
+    expect(TargetSchema.safeParse({ reps: { min: 10, max: 12 }, seconds: 30, per: null }).success).toBe(false);
+    expect(TargetSchema.safeParse({ reps: null, seconds: null, per: null }).success).toBe(false);
+  });
+
+  test("rejects an unknown per value", () => {
+    expect(TargetSchema.safeParse({ reps: null, seconds: 30, per: "foot" }).success).toBe(false);
+  });
+});
+
 describe("ProgramSchema", () => {
   const item = {
-    exercise_id: "leg_press",
-    start_kg: { dito: 40, partner: 20 },
-    reps: { min: 10, max: 12 },
-    seconds: null,
-    note: null,
+    exercise: "leg_press",
+    start_load: { tier_1: 40, tier_2: 20 },
+    target: { reps: { min: 10, max: 12 }, seconds: null, per: null },
   };
 
   test("accepts a valid program", () => {
@@ -75,8 +119,44 @@ describe("ProgramSchema", () => {
   });
 
   test("a negative starting load is rejected", () => {
-    const bad = { ...item, start_kg: { dito: -5, partner: 20 } };
+    const bad = { ...item, start_load: { tier_1: -5, tier_2: 20 } };
     expect(ProgramSchema.safeParse({ id: "A", items: [bad] }).success).toBe(false);
+  });
+
+  test("bodyweight is its own value, null is not allowed", () => {
+    expect(ProgramSchema.safeParse({ id: "A", items: [{ ...item, start_load: { tier_1: "bodyweight" } }] }).success).toBe(true);
+    expect(ProgramSchema.safeParse({ id: "A", items: [{ ...item, start_load: { tier_1: null } }] }).success).toBe(false);
+  });
+
+  test("loads are keyed by tier, never by person", () => {
+    expect(ProgramSchema.safeParse({ id: "A", items: [{ ...item, start_load: { dito: 40 } }] }).success).toBe(false);
+  });
+
+  test("a third tier needs no schema change", () => {
+    const three = { ...item, start_load: { tier_1: 40, tier_2: 20, tier_3: 60 } };
+    expect(ProgramSchema.safeParse({ id: "A", items: [three] }).success).toBe(true);
+  });
+
+  test("a slot can be a choice of exercises", () => {
+    const slot = { ...item, exercise: { recommended: "glute_bridge", options: ["glute_bridge", "hip_thrust"], why: "x" } };
+    expect(ProgramSchema.safeParse({ id: "A", items: [slot] }).success).toBe(true);
+  });
+});
+
+describe("SessionOrderSchema", () => {
+  const order = {
+    warmup_minutes: 5,
+    warmup: { recommended: "bike_warmup", options: ["bike_warmup", "flat_walk"], why: "Any of these" },
+    core: { exercise_ids: ["curl_up"], rounds: 3, hold_seconds: 10 },
+    cardio: { exercise_id: "zone2_cardio", minutes: { min: 10, max: 15 } },
+  };
+
+  test("accepts a warm-up choice", () => {
+    expect(SessionOrderSchema.safeParse(order).success).toBe(true);
+  });
+
+  test("rejects a warm-up whose recommendation is not an option", () => {
+    expect(SessionOrderSchema.safeParse({ ...order, warmup: { ...order.warmup, recommended: "rowing_warmup" } }).success).toBe(false);
   });
 });
 

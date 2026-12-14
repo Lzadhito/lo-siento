@@ -1,18 +1,32 @@
-# Roadmap 14 Dec 2026 - 3 Jan 2027
+# Roadmap 14 Dec 2026 - 4 Jan 2027
 
 > **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
 
-| M | Dates | Features | Done when |
-|---|---|---|---|
-| M0 | 14-15 Dec | Scaffold, PWA, login, Dexie, sync, RLS, Netlify site linked to `main` | Installed on 2 phones via the deployed Netlify URL; privacy tests pass |
-| M1 | 16-19 Dec | F01, F02, F04, F05, F06, F09 | One full session can be done offline at the gym |
-| M2 | 20-22 Dec | F12, F13, F14, F18 | Log food in < 15 seconds; 20-food test runs |
-| M3 | 23-25 Dec | F07, F08, F10, F03 | All Swap reasons work |
-| M4 | 26-28 Dec | F15, F16, F17, F19 | ~30 foods available |
-| M5 | 29-31 Dec | F11, F20-F25 | Consistency map and privacy toggle work |
-| M6 | 1-3 Jan | Dry run at the gym, fixes | Wife completes 1 session without help |
+**Launch: Sunday 20 Dec 2026.** Launch means one full training session works offline at the gym. Everything else follows after launch, in the same order. Work is tracked as OpenSpec changes in `openspec/changes/`.
 
-Start using M1 at the gym as soon as it's ready. Early feedback is worth more.
+## Launch
+| Change | Dates | Done when |
+|---|---|---|
+| cp01 local foundation | 14 Dec | Done (archived) |
+| cp01b foundation refinements | 14-15 Dec | Tiers, choices, warm-up options, name-free first run, update prompt |
+| cp02 training session | 16-19 Dec | One full session can be done offline at the gym |
+| Dry run at the gym | 19-20 Dec | A full session done on both phones; fixes |
+
+## After launch
+| Change | Dates | Done when |
+|---|---|---|
+| cp03 food core | 21-22 Dec | Log food in < 15 seconds |
+| cp04 gym adaptation | 23-24 Dec | All Swap reasons work |
+| cp05 food catalog | 25-26 Dec | ~30 foods available |
+| cp06 consistency | 27-28 Dec | Consistency map works |
+| cp07 backend, sync and privacy | 29-31 Dec | Privacy toggle and RLS tests pass; installed on 2 phones via Netlify |
+| cp08 AI food estimate | 1 Jan | 20-food test runs |
+| cp09 exercise media | 2 Jan | Media shows for every exercise |
+| cp10 launch readiness | 3-4 Jan | Full feature set; wife completes 1 session without help |
+
+The milestone prompts below (M0-M6) are from the first plan; M1 is cp02, M2 cp03 + cp08, M3 cp04, M4 cp05, M5 cp06 + cp07, M6 cp10.
+
+Start using cp02 at the gym as soon as it's ready. Early feedback is worth more.
 
 ## Prompts for Claude Code
 

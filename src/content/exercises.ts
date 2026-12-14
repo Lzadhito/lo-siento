@@ -1,6 +1,6 @@
 import type { Exercise } from "./schemas";
 
-// Source: docs/CONTENT.md. Don't add exercises here without Dito's approval (CLAUDE.md rule 5).
+// Source: docs/CONTENT.md. Don't add exercises here without the app owner's approval (CLAUDE.md rule 5).
 export const exercises: Exercise[] = [
   // Session A
   {
@@ -41,12 +41,26 @@ export const exercises: Exercise[] = [
   },
   {
     id: "glute_bridge",
-    name: "Glute bridge to hip thrust",
+    name: "Glute bridge",
     kind: "load",
     pattern: "hinge",
     machine_id: null,
     cues: ["Ribs down", "Push through the heels", "Don't arch the lower back"],
     why: "Strong glutes help take load off the lower back",
+  },
+  {
+    id: "hip_thrust",
+    name: "Hip thrust",
+    kind: "load",
+    pattern: "hinge",
+    machine_id: null,
+    cues: [
+      "Upper back on the bench edge",
+      "Ribs down, chin tucked",
+      "Push through the heels",
+      "Don't arch the lower back at the top",
+    ],
+    why: "Next step after the bridge: more glute work, back still supported",
   },
   {
     id: "farmer_carry",
@@ -147,6 +161,71 @@ export const exercises: Exercise[] = [
     machine_id: "stationary_bike",
     cues: [],
     why: null,
+  },
+  {
+    id: "incline_walk",
+    name: "Incline walk",
+    kind: "warmup",
+    pattern: null,
+    machine_id: "treadmill",
+    cues: [],
+    why: null,
+  },
+  {
+    id: "recumbent_bike",
+    name: "Recumbent bike",
+    kind: "warmup",
+    pattern: null,
+    machine_id: "recumbent_bike",
+    cues: [],
+    why: null,
+  },
+  {
+    id: "elliptical",
+    name: "Elliptical",
+    kind: "warmup",
+    pattern: null,
+    machine_id: "elliptical",
+    cues: [],
+    why: null,
+  },
+  {
+    id: "flat_walk",
+    name: "Flat walk",
+    kind: "warmup",
+    pattern: null,
+    machine_id: "treadmill",
+    cues: [],
+    why: null,
+  },
+  {
+    id: "arm_bike",
+    name: "Arm bike",
+    kind: "warmup",
+    pattern: null,
+    machine_id: "arm_bike",
+    cues: [],
+    why: null,
+  },
+  {
+    id: "stair_climber",
+    name: "Stair climber",
+    kind: "warmup",
+    pattern: null,
+    machine_id: "stair_climber",
+    cues: [],
+    why: null,
+    knee_heavy: true,
+  },
+  {
+    id: "rowing_warmup",
+    name: "Rowing machine",
+    kind: "warmup",
+    pattern: null,
+    machine_id: "rowing_machine",
+    cues: [],
+    why: null,
+    experienced_only: true,
   },
   {
     id: "zone2_cardio",

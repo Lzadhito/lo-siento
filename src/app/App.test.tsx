@@ -11,10 +11,9 @@ function renderAt(path: string) {
 }
 
 const profile = {
-  who: "partner" as const,
   user_id: null,
   household_id: null,
-  display_name: "Wife",
+  display_name: "Rina",
   sex: "F" as const,
   birth_year: 1993,
   height_cm: 153,
@@ -63,5 +62,11 @@ describe("without a profile", () => {
     const { findByRole, queryByRole } = renderAt(path);
     expect(await findByRole("heading", { name: "Who is using this phone?" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();
+  });
+
+  test("setup asks for a name and offers no fixed people", async () => {
+    const { findByLabelText, queryByRole } = renderAt("/setup");
+    expect(((await findByLabelText("Name")) as HTMLInputElement).value).toBe("");
+    expect(queryByRole("button", { name: /dito|wife|not me/i })).toBeNull();
   });
 });

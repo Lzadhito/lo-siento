@@ -1,13 +1,20 @@
 import { describe, expect, test } from "vitest";
-import { exercises, foods, machines, programs, replacements, sessionOrder } from "./index";
+import { exercises, foods, machines, programs, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
-// Mirrors docs/CONTENT.md. If this list changes, Dito approved a new exercise (CLAUDE.md rule 5).
+// Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
-  "leg_press", "chest_press", "lat_pulldown", "glute_bridge", "farmer_carry",
+  "leg_press", "chest_press", "lat_pulldown", "glute_bridge", "hip_thrust", "farmer_carry",
   "goblet_squat", "shoulder_press", "cable_row", "leg_curl", "suitcase_carry",
   "curl_up", "side_plank", "bird_dog",
-  "bike_warmup", "zone2_cardio",
+  "bike_warmup", "incline_walk", "recumbent_bike", "elliptical", "flat_walk", "arm_bike", "stair_climber", "rowing_warmup",
+  "zone2_cardio",
 ];
+
+const isChoice = <T,>(v: T | Choice<T>): v is Choice<T> => typeof v === "object" && v !== null && "recommended" in v;
+/** Every exercise id a slot can hold. */
+const slotIds = (i: ProgramItem) => (isChoice(i.exercise) ? i.exercise.options : [i.exercise]);
+/** The id shown by default: the recommended one for a choice. */
+const slotId = (i: ProgramItem) => (isChoice(i.exercise) ? i.exercise.recommended : i.exercise);
 
 // docs/CONTENT.md, "Not allowed in the first 4 weeks".
 const BANNED = /sit-?up|crunch|russian|deadlift|back squat|good morning|back extension|rdl|romanian/i;
@@ -32,10 +39,10 @@ describe("content files", () => {
   test("references point at things that exist", () => {
     const exerciseIds = new Set(exercises.map((e) => e.id));
     const machineIds = new Set(machines.map((m) => m.id));
-    for (const p of programs) for (const i of p.items) expect(exerciseIds.has(i.exercise_id)).toBe(true);
+    for (const p of programs) for (const i of p.items) for (const id of slotIds(i)) expect(exerciseIds.has(id)).toBe(true);
     for (const e of exercises) if (e.machine_id) expect(machineIds.has(e.machine_id)).toBe(true);
     for (const m of machines) for (const id of m.exercise_ids) expect(exerciseIds.has(id)).toBe(true);
-    expect(exerciseIds.has(sessionOrder.warmup_exercise_id)).toBe(true);
+    for (const id of sessionOrder.warmup.options) expect(exerciseIds.has(id)).toBe(true);
     expect(exerciseIds.has(sessionOrder.cardio.exercise_id)).toBe(true);
     for (const id of sessionOrder.core.exercise_ids) expect(exerciseIds.has(id)).toBe(true);
   });
@@ -45,29 +52,74 @@ describe("programs match docs/CONTENT.md", () => {
   const byId = (id: string) => programs.find((p) => p.id === id)!;
 
   test("session A", () => {
-    expect(byId("A").items.map((i) => i.exercise_id)).toEqual([
+    expect(byId("A").items.map(slotId)).toEqual([
       "leg_press", "chest_press", "lat_pulldown", "glute_bridge", "farmer_carry",
     ]);
-    expect(byId("A").items.map((i) => i.start_kg)).toEqual([
-      { dito: 40, partner: 20 },
-      { dito: 20, partner: 10 },
-      { dito: 30, partner: 15 },
-      { dito: null, partner: null },
-      { dito: 10, partner: 6 },
+    expect(byId("A").items.map((i) => i.start_load)).toEqual([
+      { tier_1: 40, tier_2: 20 },
+      { tier_1: 20, tier_2: 10 },
+      { tier_1: 30, tier_2: 15 },
+      { tier_1: "bodyweight", tier_2: "bodyweight" },
+      { tier_1: 10, tier_2: 6 },
     ]);
   });
 
   test("session B", () => {
-    expect(byId("B").items.map((i) => i.exercise_id)).toEqual([
+    expect(byId("B").items.map(slotId)).toEqual([
       "goblet_squat", "shoulder_press", "cable_row", "leg_curl", "suitcase_carry",
     ]);
-    expect(byId("B").items.map((i) => i.start_kg)).toEqual([
-      { dito: 8, partner: 4 },
-      { dito: 10, partner: 5 },
-      { dito: 25, partner: 15 },
-      { dito: 15, partner: 10 },
-      { dito: 8, partner: 5 },
-    ]);
+    expect(byId("B").items.map((i) => i.start_load.tier_1)).toEqual([8, 10, 25, 15, 8]);
+    expect(byId("B").items.slice(1).map((i) => i.start_load.tier_2)).toEqual([5, 15, 10, 5]);
+  });
+
+  test("every item has a load for tier_1 and tier_2", () => {
+    for (const p of programs) for (const i of p.items) expect(Object.keys(i.start_load).sort()).toEqual(["tier_1", "tier_2"]);
+  });
+
+  test("hinge slot recommends the bridge, with the hip thrust as an option", () => {
+    const hinge = byId("A").items[3]!.exercise;
+    expect(isChoice(hinge)).toBe(true);
+    expect(hinge).toMatchObject({ recommended: "glute_bridge", options: ["glute_bridge", "hip_thrust"] });
+  });
+
+  test("goblet squat on tier 2 recommends bodyweight, 4 kg is an option, marked as an assumption", () => {
+    expect(byId("B").items[0]!.start_load.tier_2).toMatchObject({
+      recommended: "bodyweight",
+      options: ["bodyweight", 4],
+      assumption: true,
+    });
+  });
+
+  test("carries are timed and say per hand or per side", () => {
+    expect(byId("A").items[4]!.target).toEqual({ reps: null, seconds: 30, per: "hand" });
+    expect(byId("B").items[4]!.target).toEqual({ reps: null, seconds: 20, per: "side" });
+  });
+
+  test("load exercises target 10-12 reps", () => {
+    for (const p of programs) for (const i of p.items.slice(0, 4)) expect(i.target).toEqual({ reps: { min: 10, max: 12 }, seconds: null, per: null });
+  });
+
+  test("warm-up is a choice of eight, easy bike recommended", () => {
+    expect(sessionOrder.warmup.options).toHaveLength(8);
+    expect(sessionOrder.warmup.recommended).toBe("bike_warmup");
+  });
+
+  test("stair climber is knee-heavy and rowing is experienced-only", () => {
+    const byExercise = (id: string) => exercises.find((e) => e.id === id)!;
+    expect(byExercise("stair_climber").knee_heavy).toBe(true);
+    expect(byExercise("rowing_warmup").experienced_only).toBe(true);
+    const flagged = sessionOrder.warmup.options.filter((id) => byExercise(id).knee_heavy || byExercise(id).experienced_only);
+    expect(flagged.sort()).toEqual(["rowing_warmup", "stair_climber"]);
+  });
+
+  test("the recommended warm-up is safe for everyone", () => {
+    const recommended = exercises.find((e) => e.id === sessionOrder.warmup.recommended)!;
+    expect(recommended.knee_heavy).toBeUndefined();
+    expect(recommended.experienced_only).toBeUndefined();
+  });
+
+  test("every warm-up option is a warm-up exercise", () => {
+    for (const id of sessionOrder.warmup.options) expect(exercises.find((e) => e.id === id)!.kind).toBe("warmup");
   });
 
   test("session order: warm-up, core, load, cardio", () => {

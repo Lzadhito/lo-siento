@@ -13,8 +13,11 @@ export interface Household extends BaseRow {
 }
 
 export interface Profile extends BaseRow {
-  /** Which person this phone belongs to. A local label, not an account. */
-  who: "dito" | "partner";
+  /**
+   * Legacy CP01 label, kept only so a profile saved before cp01b still reads. New profiles don't set it.
+   * Replaced by the account link in CP07.
+   */
+  who?: "dito" | "partner";
   /** Null until login in CP07. */
   user_id: string | null;
   household_id: string | null;

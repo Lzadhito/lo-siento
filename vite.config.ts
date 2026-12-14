@@ -8,7 +8,9 @@ export default defineConfig({
     solid(),
     tailwindcss(),
     VitePWA({
-      registerType: "autoUpdate",
+      // A new version waits for the user's OK (src/app/UpdateToast.tsx): no reload mid-session.
+      registerType: "prompt",
+      injectRegister: false,
       includeAssets: ["icons/icon.svg"],
       manifest: {
         name: "Lo Siento",

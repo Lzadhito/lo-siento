@@ -17,20 +17,65 @@ export const ExerciseSchema = z
     cues: z.array(text),
     /** The "why this exercise" line shown in the app. */
     why: text.nullable(),
+    /** Hard on the knees: hidden while knee mode is on (docs/RULES.md, filtering in CP02). */
+    knee_heavy: z.literal(true).optional(),
+    /** Needs technique: hidden until the level picker exists (FB-003). */
+    experienced_only: z.literal(true).optional(),
   })
   .refine((e) => e.kind !== "load" || (e.cues.length > 0 && e.why !== null), {
     message: "a load exercise needs cues and a why line",
   });
 
-const startKg = z.number().nonnegative().nullable();
+/**
+ * A choice point: one recommended value, the other valid options, and a short reason.
+ * Every option comes from docs/CONTENT.md. `assumption` flags a pick that is not from a source yet.
+ */
+export function choice<T extends z.ZodType>(item: T) {
+  return z
+    .strictObject({
+      recommended: item,
+      options: z.array(item).min(1),
+      why: text,
+      assumption: z.literal(true).optional(),
+    })
+    .refine(
+      (c) => {
+        // Zod can't narrow a generic object's keys, so read the two fields plainly.
+        const { recommended, options } = c as unknown as { recommended: unknown; options: unknown[] };
+        return options.some((o) => JSON.stringify(o) === JSON.stringify(recommended));
+      },
+      {
+        message: "the recommended value must be one of the options",
+        path: ["recommended"],
+      },
+    );
+}
+
+export type Choice<T> = { recommended: T; options: T[]; why: string; assumption?: true };
+
+/** A starting load in kg, or bodyweight (no added load). */
+export const StartLoadSchema = z.union([z.number().nonnegative(), z.literal("bodyweight")]);
+
+/** Tiers are load columns, not people. More tiers can be added without schema changes (FB-003). */
+export const TierIdSchema = z.string().regex(/^tier_\d+$/, "use tier_1, tier_2, ...");
+
+export const TargetSchema = z
+  .strictObject({
+    reps: z.strictObject({ min: z.number().int().positive(), max: z.number().int().positive() }).nullable(),
+    seconds: z.number().int().positive().nullable(),
+    /** A carry or one-sided hold: the load or time is per hand or per side. */
+    per: z.enum(["side", "hand"]).nullable(),
+  })
+  .refine((t) => (t.reps === null) !== (t.seconds === null), {
+    message: "a target is either reps or seconds, not both or neither",
+  });
 
 export const ProgramItemSchema = z.strictObject({
-  exercise_id: id,
-  /** Starting load per person. Null means no load. */
-  start_kg: z.strictObject({ dito: startKg, partner: startKg }),
-  reps: z.strictObject({ min: z.number().int().positive(), max: z.number().int().positive() }).nullable(),
-  seconds: z.number().int().positive().nullable(),
-  note: text.nullable(),
+  /** One exercise, or a choice of exercises for this slot. */
+  exercise: z.union([id, choice(id)]),
+  /** Starting load per tier. */
+  start_load: z.record(TierIdSchema, z.union([StartLoadSchema, choice(StartLoadSchema)])),
+  target: TargetSchema,
 });
 
 export const ProgramSchema = z.strictObject({
@@ -40,7 +85,7 @@ export const ProgramSchema = z.strictObject({
 
 export const SessionOrderSchema = z.strictObject({
   warmup_minutes: z.number().positive(),
-  warmup_exercise_id: id,
+  warmup: choice(id),
   core: z.strictObject({
     exercise_ids: z.array(id).min(1),
     rounds: z.number().int().positive(),
@@ -101,6 +146,9 @@ export const FoodSchema = z
 
 export type Exercise = z.infer<typeof ExerciseSchema>;
 export type Program = z.infer<typeof ProgramSchema>;
+export type ProgramItem = z.infer<typeof ProgramItemSchema>;
+export type StartLoad = z.infer<typeof StartLoadSchema>;
+export type Target = z.infer<typeof TargetSchema>;
 export type SessionOrder = z.infer<typeof SessionOrderSchema>;
 export type Machine = z.infer<typeof MachineSchema>;
 export type Replacement = z.infer<typeof ReplacementSchema>;

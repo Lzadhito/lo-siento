@@ -1,4 +1,4 @@
-# Proposal: CP09 Exercise media (1 Jan)
+# Proposal: CP09 Exercise media (2 Jan, after launch)
 
 **Third party: ExerciseDB V1 (personal use only), free-exercise-db as fallback.**
 

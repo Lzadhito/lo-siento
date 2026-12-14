@@ -21,7 +21,7 @@
 
 **North Star:** complete weeks per person.
 
-## Required features for 4 Jan
+## Required features for the full set (4 Jan; launch on 20 Dec covers the training session)
 
 ### Training
 | ID | Feature | Done when |

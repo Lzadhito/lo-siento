@@ -3,26 +3,42 @@
 > **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
 
 ## Session order (±50-55 minutes)
-1. 5-minute warm-up: easy bike.
+1. 5-minute warm-up, easy pace: pick one from "Warm-up options" (easy bike recommended).
 2. McGill Big 3, 3 x hold 10 seconds each: curl-up, side plank on knees, bird dog.
 3. Five load exercises (A or B), 10-12 reps, leave 2-3 in reserve.
 4. Zone 2 cardio, 10-15 minutes (bike or incline walk).
 
 Dito: A-B-A, then B-A-B. Wife: A, then B.
 
+Starting loads are per **tier**, not per person: Tier 1 is the heavier column, Tier 2 the lighter one. A person's tier is picked in their profile (cp02). Tiers are the start of workout levels (FEEDBACK FB-003).
+
+## Warm-up options
+5 minutes, easy pace (you can still talk). Pick whatever machine is free.
+
+| Option | Notes |
+|---|---|
+| Easy bike | **Recommended** |
+| Incline walk (treadmill) | |
+| Recumbent bike | Back supported; gentlest on a sore back day |
+| Elliptical | No impact |
+| Flat walk (treadmill) | |
+| Arm bike | |
+| Stair climber | Hard on the knees: hidden while knee mode is on (`RULES.md`) |
+| Rowing machine | Needs technique (rounded lower back risk): hidden until the level picker exists |
+
 ## Session A
-| Exercise | Pattern | Dito start | Wife start |
+| Exercise | Pattern | Tier 1 start | Tier 2 start |
 |---|---|---|---|
 | Leg press | squat | 40 kg | 20 kg |
 | Machine chest press | horizontal push | 20 kg | 10 kg |
 | Lat pulldown | vertical pull | 30 kg | 15 kg |
-| Glute bridge to hip thrust | hinge | no load | no load |
+| Glute bridge (**recommended**) or hip thrust | hinge | bodyweight | bodyweight |
 | Farmer carry 3x30 sec (per hand) | carry | 10 kg | 6 kg |
 
 ## Session B
-| Exercise | Pattern | Dito start | Wife start |
+| Exercise | Pattern | Tier 1 start | Tier 2 start |
 |---|---|---|---|
-| Goblet squat to bench | squat | 8 kg | 4 kg / none |
+| Goblet squat to bench | squat | 8 kg | bodyweight (**recommended**) or 4 kg **(assumption)** |
 | Machine shoulder press | vertical push | 10 kg | 5 kg |
 | Seated cable row | horizontal pull | 25 kg | 15 kg |
 | Seated leg curl | knee flexion | 15 kg | 10 kg |
@@ -33,6 +49,7 @@ Dito: A-B-A, then B-A-B. Wife: A, then B.
 - **Chest press:** handles level with mid-chest; shoulders down and back; return slowly over 2-3 seconds.
 - **Lat pulldown:** thighs locked under the pad; pull to upper chest; don't pull behind the head.
 - **Glute bridge:** ribs down; push through the heels; don't arch the lower back.
+- **Hip thrust:** upper back on the bench edge; ribs down, chin tucked; push through the heels; don't arch the lower back at the top.
 - **Farmer carry:** stand tall, short steps; pick up and put down by squatting.
 - **Goblet squat:** dumbbell at the chest; sit back until you touch the bench; knees track over toes.
 - **Shoulder press:** back against the pad; don't lock the elbows.
@@ -52,6 +69,7 @@ Dito: A-B-A, then B-A-B. Wife: A, then B.
 | Chest press | Pushing strength, with a guided movement path |
 | Lat pulldown | Stronger upper back, balance for long sitting |
 | Glute bridge | Strong glutes help take load off the lower back |
+| Hip thrust | Next step after the bridge: more glute work, back still supported |
 | Farmer carry | Carrying practice, like holding a child and groceries |
 | Goblet squat | Learn a safe squat |
 | Shoulder press | Strength for lifting overhead |

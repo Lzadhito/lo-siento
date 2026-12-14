@@ -15,7 +15,7 @@ export function ProfileScreen() {
         </div>
       </Show>
       <Show when={profile()}>
-        {(p) => <ProfileForm who={p().who} initial={p()} submitLabel="Save" onSaved={() => setSaved(true)} />}
+        {(p) => <ProfileForm initial={p()} submitLabel="Save" onSaved={() => setSaved(true)} />}
       </Show>
     </section>
   );

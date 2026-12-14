@@ -1,4 +1,4 @@
-# Proposal: CP02 Training session (16-19 Dec)
+# Proposal: CP02 Training session (16-19 Dec, launch 20 Dec)
 
 ## Why
 Problems P1-P10 (don't know what to do, form, load, no coach, back safety). This is the core of the app, and the earlier it reaches the gym the sooner real feedback arrives.

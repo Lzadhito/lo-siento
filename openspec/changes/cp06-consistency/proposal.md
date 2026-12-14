@@ -1,4 +1,4 @@
-# Proposal: CP06 Consistency (26-27 Dec)
+# Proposal: CP06 Consistency (27-28 Dec, after launch)
 
 ## Why
 Problems P15-P17, P19, P20 and the North Star: complete weeks per person. No judgment, no daily streaks, no red for misses.

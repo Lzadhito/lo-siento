@@ -19,7 +19,7 @@ Netlify serves the built static files (HTML/JS/CSS/media) only.
 | UI kit | Tailwind CSS 4 + daisyUI 5, theme `cupcake` | CSS-only components, no JS to debug |
 | Local | Dexie (IndexedDB) | The gym works without signal |
 | Backend | Supabase | Auth, Postgres, RLS for privacy, functions to keep keys safe |
-| PWA | vite-plugin-pwa | Install to home screen, cache media |
+| PWA | vite-plugin-pwa | Install to home screen, cache media. Updates use `prompt` mode: a "New version ready" toast, reload only on tap (no reload mid-session). Persistent storage is requested once at start; a refusal changes nothing. |
 | Hosting | Netlify (Free plan, static build) | Free; `vite build` output only, no server-side code |
 
 Picked for M0 (14-15 Dec 2026) after a Solid 2.0 compatibility spike (router, Dexie `liveQuery`, offline reload, a component test, daisyUI) passed. See `openspec/changes/choose-tech-stack/` for the full proposal and design.

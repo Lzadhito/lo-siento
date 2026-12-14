@@ -1,4 +1,4 @@
-# Proposal: CP07 Backend, sync and privacy (28-30 Dec)
+# Proposal: CP07 Backend, sync and privacy (29-31 Dec, after launch)
 
 **Third party: Supabase. Human: create the Supabase project, two accounts, the privacy conversation with the wife.**
 

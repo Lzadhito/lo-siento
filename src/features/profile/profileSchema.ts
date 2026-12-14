@@ -22,7 +22,8 @@ const required = (message: string) => ({ error: message });
 export function makeProfileSchema(currentYear: number) {
   return z
     .object({
-      who: z.enum(["dito", "partner"], required("Pick who is using this phone")),
+      // Legacy CP01 label: kept on old profiles, never asked for (see types.ts).
+      who: z.enum(["dito", "partner"]).optional(),
       display_name: z.string(required("Add a name")).trim().min(1, "Add a name"),
       sex: z.enum(["M", "F"], required("Pick one")),
       birth_year: z.number(required("Add your birth year")).superRefine((value, ctx) => {
