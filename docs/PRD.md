@@ -1,5 +1,7 @@
 # PRD: Lo Siento (Dito & Wife)
 
+> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+
 ## Core problems (all top priority)
 1. New to fitness; knows basic form from gym 6 months earlier.
 2. Not paying a trainer (final).

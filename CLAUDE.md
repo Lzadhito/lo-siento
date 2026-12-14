@@ -37,7 +37,7 @@ Use the latest stable versions when scaffolding, then pin them in the lockfile. 
 
 ## How to work
 - UI language: English, casual, short. Code and variable names: English.
-- Mobile first (360-430 px width). Big buttons, usable one-handed.
+- **Mobile only for now** (and always mobile first): design and test at 360-430 px width. Big buttons, usable one-handed. No desktop/tablet layouts or breakpoints until Dito says so; wider screens just show the same mobile layout.
 - Work on one milestone at a time. Make a plan first, wait for approval, then code.
 - Logic in `RULES.md` is written as pure functions in `src/domain/` with unit tests.
 - When done: run `typecheck`, `test`, `build`. Report failures exactly as they are.

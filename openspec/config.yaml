@@ -13,6 +13,8 @@ context: |
   - Never invent nutrition numbers; unsourced foods get verified: false.
   - Pure logic goes in src/domain/ with unit tests.
 
+  Platform: mobile only for now (360-430 px, one-handed). Mobile first always; no desktop/tablet layouts.
+
   Plan: launch 4 Jan 2027. Checkpoints are changes cp01..cp10, done in order.
   Order rule: work that needs a third party (Supabase, Meta Model API, ExerciseDB)
   or a human (accounts, keys, sign-offs, phones, gym) goes last (cp07-cp10).

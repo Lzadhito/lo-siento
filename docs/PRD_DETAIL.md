@@ -1,5 +1,7 @@
 # Detailed feature behavior
 
+> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+
 Companion to `PRD.md`. If they differ, this document wins.
 
 ## Training
