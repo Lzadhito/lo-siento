@@ -15,6 +15,11 @@ Target launch: **Monday, 4 Jan 2027**.
 | `docs/CONTENT.md` | Programs, replacements, machines, foods | touching content |
 | `docs/ROADMAP.md` | Work order | start of each session |
 
+## OpenSpec
+Spec-driven workflow is set up (`openspec/`, skills in `.claude/skills/`, sources in `.agents/skills/`; commit both).
+Use `/openspec-propose "idea"` to plan a change, `/openspec-apply-change` to implement it, `/openspec-archive-change` when done.
+The proposal is the plan Dito approves before coding. CLI: `npx -y @fission-ai/openspec@latest <cmd>`.
+
 ## Stack
 Vite, React, TypeScript (strict), Framework7 React, Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright.
 Use the latest stable versions when scaffolding, then pin them in the lockfile.
