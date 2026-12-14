@@ -29,9 +29,9 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 | ID | Date | Type | Idea | Area | Prio | Status | Tracked in | Notes |
 |---|---|---|---|---|---|---|---|---|
 | FB-001 | 2026-12-14 | idea | _Example: show last session's weight on the set row_ | session | P1 | new | | Delete this example row |
+| FB-002 | 2026-12-14 | idea | Add variety to warm-ups (not only easy bike); pick based on which machine is free so people don't get bored | content | P2 | triaged | | Today's warm-up is fixed: 5 min easy bike (`CONTENT.md`). Needs: list of back-friendly warm-up options, machine-availability toggle (offline, per session), no new exercises beyond CONTENT.md without Dito's OK (rule 5). Related: F31 keeps warm-up fixed |
 | FB-003 | 2026-12-14 | idea | Add workout level: newbie, intermediate, expert (wordsmith the names) | session | P2 | new | | Wording options (no ranking feel, rule 3): `Just starting` / `Getting steady` / `Going strong`, or `Easing in` / `Building` / `Pushing`. Open: what changes per level (load, volume, exercises)? Exercises must stay within CONTENT.md (rule 5); check safety in RULES.md. App is built for two beginners, so may be post-launch (PRD_LANJUTAN) |
 | FB-004 | 2026-12-14 | idea | Highlight consistency over pushing hard: remind it on level selection and other moments | progress | P2 | new | | Needs exploring: where to show it (level picker, session start, finishing a session, empty states), copy tone (casual, short, no judgment, no daily streaks). Pairs with FB-003. Candidate for `/openspec-explore` |
-| FB-002 | 2026-12-14 | idea | Add variety to warm-ups (not only easy bike); pick based on which machine is free so people don't get bored | content | P2 | triaged | | Today's warm-up is fixed: 5 min easy bike (`CONTENT.md`). Needs: list of back-friendly warm-up options, machine-availability toggle (offline, per session), no new exercises beyond CONTENT.md without Dito's OK (rule 5). Related: F31 keeps warm-up fixed |
 
 ## Done / Dropped (archive)
 
