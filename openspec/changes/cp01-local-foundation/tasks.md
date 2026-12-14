@@ -2,15 +2,15 @@
 
 ## 1. Scaffold
 
-- [ ] 1.1 Create `package.json` with exact pinned versions from design D1 (re-check each is still the latest compatible release first), the scripts `dev`, `build`, `preview`, `typecheck`, `test`, `e2e`, and a `.gitignore`; verify `npm install` succeeds and the lockfile is created
-- [ ] 1.2 Add `tsconfig.json` (strict, `jsxImportSource: "@solidjs/web"`), `vite.config.ts` with `vite-plugin-solid`, `index.html` and `src/app/main.tsx` rendering a hello screen; verify `npm run typecheck` and `npm run build` pass
-- [ ] 1.3 Add Tailwind 4 + daisyUI 5 with `cupcake` as the only theme (`src/app/styles.css`); verify the hello screen shows a daisyUI `btn` in the cupcake theme at 390 px (screenshot)
-- [ ] 1.4 Create the folders `src/app`, `src/data`, `src/domain`, `src/content`, `src/features/profile`; verify they exist and `npm run build` still passes
+- [x] 1.1 Create `package.json` with exact pinned versions from design D1 (re-check each is still the latest compatible release first), the scripts `dev`, `build`, `preview`, `typecheck`, `test`, `e2e`, and a `.gitignore`; verify `npm install` succeeds and the lockfile is created
+- [x] 1.2 Add `tsconfig.json` (strict, `jsxImportSource: "@solidjs/web"`), `vite.config.ts` with `vite-plugin-solid`, `index.html` and `src/app/main.tsx` rendering a hello screen; verify `npm run typecheck` and `npm run build` pass
+- [x] 1.3 Add Tailwind 4 + daisyUI 5 with `cupcake` as the only theme (`src/app/styles.css`); verify the hello screen shows a daisyUI `btn` in the cupcake theme at 390 px (screenshot)
+- [x] 1.4 Create the folders `src/app`, `src/data`, `src/domain`, `src/content`, `src/features/profile`; verify they exist and `npm run build` still passes
 
 ## 2. Test tools
 
-- [ ] 2.1 Configure Vitest with jsdom and `@solidjs/testing-library`, and add one smoke component test; verify `npm test` passes
-- [ ] 2.2 Configure Playwright at 390x844 with a web server on `vite preview`, run with `--trace off`, and add one smoke test that the hello screen loads; verify `npm run e2e` passes
+- [x] 2.1 Configure Vitest with jsdom and `@solidjs/testing-library`, and add one smoke component test; verify `npm test` passes
+- [x] 2.2 Configure Playwright at 390x844 with a web server on `vite preview`, run with `--trace off`, and add one smoke test that the hello screen loads; verify `npm run e2e` passes
 
 ## 3. App shell and navigation
 
