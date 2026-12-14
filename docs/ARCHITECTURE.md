@@ -1,5 +1,7 @@
 # Architecture
 
+> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+
 ```
 Phone (PWA)
   UI (Solid 2.0 + daisyUI, cupcake theme)

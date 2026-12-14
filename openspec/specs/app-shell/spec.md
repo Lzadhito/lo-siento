@@ -35,7 +35,7 @@ Opening or reloading the app at any known screen URL SHALL show that screen, not
 - **THEN** that screen is shown
 
 ### Requirement: Mobile-first navigation
-The app SHALL provide bottom navigation between its top-level screens, with touch targets large enough for one-handed use at 360 to 430 px width.
+The app SHALL provide bottom navigation between its top-level screens, with touch targets large enough for one-handed use at 360 to 430 px width. The app is mobile only for now; no desktop or tablet layout is required.
 
 #### Scenario: Navigate between screens
 - **WHEN** the user taps an item in the bottom navigation at 390 px width

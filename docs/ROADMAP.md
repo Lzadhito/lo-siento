@@ -1,5 +1,7 @@
 # Roadmap 14 Dec 2026 - 3 Jan 2027
 
+> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+
 | M | Dates | Features | Done when |
 |---|---|---|---|
 | M0 | 14-15 Dec | Scaffold, PWA, login, Dexie, sync, RLS, Netlify site linked to `main` | Installed on 2 phones via the deployed Netlify URL; privacy tests pass |
