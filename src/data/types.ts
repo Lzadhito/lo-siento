@@ -28,6 +28,8 @@ export interface Profile extends BaseRow {
   weight_kg: number;
   activity_factor: number;
   sessions_per_week: number;
+  /** Load column (tier_1, tier_2). Missing on profiles saved before CP02: the app asks once. */
+  tier?: string;
   is_pregnant_or_breastfeeding: boolean;
   share_with_partner: boolean;
 }

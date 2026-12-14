@@ -1,0 +1,47 @@
+import { KNEE_CLEAN_SESSIONS, KNEE_STOP_SCORE, LEG_PATTERNS, MIN_SETS, SORENESS_HEAVY_MIN } from "../constants";
+
+/** RULES.md "Danger signs": the app tells the user to stop and see a doctor. */
+export const DANGER_SIGNS = [
+  { id: "pain_down_legs", label: "Pain spreading down a leg" },
+  { id: "numb_weak", label: "Numbness or weakness" },
+  { id: "chest_pain", label: "Chest pain" },
+  { id: "dizzy", label: "Dizziness" },
+  { id: "short_breath", label: "Unusual shortness of breath" },
+] as const;
+
+export type DangerSignId = (typeof DANGER_SIGNS)[number]["id"];
+
+export const hasDangerSign = (selected: readonly string[]): boolean =>
+  selected.some((s) => DANGER_SIGNS.some((d) => d.id === s));
+
+export type KneeCheck = { score: number; sharp: boolean; swelling: boolean; unstable: boolean };
+export type KneeStatus = "none" | "friendly" | "stop_legs";
+
+export const isKneeClean = (c: KneeCheck): boolean => c.score === 0 && !c.sharp && !c.swelling && !c.unstable;
+
+/**
+ * RULES.md "Knees". Sharp, swollen or unstable: stop legs. Score 4+: stop legs (assumption).
+ * Score 1-3: knee-friendly, unless it is worse than last time (cautious: then stop legs).
+ */
+export function kneeStatus(check: KneeCheck, previousScore: number | null = null): KneeStatus {
+  if (check.sharp || check.swelling || check.unstable || check.score >= KNEE_STOP_SCORE) return "stop_legs";
+  if (check.score === 0) return "none";
+  if (previousScore !== null && check.score > previousScore) return "stop_legs";
+  return "friendly";
+}
+
+/** Knee mode is on when any of the last 2 knee checks (oldest first) had pain. Two clean ones end it. */
+export function kneeModeOn(checksOldestFirst: KneeCheck[]): boolean {
+  return checksOldestFirst.slice(-KNEE_CLEAN_SESSIONS).some((c) => !isKneeClean(c));
+}
+
+/** Leg training is squat and knee-flexion patterns (RULES.md "stop leg training"). */
+export const isLegExercise = (pattern: string | null): boolean =>
+  pattern !== null && (LEG_PATTERNS as readonly string[]).includes(pattern);
+
+export const isHeavySoreness = (soreness: number | null): boolean => soreness !== null && soreness >= SORENESS_HEAVY_MIN;
+
+/** Sets for today: low energy or heavy soreness last time each remove one set, never below the minimum. */
+export function setsForToday(base: number, o: { lowEnergy: boolean; heavySorenessLast: boolean }): number {
+  return Math.max(MIN_SETS, base - (o.lowEnergy ? 1 : 0) - (o.heavySorenessLast ? 1 : 0));
+}

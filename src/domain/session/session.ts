@@ -1,0 +1,45 @@
+import { BOTTOM_REPS, KNEE_WARMUP_ID, MIN_RIR_FOR_UP, TOP_REPS } from "../constants";
+
+export type Template = "A" | "B";
+
+/** Next session is the opposite of the last finished one, A when there is none. No weekdays, no debt. */
+export function nextTemplate(finished: { template: Template; finished_at: string }[]): Template {
+  if (finished.length === 0) return "A";
+  const last = [...finished].sort((a, b) => a.finished_at.localeCompare(b.finished_at)).at(-1)!;
+  return last.template === "A" ? "B" : "A";
+}
+
+export type WarmupOption = { id: string; knee_heavy?: true; experienced_only?: true };
+
+/**
+ * Hides rowing for everyone until a level picker exists (FB-003), and the stair climber in knee mode.
+ * In knee mode the recumbent bike is recommended.
+ */
+export function warmupChoices(
+  options: WarmupOption[],
+  recommended: string,
+  kneeMode: boolean,
+): { recommended: string; options: string[] } {
+  const shown = options.filter((o) => !o.experienced_only && !(kneeMode && o.knee_heavy)).map((o) => o.id);
+  const pick = kneeMode && shown.includes(KNEE_WARMUP_ID) ? KNEE_WARMUP_ID : recommended;
+  return { recommended: shown.includes(pick) ? pick : shown[0]!, options: shown };
+}
+
+export type SetResult = { reps: number; reps_in_reserve: number | null };
+
+/** True when every set hit the top of the range with enough reps in reserve (RULES.md "Up"). */
+export function readyToStepUp(sets: SetResult[]): boolean {
+  return (
+    sets.length > 0 &&
+    sets.every((s) => s.reps >= TOP_REPS && s.reps_in_reserve !== null && s.reps_in_reserve >= MIN_RIR_FOR_UP)
+  );
+}
+
+/** After a step up, the target goes back to the bottom of the range. */
+export const targetAfterStepUp = BOTTOM_REPS;
+
+/** The glute slot starts with the bridge; the hip thrust is offered, never forced (CONTENT.md). */
+export function glutePick(lastBridgeSets: SetResult[] | null): { recommended: "glute_bridge" | "hip_thrust"; offerThrust: boolean } {
+  const ready = lastBridgeSets !== null && readyToStepUp(lastBridgeSets);
+  return { recommended: ready ? "hip_thrust" : "glute_bridge", offerThrust: ready };
+}

@@ -1,14 +1,14 @@
 # Tasks
 
 ## 1. Constants and profile tier
-- [ ] 1.1 Add `src/domain/constants.ts` with every assumed number from design decision 6, each commented as an assumption. Verify: `typecheck` passes and a test imports them.
-- [ ] 1.2 Add `tier` to the profile type, schema, form (recommended pick plus other option with reason) and Dexie. Verify: profile schema and form tests cover recommend, change and a pre-cp02 profile asking once.
+- [x] 1.1 Add `src/domain/constants.ts` with every assumed number from design decision 6, each commented as an assumption. Verify: `typecheck` passes and a test imports them.
+- [x] 1.2 Add `tier` to the profile type, schema, form (recommended pick plus other option with reason) and Dexie. Verify: profile schema and form tests cover recommend, change and a pre-cp02 profile asking once.
 
 ## 2. Domain logic (tests first)
-- [ ] 2.1 `domain/week`: Monday-Sunday week in Asia/Jakarta and sets per week (2 in week one, 3 after). Verify: unit tests including a week boundary at Sunday night.
-- [ ] 2.2 `domain/session`: next template, warm-up filtering by knee mode and level, bridge-to-hip-thrust offer. Verify: unit tests for first session, after A, after a long gap, knee mode, rowing hidden.
-- [ ] 2.3 `domain/progression`: calibration, going up, going down (pain 20%, two weak sessions 10%, over 2 weeks 10%), low-energy minus a set, bodyweight steps. Verify: unit tests per RULES.md row.
-- [ ] 2.4 `domain/safety`: danger signs, knee table, knee mode off after 2 clean sessions, soreness removes one set. Verify: unit tests per RULES.md row.
+- [x] 2.1 `domain/week`: Monday-Sunday week in Asia/Jakarta and sets per week (2 in week one, 3 after). Verify: unit tests including a week boundary at Sunday night.
+- [x] 2.2 `domain/session`: next template, warm-up filtering by knee mode and level, bridge-to-hip-thrust offer. Verify: unit tests for first session, after A, after a long gap, knee mode, rowing hidden.
+- [x] 2.3 `domain/progression`: calibration, going up, going down (pain 20%, two weak sessions 10%, over 2 weeks 10%), low-energy minus a set, bodyweight steps. Verify: unit tests per RULES.md row.
+- [x] 2.4 `domain/safety`: danger signs, knee table, knee mode off after 2 clean sessions, soreness removes one set. Verify: unit tests per RULES.md row.
 
 ## 3. Data access
 - [ ] 3.1 Repo helpers for sessions, set logs, exercise settings and pain checks, with resume of an open session. Verify: repo tests against fake IndexedDB.

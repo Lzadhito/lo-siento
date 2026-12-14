@@ -1,5 +1,6 @@
 import { createSignal, Show } from "solid-js";
 import type { Profile } from "../../data/types";
+import { recommendTier, TIERS } from "../../domain/profile/tier";
 import { makeProfileSchema } from "./profileSchema";
 import { saveProfile } from "./profileStore";
 
@@ -20,6 +21,7 @@ export function ProfileForm(props: Props) {
   const [height, setHeight] = createSignal(initial ? String(initial.height_cm) : "");
   const [weight, setWeight] = createSignal(initial ? String(initial.weight_kg) : "");
   const [sessions, setSessions] = createSignal(initial ? String(initial.sessions_per_week) : "");
+  const [tier, setTier] = createSignal<string>(initial?.tier ?? "");
   const [pregnant, setPregnant] = createSignal(initial?.is_pregnant_or_breastfeeding ?? false);
   const [errors, setErrors] = createSignal<Record<string, string>>({});
   const [saving, setSaving] = createSignal(false);
@@ -34,6 +36,7 @@ export function ProfileForm(props: Props) {
       height_cm: num(height()),
       weight_kg: num(weight()),
       sessions_per_week: num(sessions()),
+      tier: tier() || (sex() === "M" || sex() === "F" ? recommendTier(sex() as "M" | "F") : undefined),
       activity_factor: initial?.activity_factor,
       is_pregnant_or_breastfeeding: pregnant(),
       share_with_partner: initial?.share_with_partner,
@@ -105,6 +108,27 @@ export function ProfileForm(props: Props) {
         "sessions_per_week",
         "Sessions per week",
         <input id="sessions_per_week" class="input input-lg w-full" inputmode="numeric" value={sessions()} onInput={(e) => setSessions(e.currentTarget.value)} />,
+      )}
+      {field(
+        "tier",
+        "Starting weights",
+        <div class="flex flex-col gap-2">
+          {TIERS.map((t) => {
+            const picked = () => (tier() || (sex() === "M" || sex() === "F" ? recommendTier(sex() as "M" | "F") : "")) === t.id;
+            const recommended = () => (sex() === "M" || sex() === "F") && recommendTier(sex() as "M" | "F") === t.id;
+            return (
+              <label class="label cursor-pointer justify-start gap-3 rounded-box border border-base-300 p-3">
+                <input type="radio" name="tier" class="radio" checked={picked()} onChange={() => setTier(t.id)} />
+                <span>
+                  <strong>{t.label}</strong>
+                  <Show when={recommended()}> <span class="badge badge-primary badge-sm">Recommended</span></Show>
+                  <br />
+                  <span class="text-sm opacity-70">{t.why}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>,
       )}
       <Show when={sex() === "F"}>
         <label class="label cursor-pointer justify-between py-3">

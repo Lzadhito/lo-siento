@@ -10,6 +10,7 @@ const valid = {
   height_cm: 153,
   weight_kg: 65,
   sessions_per_week: 2,
+  tier: "tier_2",
 };
 
 const errorPaths = (input: unknown) => {
@@ -32,7 +33,7 @@ describe("profile schema", () => {
     expect(DEFAULT_ACTIVITY_FACTOR).toBe(1.375);
   });
 
-  test.each(["display_name", "sex", "birth_year", "height_cm", "weight_kg", "sessions_per_week"])(
+  test.each(["display_name", "sex", "birth_year", "height_cm", "weight_kg", "sessions_per_week", "tier"])(
     "%s is required",
     (field) => {
       const input: Record<string, unknown> = { ...valid };
