@@ -31,9 +31,9 @@
 
 ## 6. Local store
 
-- [ ] 6.1 Define the Dexie schema for every table in `docs/DATA_MODEL.md` plus `outbox` (`src/data/db.ts`); verify with a test (fake-indexeddb) that every table can be read and starts empty
-- [ ] 6.2 Write failing tests first for `repo`: UUID id, `created_at`/`updated_at`, update moves `updated_at` only, soft delete, deleted rows hidden from reads, one outbox entry per write, and no row or entry when a write fails; then implement `src/data/repo.ts` until they pass
-- [ ] 6.3 Implement `useLiveQuery` (`src/data/useLiveQuery.ts`) with unsubscribe on cleanup; verify with a component test that adding a row updates the rendered list with no refresh
+- [x] 6.1 Define the Dexie schema for every table in `docs/DATA_MODEL.md` plus `outbox` (`src/data/db.ts`); verify with a test (fake-indexeddb) that every table can be read and starts empty
+- [x] 6.2 Write failing tests first for `repo`: UUID id, `created_at`/`updated_at`, update moves `updated_at` only, soft delete, deleted rows hidden from reads, one outbox entry per write, and no row or entry when a write fails; then implement `src/data/repo.ts` until they pass
+- [x] 6.3 Implement `useLiveQuery` (`src/data/useLiveQuery.ts`) with unsubscribe on cleanup; verify with a component test that adding a row updates the rendered list with no refresh
 
 ## 7. Profile
 

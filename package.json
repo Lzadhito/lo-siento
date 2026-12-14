@@ -23,6 +23,7 @@
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@tailwindcss/vite": "4.3.5",
     "daisyui": "5.8.3",
+    "fake-indexeddb": "6.2.9",
     "jsdom": "31.3.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
