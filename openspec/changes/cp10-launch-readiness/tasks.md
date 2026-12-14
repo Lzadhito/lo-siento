@@ -8,4 +8,4 @@
 - [ ] 2.1 Sign off or change every assumption.
 - [ ] 2.2 Check nutrition sources; fill the 20 known AI test values and run `pnpm test:ai`.
 - [ ] 2.3 Set up Supabase and Netlify (docs/SETUP_BACKEND.md); install on both phones.
-- [ ] 2.4 Gym dry run: one person completes a session alone; fix what breaks.
+- [ ] 2.4 Gym dry run: the wife completes a session alone; fix what breaks.

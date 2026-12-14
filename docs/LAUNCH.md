@@ -52,7 +52,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Each person signs in; sharing stays off until they turn it on.
 
 ## 5. Gym dry run
-- [ ] One person completes a full session alone, without help, on their own phone.
+- [ ] The wife completes a full session alone, without help, on her own phone.
 - [ ] Note anything that confused them in `docs/FEEDBACK.md`, fix what breaks.
 
-Done when: both phones have it installed, the RLS tests pass, and the dry run session was completed alone.
+Done when: both phones have it installed, the RLS tests pass, and the wife completed the dry run session alone.
