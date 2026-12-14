@@ -50,6 +50,8 @@ const pickChoice = <T,>(v: T | { recommended: T }): T =>
 /** Bodyweight-only slots: they change through the hip-thrust offer, not by adding weight. */
 const BODYWEIGHT_ONLY = new Set(["glute_bridge", "hip_thrust"]);
 export const equipmentKind = (e: Exercise): EquipmentKind => (e.machine_id ? "machine" : "dumbbell");
+/** Carries are timed and their load is set by hand, so auto progression leaves them alone. */
+export const isTimed = (e: Exercise) => e.pattern === "carry";
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 
 export function startLoad(tier: string, item: { start_load: Record<string, unknown> }): Load {

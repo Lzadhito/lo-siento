@@ -43,3 +43,8 @@ export function glutePick(lastBridgeSets: SetResult[] | null): { recommended: "g
   const ready = lastBridgeSets !== null && readyToStepUp(lastBridgeSets);
   return { recommended: ready ? "hip_thrust" : "glute_bridge", offerThrust: ready };
 }
+
+/** Whole seconds of rest left. Uses the end time, so a sleeping screen can't make the timer drift. */
+export function restRemaining(endsAtMs: number | null, nowMs: number): number {
+  return endsAtMs === null ? 0 : Math.max(0, Math.ceil((endsAtMs - nowMs) / 1000));
+}

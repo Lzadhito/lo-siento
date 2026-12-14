@@ -14,16 +14,16 @@
 - [x] 3.1 Repo helpers for sessions, set logs, exercise settings and pain checks, with resume of an open session. Verify: repo tests against fake IndexedDB.
 
 ## 4. Session UI at 390 px
-- [ ] 4.1 Home shows today's session with order, sets, targets, loads and why lines. Verify: component test and a Playwright check at 390 px.
-- [ ] 4.2 Exercise screen with cues, machine name, seat note and placeholder media. Verify: component test; works with network offline.
-- [ ] 4.3 Set logger with reps (or seconds), RIR question, rest timer and next-set target. Verify: component tests; timer test with a fake clock.
-- [ ] 4.4 Finish flow: soreness question, load changes shown with reasons, session saved. Verify: test that finishing after one weighted exercise counts.
+- [x] 4.1 Home shows today's session with order, sets, targets, loads and why lines. Verify: component test and a Playwright check at 390 px.
+- [x] 4.2 Exercise screen with cues, machine name, seat note and placeholder media. Verify: component test; works with network offline.
+- [x] 4.3 Set logger with reps (or seconds), RIR question, rest timer and next-set target. Verify: component tests; timer test with a fake clock.
+- [x] 4.4 Finish flow: soreness question, load changes shown with reasons, session saved. Verify: test that finishing after one weighted exercise counts.
 
 ## 5. Safety UI
-- [ ] 5.1 First screening and pre-session check, including danger-sign stop screen and knee mode. Verify: component tests for each RULES.md knee row; session cannot start on a danger sign.
-- [ ] 5.2 Safety and load copy with a test against banned words (failed, debt, streak, missed) and no red styling for skipped sessions. Verify: copy test passes.
+- [x] 5.1 First screening and pre-session check, including danger-sign stop screen and knee mode. Verify: component tests for each RULES.md knee row; session cannot start on a danger sign.
+- [x] 5.2 Safety and load copy with a test against banned words (failed, debt, streak, missed) and no red styling for skipped sessions. Verify: copy test passes.
 
 ## 6. Wrap-up
-- [ ] 6.1 Playwright offline run at 390 px: one full session from open to finish with no network. Verify: the test passes.
-- [ ] 6.2 Update docs: mark tier picking and the cp01b carry-overs done in CONTENT.md, add the assumption list to the PR. Verify: docs diff reviewed.
-- [ ] 6.3 Run `typecheck`, `test`, `build`. Verify: all pass; report failures exactly as they are.
+- [x] 6.1 Playwright offline run at 390 px: one full session from open to finish with no network. Verify: the test passes.
+- [x] 6.2 Update docs: mark tier picking and the cp01b carry-overs done in CONTENT.md, add the assumption list to the PR. Verify: docs diff reviewed.
+- [x] 6.3 Run `typecheck`, `test`, `build`. Verify: all pass; report failures exactly as they are.

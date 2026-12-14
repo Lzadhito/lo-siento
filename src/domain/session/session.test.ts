@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { glutePick, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
+import { restRemaining, glutePick, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
 
 const opts: WarmupOption[] = [
   { id: "bike_warmup" },
@@ -50,5 +50,17 @@ describe("step up / hip thrust", () => {
   test("bridge first, thrust offered when ready", () => {
     expect(glutePick(null)).toEqual({ recommended: "glute_bridge", offerThrust: false });
     expect(glutePick(good)).toEqual({ recommended: "hip_thrust", offerThrust: true });
+  });
+});
+
+describe("restRemaining", () => {
+  test("counts down from the end time and never goes below zero", () => {
+    expect(restRemaining(61_000, 1_000)).toBe(60);
+    expect(restRemaining(61_000, 60_500)).toBe(1);
+    expect(restRemaining(61_000, 70_000)).toBe(0);
+    expect(restRemaining(null, 1_000)).toBe(0);
+  });
+  test("a screen that slept for 30 s still shows the right time", () => {
+    expect(restRemaining(61_000, 31_000)).toBe(30);
   });
 });

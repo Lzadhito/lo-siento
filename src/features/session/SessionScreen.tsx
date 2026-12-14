@@ -1,0 +1,195 @@
+import { createMemo, createSignal, Show } from "solid-js";
+import { useLiveQuery } from "../../data/useLiveQuery";
+import type { Profile } from "../../data/types";
+import { useProfile } from "../profile/profileStore";
+import { hasScreening, heavySorenessLast, kneeChecks, openSession, readTraining, setsInSession, type Training } from "./history";
+import { buildToday, type PlanItem } from "./plan";
+import { dropSession, finishSession, startSession, savePain, type LoadChange } from "./actions";
+import { kneeStatus, type KneeStatus } from "../../domain/safety/safety";
+import { PreSessionCheck, type CheckResult } from "../safety/PreSessionCheck";
+import { DangerStop } from "../safety/DangerStop";
+import { ExerciseStep } from "./ExerciseStep";
+import { WarmupStep, CoreStep, CardioStep } from "./SimpleSteps";
+import { FinishStep, DoneScreen } from "./FinishStep";
+import { heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
+
+export function SessionScreen() {
+  const { profile } = useProfile();
+  return <Show when={profile()}>{(p) => <SessionFlow profile={p()} />}</Show>;
+}
+
+type Phase = "auto" | "blocked" | "run" | "done";
+
+function SessionFlow(props: { profile: Profile }) {
+  const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
+  const [phase, setPhase] = createSignal<Phase>("auto");
+  const [fresh, setFresh] = createSignal<{ lowEnergy: boolean; knee: KneeStatus } | null>(null);
+  const [step, setStep] = createSignal<number | null>(null);
+  const [chosen, setChosen] = createSignal<Record<string, string>>({});
+  const [changes, setChanges] = createSignal<LoadChange[]>([]);
+  const startedAt = new Date().toISOString();
+
+  const open = () => (training() ? openSession(training()!) : undefined);
+  const resumeKnee = (t: Training, sessionId: string): KneeStatus => {
+    const mine = t.pains.find((p) => p.session_id === sessionId && p.area === "knee");
+    return mine ? kneeStatus(mine) : "none";
+  };
+  const mode = () => {
+    const t = training();
+    if (!t) return null;
+    const p = phase();
+    if (p !== "auto") return p;
+    return open() ? "run" : "check";
+  };
+  const lowEnergy = () => fresh()?.lowEnergy ?? open()?.low_energy ?? false;
+  const knee = (): KneeStatus => fresh()?.knee ?? (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
+
+  const today = createMemo(() =>
+    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen() }) : null,
+  );
+
+  const steps = () => {
+    const t = today();
+    if (!t) return [];
+    return [
+      { kind: "warmup" as const },
+      { kind: "core" as const },
+      ...t.items.filter((i) => !i.skipped).map((item) => ({ kind: "load" as const, item })),
+      { kind: "cardio" as const },
+      { kind: "finish" as const },
+    ];
+  };
+
+  // Resume at the first load exercise that still has sets to log.
+  const resumeAt = () => {
+    const t = training();
+    const s = open();
+    if (!t || !s) return 0;
+    const list = steps();
+    const idx = list.findIndex((x) => x.kind === "load" && setsInSession(t, s.id, x.item.exercise.id).length < x.item.sets);
+    const logged = t.sets.some((x) => x.session_id === s.id);
+    return logged ? (idx === -1 ? list.length - 2 : idx) : 0;
+  };
+  const current = () => step() ?? resumeAt();
+  const next = () => setStep(current() + 1);
+
+  async function onChecked(r: CheckResult) {
+    if (r.danger) return setPhase("blocked");
+    const { profile } = props;
+    const t = training()!;
+    const prev = kneeChecks(t).at(-1)?.score ?? null;
+    const status = kneeStatus(r.knee, prev);
+    // Switch to the session first. The new session row shows up in the live query before the saves below
+    // finish, and the screen must already know today's knee and energy answers when that happens.
+    setFresh({ lowEnergy: r.lowEnergy, knee: status });
+    setStep(0);
+    setPhase("run");
+    const s = await startSession(profile, today()!.template, r.lowEnergy);
+    await savePain(profile, s.id, "knee", r.knee);
+    if (r.back) await savePain(profile, s.id, "back", { score: 3 });
+  }
+
+  async function onFinish(soreness: number) {
+    const s = open();
+    if (!s) return;
+    setChanges(await finishSession(props.profile, s.id, soreness));
+    setPhase("done");
+  }
+
+  const notes = () => {
+    const t = today();
+    const list: string[] = [];
+    if (!t) return list;
+    if (knee() === "stop_legs") list.push(kneeStop);
+    else if (t.kneeMode) list.push(kneeFriendly);
+    if (lowEnergy()) list.push(lowEnergyNote);
+    if (training() && heavySorenessLast(training()!)) list.push(heavySorenessNote);
+    return list;
+  };
+
+  return (
+    <section class="flex flex-col gap-4 p-4">
+      <Show when={mode()} fallback={<span class="loading loading-spinner" />}>
+        {(m) => (
+          <>
+            <Show when={m() === "check"}>
+              <PreSessionCheck firstTime={!hasScreening(training()!)} profile={props.profile} onDone={onChecked} />
+            </Show>
+            <Show when={m() === "blocked"}>
+              <DangerStop />
+            </Show>
+            <Show when={m() === "run" && today()}>
+              {(t) => <Run today={t()} notes={notes()} />}
+            </Show>
+            <Show when={m() === "done"}>
+              <DoneScreen changes={changes()} />
+            </Show>
+          </>
+        )}
+      </Show>
+    </section>
+  );
+
+  function Run(p: { today: NonNullable<ReturnType<typeof today>>; notes: string[] }) {
+    const s = () => steps()[Math.min(current(), steps().length - 1)]!;
+    const total = () => steps().length;
+    const loadKey = () => {
+      const x = s();
+      return x.kind === "load" ? x.item.exercise.id : null;
+    };
+    const sessionId = () => open()?.id;
+    return (
+      <>
+        <header class="flex items-center justify-between">
+          <h1 class="text-2xl font-bold">Session {p.today.template}</h1>
+          <span class="text-sm opacity-70">
+            {Math.min(current() + 1, total())} / {total()}
+          </span>
+        </header>
+        <progress class="progress progress-primary" value={Math.min(current() + 1, total())} max={total()} />
+        <Show when={current() === 0 && p.notes.length > 0}>
+          <div role="status" class="alert alert-info alert-soft">
+            <ul class="list-inside">{p.notes.map((n) => <li>{n}</li>)}</ul>
+          </div>
+        </Show>
+        <Show when={s().kind === "warmup"}>
+          <WarmupStep today={p.today} onNext={next} />
+        </Show>
+        <Show when={s().kind === "core"}>
+          <CoreStep today={p.today} onNext={next} />
+        </Show>
+        {/* Keyed by exercise, so each exercise gets fresh state (counts, rest, stopped). */}
+        <Show when={loadKey()} keyed>
+          {(id: string) => {
+            let last = (s() as { item: PlanItem }).item;
+            const item = () => (last = p.today.items.find((i) => i.exercise.id === id) ?? last);
+            return (
+              <ExerciseStep
+                profile={props.profile}
+                sessionId={sessionId()!}
+                item={item()}
+                training={training()!}
+                onNext={next}
+                onChoose={(slot, exerciseId) => setChosen({ ...chosen(), [slot]: exerciseId })}
+              />
+            );
+          }}
+        </Show>
+        <Show when={s().kind === "cardio"}>
+          <CardioStep today={p.today} onNext={next} />
+        </Show>
+        <Show when={s().kind === "finish"}>
+          <FinishStep
+            canFinish={training()!.sets.some((x) => x.session_id === sessionId())}
+            onFinish={onFinish}
+            onStop={async () => {
+              await dropSession(sessionId()!);
+              setPhase("auto");
+            }}
+          />
+        </Show>
+      </>
+    );
+  }
+}
+

@@ -4,7 +4,7 @@ import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { calibrate, nextLoad, stepDown, stepUp, type EquipmentKind, type Load, type Reason } from "../../domain/progression/progression";
 import type { Template } from "../../domain/session/session";
 import { exercises } from "../../content";
-import { isBodyweightOnly, equipmentKind } from "./plan";
+import { isBodyweightOnly, isTimed, equipmentKind } from "./plan";
 import {
   bestRepsHistory,
   daysSinceLastSession,
@@ -127,7 +127,7 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
     const doneAfter = sessionsDoneOn(t, id) + 1;
     let to: Load = used;
     let reason: Reason = "keep";
-    if (!calibrating && !isBodyweightOnly(id) && !session?.low_energy) {
+    if (!calibrating && !isBodyweightOnly(id) && !isTimed(ex) && !session?.low_energy) {
       const r = nextLoad({
         current: used,
         kind: equipmentKind(ex),

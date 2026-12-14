@@ -1,0 +1,54 @@
+import { test, expect, type Page } from "@playwright/test";
+import { completeSetup } from "./helpers";
+
+async function logAllSets(page: Page) {
+  // Strength sets answer "how many more could you do?" with 3; carries use "Log set". Rest is skipped.
+  const next = page.getByRole("button", { name: "Next exercise" });
+  const rest = page.getByRole("timer");
+  const reps = page.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true });
+  const timed = page.getByRole("button", { name: "Log set" });
+  for (let set = 0; set < 3; set++) {
+    await expect(reps.or(timed).or(next)).toBeVisible();
+    if (await next.isVisible()) break;
+    await (await reps.isVisible() ? reps : timed).click();
+    // Wait for the app to react: either rest starts or the exercise is complete.
+    await expect(rest.or(next)).toBeVisible();
+    if (await rest.isVisible()) await page.getByRole("button", { name: "Skip rest" }).click();
+  }
+  await next.click();
+}
+
+test("one full session works offline at 390 px", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await context.setOffline(true);
+
+  await completeSetup(page);
+  await expect(page.getByText("Today: Session A")).toBeVisible();
+  expect(page.viewportSize()?.width).toBe(390);
+
+  await page.getByRole("link", { name: "Start session" }).click();
+  await expect(page.getByRole("heading", { name: "Quick check first" })).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
+  await page.getByRole("button", { name: "Done, next" }).click();
+  await expect(page.getByRole("heading", { name: "Core" })).toBeVisible();
+  await page.getByRole("button", { name: "Done, next" }).click();
+
+  for (const name of ["Leg press", "Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await logAllSets(page);
+  }
+
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "A little" }).click();
+  await page.getByRole("button", { name: "Finish session" }).click();
+  await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
+
+  // Next session is B, and the data is still there after a reload with no network.
+  await page.getByRole("link", { name: "Back home" }).click();
+  await page.reload();
+  await expect(page.getByText("Today: Session B")).toBeVisible();
+});
