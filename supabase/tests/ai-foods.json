@@ -1,0 +1,25 @@
+{
+  "_note": "CONTENT.md 'AI test': 20 foods with KNOWN values. Fill kcal and protein_g from a product label or TKPI, with the source. Items left null are skipped. Values here are deliberately empty: never guess them (CLAUDE.md rule 7).",
+  "foods": [
+    { "text": "Indomie Mi Goreng 1 bungkus", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Ultra Milk full cream 250 ml", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Sari Roti tawar 2 lembar", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Teh Botol Sosro 450 ml", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Pocari Sweat 500 ml", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Yakult 1 botol", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Good Day Cappuccino botol 250 ml", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Chitato 68 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Beng-Beng 1 bar", "kcal": null, "protein_g": null, "source": null },
+    { "text": "SilverQueen 62 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Oreo 1 bungkus 133 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Cimory yogurt drink 250 ml", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Telur ayam rebus 1 butir", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Nasi putih 100 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Tempe kedelai 100 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Tahu 100 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Dada ayam rebus tanpa kulit 100 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Pisang ambon 1 buah 100 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Kentang rebus 100 g", "kcal": null, "protein_g": null, "source": null },
+    { "text": "Susu kedelai kemasan 250 ml", "kcal": null, "protein_g": null, "source": null }
+  ]
+}

@@ -51,3 +51,11 @@ export async function replyToDoubt(client: SupabaseClient, id: string, reply: st
   const now = new Date().toISOString();
   check(await client.from("doubts").update({ reply, replied_at: now, updated_at: now }).eq("id", id));
 }
+
+/** cp08: the Edge Function call. Returns null on any failure; the entry stays pending. */
+export function supabaseEstimator(client: SupabaseClient) {
+  return async (req: { text: string; references: unknown[] }) => {
+    const { data, error } = await client.functions.invoke("estimate-food", { body: req });
+    return error ? null : data;
+  };
+}

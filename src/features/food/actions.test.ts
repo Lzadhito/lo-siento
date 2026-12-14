@@ -25,12 +25,13 @@ describe("food actions", () => {
     await logMyFood(p, mine);
 
     const data = await readFood(p.id);
-    expect(data.logs.map((l) => [l.source, l.status, l.kcal])).toEqual([
+    // Same-millisecond entries can come back in any order.
+    expect(data.logs.map((l) => [l.source, l.status, l.kcal]).sort()).toEqual([
       ["catalog", "ok", tempe.kcal],
       ["manual", "ok", 400],
       ["manual", "pending", null],
       ["saved", "ok", 400],
-    ]);
+    ].sort());
     expect(data.myFoods[0]).toMatchObject({ name: "Nasi uduk", use_count: 2 });
     expect((await db.outbox.toArray()).filter((o) => o.table === "food_logs")).toHaveLength(4);
   });

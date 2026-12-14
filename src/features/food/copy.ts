@@ -27,3 +27,5 @@ export const lowEnergy = {
   ideas: "Cheap ideas before training",
   dismiss: "Got it",
 };
+export const aiBadge = "AI estimate";
+export const aiCorrectedBadge = "fixed by you";

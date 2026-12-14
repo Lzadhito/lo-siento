@@ -111,6 +111,9 @@ export interface FoodLog extends Personal {
   source: "saved" | "catalog" | "ai" | "manual";
   status: "ok" | "pending";
   corrected: boolean;
+  /** cp08: the AI estimate's range. Missing on other entries. */
+  kcal_min?: number | null;
+  kcal_max?: number | null;
 }
 
 export interface MyFood extends Personal {
