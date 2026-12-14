@@ -8,7 +8,7 @@
 - [x] 1.5 `domain/body/trend`: weekly averages for weight and waist, change from the week before. Verify: unit tests.
 
 ## 2. Content
-- [x] 2.1 Starter list of 12 foods in `src/content/foods.ts`, all `verified: false`. Verify: catalog schema test passes.
+- [x] 2.1 Starter list of 14 foods in `src/content/foods.ts`, all `verified: false`. Verify: catalog schema test passes.
 
 ## 3. Data and actions
 - [x] 3.1 Food actions: log from catalog, log my food (use count), log text (manual or pending), save as my food, delete. Body metric save. Verify: tests against fake IndexedDB.

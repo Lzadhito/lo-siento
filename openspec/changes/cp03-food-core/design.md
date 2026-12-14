@@ -15,7 +15,7 @@ cp02 is archived. Dexie already has `food_logs`, `my_foods` and `body_metrics` (
 5. **Pending entries count as unknown.** Totals add only entries with numbers and report how many are pending, so the person sees "1 entry waiting for an estimate" instead of a wrong total.
 6. **Options for the rest of today** come only from our own list (catalog + my foods). Pick the ones that fit the remaining kcal, highest protein per kcal first, up to 5 (3 minimum when that many fit). If nothing fits or the day is over, show the single lightest item and "Tomorrow is a normal day."
 7. **Log sources.** Catalog tap → `catalog`, my food tap → `saved` (and `use_count + 1`), typed numbers → `manual`, text only → `pending` with `source: manual`, `kcal: null`; CP08 changes it to `ai` when estimated. `items` holds `[{ ref, name, portion, kcal, protein_g }]`.
-8. **Starter food list** of 12 items with rough per-portion numbers, all `source: null, verified: false`, shown with an "estimate" badge. Sources are added in CP05 and checked by Dito in CP10.
+8. **Starter food list** of 14 items with rough per-portion numbers, all `source: null, verified: false`, shown with an "estimate" badge. Sources are added in CP05 and checked by Dito in CP10.
 9. **Screens.** `/food` (today card, my food chips, search, free text, today's list, ideas) is a new dock tab. `/weight` is linked from the food screen. Copy is calm: no "over budget" red, no "cheat".
 
 ## Risks / Trade-offs
