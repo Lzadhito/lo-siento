@@ -26,6 +26,13 @@ Note: this stack is a proposal. If you want to change it, change it at the start
 - Deletes use `deleted_at` (soft delete).
 - Partner data is fetched separately and **removed from Dexie** as soon as its visibility is turned off.
 
+## Local data (`src/data/`)
+- One Dexie database per account: `lo-siento:<account id>`. Two accounts on one phone never share rows. Logout deletes that database, outbox included (`deleteAccountDb`).
+- Every row has `id` (UUID made on the phone), `created_at`, `updated_at`, `deleted_at`.
+- Features write only through `createRepo(db, table)`: `save` and `remove` (soft delete) write the row and an `outbox` entry in one transaction. If the outbox write fails, the row is not saved.
+- Outbox entry: `{ id, table, row_id, op: upsert | delete, at }`. Nothing sends it yet; the sender comes with sync.
+- `navigator.storage.persist()` is requested on first run, best effort. Safari can still evict data for unused installed apps; the server copy is the real backup once sync exists.
+
 ## Privacy
 - Two separate accounts in one `household`. Public sign-up is turned off.
 - Default: data can only be read by its owner.

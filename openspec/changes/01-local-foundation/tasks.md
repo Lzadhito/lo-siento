@@ -15,10 +15,10 @@
 
 ## 3. Local data store
 
-- [ ] 3.1 Create the account-scoped Dexie opener (`lo-siento:<account id>`) with a delete-on-logout function, and verify a test that account B cannot read account A's rows and that logout removes the database
-- [ ] 3.2 Implement `repo.save` / `repo.remove` with UUID, timestamps and soft delete, and verify tests for new row, update and delete-then-read
-- [ ] 3.3 Write the row and outbox entry in one transaction and verify tests for offline save and for an outbox failure rolling back the row (fake-indexeddb, test-only table)
-- [ ] 3.4 Document the conventions and the write path in `docs/ARCHITECTURE.md` and verify it matches the code
+- [x] 3.1 Create the account-scoped Dexie opener (`lo-siento:<account id>`) with a delete-on-logout function, and verify a test that account B cannot read account A's rows and that logout removes the database
+- [x] 3.2 Implement `repo.save` / `repo.remove` with UUID, timestamps and soft delete, and verify tests for new row, update and delete-then-read
+- [x] 3.3 Write the row and outbox entry in one transaction and verify tests for offline save and for an outbox failure rolling back the row (fake-indexeddb, test-only table)
+- [x] 3.4 Document the conventions and the write path in `docs/ARCHITECTURE.md` and verify it matches the code
 
 ## 4. Program content
 
