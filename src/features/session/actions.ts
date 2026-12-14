@@ -1,0 +1,152 @@
+import { create, softDelete, update } from "../../data/repo";
+import type { PainCheck, Profile, SetLog, WorkoutSession } from "../../data/types";
+import { CALIBRATION_SESSIONS } from "../../domain/constants";
+import { calibrate, nextLoad, stepDown, stepUp, type EquipmentKind, type Load, type Reason } from "../../domain/progression/progression";
+import type { Template } from "../../domain/session/session";
+import { exercises } from "../../content";
+import { isBodyweightOnly, equipmentKind } from "./plan";
+import {
+  bestRepsHistory,
+  daysSinceLastSession,
+  kgFromLoad,
+  loadFromKg,
+  painStoppedExercise,
+  readTraining,
+  sessionsDoneOn,
+  settingFor,
+  setsInSession,
+} from "./history";
+
+export function startSession(profile: Profile, template: Template, lowEnergy: boolean): Promise<WorkoutSession> {
+  const now = new Date().toISOString();
+  return create("workout_sessions", {
+    profile_id: profile.id,
+    template,
+    variant: "full",
+    started_at: now,
+    finished_at: null,
+    soreness: null,
+    back_note: null,
+    low_energy: lowEnergy,
+  });
+}
+
+export function savePain(
+  profile: Profile,
+  sessionId: string | null,
+  area: string,
+  v: Partial<Pick<PainCheck, "score" | "sharp" | "swelling" | "unstable">> = {},
+): Promise<PainCheck> {
+  return create("pain_checks", {
+    profile_id: profile.id,
+    session_id: sessionId,
+    area,
+    score: v.score ?? 0,
+    sharp: v.sharp ?? false,
+    swelling: v.swelling ?? false,
+    unstable: v.unstable ?? false,
+  });
+}
+
+/** Sharp pain on an exercise: stop it. The next session's load goes down 20% (RULES.md). */
+export const stopExerciseForPain = (profile: Profile, sessionId: string, exerciseId: string) =>
+  savePain(profile, sessionId, `exercise:${exerciseId}`, { score: 5, sharp: true });
+
+export function logSet(
+  profile: Profile,
+  sessionId: string,
+  exerciseId: string,
+  pattern: string | null,
+  setNo: number,
+  load: Load,
+  reps: number,
+  rir: number | null,
+): Promise<SetLog> {
+  return create("set_logs", {
+    profile_id: profile.id,
+    session_id: sessionId,
+    exercise_id: exerciseId,
+    pattern,
+    set_no: setNo,
+    weight_kg: load === "bodyweight" ? null : load,
+    reps,
+    reps_in_reserve: rir,
+  });
+}
+
+/** Saves the person's current load for an exercise (0 kg means bodyweight). */
+export async function saveLoad(profile: Profile, exerciseId: string, load: Load, calibrated: boolean): Promise<void> {
+  const t = await readTraining(profile.id);
+  const existing = settingFor(t, exerciseId);
+  const values = { current_weight_kg: kgFromLoad(load), calibrated };
+  if (existing) await update("exercise_settings", existing.id, values);
+  else await create("exercise_settings", { profile_id: profile.id, exercise_id: exerciseId, seat_note: null, photo_path: null, ...values });
+}
+
+export async function saveSeatNote(profile: Profile, exerciseId: string, note: string): Promise<void> {
+  const t = await readTraining(profile.id);
+  const existing = settingFor(t, exerciseId);
+  if (existing) await update("exercise_settings", existing.id, { seat_note: note || null });
+  else await create("exercise_settings", { profile_id: profile.id, exercise_id: exerciseId, current_weight_kg: null, calibrated: false, seat_note: note || null, photo_path: null });
+}
+
+/** During calibration, set 1 tells us whether the guess was right (RULES.md "Calibration"). */
+export async function calibrateAfterSet1(
+  profile: Profile,
+  exerciseId: string,
+  load: Load,
+  kind: EquipmentKind,
+  set1: { reps: number; rir: number | null; formBroke: boolean },
+): Promise<Load> {
+  if (isBodyweightOnly(exerciseId)) return load;
+  const move = calibrate({ reps: set1.reps, reps_in_reserve: set1.rir, formBroke: set1.formBroke });
+  const next = move === "up" ? stepUp(load, kind) : move === "down" ? stepDown(load, kind) : load;
+  if (next !== load) await saveLoad(profile, exerciseId, next, false);
+  return next;
+}
+
+export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason };
+
+/**
+ * Finishes the session: next loads from what was logged, then marks it finished.
+ * Calibration sessions keep the load that set 1 settled on.
+ */
+export async function finishSession(profile: Profile, sessionId: string, soreness: number): Promise<LoadChange[]> {
+  const now = new Date().toISOString();
+  const t = await readTraining(profile.id);
+  const session = t.sessions.find((s) => s.id === sessionId);
+  const changes: LoadChange[] = [];
+  const done = [...new Set(t.sets.filter((s) => s.session_id === sessionId).map((s) => s.exercise_id))];
+
+  for (const id of done) {
+    const ex = exercises.find((e) => e.id === id);
+    if (!ex || ex.kind !== "load") continue;
+    const sets = setsInSession(t, sessionId, id);
+    const used = sets.at(-1)!.weight_kg === null ? "bodyweight" : sets.at(-1)!.weight_kg!;
+    const calibrating = sessionsDoneOn(t, id) < CALIBRATION_SESSIONS;
+    const doneAfter = sessionsDoneOn(t, id) + 1;
+    let to: Load = used;
+    let reason: Reason = "keep";
+    if (!calibrating && !isBodyweightOnly(id) && !session?.low_energy) {
+      const r = nextLoad({
+        current: used,
+        kind: equipmentKind(ex),
+        sets: sets.map((s) => ({ reps: s.reps, reps_in_reserve: s.reps_in_reserve })),
+        recentBestReps: [Math.max(...sets.map((s) => s.reps)), ...bestRepsHistory(t, id)],
+        painStopped: painStoppedExercise(t, sessionId, id),
+        daysSincePrevious: daysSinceLastSession(t, now),
+      });
+      to = r.load;
+      reason = r.reason;
+    }
+    await saveLoad(profile, id, to, doneAfter >= CALIBRATION_SESSIONS);
+    if (to !== used) changes.push({ exerciseId: id, name: ex.name, from: used, to, reason });
+  }
+  await update("workout_sessions", sessionId, { finished_at: now, soreness });
+  return changes;
+}
+
+/** Ends a session with no load work done: nothing is kept, and nothing is counted. */
+export const dropSession = (sessionId: string) => softDelete("workout_sessions", sessionId);
+
+export { loadFromKg };

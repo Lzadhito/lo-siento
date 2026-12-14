@@ -45,6 +45,8 @@ export interface WorkoutSession extends Personal {
   finished_at: string | null;
   soreness: number | null;
   back_note: string | null;
+  /** Asked in the pre-session check: low energy or poor sleep removes one set today (RULES.md). */
+  low_energy?: boolean;
 }
 
 export interface SetLog extends Personal {

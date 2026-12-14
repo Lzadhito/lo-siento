@@ -34,7 +34,7 @@ describe("kneeModeOn", () => {
 
 describe("legs and sets", () => {
   test("squat and knee flexion are leg training, hinge is not", () => {
-    expect([isLegExercise("squat"), isLegExercise("knee flexion"), isLegExercise("hinge"), isLegExercise(null)]).toEqual([true, true, false, false]);
+    expect([isLegExercise("squat"), isLegExercise("knee_flexion"), isLegExercise("hinge"), isLegExercise(null)]).toEqual([true, true, false, false]);
   });
   test("heavy soreness is 4 or 5", () => expect([3, 4, 5, null].map(isHeavySoreness)).toEqual([false, true, true, false]));
   test("each reason removes one set, never below one", () => {

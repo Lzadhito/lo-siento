@@ -11,7 +11,7 @@
 - [x] 2.4 `domain/safety`: danger signs, knee table, knee mode off after 2 clean sessions, soreness removes one set. Verify: unit tests per RULES.md row.
 
 ## 3. Data access
-- [ ] 3.1 Repo helpers for sessions, set logs, exercise settings and pain checks, with resume of an open session. Verify: repo tests against fake IndexedDB.
+- [x] 3.1 Repo helpers for sessions, set logs, exercise settings and pain checks, with resume of an open session. Verify: repo tests against fake IndexedDB.
 
 ## 4. Session UI at 390 px
 - [ ] 4.1 Home shows today's session with order, sets, targets, loads and why lines. Verify: component test and a Playwright check at 390 px.
