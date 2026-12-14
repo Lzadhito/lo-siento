@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "pnpm build"
   publish = "dist"
 
 # The service worker and manifest must always be revalidated so updates reach installed apps.
