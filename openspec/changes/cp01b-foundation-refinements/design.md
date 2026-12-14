@@ -33,8 +33,13 @@ CP01 is implemented on master: `src/content/` (Zod schemas in `schemas.ts`, prog
 
 **8. Persistent storage and update prompt.** `navigator.storage.persist()` is called once, errors and absence ignored. `registerType` changes to `prompt`; the Solid app registers the worker and shows a daisyUI toast with a reload action. Alternative: keep silent auto update. Rejected: a reload mid-session at the gym could lose an unsaved set.
 
+**9. Warm-up is a choice with two flags (FB-002).** `warm_up: { recommended: "easy_bike", options: [...8 ids], why }`. Each option carries `knee_heavy` and `experienced_only`. Stair climber is `knee_heavy`; rowing machine is `experienced_only` (rounded lower back risk for beginners). A test requires the recommended option to have neither flag. Hiding options by knee mode or level is a pure function in CP02; rowing stays hidden for everyone until the level picker exists (FB-003, after launch). Alternatives: treat the heavier tier as "experienced" (mixes load with technique), or a profile switch (extra UI). Both rejected for launch. If someone has knee or back pain, recommending the recumbent bike is a CP02 decision, not content.
+
+**10. Tiers are the start of levels (FB-003).** `tier_1` and `tier_2` stay as load columns. The tier id is a plain string key so a third tier can be added without schema changes. Level names and the picker are not decided here.
+
 ## Risks / Trade-offs
 
+- [Warm-up options beyond easy bike are new to `docs/CONTENT.md`] → Dito approved them; they go into `CONTENT.md` first, then code. They are cardio machines, not new exercises.
 - [Hand-split hip thrust content from one doc row] → mark it for Dito's review; the allowed-list test still bounds it.
 - [Tier-2 bodyweight start is an assumption] → flagged in content and docs.
 - [Renaming `start_kg` keys breaks CP01 tests] → update `catalog.test.ts` and `schemas.test.ts` in the same task group.

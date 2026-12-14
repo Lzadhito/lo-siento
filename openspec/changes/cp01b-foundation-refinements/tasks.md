@@ -8,6 +8,9 @@
 - [ ] 1.4 Set goblet squat `tier_2` to recommend bodyweight with 4 kg as an option, marked as an assumption, and verify the content test
 - [ ] 1.5 Add the person-name scan over `src/content/` and update `catalog.test.ts` for tiers, and verify the scan fails when a name is added and passes otherwise
 
+- [ ] 1.6 Add the warm-up choice (8 options, `knee_heavy` and `experienced_only` flags) and its `docs/CONTENT.md` row, and verify tests that easy bike is recommended, stair climber is `knee_heavy`, rowing is `experienced_only`, and the recommended option has neither flag
+- [ ] 1.7 Verify a third tier id can be added in a test without changing the choice or target schemas
+
 ## 2. First run
 
 - [ ] 2.1 Remove the fixed-person picker and the prefilled name from the setup screen and `ProfileForm`, and verify component tests show an empty name field and a saved profile with the typed name
@@ -20,7 +23,7 @@
 
 ## 4. Docs and wrap-up
 
-- [ ] 4.1 Update `CLAUDE.md` and `docs/ROADMAP.md` for launch on 20 Dec 2026 and "build for two, design for many", and verify no stale "4 Jan" launch text remains outside `docs/PRD_LANJUTAN.md` context
+- [ ] 4.1 Update `CLAUDE.md`, `docs/ROADMAP.md` and `docs/FEEDBACK.md` (P1 becomes "before 20 Dec"; link FB-002 and FB-003 to this change) and the dates in the other change proposals for launch on 20 Dec 2026 and "build for two, design for many", and verify no stale "4 Jan" launch text remains outside `docs/PRD_LANJUTAN.md` context
 - [ ] 4.2 Update `docs/ARCHITECTURE.md` (ExerciseDB personal use only, free-exercise-db fallback) and `docs/CONTENT.md` (bridge and hip thrust split, tier columns), and verify both agree with the content files
 - [ ] 4.3 Run `typecheck`, `test`, `build` and the Playwright tests, and report any failure exactly as it is
 

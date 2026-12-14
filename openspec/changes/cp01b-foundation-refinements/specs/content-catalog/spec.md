@@ -61,3 +61,21 @@ Content SHALL NOT contain the names or labels of specific people.
 #### Scenario: Name added
 - **WHEN** a content file contains a person's name
 - **THEN** the content checks fail and name the file
+
+### Requirement: Warm-up is a choice
+The 5-minute warm-up SHALL be a choice with easy bike recommended and these other options: incline walk, recumbent bike, elliptical, flat walk, arm bike, stair climber and rowing machine. Each option SHALL be flagged `knee_heavy` and `experienced_only` as data. Stair climber SHALL be `knee_heavy`, rowing machine SHALL be `experienced_only`, and the recommended option SHALL have neither flag.
+
+#### Scenario: Recommended is safe for everyone
+- **WHEN** the content checks run
+- **THEN** the recommended warm-up is not `knee_heavy` and not `experienced_only`
+
+#### Scenario: Eight options
+- **WHEN** the warm-up choice is read
+- **THEN** it lists eight options and easy bike is recommended
+
+### Requirement: Tiers can grow into levels
+Starting-load tiers SHALL be keyed by a tier id that is not tied to a person, and adding another tier SHALL NOT require changing the choice or target shapes.
+
+#### Scenario: Another tier
+- **WHEN** a third tier id is added to the content
+- **THEN** only the tier list and the loads change, not the schemas for choices and targets
