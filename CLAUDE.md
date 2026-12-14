@@ -14,6 +14,7 @@ Target launch: **Monday, 4 Jan 2027**.
 | `docs/RULES.md` | Load, calorie, and safety formulas | touching logic |
 | `docs/CONTENT.md` | Programs, replacements, machines, foods | touching content |
 | `docs/ROADMAP.md` | Work order | start of each session |
+| `docs/FEEDBACK.md` | Idea/bug inbox with status tracking | start of each session; when Dito says "add to feedback" |
 
 ## OpenSpec
 Spec-driven workflow is set up (`openspec/`, skills in `.claude/skills/`, sources in `.agents/skills/`; commit both).
