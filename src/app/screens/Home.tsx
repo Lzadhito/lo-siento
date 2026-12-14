@@ -4,13 +4,21 @@ import type { Profile } from "../../data/types";
 import { useProfile } from "../../features/profile/profileStore";
 import { openSession, readTraining, type Training } from "../../features/session/history";
 import { buildToday } from "../../features/session/plan";
+import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 
 export function Home() {
   const { profile } = useProfile();
   return (
     <section class="flex flex-col gap-4 p-4">
       <h1 class="text-2xl font-bold">Lo Siento</h1>
-      <Show when={profile()}>{(p) => <TodayCard profile={p()} />}</Show>
+      <Show when={profile()}>
+        {(p) => (
+          <>
+            <LowEnergyCard profile={p()} />
+            <TodayCard profile={p()} />
+          </>
+        )}
+      </Show>
     </section>
   );
 }

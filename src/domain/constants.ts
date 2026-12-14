@@ -72,3 +72,10 @@ export const OPTIONS_MAX = 5;
 export const PERMANENT_SWAP_MISSES = 2;
 /** PRD F08: offer 2-3 replacements. */
 export const SWAP_OFFERS_MAX = 3;
+
+// Low-energy alarm (cp05). RULES.md.
+/** ASSUMPTION (RULES.md): 3-day average of logged kcal below this share of the allowance. */
+export const LOW_ENERGY_INTAKE_SHARE = 0.8;
+export const LOW_ENERGY_DAYS = 3;
+/** Sessions in a row with a drop in load or reps. RULES.md. */
+export const LOW_ENERGY_DROP_SESSIONS = 2;

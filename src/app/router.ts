@@ -7,6 +7,9 @@ import { SessionScreen } from "../features/session/SessionScreen";
 import { SetupScreen } from "../features/profile/SetupScreen";
 import { FoodScreen } from "../features/food/FoodScreen";
 import { WeightScreen } from "../features/body/WeightScreen";
+import { CatalogScreen } from "../features/food/CatalogScreen";
+import { WartegScreen } from "../features/food/WartegScreen";
+import { HomeMenuScreen } from "../features/food/HomeMenuScreen";
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({
@@ -15,6 +18,9 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/session", component: SessionScreen },
       { path: "/food", component: FoodScreen },
       { path: "/weight", component: WeightScreen },
+      { path: "/food/browse", component: CatalogScreen },
+      { path: "/food/warteg", component: WartegScreen },
+      { path: "/food/home-menu", component: HomeMenuScreen },
       { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: Settings },
       { path: "/setup", component: SetupScreen },

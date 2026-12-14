@@ -106,6 +106,18 @@ function FoodFlow(props: { profile: Profile }) {
         </div>
       </Show>
 
+      <div class="grid grid-cols-3 gap-2">
+        <a href="/food/warteg" class="btn btn-outline">
+          Warteg mode
+        </a>
+        <a href="/food/browse" class="btn btn-outline">
+          Browse food
+        </a>
+        <a href="/food/home-menu" class="btn btn-outline">
+          Home menu
+        </a>
+      </div>
+
       <label class="input input-lg w-full">
         <span class="label">Search</span>
         <input type="search" aria-label="Search food" placeholder="tempe, nasi, telur..." value={query()} onInput={(e) => setQuery(e.currentTarget.value)} />

@@ -86,3 +86,20 @@ export async function saveBodyMetric(
   }
   return create("body_metrics", { profile_id: profile.id, date, ...values });
 }
+
+/** A warteg plate or pack: one entry, each component in `items` (cp05). */
+export function logPlate(profile: Profile, name: string, parts: Food[], eatenAt = now()): Promise<FoodLog> {
+  const kcal = Math.round(parts.reduce((a, f) => a + f.kcal, 0));
+  const protein_g = Math.round(parts.reduce((a, f) => a + f.protein_g, 0) * 10) / 10;
+  return create("food_logs", {
+    profile_id: profile.id,
+    eaten_at: eatenAt,
+    text: name,
+    items: parts.map((f) => ({ ref: f.id, name: f.name, portion: f.portion, kcal: f.kcal, protein_g: f.protein_g })),
+    kcal,
+    protein_g,
+    source: "catalog",
+    status: "ok",
+    corrected: false,
+  });
+}
