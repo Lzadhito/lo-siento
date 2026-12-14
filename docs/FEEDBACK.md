@@ -15,7 +15,8 @@ Rapid capture for ideas, bugs, and tweaks. Dump first, sort later. One line is e
 ## How to add an item
 1. Copy the next ID (`FB-###`) and append a row to **Inbox** below. Newest at the bottom.
 2. Fill **Date**, **Type**, **Idea**. Leave the rest empty, triage fills them.
-3. Ask Claude: "triage the feedback inbox". It will set Area, Priority, and propose which items to turn into an OpenSpec change (`/openspec-propose`).
+3. Commit and push to `master` after every new item.
+4. Ask Claude: "triage the feedback inbox". It will set Area, Priority, and propose which items to turn into an OpenSpec change (`/openspec-propose`).
 
 **Type:** `idea` · `bug` · `tweak` · `content` · `question`
 **Area:** `session` · `food` · `progress` · `partner` · `safety` · `pwa/sync` · `content` · `other`
