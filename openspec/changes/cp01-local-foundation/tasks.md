@@ -45,9 +45,9 @@
 
 ## 8. Integration check
 
-- [ ] 8.1 Run `npm run typecheck`, `npm test`, `npm run build` and `npm run e2e`; verify all pass and report any failure exactly as printed
-- [ ] 8.2 Add a short "Run, test and build" section to `README.md` listing the scripts; verify each listed command runs
-- [ ] 8.3 Run `npx -y @fission-ai/openspec@latest validate cp01-local-foundation`; verify it passes
+- [x] 8.1 Run `npm run typecheck`, `npm test`, `npm run build` and `npm run e2e`; verify all pass and report any failure exactly as printed
+- [x] 8.2 Add a short "Run, test and build" section to `README.md` listing the scripts; verify each listed command runs
+- [x] 8.3 Run `npx -y @fission-ai/openspec@latest validate cp01-local-foundation`; verify it passes
 
 ## Workflow follow-up
 
