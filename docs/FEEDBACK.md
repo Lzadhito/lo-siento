@@ -17,7 +17,8 @@ Rapid capture for ideas, bugs, and tweaks. Dump first, sort later. One line is e
 ## How to add an item
 1. Copy the next ID (`FB-###`) and append a row to **Inbox** below. Newest at the bottom.
 2. Fill **Date**, **Type**, **Idea**. Leave the rest empty, triage fills them.
-3. Ask Claude: "triage the feedback inbox". It will set Area, Priority, and propose which items to turn into an OpenSpec change (`/openspec-propose`).
+3. Commit and push to `master` after every new item.
+4. Ask Claude: "triage the feedback inbox". It will set Area, Priority, and propose which items to turn into an OpenSpec change (`/openspec-propose`).
 
 **Type:** `idea` · `bug` · `tweak` · `content` · `question`
 **Area:** `session` · `food` · `progress` · `partner` · `safety` · `pwa/sync` · `content` · `other`
@@ -35,6 +36,9 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 | FB-003 | 2026-12-14 | idea | Add workout level: newbie, intermediate, expert (wordsmith the names) | session | P2 | planned | cp01b-foundation-refinements | Tiers (`tier_1`, `tier_2`) are the start: load columns that can grow. Level picker and names come after launch. Wording options (no ranking feel, rule 3): `Just starting` / `Getting steady` / `Going strong`, or `Easing in` / `Building` / `Pushing`. Open: what changes per level (load, volume, exercises)? Exercises must stay within CONTENT.md (rule 5); check safety in RULES.md. App is built for two beginners, so may be post-launch (PRD_LANJUTAN) |
 | FB-004 | 2026-12-14 | idea | Highlight consistency over pushing hard: remind it on level selection and other moments | progress | P2 | new | | Needs exploring: where to show it (level picker, session start, finishing a session, empty states), copy tone (casual, short, no judgment, no daily streaks). Pairs with FB-003. Candidate for `/openspec-explore` |
 | FB-005 | 2026-12-14 | idea | Download my data / backup | pwa/sync | P2 | triaged | | Supabase Free has no automatic backups (see ARCHITECTURE.md "Hosting and free-tier limits"). Each phone's Dexie copy is only a partial backup. Needs: an export of a user's own tables (training, food, body, checkins) to a file they keep themselves. Not part of M0-M6; after launch |
+| FB-006 | 2026-12-14 | idea | Optional: pick the workout day for the week. People often don't know their schedule and are inconsistent with a different schedule each week | session | P2 | new | | Keep it optional, no fixed calendar. Flexible per week, no "missed" wording (rule 3). Could pair with FB-004 (consistency). Explore: where it sits (week view, session start) |
+| FB-007 | 2026-12-14 | idea | Notification reminder to work out | session | P3 | new | | Very low priority. Needs notification permission. On iPhone, PWA push only works after "Add to Home Screen". Copy must not guilt (rule 3). Probably post-launch |
+| FB-008 | 2026-12-14 | idea | Notification when a friend is working out | partner | P3 | new | | Very low priority. Privacy first (rule 1): only if both sides opt in, enforced in RLS; default hidden. Probably post-launch |
 
 ## Done / Dropped (archive)
 
