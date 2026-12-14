@@ -1,0 +1,14 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Runs first-run setup as Dito. Expects the setup screen to be showing. */
+export async function completeSetup(page: Page) {
+  await expect(page.getByRole("heading", { name: "Who is using this phone?" })).toBeVisible();
+  await page.getByRole("button", { name: "Dito", exact: true }).click();
+  await page.getByLabel("Sex").selectOption("M");
+  await page.getByLabel("Birth year").fill("1990");
+  await page.getByLabel("Height (cm)").fill("167");
+  await page.getByLabel("Weight (kg)").fill("76");
+  await page.getByLabel("Sessions per week").fill("3");
+  await page.getByRole("button", { name: "Save and start" }).click();
+  await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
+}

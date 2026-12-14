@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: cupcake --default;
+}
+
+/* Router sets aria-current="page" on the active link; show it as the active dock item. */
+.dock a[aria-current="page"] {
+  @apply dock-active;
+}

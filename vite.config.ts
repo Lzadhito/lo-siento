@@ -1,0 +1,35 @@
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import tailwindcss from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  plugins: [
+    solid(),
+    tailwindcss(),
+    VitePWA({
+      registerType: "autoUpdate",
+      includeAssets: ["icons/icon.svg"],
+      manifest: {
+        name: "Lo Siento",
+        short_name: "Lo Siento",
+        description: "Pocket coach for gym, food and consistency.",
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        background_color: "#faf7f5",
+        theme_color: "#faf7f5",
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
+      },
+      workbox: {
+        // Shell and content are bundled JS/CSS/HTML, so precaching the build output covers them.
+        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        navigateFallback: "/index.html",
+      },
+    }),
+  ],
+});

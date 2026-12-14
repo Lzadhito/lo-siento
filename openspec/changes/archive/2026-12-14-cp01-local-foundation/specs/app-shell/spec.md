@@ -1,0 +1,53 @@
+# Spec Delta
+
+## Purpose
+The installable, offline-capable shell that every Lo Siento screen lives in: it opens without signal, installs to the home screen, and is comfortable to use one-handed on a phone.
+
+## ADDED Requirements
+
+### Requirement: Installable app
+The app SHALL be installable to a phone's home screen with a name, icon and standalone display, so it opens like a native app without browser chrome.
+
+#### Scenario: Install metadata present
+- **WHEN** the app is opened in a browser that supports installing web apps
+- **THEN** it offers installation and, once installed, opens in standalone mode with the Lo Siento name and icon
+
+### Requirement: Offline after first visit
+After one successful online visit, the app shell and all static content SHALL load with no network connection.
+
+#### Scenario: Reload with no signal
+- **WHEN** the user has visited the app once online and then reloads it with the network off
+- **THEN** the app shell and its screens load normally
+
+#### Scenario: No network needed for local features
+- **WHEN** the network is off
+- **THEN** every feature available in this checkpoint works, and no error about connectivity is shown
+
+### Requirement: Direct links open the right screen
+Opening or reloading the app at any known screen URL SHALL show that screen, not an error or the home screen.
+
+#### Scenario: Reload on a deep link
+- **WHEN** the user reloads the app while on the profile screen URL
+- **THEN** the profile screen is shown
+
+#### Scenario: Deep link while offline
+- **WHEN** the user opens a known screen URL with the network off after a first visit
+- **THEN** that screen is shown
+
+### Requirement: Mobile-first navigation
+The app SHALL provide bottom navigation between its top-level screens, with touch targets large enough for one-handed use at 360 to 430 px width.
+
+#### Scenario: Navigate between screens
+- **WHEN** the user taps an item in the bottom navigation at 390 px width
+- **THEN** the matching screen opens and the tapped item is shown as active
+
+#### Scenario: Notched phones
+- **WHEN** the app runs on a phone with a bottom safe-area inset
+- **THEN** the navigation is not covered by the system gesture bar
+
+### Requirement: No network calls beyond its own files
+In this checkpoint the app SHALL make no network requests other than loading its own static files.
+
+#### Scenario: No outbound requests
+- **WHEN** the app is used through a full profile setup
+- **THEN** no request is sent to any host other than the one serving the app
