@@ -23,10 +23,16 @@ Facts checked on 14 Dec 2026:
 
 ## Decisions
 
-### D1. Frontend: Solid 2.0, CSR-only, built with Vite
-- Use `solid-js@2` + `@solidjs/web` + `vite-plugin-solid`. Output is static files.
+### D1. Frontend: Solid 2.0, CSR-only, built with Vite — **decided, spike passed**
+- Use `solid-js@2.0.5` + `@solidjs/web@2.0.5` + `vite-plugin-solid@3.0.0-next.27` + `@solidjs/router@2.0.1`. Output is static files.
 - Why: Dito's choice; fine-grained signals are a good fit for set logging (tap → one number updates, no re-render of the list).
-- Alternatives: React (the old plan; F7 bindings exist); Solid 1.9 (mature ecosystem, same mental model). **Solid 1.9 is the fallback if the spike (D6) fails.** Switching back from 1.9 to 2.0 later is a contained migration.
+- Alternatives: React (the old plan; F7 bindings exist); Solid 1.9 (mature ecosystem, same mental model). **Solid 1.9 was the fallback if the spike (D6) failed; it did not need to be used.**
+- **Spike result (tasks.md 1.1-1.7):** all four build/behavior checks passed. Two Solid 2.0 build tools are still prerelease and must be pinned to exact versions: `vite-plugin-solid@3.0.0-next.27` (its stable 2.11.17 only supports Solid 1.x) and `@solidjs/testing-library@1.0.0-rc.2` (peers on `solid-js >=2.0.0-0`; stable 0.8.10 is 1.x only). Move both to their stable release once published.
+- **API changes from 1.x to know about:**
+  - `tsconfig.json` needs `"jsxImportSource": "@solidjs/web"`, not `"solid-js"` — 2.0 moved the JSX runtime and `render()` there; `solid-js` alone has no `jsx-runtime` export.
+  - `@solidjs/router` dropped JSX `<Router>`/`<Route>`/`<A>` components for a config object: `createRouter({ routes: [...] })`. Links are plain `<a href={paths.x}>`, auto-intercepted by delegation — no link component to import.
+  - `createResource`, `batch`, `produce`, `on`, `createComputed`, `createMutable` are removed from solid-js 2.0 (confirmed absent from its type exports). None of these appear in our planned domain/UI code; `createSignal`, `createEffect`, `createMemo`, `onCleanup`, `For`, `Show` are all still present and used the same way.
+  - Dexie's `liveQuery(...).subscribe()` bridges into a plain `createSignal` exactly as it did on 1.x — no change needed for our offline-first data flow.
 - Note for Dito, coming from React: components run once; reactivity lives in signals. Don't destructure props; reads must happen inside JSX or effects.
 
 ### D2. UI kit: daisyUI 5 on Tailwind CSS 4, theme `cupcake`
