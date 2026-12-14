@@ -1,0 +1,97 @@
+# Content
+
+## Session order (±50-55 minutes)
+1. 5-minute warm-up: easy bike.
+2. McGill Big 3, 3 x hold 10 seconds each: curl-up, side plank on knees, bird dog.
+3. Five load exercises (A or B), 10-12 reps, leave 2-3 in reserve.
+4. Zone 2 cardio, 10-15 minutes (bike or incline walk).
+
+Dito: A-B-A, then B-A-B. Wife: A, then B.
+
+## Session A
+| Exercise | Pattern | Dito start | Wife start |
+|---|---|---|---|
+| Leg press | squat | 40 kg | 20 kg |
+| Machine chest press | horizontal push | 20 kg | 10 kg |
+| Lat pulldown | vertical pull | 30 kg | 15 kg |
+| Glute bridge to hip thrust | hinge | no load | no load |
+| Farmer carry 3x30 sec (per hand) | carry | 10 kg | 6 kg |
+
+## Session B
+| Exercise | Pattern | Dito start | Wife start |
+|---|---|---|---|
+| Goblet squat to bench | squat | 8 kg | 4 kg / none |
+| Machine shoulder press | vertical push | 10 kg | 5 kg |
+| Seated cable row | horizontal pull | 25 kg | 15 kg |
+| Seated leg curl | knee flexion | 15 kg | 10 kg |
+| Suitcase carry 3x20 sec per side | carry | 8 kg | 5 kg |
+
+## Technique points
+- **Leg press:** lower back and glutes stay pressed against the pad; feet shoulder-width; lower to about 90 degrees; don't lock the knees.
+- **Chest press:** handles level with mid-chest; shoulders down and back; return slowly over 2-3 seconds.
+- **Lat pulldown:** thighs locked under the pad; pull to upper chest; don't pull behind the head.
+- **Glute bridge:** ribs down; push through the heels; don't arch the lower back.
+- **Farmer carry:** stand tall, short steps; pick up and put down by squatting.
+- **Goblet squat:** dumbbell at the chest; sit back until you touch the bench; knees track over toes.
+- **Shoulder press:** back against the pad; don't lock the elbows.
+- **Cable row:** sit upright; squeeze shoulder blades together; body doesn't swing.
+- **Leg curl:** knees aligned with the machine's pivot; lower slowly in both directions.
+- **Suitcase carry:** don't lean sideways; switch sides.
+
+## Core (McGill Big 3)
+- **Curl-up:** lie on your back, one knee bent, hands under the lower back. Lift head and shoulders slightly, neck doesn't flex.
+- **Beginner side plank:** support on elbow and knee, body in a straight line. Each side.
+- **Bird dog:** on all fours, extend opposite arm and leg, back flat. Each side.
+
+## Why this exercise
+| Exercise | Line shown in the app |
+|---|---|
+| Leg press | Strong legs for squatting and climbing stairs, back supported |
+| Chest press | Pushing strength, with a guided movement path |
+| Lat pulldown | Stronger upper back, balance for long sitting |
+| Glute bridge | Strong glutes help take load off the lower back |
+| Farmer carry | Carrying practice, like holding a child and groceries |
+| Goblet squat | Learn a safe squat |
+| Shoulder press | Strength for lifting overhead |
+| Cable row | Shoulders and upper back, posture balance for sitting |
+| Leg curl | Hamstrings to support the knees |
+| Suitcase carry | Core resisting sideways lean, like carrying on one side |
+
+## Not allowed in the first 4 weeks
+Loaded sit-ups/crunches, Russian twists, deadlifts, back squats, barbell good mornings, loaded back extensions, RDLs.
+
+## Replacements (Claude Code task, needs Dito's review)
+Create 2-3 replacements per exercise. Each replacement must have:
+`pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[], media`.
+Only `back_friendly: true`. Include at least one that needs no machine.
+
+## Machines
+`id, name_id, aliases[], body_group, image, exercise_ids[]`.
+Start with the machines in the programs and their replacements.
+
+## Foods
+Schema: `id, name, place (warteg|minimarket|kaki_lima|padang|ojol|rumah), portion, grams, kcal, protein_g, price_idr, lighter_version, source, verified`.
+- Main source: TKPI (Indonesian Food Composition Table) or product labels.
+- No source: `verified: false`, shown as an estimate.
+- Prices are estimates; editable in the app.
+- Start: ~30 items that are bought most often.
+
+Proposed starter list: white rice (full/half), tempe orek (sweet-savory tempeh), fried tempeh, tofu, Dutch-style omelette (telur dadar), balado eggs (chili eggs), fried chicken, boiled/grilled chicken, fried fish, clear vegetable soup (sayur bening), stir-fried water spinach (tumis kangkung), sour vegetable soup (sayur asem), gado-gado (vegetable salad with peanut sauce), ketoprak (rice cake, tofu, and peanut sauce), pecel (vegetables with peanut sauce), chicken soto, chicken porridge (bubur ayam), rendang (beef in coconut curry), ayam pop (steamed-then-fried chicken), fried snacks (gorengan), crackers (kerupuk), fried rice (nasi goreng), fried noodles (mie goreng), bread, banana, UHT milk, yogurt, sweet iced tea (es teh manis), milky coffee (kopi susu).
+
+## Starter warteg packs (values filled from the food list)
+1. Half rice + tempeh + clear vegetable soup + egg
+2. Half rice + tofu + stir-fried water spinach + chicken
+3. Half rice + tempeh + sour vegetable soup + fish
+
+Tips: half rice, little broth, choose clear vegetable soup, fried batter snacks in moderation.
+
+## Cheap home menus (one dish for the whole family, different portions)
+1. Vegetable omelette + tempeh
+2. Chicken and vegetable soup + tofu
+3. Grilled/fried fish + sour vegetable soup + tempeh
+
+Plate guide: half vegetables, a quarter protein, a quarter rice.
+
+## AI test
+20 foods with known values, run through a script.
+Report the difference per item. Pass threshold: median difference <= 25% **(assumption)**.

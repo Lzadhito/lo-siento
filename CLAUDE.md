@@ -1,0 +1,52 @@
+# CLAUDE.md
+
+**Lo Siento**, a pocket coach PWA for two beginners: Dito and his wife. Gym training, eating, and consistency.
+Target launch: **Monday, 4 Jan 2027**.
+
+## Read before working
+| Document | Contents | Read when |
+|---|---|---|
+| `docs/PRD.md` | Features F01-F25 and done criteria | always, before any new feature |
+| `docs/PRD_DETAIL.md` | Behavior details, metrics, problem map | working on features F01-F25 |
+| `docs/PRD_LANJUTAN.md` | F26-F44, after 4 Jan | designing structure; don't code yet |
+| `docs/ARCHITECTURE.md` | Stack, offline, sync, privacy, AI | touching structure or data |
+| `docs/DATA_MODEL.md` | Tables and access rules | touching the database |
+| `docs/RULES.md` | Load, calorie, and safety formulas | touching logic |
+| `docs/CONTENT.md` | Programs, replacements, machines, foods | touching content |
+| `docs/ROADMAP.md` | Work order | start of each session |
+
+## Stack
+Vite, React, TypeScript (strict), Framework7 React, Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright.
+Use the latest stable versions when scaffolding, then pin them in the lockfile.
+
+## Rules that must not be broken
+1. **Wife's privacy.** Visibility is enforced in the database (RLS), not just hidden in the UI. Default: hidden.
+2. **Offline-first.** All actions at the gym and food logging must work without signal. The UI reads from Dexie, not directly from Supabase.
+3. **No judgment.** No "failed", "debt", daily streaks, red color for missed sessions, or exercise as punishment.
+4. **AI is only for calorie/protein estimates** from free-text input. Keys stay on the server only. Send only the food description and the reference list.
+5. **Back-friendly.** Don't add exercises beyond `docs/CONTENT.md`.
+6. **No manual steps outside the app.** No spreadsheets. Content lives in `src/content/`.
+7. **Don't make up nutrition numbers.** Every food item has a `source`; if none exists yet, mark it `verified: false`.
+8. **Don't design components from scratch** when Framework7 already has them.
+
+## How to work
+- UI language: English, casual, short. Code and variable names: English.
+- Mobile first (360-430 px width). Big buttons, usable one-handed.
+- Work on one milestone at a time. Make a plan first, wait for approval, then code.
+- Logic in `RULES.md` is written as pure functions in `src/domain/` with unit tests.
+- When done: run `typecheck`, `test`, `build`. Report failures exactly as they are.
+- Explain things to Dito in English, conceptually, in short chunks. He is a senior frontend developer learning fullstack.
+- If documents conflict or are unclear, ask. Don't guess on body safety or privacy matters.
+
+## Folder structure
+```
+src/
+  app/        routing, layout
+  features/   session, food, progress, partner, safety
+  domain/     pure logic (progression, nutrition, week, replacement)
+  data/       dexie, sync, supabase client
+  content/    program, exercises, machines, foods (JSON/TS)
+supabase/
+  migrations/
+  functions/estimate-food/
+```

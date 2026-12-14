@@ -1,0 +1,49 @@
+# Data model
+
+All tables have `id`, `created_at`, `updated_at`, `deleted_at`.
+Personal data has `user_id`.
+
+## Accounts
+| Table | Key columns |
+|---|---|
+| households | name |
+| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, is_pregnant_or_breastfeeding, share_with_partner (default false) |
+
+## Training
+| Table | Key columns |
+|---|---|
+| workout_sessions | user_id, template (A/B), variant (full/short), started_at, finished_at, soreness, back_note |
+| set_logs | session_id, user_id, exercise_id, pattern, set_no, weight_kg, reps, reps_in_reserve |
+| exercise_settings | user_id, exercise_id, current_weight_kg, calibrated, seat_note, photo_path |
+| swaps | session_id, user_id, from_exercise, to_exercise, reason (not_found/busy/pain/bored) |
+| pain_checks | user_id, session_id, area, score, sharp, swelling, unstable |
+| gym_machines (household) | machine_id, status (unknown/found/not_found_yet/absent), miss_count, photo_path |
+| doubts | user_id, exercise_id, question, reply, replied_at |
+
+## Food and body
+| Table | Key columns |
+|---|---|
+| food_logs | user_id, eaten_at, text, items (json), kcal, protein_g, source (saved/catalog/ai/manual), status (ok/pending), corrected |
+| my_foods | user_id, name, kcal, protein_g, use_count |
+| body_metrics | user_id, date, weight_kg, waist_cm |
+| checkins | user_id, date, answers (json), photo_path |
+
+## Motivation
+| Table | Key columns |
+|---|---|
+| rewards | user_id, milestone_type, milestone_value, text, shared, claimed_at |
+| reactions | from_user, to_user, session_id, emoji |
+
+## Static content (in `src/content/`, not in the database)
+exercises, programs, machines, replacements, foods, warteg_packs, menus.
+
+## Access rules (RLS)
+| Data | Owner | Partner |
+|---|---|---|
+| Training, food, body, checkins, photos | read + write | read only if `share_with_partner` |
+| rewards | read + write | read only if `shared` |
+| gym_machines | both read + write | |
+| doubts | write | read + reply (sending a "doubt" = deliberately sharing that item) |
+| reactions | read | send only if the session is visible |
+
+Derived values (complete week, calories left, trends) are computed, not stored.

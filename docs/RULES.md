@@ -1,0 +1,62 @@
+# Logic rules
+
+All of these become pure functions in `src/domain/` with unit tests.
+Items marked **(assumption)** have not yet been decided by Dito.
+
+## Load
+**Calibration** (first 2 sessions of each exercise, including replacement exercises)
+- Set 1: 10 reps with a guessed load.
+- 5+ reps left in reserve: go up one step.
+- 2-4 reps left in reserve: keep it. **(assumption for the number 4)**
+- Failed before 8 reps or form breaks: go down one step.
+
+**Up** (10-12 rep range)
+- All sets reach 12 reps with 2+ left in reserve: go up one step (machine 2.5-5 kg; dumbbell 1-2 kg), target goes back to 10.
+
+**Down**
+- Sharp pain: stop the exercise; next session goes down 20% or swap it.
+- Two sessions in a row not reaching 10 reps: go down 10%.
+- Low energy / poor sleep: load stays the same, remove 1 set.
+- Skipped > 2 weeks: go down 10-20%.
+
+Body weight is only for the initial guess and never changes the load afterward.
+Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
+
+## Knees
+| Condition | Action |
+|---|---|
+| Sharp, swollen, unstable, or locked | Stop leg training today, continue upper body + core, suggest seeing a doctor |
+| Pain 1-3 and not getting worse | Knee-friendly version |
+| Pain 4+ with none of the above signs | Stop leg training today **(assumption, cautious choice)** |
+
+Knee mode ends after 2 sessions without pain; return gradually.
+
+## Danger signs (the app tells the user to stop and see a doctor)
+Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusual shortness of breath.
+
+## Swapping exercises
+- Replacement: same pattern and muscles, back-friendly, prefer `found` machines.
+- Not found for 2 sessions in a row: offer a permanent swap (`absent`), can be undone.
+- Load history attaches to the `pattern`; the load for a new exercise is still calibrated.
+
+## Complete week
+- Week = Monday-Sunday, timezone Asia/Jakarta.
+- Complete when completed sessions >= target (Dito 3, wife 2).
+- Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
+
+## ±30-minute session **(assumption)**
+3-minute warm-up, core, the first 3 weighted exercises, no cardio.
+
+## Daily allowance
+- BMR (Mifflin-St Jeor): male `10w + 6.25h - 5a + 5`; female `10w + 6.25h - 5a - 161`.
+- TDEE = BMR x activity factor (default 1.375) **(assumption)**.
+- Allowance = TDEE - 400 **(assumption)**.
+- Lower bound: male 1500, female 1200 kcal **(assumption)**.
+- Protein: 1.4 g/kg **(assumption)**.
+- Recalculate when the weekly average weight changes by >= 2 kg **(assumption)**.
+- **Pregnant or breastfeeding: no deficit.** The app suggests consulting a doctor.
+- Birth year is required; don't use a guessed age.
+- These are estimates, not medical advice.
+
+## Low-energy alarm
+Load or reps drop 2 sessions in a row AND the 3-day average of logged calories is < 80% of the allowance **(assumed threshold)**: suggest eating or resting. If the food log is empty, just ask; don't draw conclusions.
