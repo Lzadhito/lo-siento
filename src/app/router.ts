@@ -1,17 +1,17 @@
 import { createRouter, type RouterHistory } from "@solidjs/router";
 import { Home } from "./screens/Home";
 import { NotFound } from "./screens/NotFound";
-import { Profile } from "./screens/Profile";
 import { Settings } from "./screens/Settings";
-import { Setup } from "./screens/Setup";
+import { ProfileScreen } from "../features/profile/ProfileScreen";
+import { SetupScreen } from "../features/profile/SetupScreen";
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({
     routes: [
       { path: "/", component: Home },
-      { path: "/profile", component: Profile },
+      { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: Settings },
-      { path: "/setup", component: Setup },
+      { path: "/setup", component: SetupScreen },
       { path: "*404", component: NotFound },
     ],
     history,

@@ -1,6 +1,8 @@
 import { render } from "@solidjs/testing-library";
 import { memoryHistory } from "@solidjs/router";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+import { db } from "../data/db";
+import { create } from "../data/repo";
 import { App } from "./App";
 import { createAppRouter } from "./router";
 
@@ -8,28 +10,58 @@ function renderAt(path: string) {
   return render(() => <App Router={createAppRouter(memoryHistory(path))} />);
 }
 
-describe("routes", () => {
+const profile = {
+  who: "partner" as const,
+  user_id: null,
+  household_id: null,
+  display_name: "Wife",
+  sex: "F" as const,
+  birth_year: 1993,
+  height_cm: 153,
+  weight_kg: 65,
+  activity_factor: 1.375,
+  sessions_per_week: 2,
+  is_pregnant_or_breastfeeding: false,
+  share_with_partner: false,
+};
+
+beforeEach(async () => {
+  await Promise.all([...db.tables].map((t) => t.clear()));
+});
+
+describe("with a profile", () => {
+  beforeEach(async () => {
+    await create("profiles", profile);
+  });
+
   test.each([
     ["/", "Lo Siento"],
     ["/profile", "Profile"],
     ["/settings", "Settings"],
-    ["/setup", "Who is using this phone?"],
     ["/nope/nothing", "Nothing here"],
-  ])("%s shows %s", (path, heading) => {
-    const { getByRole } = renderAt(path);
-    expect(getByRole("heading", { name: heading })).toBeTruthy();
+  ])("%s shows %s", async (path, heading) => {
+    const { findByRole } = renderAt(path);
+    expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("dock links to the three main screens and marks the current one", () => {
-    const { getByRole } = renderAt("/profile");
-    const nav = getByRole("navigation", { name: "Main" });
+  test("dock links to the three main screens and marks the current one", async () => {
+    const { findByRole } = renderAt("/profile");
+    const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
     expect(links).toEqual(["/", "/profile", "/settings"]);
     expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/profile");
   });
 
-  test("setup screen hides the dock", () => {
-    const { queryByRole } = renderAt("/setup");
+  test("setup is skipped when a profile exists", async () => {
+    const { findByRole } = renderAt("/setup");
+    expect(await findByRole("heading", { name: "Lo Siento" })).toBeTruthy();
+  });
+});
+
+describe("without a profile", () => {
+  test.each(["/", "/profile", "/settings"])("%s sends you to setup, with no dock", async (path) => {
+    const { findByRole, queryByRole } = renderAt(path);
+    expect(await findByRole("heading", { name: "Who is using this phone?" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 });

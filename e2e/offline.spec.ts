@@ -1,22 +1,43 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+import { completeSetup } from "./helpers";
 
-test("app shell and deep links load offline after one visit", async ({ page, context }) => {
+async function visitOnceOnline(page: Page) {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
   // Reload once online so the page is controlled by the service worker.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Who is using this phone?" })).toBeVisible();
+}
 
+test("app shell and deep links load offline after one visit", async ({ page, context }) => {
+  await visitOnceOnline(page);
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Who is using this phone?" })).toBeVisible();
 
   await page.goto("/profile");
-  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Who is using this phone?" })).toBeVisible();
 });
 
-test("makes no requests to other hosts", async ({ page, baseURL }) => {
+test("profile setup works offline and survives a reload", async ({ page, context }) => {
+  await visitOnceOnline(page);
+  await context.setOffline(true);
+
+  await completeSetup(page);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Profile" }).click();
+  await expect(page.getByLabel("Name")).toHaveValue("Dito");
+  await expect(page.getByLabel("Height (cm)")).toHaveValue("167");
+  await expect(page.getByLabel("Weight (kg)")).toHaveValue("76");
+  await expect(page.getByLabel("Birth year")).toHaveValue("1990");
+});
+
+test("makes no requests to other hosts through a full setup", async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const foreign: string[] = [];
   page.on("request", (req) => {
@@ -25,6 +46,7 @@ test("makes no requests to other hosts", async ({ page, baseURL }) => {
   });
 
   await page.goto("/");
+  await completeSetup(page);
   const dock = page.getByRole("navigation", { name: "Main" });
   await dock.getByRole("link", { name: "Profile" }).click();
   await dock.getByRole("link", { name: "Settings" }).click();

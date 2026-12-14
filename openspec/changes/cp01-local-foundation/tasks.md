@@ -37,11 +37,11 @@
 
 ## 7. Profile
 
-- [ ] 7.1 Write failing tests first for birth-year validation and age (`src/domain/profile`): empty, future, under 18, over 100, valid, with the current year passed in; then implement until they pass
-- [ ] 7.2 Add a Zod schema for the profile (required fields, activity factor default 1.375, `share_with_partner` default false, pregnant flag only for female) with unit tests; verify they pass
-- [ ] 7.3 Build the first-run "Who is using this phone?" screen and profile form with daisyUI inputs, saving through `repo`, and redirect all routes to it until a profile exists; verify with component tests for missing field, invalid birth year, female-only flag and successful save
-- [ ] 7.4 Add profile editing on the Profile screen with the same validation; verify with a component test that a weight change is saved and other fields stay the same
-- [ ] 7.5 Add a Playwright test at 390 px: complete setup offline, reload, and verify the profile is still there and the app opens straight in
+- [x] 7.1 Write failing tests first for birth-year validation and age (`src/domain/profile`): empty, future, under 18, over 100, valid, with the current year passed in; then implement until they pass
+- [x] 7.2 Add a Zod schema for the profile (required fields, activity factor default 1.375, `share_with_partner` default false, pregnant flag only for female) with unit tests; verify they pass
+- [x] 7.3 Build the first-run "Who is using this phone?" screen and profile form with daisyUI inputs, saving through `repo`, and redirect all routes to it until a profile exists; verify with component tests for missing field, invalid birth year, female-only flag and successful save
+- [x] 7.4 Add profile editing on the Profile screen with the same validation; verify with a component test that a weight change is saved and other fields stay the same
+- [x] 7.5 Add a Playwright test at 390 px: complete setup offline, reload, and verify the profile is still there and the app opens straight in
 
 ## 8. Integration check
 

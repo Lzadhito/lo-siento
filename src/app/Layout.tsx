@@ -1,6 +1,7 @@
-import { Show } from "solid-js";
+import { createEffect, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { useLocation } from "@solidjs/router";
+import { useLocation, useNavigate } from "@solidjs/router";
+import { useProfile } from "../features/profile/profileStore";
 
 const items = [
   { href: "/", label: "Home", icon: "M3 11l9-8 9 8v10h-6v-6H9v6H3z" },
@@ -10,11 +11,28 @@ const items = [
 
 export function Layout(props: { children?: JSX.Element }) {
   const location = useLocation();
-  const showDock = () => !location.pathname.startsWith("/setup");
+  const navigate = useNavigate();
+  const { loading, profile } = useProfile();
+  const onSetup = () => location.pathname.startsWith("/setup");
+
+  // No profile yet: only the setup screen is reachable. With a profile, setup is not needed.
+  createEffect(
+    () => ({ loading: loading(), hasProfile: !!profile(), onSetup: onSetup() }),
+    ({ loading, hasProfile, onSetup }) => {
+      if (loading) return;
+      if (!hasProfile && !onSetup) navigate("/setup", { replace: true });
+      if (hasProfile && onSetup) navigate("/", { replace: true });
+    },
+  );
+
+  const ready = () => !loading() && (!!profile() || onSetup());
+  const showDock = () => ready() && !onSetup();
 
   return (
     <div class="min-h-dvh pb-24">
-      <main>{props.children}</main>
+      <main>
+        <Show when={ready()}>{props.children}</Show>
+      </main>
       <Show when={showDock()}>
         <nav class="dock dock-lg" aria-label="Main">
           {items.map((item) => (
