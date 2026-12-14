@@ -1,20 +1,20 @@
 # CLAUDE.md
 
-**Lo Siento**, a pocket coach PWA for gym beginners. Gym training, eating, and consistency.
-Built for two (Dito and his wife), designed for many: nothing in code or content may tie a body or a name to the repo, or block more users later.
-Target launch: **Sunday, 20 Dec 2026**.
+**Lo Siento**, a pocket coach PWA for two beginners: Dito and his wife. Gym training, eating, and consistency.
+Target launch: **Monday, 4 Jan 2027**.
 
 ## Read before working
 | Document | Contents | Read when |
 |---|---|---|
 | `docs/PRD.md` | Features F01-F25 and done criteria | always, before any new feature |
 | `docs/PRD_DETAIL.md` | Behavior details, metrics, problem map | working on features F01-F25 |
-| `docs/PRD_LANJUTAN.md` | F26-F44, after 20 Dec | designing structure; don't code yet |
+| `docs/PRD_LANJUTAN.md` | F26-F44, after 4 Jan | designing structure; don't code yet |
 | `docs/ARCHITECTURE.md` | Stack, offline, sync, privacy, AI | touching structure or data |
 | `docs/DATA_MODEL.md` | Tables and access rules | touching the database |
 | `docs/RULES.md` | Load, calorie, and safety formulas | touching logic |
 | `docs/CONTENT.md` | Programs, replacements, machines, foods | touching content |
 | `docs/ROADMAP.md` | Work order | start of each session |
+| `docs/FEEDBACK.md` | Idea/bug inbox with status tracking | start of each session; when Dito says "add to feedback" |
 
 ## OpenSpec
 Spec-driven workflow is set up (`openspec/`, skills in `.claude/skills/`, sources in `.agents/skills/`; commit both).
@@ -22,8 +22,8 @@ Use `/openspec-propose "idea"` to plan a change, `/openspec-apply-change` to imp
 The proposal is the plan Dito approves before coding. CLI: `npx -y @fission-ai/openspec@latest <cmd>`.
 
 ## Stack
-Vite, React, TypeScript (strict), Framework7 React, Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright.
-Use the latest stable versions when scaffolding, then pin them in the lockfile.
+Vite, Solid 2.0 (`@solidjs/web`, `@solidjs/router`), TypeScript (strict), Tailwind CSS 4 + daisyUI 5 (`cupcake` theme), Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright. Hosted on Netlify (static build).
+Use the latest stable versions when scaffolding, then pin them in the lockfile. Exception: `vite-plugin-solid` and `@solidjs/testing-library` are pinned to a prerelease (see `docs/ARCHITECTURE.md`) because their stable releases don't yet support Solid 2.0 — move both to stable once published.
 
 ## Rules that must not be broken
 1. **Wife's privacy.** Visibility is enforced in the database (RLS), not just hidden in the UI. Default: hidden.
@@ -33,7 +33,7 @@ Use the latest stable versions when scaffolding, then pin them in the lockfile.
 5. **Back-friendly.** Don't add exercises beyond `docs/CONTENT.md`.
 6. **No manual steps outside the app.** No spreadsheets. Content lives in `src/content/`.
 7. **Don't make up nutrition numbers.** Every food item has a `source`; if none exists yet, mark it `verified: false`.
-8. **Don't design components from scratch** when Framework7 already has them.
+8. **Don't design components from scratch** when daisyUI already has them.
 
 ## How to work
 - UI language: English, casual, short. Code and variable names: English.

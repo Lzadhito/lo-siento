@@ -2,32 +2,34 @@
 
 ## Why
 
-M0 ("scaffold, PWA, login, Dexie, sync, RLS") is too big for one change. This change is the first slice: an installable, offline-capable app skeleton whose local data layer and content are already right, so every later milestone builds on them instead of reworking them. It is pure plumbing: no accounts, no network. The launch date moves to 20 Dec 2026, so the foundation must be small enough to finish first.
+M0 ("scaffold, PWA, login, Dexie, sync, RLS") is too big for one change. This is its first slice: an installable, offline-capable app whose local data layer and program content are right from the start, so every later checkpoint builds on them instead of reworking them. It is pure plumbing: no accounts, no network. The launch date is now 20 Dec 2026, so the foundation has to be small.
 
-Lo Siento is built for two people (Dito and his wife) but designed so it can grow to many users. Nothing here may tie a body or a name to the repo, or block a public launch later.
+Lo Siento is built for two people but designed for many. Nothing here may tie a body or a name to the repo, or block more users later.
+
+The frameworks (Solid 2.0, Tailwind 4 + daisyUI `cupcake`, Vite, Vitest, Playwright) are already scaffolded, so this change plans the work on top of them and does not re-plan the scaffold.
 
 ## What Changes
 
-- Scaffold Vite + React + TypeScript (strict) + Framework7 React, with `typecheck`, `test`, `build` scripts, Vitest, and a Playwright offline smoke test at 390 px.
-- PWA install via vite-plugin-pwa; precache only the app shell and content. No exercise media (ExerciseDB is personal-use only, so it is out).
-- Request persistent storage so the browser is less likely to evict the offline log.
+- PWA shell on the existing scaffold: vite-plugin-pwa, installable, precache of the app shell and content only, Netlify static-hosting files (SPA redirect, cache headers). No exercise media (ExerciseDB is personal-use only, so it is out).
+- Request persistent storage so the browser is less likely to evict the offline log; refusal is harmless.
 - Local data conventions in Dexie: UUID made on the phone, `created_at` / `updated_at` / `deleted_at`, one database per account, wiped on logout.
-- Outbox write path: one `repo.save` writes the row and an outbox entry together. Nothing sends the outbox yet (change 03).
-- `src/content/`: Zod schemas, plus Session A/B, the McGill Big 3 core moves, technique points and "why this exercise" lines from `docs/CONTENT.md`.
-- Content shape follows "recommend, don't restrict": every choice point has a recommended value, the other valid options, and a short reason. Options come only from `docs/CONTENT.md`.
-- Starting loads are keyed by tier (`tier_1`, `tier_2`), not by person. A target is either reps or seconds, with an optional "per side" flag.
-- Glute bridge and hip thrust are two separate exercises. Session A's hinge slot recommends the bridge and lists the hip thrust as an option. Goblet squat in `tier_2` recommends bodyweight and lists 4 kg as an option **(assumption)**.
-- A content test fails if any exercise is not on the allowed list (back-friendly rule).
-- Docs: launch date 20 Dec 2026, "build for two, design for many", ExerciseDB note, bridge/hip-thrust split.
+- One write path: saving or deleting a row also writes an outbox entry in the same transaction. Nothing sends the outbox yet (sync comes with the backend checkpoint).
+- A way for Solid screens to read live Dexie data reactively.
+- `src/content/`: Zod schemas plus Session A/B, the McGill Big 3 core moves, technique points and "why this exercise" lines from `docs/CONTENT.md`.
+- "Recommend, don't restrict": every choice point has a recommended value, the other valid options and a short reason. Options come only from `docs/CONTENT.md`.
+- Starting loads are keyed by tier (`tier_1`, `tier_2`), not by person. A target is either reps or seconds, with an optional "per side/hand" flag.
+- Glute bridge and hip thrust are separate exercises. Session A's hinge slot recommends the bridge and lists the hip thrust. Goblet squat in `tier_2` recommends bodyweight and lists 4 kg **(assumption)**.
+- A content test fails on any exercise outside the allowed list or from the banned list (back-friendly rule).
+- Docs: launch date 20 Dec 2026, "build for two, design for many", ExerciseDB note, tier and bridge/hip-thrust updates.
 
-**Out of scope:** login, households, profiles, RLS (change 02); sync sending, partner data purge (change 03); personal tables such as `workout_sessions` (M1); replacements, machines, foods; exercise media; rules for when to move from bridge to hip thrust (M1); i18n and error reporting.
+**Out of scope:** scaffolding itself; login, households, profiles and RLS; sync sending and the partner data purge; personal tables such as `workout_sessions` (added by the checkpoint that first uses them); replacements, machines, foods; exercise media; rules for moving from bridge to hip thrust; i18n and error reporting.
 
 ## Capabilities
 
 ### New Capabilities
-- `app-shell`: installable offline PWA shell, storage persistence, and the quality gates that prove it works at phone width.
-- `local-data-store`: per-account local database, row conventions, and the outbox write path.
-- `program-content`: validated, back-friendly program and exercise content with recommended picks and options.
+- `app-shell`: installable offline PWA, storage persistence, static hosting files, and quality gates at phone width.
+- `local-data-store`: per-account local database, row conventions, outbox write path, reactive reads.
+- `program-content`: validated, back-friendly program content with recommended picks, options and tiered loads.
 
 ### Modified Capabilities
 
@@ -35,7 +37,7 @@ None. There are no existing specs.
 
 ## Impact
 
-- New: the whole `src/` tree (`app/`, `data/`, `content/`), `package.json`, Vite/PWA/Vitest/Playwright config.
+- New code under `src/app`, `src/data`, `src/content`, plus PWA and Netlify config. Dependencies already present: Solid, Tailwind/daisyUI, Dexie, Zod, vite-plugin-pwa, Vitest, Playwright; adds `fake-indexeddb` (dev).
 - Docs edited: `CLAUDE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/CONTENT.md`.
-- Dependencies: Vite, React, TypeScript, Framework7 React, Dexie, Zod, vite-plugin-pwa, Vitest, Playwright, fake-indexeddb (dev). Supabase is not added here.
-- Later changes: 02 must provide the account id that names each database; M1 adds personal tables through the same write path.
+- Overlaps master's `cp01-local-foundation` stub, which also puts local profiles and every `DATA_MODEL.md` table in this slice. This change leaves those out; the stub is superseded and should be removed or edited by the user.
+- Later: the account id that names each database comes from the backend/auth checkpoint.

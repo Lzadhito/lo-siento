@@ -13,6 +13,20 @@ context: |
   - Never invent nutrition numbers; unsourced foods get verified: false.
   - Pure logic goes in src/domain/ with unit tests.
 
+  Plan: launch 4 Jan 2027. Checkpoints are changes cp01..cp10, done in order.
+  Order rule: work that needs a third party (Supabase, Meta Model API, ExerciseDB)
+  or a human (accounts, keys, sign-offs, phones, gym) goes last (cp07-cp10).
+  Everything before cp07 is local-first: Dexie + outbox, no network calls.
+  Features F26-F44 (docs/PRD_LANJUTAN.md) are out of scope for these changes.
+  Never break the 8 rules in CLAUDE.md (privacy via RLS, offline-first, no judgment,
+  AI only for food estimates, back-friendly exercises only, no made-up nutrition).
+  Body safety or privacy unclear: ask, don't guess.
+
+rules:
+  tasks:
+    - Domain logic from RULES.md is pure functions in src/domain with tests written first
+    - Last task of every change runs typecheck, test, build
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.

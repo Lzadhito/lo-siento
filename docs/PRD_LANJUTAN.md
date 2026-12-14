@@ -1,4 +1,4 @@
-# Features after 20 Dec
+# Features after 4 Jan
 
 **Do not build before M0-M6 are done.** Written so that data and structure decisions don't block the way.
 

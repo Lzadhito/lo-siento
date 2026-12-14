@@ -1,0 +1,42 @@
+# Feedback Inbox
+
+Rapid capture for ideas, bugs, and tweaks. Dump first, sort later. One line is enough.
+
+**Flow:** `new` → `triaged` → `planned` → `done` (or `dropped`)
+
+| Status | Meaning |
+|---|---|
+| `new` | Just captured, not looked at yet |
+| `triaged` | Reviewed, mapped to a feature/milestone, still waiting |
+| `planned` | Has an OpenSpec change (put its name in **Tracked in**) |
+| `done` | Shipped; put the PR or commit in **Tracked in** |
+| `dropped` | Decided no (say why in Notes) |
+
+## How to add an item
+1. Copy the next ID (`FB-###`) and append a row to **Inbox** below. Newest at the bottom.
+2. Fill **Date**, **Type**, **Idea**. Leave the rest empty, triage fills them.
+3. Ask Claude: "triage the feedback inbox". It will set Area, Priority, and propose which items to turn into an OpenSpec change (`/openspec-propose`).
+
+**Type:** `idea` · `bug` · `tweak` · `content` · `question`
+**Area:** `session` · `food` · `progress` · `partner` · `safety` · `pwa/sync` · `content` · `other`
+**Priority:** `P1` before 4 Jan · `P2` after launch · `P3` someday
+
+Check every item against the rules in `CLAUDE.md` (privacy, offline-first, no judgment, back-friendly) before moving it to `planned`.
+Anything that needs new exercises or nutrition numbers also goes through `docs/CONTENT.md`.
+
+## Inbox
+
+| ID | Date | Type | Idea | Area | Prio | Status | Tracked in | Notes |
+|---|---|---|---|---|---|---|---|---|
+| FB-001 | 2026-12-14 | idea | _Example: show last session's weight on the set row_ | session | P1 | new | | Delete this example row |
+| FB-002 | 2026-12-14 | idea | Add variety to warm-ups (not only easy bike); pick based on which machine is free so people don't get bored | content | P2 | triaged | | Today's warm-up is fixed: 5 min easy bike (`CONTENT.md`). Needs: list of back-friendly warm-up options, machine-availability toggle (offline, per session), no new exercises beyond CONTENT.md without Dito's OK (rule 5). Related: F31 keeps warm-up fixed |
+| FB-003 | 2026-12-14 | idea | Add workout level: newbie, intermediate, expert (wordsmith the names) | session | P2 | new | | Wording options (no ranking feel, rule 3): `Just starting` / `Getting steady` / `Going strong`, or `Easing in` / `Building` / `Pushing`. Open: what changes per level (load, volume, exercises)? Exercises must stay within CONTENT.md (rule 5); check safety in RULES.md. App is built for two beginners, so may be post-launch (PRD_LANJUTAN) |
+| FB-004 | 2026-12-14 | idea | Highlight consistency over pushing hard: remind it on level selection and other moments | progress | P2 | new | | Needs exploring: where to show it (level picker, session start, finishing a session, empty states), copy tone (casual, short, no judgment, no daily streaks). Pairs with FB-003. Candidate for `/openspec-explore` |
+| FB-005 | 2026-12-14 | idea | Download my data / backup | pwa/sync | P2 | triaged | | Supabase Free has no automatic backups (see ARCHITECTURE.md "Hosting and free-tier limits"). Each phone's Dexie copy is only a partial backup. Needs: an export of a user's own tables (training, food, body, checkins) to a file they keep themselves. Not part of M0-M6; after launch |
+
+## Done / Dropped (archive)
+
+Move finished rows here to keep the Inbox short. Keep the ID.
+
+| ID | Idea | Outcome | Tracked in |
+|---|---|---|---|

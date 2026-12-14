@@ -9,23 +9,18 @@
 Dito: A-B-A, then B-A-B. Wife: A, then B.
 
 ## Session A
-Starting loads are keyed by tier, not by person: `tier_1` is the heavier column, `tier_2` the lighter. Choosing a tier is a profile concern (later change).
-
-Each choice point has one recommended value plus the other valid options. Hinge slot: recommend glute bridge, offer hip thrust (two separate exercises). **(assumption)** Goblet squat `tier_2`: recommend bodyweight, offer 4 kg. **(assumption)** The rule for moving from bridge to hip thrust is not decided yet (M1).
-
-| Exercise | Pattern | tier_1 start | tier_2 start |
+| Exercise | Pattern | Dito start | Wife start |
 |---|---|---|---|
 | Leg press | squat | 40 kg | 20 kg |
 | Machine chest press | horizontal push | 20 kg | 10 kg |
 | Lat pulldown | vertical pull | 30 kg | 15 kg |
-| Glute bridge | hinge | no load | no load |
-| Hip thrust | hinge | no load | no load |
+| Glute bridge to hip thrust | hinge | no load | no load |
 | Farmer carry 3x30 sec (per hand) | carry | 10 kg | 6 kg |
 
 ## Session B
-| Exercise | Pattern | tier_1 start | tier_2 start |
+| Exercise | Pattern | Dito start | Wife start |
 |---|---|---|---|
-| Goblet squat to bench | squat | 8 kg | 4 kg / none (bodyweight recommended) |
+| Goblet squat to bench | squat | 8 kg | 4 kg / none |
 | Machine shoulder press | vertical push | 10 kg | 5 kg |
 | Seated cable row | horizontal pull | 25 kg | 15 kg |
 | Seated leg curl | knee flexion | 15 kg | 10 kg |
@@ -35,7 +30,7 @@ Each choice point has one recommended value plus the other valid options. Hinge 
 - **Leg press:** lower back and glutes stay pressed against the pad; feet shoulder-width; lower to about 90 degrees; don't lock the knees.
 - **Chest press:** handles level with mid-chest; shoulders down and back; return slowly over 2-3 seconds.
 - **Lat pulldown:** thighs locked under the pad; pull to upper chest; don't pull behind the head.
-- **Glute bridge / hip thrust:** ribs down; push through the heels; don't arch the lower back. **(assumption: hip thrust reuses the glute bridge cues)**
+- **Glute bridge:** ribs down; push through the heels; don't arch the lower back.
 - **Farmer carry:** stand tall, short steps; pick up and put down by squatting.
 - **Goblet squat:** dumbbell at the chest; sit back until you touch the bench; knees track over toes.
 - **Shoulder press:** back against the pad; don't lock the elbows.
@@ -54,7 +49,7 @@ Each choice point has one recommended value plus the other valid options. Hinge 
 | Leg press | Strong legs for squatting and climbing stairs, back supported |
 | Chest press | Pushing strength, with a guided movement path |
 | Lat pulldown | Stronger upper back, balance for long sitting |
-| Glute bridge / hip thrust | Strong glutes help take load off the lower back |
+| Glute bridge | Strong glutes help take load off the lower back |
 | Farmer carry | Carrying practice, like holding a child and groceries |
 | Goblet squat | Learn a safe squat |
 | Shoulder press | Strength for lifting overhead |

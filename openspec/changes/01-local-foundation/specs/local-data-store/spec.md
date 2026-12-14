@@ -47,3 +47,11 @@ The app SHALL keep a separate local database for each account id, and SHALL dele
 #### Scenario: Logout
 - **WHEN** an account logs out
 - **THEN** its local database and outbox are removed
+
+### Requirement: Screens read local data reactively
+The UI SHALL read from the local database, never from the network, and SHALL update when local rows change.
+
+#### Scenario: Row saved
+- **GIVEN** a screen is showing a list of rows
+- **WHEN** a row is saved through the data layer
+- **THEN** the list updates without a reload and without any network call

@@ -19,7 +19,7 @@
 
 **North Star:** complete weeks per person.
 
-## Required features for 20 Dec
+## Required features for 4 Jan
 
 ### Training
 | ID | Feature | Done when |
