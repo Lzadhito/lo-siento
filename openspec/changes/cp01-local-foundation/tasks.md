@@ -19,9 +19,9 @@
 
 ## 4. PWA and offline
 
-- [ ] 4.1 Add `vite-plugin-pwa` (generateSW) with the manifest (name, standalone, theme color) and placeholder icons; verify `npm run build` emits `sw.js` and `manifest.webmanifest`
-- [ ] 4.2 Add a Playwright test: visit online, wait for the service worker to be active, go offline, reload on `/` and on a deep link; verify the shell loads both times
-- [ ] 4.3 Add a Playwright check that a full pass through the app triggers no requests to any other host; verify it passes
+- [x] 4.1 Add `vite-plugin-pwa` (generateSW) with the manifest (name, standalone, theme color) and placeholder icons; verify `npm run build` emits `sw.js` and `manifest.webmanifest`
+- [x] 4.2 Add a Playwright test: visit online, wait for the service worker to be active, go offline, reload on `/` and on a deep link; verify the shell loads both times
+- [x] 4.3 Add a Playwright check that a full pass through the app triggers no requests to any other host; verify it passes
 
 ## 5. Content catalog
 
