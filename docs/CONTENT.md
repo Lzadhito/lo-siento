@@ -82,7 +82,7 @@ Loaded sit-ups/crunches, Russian twists, deadlifts, back squats, barbell good mo
 
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:
-`pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[], media`.
+`pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[]`. Photos for every exercise and replacement are mapped in `src/content/media.ts` (see Media below).
 Only `back_friendly: true`. Include at least one that needs no machine.
 **Proposed in cp04** (`src/content/replacements.ts`, table in `openspec/changes/cp04-gym-adaptation/design.md`): 12 new back-friendly exercises plus swaps between program exercises. Waiting for Dito's review; start loads are assumptions.
 
@@ -116,3 +116,8 @@ Plate guide: half vegetables, a quarter protein, a quarter rice.
 ## AI test
 20 foods with known values, run through a script.
 Report the difference per item. Pass threshold: median difference <= 25% **(assumption)**.
+
+## Media (cp09)
+Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 1 MB in total).
+`src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when no photo shows the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
+No photo yet (shows "Photo coming soon"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, chest-supported dumbbell row. Close matches worth a look: glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees).

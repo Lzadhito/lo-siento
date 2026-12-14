@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { completeSetup } from "./helpers";
+import { exerciseMedia, photosFor } from "../src/content/media";
 
 async function visitOnceOnline(page: Page) {
   await page.goto("/");
@@ -54,4 +55,25 @@ test("makes no requests to other hosts through a full setup", async ({ page, bas
   await expect(page.getByRole("heading", { name: "Nothing here" })).toBeVisible();
 
   expect(foreign).toEqual([]);
+});
+
+test("every exercise photo is precached and loads offline", async ({ page, context }) => {
+  await visitOnceOnline(page);
+  await context.setOffline(true);
+
+  const urls = Object.keys(exerciseMedia).flatMap((id) => {
+    const p = photosFor(id);
+    return p ? [p.start, p.end] : [];
+  });
+  expect(urls.length).toBeGreaterThan(40);
+  const results = await page.evaluate(async (list) => {
+    const out: string[] = [];
+    for (const url of list) {
+      const res = await fetch(url).catch(() => null);
+      const type = res?.headers.get("content-type") ?? "";
+      if (!res?.ok || !type.startsWith("image/")) out.push(`${url} ${res?.status ?? "no response"} ${type}`);
+    }
+    return out;
+  }, urls);
+  expect(results).toEqual([]);
 });

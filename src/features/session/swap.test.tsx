@@ -131,7 +131,16 @@ describe("swap on the exercise screen", () => {
     const u = renderAt("/session");
     await toLegPress(u);
     click(u, "See other angles");
-    expect(u.getByRole("img", { name: "Start position" })).toBeTruthy();
-    expect(u.getByRole("img", { name: "End position" })).toBeTruthy();
+    const start = u.getByRole("img", { name: "Start position" }) as HTMLImageElement;
+    expect(start.getAttribute("src")).toBe("/media/exercises/Leg_Press/0.webp");
+    expect(u.getByRole("img", { name: "End position" }).getAttribute("src")).toBe("/media/exercises/Leg_Press/1.webp");
+    expect(u.getByText("Photos: free-exercise-db (public domain)")).toBeTruthy();
+  });
+
+  test("the exercise shows its moving photo, not a placeholder", async () => {
+    const u = renderAt("/session");
+    await toLegPress(u);
+    expect(u.getByRole("img", { name: "Leg press, moving from start to end" })).toBeTruthy();
+    expect(u.queryByRole("img", { name: "Photo coming soon" })).toBeNull();
   });
 });

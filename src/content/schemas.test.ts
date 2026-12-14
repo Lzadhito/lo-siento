@@ -191,7 +191,6 @@ describe("ReplacementSchema", () => {
     back_friendly: true,
     knee_friendly: true,
     cues: ["Back flat against the wall"],
-    media: null,
     start_load: { tier_1: "bodyweight" as const },
   };
 

@@ -15,7 +15,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: false,
     cues: ["Feet shoulder-width, sit back until you touch the bench", "Chest up, back straight", "Knees track over toes"],
-    media: null,
     start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
   },
   {
@@ -29,7 +28,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Hands on the bench edge, shoulder-width", "Body in one straight line, ribs down", "Lower slowly, chest to the bench"],
-    media: null,
     start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
   },
   {
@@ -43,7 +41,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Lie on your back, knees bent, feet flat", "Lower until the upper arms touch the floor", "Press up without arching the lower back"],
-    media: null,
     start_load: { tier_1: 8, tier_2: 4 },
   },
   {
@@ -57,7 +54,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Split stance, one foot forward", "Handles at mid-chest, press straight ahead", "Ribs down, don't lean into it"],
-    media: null,
     start_load: { tier_1: 10, tier_2: 5 },
   },
   {
@@ -71,7 +67,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Kneel on a pad, body tall", "Pull the elbow down to your side", "Don't twist or lean back"],
-    media: null,
     start_load: { tier_1: 10, tier_2: 5 },
   },
   {
@@ -85,7 +80,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Band anchored high, sit tall", "Pull elbows down to your sides", "Shoulders down, away from the ears"],
-    media: null,
     start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
   },
   {
@@ -99,7 +93,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Upper back on the pad, belt over the hips", "Push through the heels", "Ribs down, don't arch at the top"],
-    media: null,
     start_load: { tier_1: 20, tier_2: 10 },
   },
   {
@@ -113,7 +106,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Bench upright, back against the pad", "Press up without locking the elbows", "Ribs down, don't arch"],
-    media: null,
     start_load: { tier_1: 6, tier_2: 4 },
   },
   {
@@ -127,7 +119,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Chest on an incline bench", "Pull the elbows back, squeeze the shoulder blades", "Lower slowly"],
-    media: null,
     start_load: { tier_1: 8, tier_2: 4 },
   },
   {
@@ -141,7 +132,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Chest against the pad", "Squeeze the shoulder blades together", "Body doesn't swing"],
-    media: null,
     start_load: { tier_1: 25, tier_2: 15 },
   },
   {
@@ -155,7 +145,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Knees just past the bench edge", "Hips stay down on the pad", "Lower slowly"],
-    media: null,
     start_load: { tier_1: 15, tier_2: 10 },
   },
   {
@@ -169,7 +158,6 @@ export const replacements: Replacement[] = [
     back_friendly: true,
     knee_friendly: true,
     cues: ["Lie on your back, heels on the ball", "Hips up, ribs down", "Roll the ball in, then out slowly"],
-    media: null,
     start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
   },
 ];
