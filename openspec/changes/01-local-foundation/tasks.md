@@ -22,11 +22,11 @@
 
 ## 4. Program content
 
-- [ ] 4.1 Define Zod schemas for exercise, target (reps or seconds, per side/hand), `Choice<T>` and tiered starting loads, and verify schema tests accept good and reject bad shapes
-- [ ] 4.2 Add exercise data from `docs/CONTENT.md` (ten load exercises including glute bridge and hip thrust as separate entries, McGill Big 3, warm-up, cardio) with technique points and reason lines, and verify the schema test passes
-- [ ] 4.3 Add Sessions A and B with the hinge slot choice and tiered starting loads (goblet squat `tier_2` as an assumption), and verify tests for exercise order, the hinge choice and load values
-- [ ] 4.4 Add the allowed-list and banned-movement tests and verify they fail when an unlisted or banned exercise is added
-- [ ] 4.5 Verify no content file contains a person's name, by a test over the content tree
+- [x] 4.1 Define Zod schemas for exercise, target (reps or seconds, per side/hand), `Choice<T>` and tiered starting loads, and verify schema tests accept good and reject bad shapes
+- [x] 4.2 Add exercise data from `docs/CONTENT.md` (ten load exercises including glute bridge and hip thrust as separate entries, McGill Big 3, warm-up, cardio) with technique points and reason lines, and verify the schema test passes
+- [x] 4.3 Add Sessions A and B with the hinge slot choice and tiered starting loads (goblet squat `tier_2` as an assumption), and verify tests for exercise order, the hinge choice and load values
+- [x] 4.4 Add the allowed-list and banned-movement tests and verify they fail when an unlisted or banned exercise is added
+- [x] 4.5 Verify no content file contains a person's name, by a test over the content tree
 
 ## 5. Docs and integration
 
