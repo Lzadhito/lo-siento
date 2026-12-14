@@ -1,5 +1,6 @@
 import { render } from "@solidjs/web";
 import "./styles.css";
-import { Hello } from "./Hello";
+import { App } from "./App";
+import { createAppRouter } from "./router";
 
-render(() => <Hello />, document.getElementById("root")!);
+render(() => <App Router={createAppRouter()} />, document.getElementById("root")!);

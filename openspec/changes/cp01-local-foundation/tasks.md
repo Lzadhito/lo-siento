@@ -14,8 +14,8 @@
 
 ## 3. App shell and navigation
 
-- [ ] 3.1 Add `createRouter` routes (Home, Profile, Settings placeholder), plain `<a href>` links, a daisyUI `dock` with safe-area padding, and an unknown-route fallback; verify with a component test that each route renders its screen
-- [ ] 3.2 Add `public/_redirects` and `netlify.toml` headers per design D8; verify `vite preview` serves a deep link (e.g. `/profile`) on reload in a Playwright test
+- [x] 3.1 Add `createRouter` routes (Home, Profile, Settings placeholder), plain `<a href>` links, a daisyUI `dock` with safe-area padding, and an unknown-route fallback; verify with a component test that each route renders its screen
+- [x] 3.2 Add `public/_redirects` and `netlify.toml` headers per design D8; verify `vite preview` serves a deep link (e.g. `/profile`) on reload in a Playwright test
 
 ## 4. PWA and offline
 
