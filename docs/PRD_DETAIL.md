@@ -49,7 +49,7 @@ Companion to `PRD.md`. If they differ, this document wins.
 | P14, P25, P26 cheap and practical food | F15, F16, F17 |
 | P15, P19, P20 results and rewards | F18, F21, F22, F23, F30 |
 | P16, P17 time and consistency | F20, F21, F24 |
-| P18 poking friends | F27-F29 (**not in 4 Jan**) |
+| P18 poking friends | F27-F29 (**not in 20 Dec**) |
 | P21, P23, P30, P31 machines and boredom | F07, F08, F38 |
-| P24 focus for the day | F31 (**not in 4 Jan**) |
+| P24 focus for the day | F31 (**not in 20 Dec**) |
 | P28, P29 random eating | F13, F14 |

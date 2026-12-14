@@ -1,14 +1,15 @@
 # CLAUDE.md
 
-**Lo Siento**, a pocket coach PWA for two beginners: Dito and his wife. Gym training, eating, and consistency.
-Target launch: **Monday, 4 Jan 2027**.
+**Lo Siento**, a pocket coach PWA for gym beginners. Gym training, eating, and consistency.
+Built for two (Dito and his wife), designed for many: nothing in code or content may tie a body or a name to the repo, or block more users later.
+Target launch: **Sunday, 20 Dec 2026**.
 
 ## Read before working
 | Document | Contents | Read when |
 |---|---|---|
 | `docs/PRD.md` | Features F01-F25 and done criteria | always, before any new feature |
 | `docs/PRD_DETAIL.md` | Behavior details, metrics, problem map | working on features F01-F25 |
-| `docs/PRD_LANJUTAN.md` | F26-F44, after 4 Jan | designing structure; don't code yet |
+| `docs/PRD_LANJUTAN.md` | F26-F44, after 20 Dec | designing structure; don't code yet |
 | `docs/ARCHITECTURE.md` | Stack, offline, sync, privacy, AI | touching structure or data |
 | `docs/DATA_MODEL.md` | Tables and access rules | touching the database |
 | `docs/RULES.md` | Load, calorie, and safety formulas | touching logic |

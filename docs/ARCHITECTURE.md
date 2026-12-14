@@ -34,7 +34,7 @@ Note: this stack is a proposal. If you want to change it, change it at the start
 - `navigator.storage.persist()` is requested on first run, best effort. Safari can still evict data for unused installed apps; the server copy is the real backup once sync exists.
 
 ## Privacy
-- Two separate accounts in one `household`. Public sign-up is turned off.
+- Launch: two separate accounts in one `household`, public sign-up turned off. Designed so more users and an optional partner link can come later.
 - Default: data can only be read by its owner.
 - The partner may read only if the owner turns on `share_with_partner`.
 - A RLS test is required: account B cannot read A's data while the toggle is off.
@@ -57,4 +57,5 @@ Note: this stack is a proposal. If you want to change it, change it at the start
 
 ## Media and offline
 - Precache: app shell, content, exercise media in the programs + their replacements.
-- GIF source: ExerciseDB V1 (personal use only; not in a public repo or a sold app). Free fallback: free-exercise-db (public domain, 2 photos per exercise).
+- Media for shipped builds: free-exercise-db (public domain, 2 photos per exercise) or our own photos. ExerciseDB V1 is personal use only (not in a public repo, not for other users), so the app must not depend on it.
+- Change 01 precaches only the app shell and content; no exercise media yet.

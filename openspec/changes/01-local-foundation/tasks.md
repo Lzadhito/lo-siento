@@ -30,9 +30,9 @@
 
 ## 5. Docs and integration
 
-- [ ] 5.1 Update `CLAUDE.md` and `docs/ROADMAP.md`: launch 20 Dec 2026, "build for two, design for many"; verify no "4 Jan" launch references remain outside `docs/PRD_LANJUTAN.md` context
-- [ ] 5.2 Update `docs/ARCHITECTURE.md` (ExerciseDB personal use only, free-exercise-db fallback, per-account database) and `docs/CONTENT.md` (bridge and hip thrust split, tier-based starting loads); verify they agree with the content files
-- [ ] 5.3 Run `typecheck`, `test`, `build` and the Playwright offline test together and report failures exactly as they are
+- [x] 5.1 Update `CLAUDE.md` and `docs/ROADMAP.md`: launch 20 Dec 2026, "build for two, design for many"; verify no "4 Jan" launch references remain outside `docs/PRD_LANJUTAN.md` context
+- [x] 5.2 Update `docs/ARCHITECTURE.md` (ExerciseDB personal use only, free-exercise-db fallback, per-account database) and `docs/CONTENT.md` (bridge and hip thrust split, tier-based starting loads); verify they agree with the content files
+- [x] 5.3 Run `typecheck`, `test`, `build` and the Playwright offline test together and report failures exactly as they are
 
 ## Workflow follow-up
 

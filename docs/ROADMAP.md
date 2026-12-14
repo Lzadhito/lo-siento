@@ -1,5 +1,7 @@
 # Roadmap 14 Dec 2026 - 3 Jan 2027
 
+**Launch: Sunday, 20 Dec 2026.** The milestone dates below were planned for a 4 Jan launch and have not been re-planned; M3 onward now fall after the launch date.
+
 | M | Dates | Features | Done when |
 |---|---|---|---|
 | M0 | 14-15 Dec | Scaffold, PWA, login, Dexie, sync, RLS | Installed on 2 phones; privacy tests pass |
