@@ -1,0 +1,55 @@
+// Every number that is an assumption (docs/RULES.md or cp02 design) lives here, so sign-off in CP10 changes one file.
+// Each ASSUMPTION is a pick nobody has confirmed yet.
+
+/** Calibration: 5+ reps in reserve on set 1 means go up. RULES.md. */
+export const CALIBRATION_UP_RIR = 5;
+/** ASSUMPTION (RULES.md): 2-4 reps in reserve keeps the load. */
+export const CALIBRATION_KEEP_MAX_RIR = 4;
+/** Calibration: failing before this many reps goes down one step. RULES.md. */
+export const CALIBRATION_MIN_REPS = 8;
+/** Calibration lasts this many sessions per exercise. RULES.md. */
+export const CALIBRATION_SESSIONS = 2;
+
+/** Going up: every set reaches this many reps with MIN_RIR_FOR_UP left. RULES.md. */
+export const TOP_REPS = 12;
+export const BOTTOM_REPS = 10;
+export const MIN_RIR_FOR_UP = 2;
+
+/** ASSUMPTION: one step in kg. RULES.md says machine 2.5-5 and dumbbell 1-2, so these are the lower picks. */
+export const STEP_KG = { machine: 2.5, dumbbell: 2 } as const;
+/** ASSUMPTION: first dumbbell load after bodyweight. CONTENT.md lists 4 kg as the alternative for the goblet squat. */
+export const FIRST_DUMBBELL_KG = 4;
+
+/** Going down. Sharp pain 20% and two weak sessions 10% come from RULES.md. */
+export const DROP_AFTER_PAIN = 0.2;
+export const DROP_AFTER_WEAK_SESSIONS = 0.1;
+/** ASSUMPTION: RULES.md says 10-20% after > 2 weeks off; we take the lower end. */
+export const DROP_AFTER_BREAK = 0.1;
+export const BREAK_DAYS = 14;
+
+/** Sets: week 1 = 2, later weeks = 3. RULES.md. */
+export const SETS_FIRST_WEEK = 2;
+export const SETS_LATER_WEEKS = 3;
+export const MIN_SETS = 1;
+
+/** Rest timer in seconds. RULES.md: 60-90. */
+export const REST_MIN_S = 60;
+export const REST_MAX_S = 90;
+
+/** ASSUMPTION: soreness is 1-5, and 4 or 5 is "heavy". */
+export const SORENESS_HEAVY_MIN = 4;
+/** ASSUMPTION (RULES.md, cautious choice): knee pain this high stops leg training. */
+export const KNEE_STOP_SCORE = 4;
+/** Knee mode ends after this many sessions without knee pain. RULES.md. */
+export const KNEE_CLEAN_SESSIONS = 2;
+
+/** App timezone for weeks (RULES.md). */
+export const TIME_ZONE = "Asia/Jakarta";
+
+/** ASSUMPTION: which tier is recommended at setup, by sex. Body weight is not used (RULES.md). */
+export const RECOMMENDED_TIER = { M: "tier_1", F: "tier_2" } as const;
+
+/** Recommended warm-up while knee mode is on: back and knees supported. CONTENT.md. */
+export const KNEE_WARMUP_ID = "recumbent_bike";
+/** Patterns that count as "leg training" when knee mode stops legs. ASSUMPTION: hinge (glute bridge) stays, it loads the hips, not the knee. */
+export const LEG_PATTERNS = ["squat", "knee_flexion"] as const;

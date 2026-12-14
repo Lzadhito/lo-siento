@@ -1,0 +1,27 @@
+import { SETS_FIRST_WEEK, SETS_LATER_WEEKS } from "../constants";
+
+// Asia/Jakarta is UTC+7 all year (no daylight saving), so a fixed offset is exact.
+const JAKARTA_OFFSET_MS = 7 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Monday (Jakarta) of the week containing `date`, as YYYY-MM-DD. RULES.md: week = Monday-Sunday. */
+export function weekStart(date: Date | string): string {
+  const local = new Date(new Date(date).getTime() + JAKARTA_OFFSET_MS);
+  const sinceMonday = (local.getUTCDay() + 6) % 7;
+  local.setUTCDate(local.getUTCDate() - sinceMonday);
+  return local.toISOString().slice(0, 10);
+}
+
+/** Whole days between two instants. */
+export function daysBetween(from: Date | string, to: Date | string): number {
+  return Math.floor((new Date(to).getTime() - new Date(from).getTime()) / DAY_MS);
+}
+
+/**
+ * Sets per load exercise: 2 in the person's first week of training, 3 after (RULES.md).
+ * `firstFinishedAt` is the first finished session, or null when there is none yet.
+ */
+export function baseSets(firstFinishedAt: string | null, now: Date | string): number {
+  if (firstFinishedAt === null) return SETS_FIRST_WEEK;
+  return weekStart(now) === weekStart(firstFinishedAt) ? SETS_FIRST_WEEK : SETS_LATER_WEEKS;
+}

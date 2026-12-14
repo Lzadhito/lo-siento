@@ -43,6 +43,7 @@ export function makeProfileSchema(currentYear: number) {
         .int("Use a whole number")
         .min(1, "At least 1 a week")
         .max(7, "Max 7 a week"),
+      tier: z.string(required("Pick a starting weight")).regex(/^tier_\d+$/, "Pick a starting weight"),
       activity_factor: z.number().positive().default(DEFAULT_ACTIVITY_FACTOR),
       is_pregnant_or_breastfeeding: z.boolean().default(false),
       // Hidden from the partner until the owner turns it on (CLAUDE.md rule 1).

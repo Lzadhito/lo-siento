@@ -10,7 +10,7 @@
 
 Dito: A-B-A, then B-A-B. Wife: A, then B.
 
-Starting loads are per **tier**, not per person: Tier 1 is the heavier column, Tier 2 the lighter one. A person's tier is picked in their profile (cp02). Tiers are the start of workout levels (FEEDBACK FB-003).
+Starting loads are per **tier**, not per person: Tier 1 is the heavier column, Tier 2 the lighter one. A person's tier is picked in their profile (recommended by sex, changeable; built in cp02). Tiers are the start of workout levels (FEEDBACK FB-003).
 
 ## Warm-up options
 5 minutes, easy pace (you can still talk). Pick whatever machine is free.
