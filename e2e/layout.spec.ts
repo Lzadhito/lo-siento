@@ -15,3 +15,27 @@ for (const width of [360, 390, 430]) {
     }
   });
 }
+
+// Button, tab and badge labels stay on one line at phone widths.
+for (const width of [360, 390, 430]) {
+  test(`button labels stay on one line at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await completeSetup(page);
+    for (const path of ["/", "/food", "/food/browse", "/food/warteg", "/food/home-menu", "/progress", "/partner", "/profile", "/settings"]) {
+      await page.goto(path);
+      await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+      const wrapped = await page.evaluate(() =>
+        [...document.querySelectorAll(".btn, .tab, .badge")]
+          .filter((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+            return lines.size > 1 || el.scrollWidth > el.clientWidth + 1;
+          })
+          .map((el) => el.textContent?.trim()),
+      );
+      expect(wrapped, `${path} has wrapped labels`).toEqual([]);
+    }
+  });
+}

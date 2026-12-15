@@ -112,13 +112,13 @@ function FoodFlow(props: { profile: Profile }) {
       </Show>
 
       <div class="grid grid-cols-3 gap-2">
-        <a href="/food/warteg" class="btn btn-outline">
+        <a href="/food/warteg" class="btn btn-outline whitespace-nowrap px-1">
           Warteg mode
         </a>
-        <a href="/food/browse" class="btn btn-outline">
+        <a href="/food/browse" class="btn btn-outline whitespace-nowrap px-1">
           Browse food
         </a>
-        <a href="/food/home-menu" class="btn btn-outline">
+        <a href="/food/home-menu" class="btn btn-outline whitespace-nowrap px-1">
           Home menu
         </a>
       </div>
