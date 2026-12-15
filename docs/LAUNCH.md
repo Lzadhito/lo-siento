@@ -1,0 +1,58 @@
+# Launch readiness (cp10)
+
+The human checkpoint before the full feature set (4 Jan). Code can't decide these; a person ticks each box.
+Run every automated check with one command: `pnpm check:all` (typecheck, unit tests, build, Playwright offline at 390 px, RLS tests).
+
+## 1. Sign off the assumptions
+Each line is a number nobody has confirmed. Change it in the file named, or tick it as fine.
+All app numbers live in `src/domain/constants.ts` unless another file is named.
+
+### Training
+- [ ] `CALIBRATION_KEEP_MAX_RIR` 4: 2-4 reps left on set 1 keeps the load.
+- [ ] `STEP_KG` machine 2.5 kg, dumbbell 2 kg (RULES.md allows machine 2.5-5, dumbbell 1-2).
+- [ ] `FIRST_DUMBBELL_KG` 4 kg: first dumbbell after bodyweight.
+- [ ] `DROP_AFTER_BREAK` 10% after more than 14 days off (RULES.md allows 10-20%).
+- [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 out of 5 counts as heavy.
+- [ ] `KNEE_STOP_SCORE` 4: knee pain this high stops leg training.
+- [ ] `RECOMMENDED_TIER` men tier 1, women tier 2 at setup.
+- [ ] `LEG_PATTERNS`: the glute bridge (hinge) stays on in knee mode.
+- [ ] Start loads per tier for the 12 replacements (`src/content/replacements.ts`).
+- [ ] Goblet squat starts at bodyweight, or 4 kg (CONTENT.md).
+- [ ] Short session (RULES.md "±30-minute session"): `SHORT_WARMUP_MINUTES` 3, `SHORT_LOAD_EXERCISES` 3, no cardio.
+- [ ] A short session counts as completed once 1 weighted exercise is done (RULES.md).
+
+### Food and body
+- [ ] Activity factor 1.375 (`src/features/profile/profileSchema.ts`, `DEFAULT_ACTIVITY_FACTOR`).
+- [ ] `DEFICIT_KCAL` 400 kcal under TDEE.
+- [ ] `KCAL_FLOOR` men 1500, women 1200 kcal.
+- [ ] `PROTEIN_G_PER_KG` 1.4 g per kg.
+- [ ] `RECALC_WEIGHT_CHANGE_KG` 2 kg change in the weekly average moves the weight in use.
+- [ ] `LOW_ENERGY_INTAKE_SHARE` 0.8: a 3-day average under 80% of the allowance, with 2 weaker sessions in a row, shows the low-energy card.
+
+### AI estimate
+- [ ] Pass threshold: median difference of 25% or less on the 20-food test (CONTENT.md).
+- [ ] Daily AI call limit per person: 40 (function secret `AI_DAILY_LIMIT`).
+
+### Still open from cp02
+- [ ] Back-pain handling and the safety copy (`src/features/safety/copy.ts`).
+
+## 2. Check nutrition sources
+- [ ] All 33 foods in `src/content/foods.ts` are estimates (`source: null, verified: false`; the app labels them "estimate"). For each one checked against TKPI or a package label, set `source` and `verified: true`. Unchecked items stay estimates (CLAUDE.md rule 7).
+- [ ] Fill the 20 known values in `supabase/tests/ai-foods.json`, then run `pnpm test:ai` against the deployed function.
+
+## 3. Review content
+- [ ] Replacement table (cp04 design) and the photo matches (CONTENT.md "Media").
+- [ ] 7 exercises still show "Photo coming soon" (CONTENT.md "Media").
+
+## 4. Deploy and install
+- [ ] Supabase project set up as in `docs/SETUP_BACKEND.md` (migrations, allowlist, Edge Function, `MODEL_API_KEY` as a function secret only).
+- [ ] Netlify site from the repo (`netlify.toml` sets build and publish), with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set.
+- [ ] `pnpm check:all` passes on the commit that is deployed.
+- [ ] Installed to the home screen on both phones; each opened once online, then once in airplane mode.
+- [ ] Each person signs in; sharing stays off until they turn it on.
+
+## 5. Gym dry run
+- [ ] The wife completes a full session alone, without help, on her own phone.
+- [ ] Note anything that confused them in `docs/FEEDBACK.md`, fix what breaks.
+
+Done when: both phones have it installed, the RLS tests pass, and the wife completed the dry run session alone.
