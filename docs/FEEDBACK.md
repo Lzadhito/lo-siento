@@ -39,6 +39,7 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 | FB-006 | 2026-12-14 | idea | Optional: pick the workout day for the week. People often don't know their schedule and are inconsistent with a different schedule each week | session | P2 | new | | Keep it optional, no fixed calendar. Flexible per week, no "missed" wording (rule 3). Could pair with FB-004 (consistency). Explore: where it sits (week view, session start) |
 | FB-007 | 2026-12-14 | idea | Notification reminder to work out | session | P3 | new | | Very low priority. Needs notification permission. On iPhone, PWA push only works after "Add to Home Screen". Copy must not guilt (rule 3). Probably post-launch |
 | FB-008 | 2026-12-14 | idea | Notification when a friend is working out | partner | P3 | new | | Very low priority. Privacy first (rule 1): only if both sides opt in, enforced in RLS; default hidden. Probably post-launch |
+| FB-009 | 2026-12-15 | idea | Daily adjustment based on today's body weight / underweight | safety | P2 | new | | Body-safety topic: ask Dito before deciding anything (CLAUDE.md: don't guess). Explore: what triggers it (weight drop vs. target), what changes (load, volume, or a rest/eat prompt?), and how it's worded. No "underweight" label or red color (rule 3). Likely needs RULES.md formulas first |
 
 ## Done / Dropped (archive)
 
