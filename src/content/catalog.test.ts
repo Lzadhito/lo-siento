@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { allExercises, exercises, foods, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
+import { allExercises, exercises, foods, homeMenus, wartegPacks, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
@@ -148,6 +148,15 @@ describe("only listed exercises exist (rule 5)", () => {
 describe("foods and replacements (rules 5 and 7)", () => {
   test("every food has a source or is marked unverified", () => {
     for (const f of foods) expect(f.source !== null || f.verified === false).toBe(true);
+  });
+
+  test("about 30 foods across places, ids unique, packs point at warteg foods", () => {
+    expect(foods.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(foods.map((f) => f.id)).size).toBe(foods.length);
+    for (const place of ["warteg", "minimarket", "kaki_lima", "padang", "ojol", "rumah"]) expect(foods.some((f) => f.place === place), place).toBe(true);
+    for (const p of wartegPacks) for (const id of p.food_ids) expect(foods.find((f) => f.id === id)?.place, id).toBe("warteg");
+    expect(wartegPacks).toHaveLength(3);
+    expect(homeMenus).toHaveLength(3);
   });
 
   test("every replacement is back-friendly", () => {

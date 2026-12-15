@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { exercises as rawExercises } from "./exercises";
-import { foods as rawFoods } from "./foods";
+import { foods as rawFoods, homeMenus, plateGuide, wartegPacks, wartegTips } from "./foods";
 import { machines as rawMachines } from "./machines";
 import { programs as rawPrograms, sessionOrder as rawSessionOrder } from "./programs";
 import { programSwaps, replacements as rawReplacements } from "./replacements";
@@ -20,7 +20,7 @@ export const sessionOrder = SessionOrderSchema.parse(rawSessionOrder);
 export const machines = z.array(MachineSchema).parse(rawMachines);
 export const replacements = z.array(ReplacementSchema).parse(rawReplacements);
 export const foods = z.array(FoodSchema).parse(rawFoods);
-export { programSwaps };
+export { programSwaps, homeMenus, plateGuide, wartegPacks, wartegTips };
 
 /** Replacements as exercises, so the session, logging and finish logic treat them the same. */
 export const replacementExercises: z.infer<typeof ExerciseSchema>[] = replacements.map((r) => ({
