@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp06-consistency. Update Purpose after archive.
+Show recent weeks as a calm map of sessions done, with no judgment for missed weeks.
 
 ## Requirements
 

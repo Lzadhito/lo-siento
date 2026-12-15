@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp06-consistency. Update Purpose after archive.
+Decide when a session counts as done, including the short version.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp05-food-catalog. Update Purpose after archive.
+Notice when low intake and weaker sessions come together, and suggest eating more instead of pushing harder.
 
 ## Requirements
 

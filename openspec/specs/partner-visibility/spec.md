@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp07-backend-sync-privacy. Update Purpose after archive.
+Share only what each person chooses with their partner, enforced in the database, hidden by default.
 
 ## Requirements
 

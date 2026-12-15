@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp06-consistency. Update Purpose after archive.
+Show progress that isn't body weight (strength, energy, consistency), so the scale isn't the only measure.
 
 ## Requirements
 

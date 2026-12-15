@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp04-gym-adaptation. Update Purpose after archive.
+Protect sore knees by easing or skipping leg training until the knee is clean again.
 
 ## Requirements
 

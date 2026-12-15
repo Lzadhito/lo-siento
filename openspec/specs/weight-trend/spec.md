@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp03-food-core. Update Purpose after archive.
+Show weekly average weight and its change, smoothing out daily swings.
 
 ## Requirements
 

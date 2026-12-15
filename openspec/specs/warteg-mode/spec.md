@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp05-food-catalog. Update Purpose after archive.
+Help build a warteg plate that fits the allowance, with tips for ordering.
 
 ## Requirements
 

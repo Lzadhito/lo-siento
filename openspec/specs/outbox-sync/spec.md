@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp07-backend-sync-privacy. Update Purpose after archive.
+Sync local changes to the server through an outbox, so everything works offline first.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp04-gym-adaptation. Update Purpose after archive.
+Show what each exercise looks like: a moving start-to-end photo and a swipeable gallery, offline.
 
 ## Requirements
 

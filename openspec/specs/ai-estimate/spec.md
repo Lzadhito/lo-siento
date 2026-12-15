@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp08-ai-food-estimate. Update Purpose after archive.
+Estimate calories and protein from free-text food input on the server, with a range, so logging stays quick without making up numbers.
 
 ## Requirements
 

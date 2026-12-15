@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp04-gym-adaptation. Update Purpose after archive.
+Swap an exercise for a back-friendly replacement when a machine is missing, busy, painful or boring.
 
 ## Requirements
 

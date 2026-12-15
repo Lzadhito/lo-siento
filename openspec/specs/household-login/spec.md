@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp07-backend-sync-privacy. Update Purpose after archive.
+Sign in the household's people with an allowlist, and keep each phone's data with its account.
 
 ## Requirements
 

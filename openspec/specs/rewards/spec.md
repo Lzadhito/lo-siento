@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp06-consistency. Update Purpose after archive.
+Celebrate complete-week milestones with rewards the person picks.
 
 ## Requirements
 

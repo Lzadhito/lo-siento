@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp05-food-catalog. Update Purpose after archive.
+A browsable list of common foods with portions, calories, protein and price, marked as estimates until sourced.
 
 ## Requirements
 

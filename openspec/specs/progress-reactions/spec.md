@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp07-backend-sync-privacy. Update Purpose after archive.
+Let partners react to each other's shared sessions with simple, kind reactions.
 
 ## Requirements
 

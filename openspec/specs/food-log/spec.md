@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp03-food-core. Update Purpose after archive.
+Log what was eaten, offline, from the catalog, a plate, or free text.
 
 ## Requirements
 

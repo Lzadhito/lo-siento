@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp07-backend-sync-privacy. Update Purpose after archive.
+Let a person flag an exercise they're unsure about and get a reply from their partner.
 
 ## Requirements
 

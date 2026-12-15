@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp05-food-catalog. Update Purpose after archive.
+Suggest simple home meals that fit the day's allowance.
 
 ## Requirements
 

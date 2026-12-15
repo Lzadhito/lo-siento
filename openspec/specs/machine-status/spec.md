@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cp04-gym-adaptation. Update Purpose after archive.
+Remember which machines the gym has, so the plan adapts to the real gym.
 
 ## Requirements
 
