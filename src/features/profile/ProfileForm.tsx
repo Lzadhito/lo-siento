@@ -117,8 +117,8 @@ export function ProfileForm(props: Props) {
             const picked = () => (tier() || (sex() === "M" || sex() === "F" ? recommendTier(sex() as "M" | "F") : "")) === t.id;
             const recommended = () => (sex() === "M" || sex() === "F") && recommendTier(sex() as "M" | "F") === t.id;
             return (
-              <label class="label cursor-pointer justify-start gap-3 rounded-box border border-base-300 p-3">
-                <input type="radio" name="tier" class="radio" checked={picked()} onChange={() => setTier(t.id)} />
+              <label class="label cursor-pointer items-start justify-start gap-3 whitespace-normal rounded-box border border-base-300 p-3 text-base-content">
+                <input type="radio" name="tier" class="radio mt-0.5 shrink-0" checked={picked()} onChange={() => setTier(t.id)} />
                 <span>
                   <strong>{t.label}</strong>
                   <Show when={recommended()}> <span class="badge badge-primary badge-sm">Recommended</span></Show>
@@ -131,9 +131,9 @@ export function ProfileForm(props: Props) {
         </div>,
       )}
       <Show when={sex() === "F"}>
-        <label class="label cursor-pointer justify-between py-3">
+        <label class="label cursor-pointer justify-between gap-3 whitespace-normal py-3 text-base-content">
           <span>Pregnant or breastfeeding</span>
-          <input type="checkbox" class="toggle" checked={pregnant()} onChange={(e) => setPregnant(e.currentTarget.checked)} />
+          <input type="checkbox" class="toggle shrink-0" checked={pregnant()} onChange={(e) => setPregnant(e.currentTarget.checked)} />
         </label>
       </Show>
       <button type="submit" class="btn btn-primary btn-lg mt-4 w-full" disabled={saving()}>
