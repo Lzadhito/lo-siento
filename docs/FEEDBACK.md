@@ -31,15 +31,15 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 
 | ID | Date | Type | Idea | Area | Prio | Status | Tracked in | Notes |
 |---|---|---|---|---|---|---|---|---|
-| FB-003 | 2026-12-14 | idea | Add workout level: newbie, intermediate, expert (wordsmith the names) | session | P2 | planned | PR #20 (`fb003-workout-levels`) | Tiers (`tier_1`, `tier_2`) are the start: load columns that can grow. Level picker and names come after launch. Wording options (no ranking feel, rule 3): `Just starting` / `Getting steady` / `Going strong`, or `Easing in` / `Building` / `Pushing`. Open: what changes per level (load, volume, exercises)? Exercises must stay within CONTENT.md (rule 5); check safety in RULES.md. App is built for two beginners, so may be post-launch (PRD_LANJUTAN) |
-| FB-004 | 2026-12-14 | idea | Highlight consistency over pushing hard: remind it on level selection and other moments | progress | P2 | planned | PR #18 (`fb004-steady-over-hard`)
-| FB-005 | 2026-12-14 | idea | Download my data / backup | pwa/sync | P2 | planned | PR #22 (`fb005-download-my-data`)
-| FB-006 | 2026-12-14 | idea | Optional: pick the workout day for the week. People often don't know their schedule and are inconsistent with a different schedule each week | session | P2 | planned | PR #19 (`fb006-week-plan`)
-| FB-007 | 2026-12-14 | idea | Notification reminder to work out | session | P3 | planned | PR #24 (`fb007-fb008-push-notifications`)
-| FB-008 | 2026-12-14 | idea | Notification when a friend is working out | partner | P3 | planned | PR #24 (`fb007-fb008-push-notifications`)
-| FB-009 | 2026-12-15 | idea | Daily adjustment based on today's body weight / underweight | safety | P2 | planned | PR #21 (`fb009-fuel-check`), needs safety sign-off
+| FB-003 | 2026-12-14 | idea | Add workout level: newbie, intermediate, expert (wordsmith the names) | session | P2 | planned | PR #17 (`fb003-workout-levels`) | Tiers (`tier_1`, `tier_2`) are the start: load columns that can grow. Level picker and names come after launch. Wording options (no ranking feel, rule 3): `Just starting` / `Getting steady` / `Going strong`, or `Easing in` / `Building` / `Pushing`. Open: what changes per level (load, volume, exercises)? Exercises must stay within CONTENT.md (rule 5); check safety in RULES.md. App is built for two beginners, so may be post-launch (PRD_LANJUTAN) |
+| FB-004 | 2026-12-14 | idea | Highlight consistency over pushing hard: remind it on level selection and other moments | progress | P2 | planned | PR #17 (`fb004-steady-over-hard`)
+| FB-005 | 2026-12-14 | idea | Download my data / backup | pwa/sync | P2 | planned | PR #17 (`fb005-download-my-data`)
+| FB-006 | 2026-12-14 | idea | Optional: pick the workout day for the week. People often don't know their schedule and are inconsistent with a different schedule each week | session | P2 | planned | PR #17 (`fb006-week-plan`)
+| FB-007 | 2026-12-14 | idea | Notification reminder to work out | session | P3 | planned | PR #17 (`fb007-fb008-push-notifications`)
+| FB-008 | 2026-12-14 | idea | Notification when a friend is working out | partner | P3 | planned | PR #17 (`fb007-fb008-push-notifications`)
+| FB-009 | 2026-12-15 | idea | Daily adjustment based on today's body weight / underweight | safety | P2 | planned | PR #17 (`fb009-fuel-check`), needs safety sign-off
 | FB-010 | 2026-12-15 | idea | Jumble across sections: let the user finish a section (core, legs, chest, etc.) in any order, e.g. when the machine is occupied | session | P2 | planned | PR #17 (`fb010-any-order-sections`)
-| FB-012 | 2026-12-15 | idea | Cartoon theme like Brawl Stars, with animations | other | P3 | planned | PR #23 (`fb012-playful-theme`)
+| FB-012 | 2026-12-15 | idea | Cartoon theme like Brawl Stars, with animations | other | P3 | planned | PR #17 (`fb012-playful-theme`)
 
 ## Done / Dropped (archive)
 
