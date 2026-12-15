@@ -1,5 +1,5 @@
 import { MAP_WEEKS } from "../constants";
-import { weekStart } from "../week/week";
+import { localDate, weekStart } from "../week/week";
 
 export type WeekCount = { week: string; count: number; complete: boolean };
 
@@ -58,3 +58,13 @@ export const reached = (m: Milestone, progress: { completeWeeks: number; session
 const FOOD_WORDS = /\b(makan|food|eat|dinner|lunch|cake|kue|ice cream|es krim|pizza|dessert|martabak|boba|burger|ramen|sushi|steak|coklat|chocolate|donut|bakso|seblak|mie|buffet)\b/i;
 /** PRD_DETAIL F22: a food reward gets one gentle line and is still accepted. */
 export const isFoodReward = (text: string) => FOOD_WORDS.test(text);
+
+/**
+ * FB-004: one "steady beats hard" line per Jakarta day, so it doesn't flicker on re-render
+ * but changes from day to day. `place` shifts the pick so two screens on the same day differ.
+ */
+export function lineOfTheDay<T>(lines: readonly T[], date: Date | string, place = 0): T {
+  if (lines.length === 0) throw new Error("no lines");
+  const day = Math.floor(new Date(`${localDate(date)}T00:00:00Z`).getTime() / DAY);
+  return lines[(((day + place) % lines.length) + lines.length) % lines.length]!;
+}

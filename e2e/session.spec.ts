@@ -26,6 +26,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
 
   await completeSetup(page);
   await expect(page.getByText("Today: Session A")).toBeVisible();
+  await expect(page.getByTestId("steady-line")).not.toBeEmpty();
   expect(page.viewportSize()?.width).toBe(390);
 
   await page.getByRole("link", { name: "Start session" }).click();

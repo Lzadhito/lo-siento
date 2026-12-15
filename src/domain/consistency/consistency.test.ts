@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { completeWeeks, isFoodReward, lastWeekBelowTarget, mapWeeks, reached, weekStreak, weeks } from "./consistency";
+import { completeWeeks, lineOfTheDay, isFoodReward, lastWeekBelowTarget, mapWeeks, reached, weekStreak, weeks } from "./consistency";
 
 // 2026-12-14 is a Monday.
 const now = "2026-12-30T05:00:00Z"; // Wednesday of the week of 28 Dec
@@ -45,4 +45,19 @@ test("milestones", () => {
 test("food rewards", () => {
   expect(isFoodReward("Martabak night")).toBe(true);
   expect(isFoodReward("New gym shoes")).toBe(false);
+});
+
+describe("lineOfTheDay (FB-004)", () => {
+  const lines = ["a", "b", "c"];
+  test("same Jakarta day, same line", () =>
+    expect(lineOfTheDay(lines, "2026-12-15T01:00:00Z")).toBe(lineOfTheDay(lines, "2026-12-15T16:00:00Z")));
+  test("next day, next line", () => {
+    const i = lines.indexOf(lineOfTheDay(lines, "2026-12-15T05:00:00Z"));
+    expect(lineOfTheDay(lines, "2026-12-16T05:00:00Z")).toBe(lines[(i + 1) % 3]);
+  });
+  test("Jakarta midnight decides the day (17:00 UTC is the next day there)", () =>
+    expect(lineOfTheDay(lines, "2026-12-15T17:30:00Z")).toBe(lineOfTheDay(lines, "2026-12-16T05:00:00Z")));
+  test("place shifts the pick", () =>
+    expect(lineOfTheDay(lines, "2026-12-15T05:00:00Z", 1)).toBe(lineOfTheDay(lines, "2026-12-16T05:00:00Z")));
+  test("empty list throws", () => expect(() => lineOfTheDay([], "2026-12-15")).toThrow());
 });

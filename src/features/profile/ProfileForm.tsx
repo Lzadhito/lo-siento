@@ -1,6 +1,7 @@
 import { createSignal, Show } from "solid-js";
 import type { Profile } from "../../data/types";
 import { recommendTier, TIERS } from "../../domain/profile/tier";
+import { steadyStart } from "../progress/copy";
 import { makeProfileSchema } from "./profileSchema";
 import { saveProfile } from "./profileStore";
 
@@ -113,6 +114,7 @@ export function ProfileForm(props: Props) {
         "tier",
         "Starting weights",
         <div class="flex flex-col gap-2">
+          <p class="text-sm opacity-70">{steadyStart}</p>
           {TIERS.map((t) => {
             const picked = () => (tier() || (sex() === "M" || sex() === "F" ? recommendTier(sex() as "M" | "F") : "")) === t.id;
             const recommended = () => (sex() === "M" || sex() === "F") && recommendTier(sex() as "M" | "F") === t.id;

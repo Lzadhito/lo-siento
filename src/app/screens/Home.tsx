@@ -6,6 +6,8 @@ import { openSession, readTraining, type Training } from "../../features/session
 import { buildToday } from "../../features/session/plan";
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
+import { steadyLines } from "../../features/progress/copy";
+import { lineOfTheDay } from "../../domain/consistency/consistency";
 
 export function Home() {
   const { profile } = useProfile();
@@ -46,6 +48,7 @@ function TodayCard(props: { profile: Profile }) {
             <div class="card bg-base-200 p-4">
               <h2 class="text-xl font-bold">Today: Session {today().template}</h2>
               <p class="text-sm opacity-70">About 50 minutes. {today().sets} sets each.</p>
+              <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
               <ol class="mt-3 flex list-inside list-decimal flex-col gap-2">
                 {today().items.map((i) => (
                   <li>
