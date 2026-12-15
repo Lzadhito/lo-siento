@@ -19,13 +19,14 @@ async function logAllSets(page: Page) {
 }
 
 
-/** FB-010: before each weighted exercise (while 2+ are left) the app asks "What's next?". Pick `name`. */
 async function goTo(page: Page, name: string) {
-  const heading = page.getByRole("heading", { name, exact: true });
-  const pick = page.getByRole("heading", { name: "What's next?" });
-  await expect(heading.or(pick)).toBeVisible();
-  if (await pick.isVisible()) await page.getByRole("list", { name: "Exercises left" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
-  await expect(heading).toBeVisible();
+  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+}
+
+/** FB-010: jump to any section with the section bar. */
+async function jumpTo(page: Page, name: string) {
+  await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: new RegExp(`^(✓ )?${name}$`) }).click();
+  await goTo(page, name);
 }
 
 test("one full session works offline at 390 px", async ({ page, context }) => {
@@ -111,15 +112,25 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await page.getByRole("button", { name: "Done, next" }).click();
   await page.getByRole("button", { name: "Done, next" }).click();
 
-  // Then every weighted exercise is picked by the person, in any order.
-  const left = page.getByRole("list", { name: "Exercises left" });
-  await expect(left.getByRole("button")).toHaveCount(5);
-  await expect(left.getByRole("button").first()).toContainText("Suggested");
-  for (const name of ["Farmer carry", "Lat pulldown", "Glute bridge", "Leg press", "Machine chest press"]) {
-    await goTo(page, name);
-    await logAllSets(page);
-  }
-  // Cardio stays last.
+  // Any section, any order, even back and forth mid-exercise.
+  await goTo(page, "Leg press");
+  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button")).toHaveCount(8); // core, 5 exercises, cardio, finish
+  await jumpTo(page, "Farmer carry");
+  await logAllSets(page); // "Next" goes to the first section not done yet
+  await goTo(page, "Leg press");
+  await jumpTo(page, "Glute bridge");
+  await page.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true }).click();
+  await page.getByRole("button", { name: "Skip rest" }).click();
+  await jumpTo(page, "Lat pulldown"); // leave the bridge half done
+  await logAllSets(page);
+  await goTo(page, "Leg press");
+  await logAllSets(page);
+  await goTo(page, "Machine chest press");
+  await logAllSets(page);
+  await goTo(page, "Glute bridge"); // back to the one left half done
+  await expect(page.getByText(/Set 2 of 2/)).toBeVisible();
+  await logAllSets(page);
+  await expect(page.getByRole("heading", { name: "Easy cardio" })).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();

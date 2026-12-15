@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bringForward, restRemaining, glutePick, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
+import { restRemaining, glutePick, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
 
 const opts: WarmupOption[] = [
   { id: "bike_warmup" },
@@ -71,16 +71,3 @@ test("short session keeps the first 3 exercises that are on today", () => {
   expect(shortItems(items, 3).map((i) => i.id)).toEqual(["b", "c", "d"]);
 });
 
-describe("bringForward (FB-010: weighted exercises in any order)", () => {
-  const order = ["leg_press", "chest", "lat", "glute", "carry"];
-  test("moves a later one to now, keeps the rest in order", () =>
-    expect(bringForward(order, 1, "glute")).toEqual(["leg_press", "glute", "chest", "lat", "carry"]));
-  test("the current one stays", () => expect(bringForward(order, 2, "lat")).toBe(order));
-  test("an earlier (done) one is not pulled back", () => expect(bringForward(order, 3, "chest")).toBe(order));
-  test("unknown item changes nothing", () => expect(bringForward(order, 0, "nope")).toBe(order));
-  test("the ±30-minute cut is made before reordering, so the same 3 stay in", () => {
-    const items = order.map((id) => ({ id, skipped: false }));
-    const short = shortItems(items, 3).map((i) => i.id);
-    expect(bringForward(short, 0, "lat").sort()).toEqual(["chest", "lat", "leg_press"]);
-  });
-});

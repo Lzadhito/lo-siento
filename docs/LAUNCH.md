@@ -21,7 +21,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Short session (RULES.md "±30-minute session"): `SHORT_WARMUP_MINUTES` 3, `SHORT_LOAD_EXERCISES` 3, no cardio.
 - [ ] A short session counts as completed once 1 weighted exercise is done (RULES.md).
 - [ ] Levels (FB-003, RULES.md "Levels"): names, tier per level, Going strong = 3 sets from week one + rowing warm-up.
-- [ ] Session order (FB-010, RULES.md "Session order"): warm-up and core first, cardio last, weighted exercises in any order.
+- [ ] Session order (FB-010, RULES.md "Session order"): warm-up first, then every section in any order.
 
 ### Food and body
 - [ ] Activity factor 1.375 (`src/features/profile/profileSchema.ts`, `DEFAULT_ACTIVITY_FACTOR`).

@@ -57,9 +57,9 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
 
 ## Session order
-- Warm-up and core always come first, cardio always comes last.
-- The weighted exercises can be done in any order (FB-010), e.g. when a machine is busy. Before each weighted exercise (while 2 or more are left) a "What's next?" screen lists the ones left, the program order's next one marked "Suggested"; the person picks any. Each exercise is still done as a whole (all its sets) before the next. **(assumption)**
-- A new order lasts for that session only.
+- The warm-up always comes first.
+- After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. A bar of sections at the top of the session jumps to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**
+- The program order is only the suggestion. Nothing is "out of order".
 
 ## ±30-minute session **(assumption)**
 3-minute warm-up, core, the first 3 weighted exercises of the program, no cardio.
