@@ -10,6 +10,8 @@ test("download my data works offline and has my profile (FB-005)", async ({ page
   await completeSetup(page);
 
   await page.goto("/settings");
+  // FB-007/008: notifications need an account; without one the card just says so.
+  await expect(page.getByLabel("Notifications")).toContainText("Sign in");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download my data" }).click();
   const file = await download;

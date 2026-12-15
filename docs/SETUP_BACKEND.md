@@ -31,13 +31,30 @@ The app works fully offline without any of this. These steps turn on login, sync
 3. Deploy: `supabase functions deploy estimate-food`.
 4. Fill `supabase/tests/ai-foods.json` with 20 known values (labels or TKPI, with the source), then `MODEL_API_KEY=... pnpm test:ai`. Pass = median difference ≤ 25%.
 
-## 5. Check on both phones
+## 5. Notifications (FB-007, FB-008), optional
+Everything is off until each person turns it on in Settings → Notifications. Who gets a push is decided in the database (`partner_push_targets`, `due_workout_reminders`), callable only with the service role.
+1. Make VAPID keys once: `npx web-push generate-vapid-keys`.
+2. Netlify environment variable: `VITE_VAPID_PUBLIC_KEY` (the public key; public by design).
+3. Supabase secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (e.g. `mailto:you@example.com`), `CRON_SECRET` (any long random string).
+4. Deploy: `supabase functions deploy notify-partner` and `supabase functions deploy workout-reminders --no-verify-jwt` (the second is called by the schedule with `x-cron-secret`, not by a user).
+5. Schedule reminders every hour (Supabase → Integrations → Cron, or SQL with `pg_cron` and `pg_net`):
+   ```sql
+   select cron.schedule('workout-reminders', '0 * * * *', $$
+     select net.http_post(
+       url := 'https://<project-ref>.supabase.co/functions/v1/workout-reminders',
+       headers := jsonb_build_object('x-cron-secret', '<CRON_SECRET>')
+     ) $$);
+   ```
+6. iPhone: push works only after Add to Home Screen (iOS 16.4+), opened from the Home Screen icon.
+7. Check: turn on "Tell me when my partner starts" on one phone and "Tell my partner when I start" (with sharing on) on the other, then start a session.
+
+## 6. Check on both phones
 - Install from Safari/Chrome → Add to Home Screen.
 - Avatar (top right) → Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
 - After signing in once, turn on airplane mode and reopen the app: it should still open and work.
 - Avatar (top right) → Settings → **Share my progress with my partner** is off by default. Turn it on, then on the other phone open Avatar → Settings → Partner and pull to sync (Sync now).
 
-## 6. Run the privacy tests yourself
+## 7. Run the privacy tests yourself
 `pnpm test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.
 
 ## Limit to understand

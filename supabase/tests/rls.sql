@@ -156,3 +156,52 @@ select pg_temp.as_user(:B);
 select pg_temp.check(use_ai_call(2), 'the limit is per person');
 select pg_temp.check((select count(*) from ai_calls where user_id = :A) = 0, 'B cannot read A AI usage');
 reset role;
+
+-- FB-007 / FB-008: push notifications, opt-in on both sides, decided in the database.
+select pg_temp.as_user(:A);
+update profiles set share_with_partner = true where user_id = :A;
+insert into notify_prefs (user_id, tell_partner) values (:A, true);
+insert into workout_sessions (id, user_id, template, variant, started_at, created_at, updated_at)
+values ('a0000000-0000-0000-0000-000000000002', :A, 'B', 'full', now(), now(), now());
+insert into push_subscriptions (user_id, endpoint, p256dh, auth) values (:A, 'https://push.example/a', 'ka', 'aa');
+reset role;
+select pg_temp.as_user(:B);
+insert into push_subscriptions (user_id, endpoint, p256dh, auth) values (:B, 'https://push.example/b', 'kb', 'ab');
+insert into notify_prefs (user_id, hear_partner) values (:B, false);
+select pg_temp.check((select count(*) from push_subscriptions) = 1, 'B sees only their own push subscription');
+select pg_temp.check((select count(*) from notify_prefs where user_id = :A) = 0, 'B cannot read A notification settings');
+do $$ begin
+  perform * from partner_push_targets('aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002');
+  raise exception 'FAIL: app called partner_push_targets';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform * from due_workout_reminders();
+  raise exception 'FAIL: app called due_workout_reminders';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select pg_temp.check(true, 'the app cannot call the push target functions');
+
+select pg_temp.check((select count(*) from partner_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no partner push until the receiver opts in');
+update notify_prefs set hear_partner = true where user_id = :B;
+select pg_temp.check((select count(*) from partner_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 1, 'partner push once both opt in and A shares');
+select pg_temp.check((select sender_name from partner_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 'Ann', 'push carries only the sender name');
+select pg_temp.check((select count(*) from partner_push_targets(:A, 'a0000000-0000-0000-0000-000000000001')) = 0, 'no push for a finished session');
+select pg_temp.check((select count(*) from partner_push_targets(:B, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no push for someone else''s session');
+update notify_prefs set tell_partner = false where user_id = :A;
+select pg_temp.check((select count(*) from partner_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no partner push when the sender turns it off');
+update notify_prefs set tell_partner = true where user_id = :A;
+update profiles set share_with_partner = false where user_id = :A;
+select pg_temp.check((select count(*) from partner_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no partner push while the sender does not share');
+
+-- Reminders: only on planned days, at the chosen hour, when no session started that day.
+insert into week_plans (id, user_id, week, days, created_at, updated_at)
+select gen_random_uuid(), :B, (date_trunc('week', (now() at time zone 'Asia/Jakarta') + d * interval '1 week'))::date, '{0,1,2,3,4,5,6}', now(), now()
+from generate_series(0, 1) d;
+insert into notify_prefs (user_id, remind_workout, remind_hour) values (:C, true, 7);
+update notify_prefs set remind_workout = true, remind_hour = extract(hour from now() at time zone 'Asia/Jakarta')::smallint where user_id = :B;
+select pg_temp.check((select count(*) from due_workout_reminders(now())) = 0, 'no reminder on a day a session already started');
+select pg_temp.check((select count(*) from due_workout_reminders(now() + interval '1 day')) = 1, 'reminder on a planned day at the chosen hour');
+select pg_temp.check((select count(*) from due_workout_reminders(now() + interval '1 day 1 hour')) = 0, 'no reminder at another hour');
+update week_plans set days = '{}' where user_id = :B;
+select pg_temp.check((select count(*) from due_workout_reminders(now() + interval '1 day')) = 0, 'no reminder on a day not in the plan');
+update notify_prefs set remind_workout = false where user_id = :B;

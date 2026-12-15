@@ -17,6 +17,9 @@ import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
 import { findExercise } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
+import { supabase } from "../../data/supabase";
+import { syncNow, syncState } from "../../data/syncRunner";
+import { announceStart } from "../notify/push";
 
 export function SessionScreen() {
   const { profile } = useProfile();
@@ -118,6 +121,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const s = await startSession(profile, today()!.template, r.lowEnergy, isShort() ? "short" : "full");
     await savePain(profile, s.id, "knee", r.knee);
     if (r.back) await savePain(profile, s.id, "back", { score: 3 });
+    // FB-008: the server needs the session row first; the database decides if anyone is told.
+    if (supabase && syncState().signedIn) void syncNow().then(() => announceStart(supabase!, s.id));
   }
 
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
