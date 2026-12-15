@@ -58,3 +58,10 @@ Stored data SHALL still be there after the app is closed, reloaded or the phone 
 #### Scenario: Reload keeps data
 - **WHEN** the user creates a row and reloads the app
 - **THEN** the row is still present
+
+### Requirement: Partner caches
+The local store SHALL keep partner data in separate tables that are never written through the outbox and are replaced on every fetch.
+
+#### Scenario: Fetch
+- **WHEN** a sync runs
+- **THEN** the partner tables hold only what the server returned this time
