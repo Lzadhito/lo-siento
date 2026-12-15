@@ -73,6 +73,14 @@ The 3 are picked from the program order when the session starts, so doing them i
 - Protein: 1.4 g/kg **(assumption)**.
 - Recalculate when the weekly average weight changes by >= 2 kg **(assumption)**.
 - **Pregnant or breastfeeding: no deficit.** The app suggests consulting a doctor.
+
+## Fuel check (FB-009) **(assumption, needs Dito's safety sign-off)**
+Checked every time the food screen reads, so a new weigh-in changes today's number. Only ever makes the plan gentler.
+- Low weight: BMI (lower of the latest weigh-in and the latest weekly average) under 18.5 (WHO adult cut-off).
+- Fast drop: the weekly average falls by more than 1% of body weight a week, 2 weeks in a row.
+- Either one: **no deficit today** (allowance = TDEE, the floor and protein unchanged). The food card says "No cut for now" and that a doctor can help if unsure.
+- Never shown as a label or number: no "underweight", no BMI, no red (rule 3). No medical claims.
+- Training load does not change (body weight never changes the load). The low-energy alarm keeps working on top.
 - Birth year is required; don't use a guessed age.
 - These are estimates, not medical advice.
 

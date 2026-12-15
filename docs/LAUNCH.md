@@ -20,6 +20,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Goblet squat starts at bodyweight, or 4 kg (CONTENT.md).
 - [ ] Short session (RULES.md "±30-minute session"): `SHORT_WARMUP_MINUTES` 3, `SHORT_LOAD_EXERCISES` 3, no cardio.
 - [ ] A short session counts as completed once 1 weighted exercise is done (RULES.md).
+- [ ] Levels (FB-003, RULES.md "Levels"): names, tier per level, Going strong = 3 sets from week one + rowing warm-up.
+- [ ] Session order (FB-010, RULES.md "Session order"): warm-up and core first, cardio last, weighted exercises in any order.
 
 ### Food and body
 - [ ] Activity factor 1.375 (`src/features/profile/profileSchema.ts`, `DEFAULT_ACTIVITY_FACTOR`).
@@ -27,6 +29,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] `KCAL_FLOOR` men 1500, women 1200 kcal.
 - [ ] `PROTEIN_G_PER_KG` 1.4 g per kg.
 - [ ] `RECALC_WEIGHT_CHANGE_KG` 2 kg change in the weekly average moves the weight in use.
+- [ ] **Safety sign-off needed (FB-009 fuel check, RULES.md "Fuel check"):** `FUEL_LOW_BMI` 18.5, `FUEL_FAST_DROP_SHARE` 1% a week for `FUEL_FAST_DROP_WEEKS` 2 weeks in a row turns the deficit off; and the copy in `src/features/food/copy.ts` (`fuelNote`, `fuelDoctor`).
 - [ ] `LOW_ENERGY_INTAKE_SHARE` 0.8: a 3-day average under 80% of the allowance, with 2 weaker sessions in a row, shows the low-energy card.
 
 ### AI estimate

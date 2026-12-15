@@ -85,8 +85,16 @@ function FoodFlow(props: { profile: Profile }) {
           <Show when={eaten().pending > 0}>
             <p class="mt-1 text-sm">{copy.pendingNote(eaten().pending)}</p>
           </Show>
-          <Show when={!allowance()!.deficit}>
+          <Show when={!allowance()!.deficit && props.profile.is_pregnant_or_breastfeeding}>
             <p class="mt-1 text-sm">{copy.pregnantNote}</p>
+          </Show>
+          <Show when={!props.profile.is_pregnant_or_breastfeeding && allowance()!.fuel}>
+            {(r) => (
+              <div role="status" aria-label="Fuel check" class="mt-2 text-sm">
+                <p>{copy.fuelNote[r()]}</p>
+                <p class="opacity-70">{copy.fuelDoctor}</p>
+              </div>
+            )}
           </Show>
           <p class="mt-1 text-xs opacity-60">{copy.estimateNote}</p>
         </div>

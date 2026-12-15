@@ -88,3 +88,10 @@ export const MAP_WEEKS = 12;
 /** ASSUMPTION (RULES.md ±30-minute session): warm-up minutes and weighted exercises in the short version. */
 export const SHORT_WARMUP_MINUTES = 3;
 export const SHORT_LOAD_EXERCISES = 3;
+
+// FB-009: fuel check (body weight). NEEDS DITO'S SAFETY SIGN-OFF before launch.
+/** BMI under this turns the deficit off. 18.5 is the WHO adult cut-off. The app never shows the number or a label. */
+export const FUEL_LOW_BMI = 18.5;
+/** ASSUMPTION: weekly average dropping by more than this share of body weight, FUEL_FAST_DROP_WEEKS weeks in a row, turns the deficit off. */
+export const FUEL_FAST_DROP_SHARE = 0.01;
+export const FUEL_FAST_DROP_WEEKS = 2;
