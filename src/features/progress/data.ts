@@ -13,7 +13,7 @@ export async function readProgress(profile: Profile, now: Date = new Date()): Pr
   return {
     training,
     rewards: rewards.sort((a, b) => a.milestone_type.localeCompare(b.milestone_type) || a.milestone_value - b.milestone_value),
-    checkins: checkins.sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    checkins: checkins.sort((a, b) => a.date.localeCompare(b.date) || a.created_at.localeCompare(b.created_at)),
     weeks: w,
     completeWeeks: completeWeeks(w),
     sessions: counted.length,

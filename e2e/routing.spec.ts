@@ -16,10 +16,30 @@ test("deep link reloads to the same screen", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
-test("dock navigates between screens", async ({ page }) => {
+test("dock has three tabs and navigates between screens", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Settings" }).click();
+  const dock = page.getByRole("navigation", { name: "Main" });
+  await expect(dock.getByRole("link")).toHaveText(["Home", "Food", "Progress"]);
+  await dock.getByRole("link", { name: "Progress" }).click();
+  await expect(page).toHaveURL(/\/progress$/);
+  await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
+});
+
+test("avatar menu opens Profile or Settings", async ({ page }) => {
+  await page.goto("/");
+  await completeSetup(page);
+  const avatar = page.getByRole("button", { name: "Profile and settings" });
+  await avatar.click();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  // The menu closes after picking.
+  await expect(page.getByRole("link", { name: "Settings", exact: true })).toBeHidden();
+
+  await avatar.click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Partner" })).toBeVisible();
 });

@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../data/db";
 import { create } from "../data/repo";
 import { App } from "./App";
+import { initial } from "./AvatarMenu";
+import { fireEvent } from "@solidjs/testing-library";
 import { createAppRouter } from "./router";
 
 function renderAt(path: string) {
@@ -43,12 +45,49 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("dock links to the main screens and marks the current one", async () => {
-    const { findByRole } = renderAt("/profile");
+  test("dock has three tabs and marks the current one", async () => {
+    const { findByRole } = renderAt("/food");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/food", "/progress", "/profile", "/settings"]);
-    expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/profile");
+    expect(links).toEqual(["/", "/food", "/progress"]);
+    expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/food");
+  });
+
+  test("the avatar shows the first letter and opens a menu with Profile and Settings", async () => {
+    const { findByRole, getByRole } = renderAt("/");
+    const avatar = await findByRole("button", { name: "Profile and settings" });
+    expect(avatar.textContent?.trim()).toBe("R");
+    const menu = avatar.closest("details")!;
+    expect(menu.open).toBe(false);
+    fireEvent.click(avatar);
+    expect(menu.open).toBe(true);
+    expect(getByRole("link", { name: "Profile" }).getAttribute("href")).toBe("/profile");
+    const settings = getByRole("link", { name: "Settings" });
+    expect(settings.getAttribute("href")).toBe("/settings");
+    fireEvent.click(settings);
+    expect(menu.open).toBe(false);
+  });
+
+  test("tapping outside closes the avatar menu", async () => {
+    const { findByRole } = renderAt("/");
+    const avatar = await findByRole("button", { name: "Profile and settings" });
+    const menu = avatar.closest("details")!;
+    fireEvent.click(avatar);
+    expect(menu.open).toBe(true);
+    fireEvent.pointerDown(document.body);
+    expect(menu.open).toBe(false);
+  });
+
+  test("the avatar steps aside during a session", async () => {
+    const { findByRole, queryByRole } = renderAt("/session");
+    await findByRole("navigation", { name: "Main" });
+    expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
+  });
+
+  test("settings page holds account and sharing", async () => {
+    const { findByRole } = renderAt("/settings");
+    expect(await findByRole("heading", { name: "Settings" })).toBeTruthy();
+    expect(await findByRole("checkbox", { name: /Share button after a session/ })).toBeTruthy();
   });
 
   test("setup is skipped when a profile exists", async () => {
@@ -62,6 +101,7 @@ describe("without a profile", () => {
     const { findByRole, queryByRole } = renderAt(path);
     expect(await findByRole("heading", { name: "Who is using this phone?" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();
+    expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });
 
   test("setup asks for a name and offers no fixed people", async () => {
@@ -69,4 +109,10 @@ describe("without a profile", () => {
     expect(((await findByLabelText("Name")) as HTMLInputElement).value).toBe("");
     expect(queryByRole("button", { name: /dito|wife|not me/i })).toBeNull();
   });
+});
+
+test("avatar initial falls back to a dot without a name", () => {
+  expect(initial("  budi")).toBe("B");
+  expect(initial("")).toBe("·");
+  expect(initial(undefined)).toBe("·");
 });

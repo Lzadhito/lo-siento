@@ -2,13 +2,12 @@ import { createEffect, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useProfile } from "../features/profile/profileStore";
+import { AvatarMenu } from "./AvatarMenu";
 
 const items = [
   { href: "/", label: "Home", icon: "M3 11l9-8 9 8v10h-6v-6H9v6H3z" },
   { href: "/food", label: "Food", icon: "M6 3v8a3 3 0 006 0V3M9 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8" },
   { href: "/progress", label: "Progress", icon: "M4 20V10M10 20V4M16 20v-8M22 20H2" },
-  { href: "/profile", label: "Profile", icon: "M12 12a5 5 0 100-10 5 5 0 000 10zm-9 10a9 9 0 0118 0z" },
-  { href: "/settings", label: "Settings", icon: "M4 6h16M4 12h16M4 18h16" },
 ];
 
 export function Layout(props: { children?: JSX.Element }) {
@@ -29,9 +28,17 @@ export function Layout(props: { children?: JSX.Element }) {
 
   const ready = () => !loading() && (!!profile() || onSetup());
   const showDock = () => ready() && !onSetup();
+  // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
+  const showAvatar = () => showDock() && !location.pathname.startsWith("/session");
 
   return (
-    <div class="min-h-dvh pb-24">
+    <div class="relative min-h-dvh pb-24">
+      <Show when={showAvatar()}>
+        {/* Sits in the title row of each screen, so it takes no extra height. */}
+        <header class="absolute top-2.5 right-4 z-10">
+          <AvatarMenu name={profile()?.display_name} />
+        </header>
+      </Show>
       <main>
         <Show when={ready()}>{props.children}</Show>
       </main>
@@ -50,3 +57,4 @@ export function Layout(props: { children?: JSX.Element }) {
     </div>
   );
 }
+

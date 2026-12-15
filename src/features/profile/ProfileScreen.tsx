@@ -3,6 +3,7 @@ import { ProfileForm } from "./ProfileForm";
 import { PermanentSwaps } from "../session/PermanentSwaps";
 import { useProfile } from "./profileStore";
 
+/** Profile page, opened from the avatar menu at the top right. */
 export function ProfileScreen() {
   const { profile } = useProfile();
   const [saved, setSaved] = createSignal(false);
