@@ -53,3 +53,16 @@ export const RECOMMENDED_TIER = { M: "tier_1", F: "tier_2" } as const;
 export const KNEE_WARMUP_ID = "recumbent_bike";
 /** Patterns that count as "leg training" when knee mode stops legs. ASSUMPTION: hinge (glute bridge) stays, it loads the hips, not the knee. */
 export const LEG_PATTERNS = ["squat", "knee_flexion"] as const;
+
+// Food and body (cp03). RULES.md "Daily allowance".
+/** ASSUMPTION (RULES.md): kcal taken off TDEE for a gentle deficit. */
+export const DEFICIT_KCAL = 400;
+/** ASSUMPTION (RULES.md): the allowance never goes below this. */
+export const KCAL_FLOOR = { M: 1500, F: 1200 } as const;
+/** ASSUMPTION (RULES.md): protein per kg of body weight. */
+export const PROTEIN_G_PER_KG = 1.4;
+/** ASSUMPTION (RULES.md): the weight in use moves when the weekly average differs by this much. */
+export const RECALC_WEIGHT_CHANGE_KG = 2;
+/** PRD F14: 3-5 options for the rest of today. */
+export const OPTIONS_MIN = 3;
+export const OPTIONS_MAX = 5;

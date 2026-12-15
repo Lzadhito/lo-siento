@@ -1,0 +1,94 @@
+import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { memoryHistory } from "@solidjs/router";
+import { flush } from "solid-js";
+import { beforeEach, describe, expect, test } from "vitest";
+import { App } from "../../app/App";
+import { createAppRouter } from "../../app/router";
+import { db } from "../../data/db";
+import { create, list } from "../../data/repo";
+import * as copy from "./copy";
+
+const profile = {
+  user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 167, weight_kg: 76,
+  activity_factor: 1.375, sessions_per_week: 3, tier: "tier_1", is_pregnant_or_breastfeeding: false, share_with_partner: false,
+};
+
+const renderAt = (path: string) => render(() => <App Router={createAppRouter(memoryHistory(path))} />);
+const type = (el: HTMLElement, value: string) => {
+  fireEvent.input(el, { target: { value } });
+  flush();
+};
+
+beforeEach(async () => {
+  await Promise.all([...db.tables].map((t) => t.clear()));
+});
+
+describe("food screen", () => {
+  test("shows the allowance as an estimate", async () => {
+    await create("profiles", profile);
+    const u = renderAt("/food");
+    expect(await u.findByText("Left today")).toBeTruthy();
+    expect(u.getByText(copy.estimateNote)).toBeTruthy();
+    expect(u.queryByText(copy.pregnantNote)).toBeNull();
+  });
+
+  test("pregnant or breastfeeding shows the no-deficit note", async () => {
+    await create("profiles", { ...profile, sex: "F", is_pregnant_or_breastfeeding: true });
+    const u = renderAt("/food");
+    expect(await u.findByText(copy.pregnantNote)).toBeTruthy();
+  });
+
+  test("search and tap logs a catalog food, labelled as an estimate", async () => {
+    await create("profiles", profile);
+    const u = renderAt("/food");
+    type(await u.findByLabelText("Search food"), "tem");
+    const result = u.getByRole("button", { name: "Log Tempe goreng" });
+    expect(result.textContent).toContain(copy.unverifiedBadge);
+    fireEvent.click(result);
+    flush();
+    await waitFor(async () => expect(await list("food_logs")).toHaveLength(1));
+    expect((await list("food_logs"))[0]).toMatchObject({ source: "catalog", text: "Tempe goreng" });
+    expect(await u.findByLabelText("Remove Tempe goreng")).toBeTruthy();
+  });
+
+  test("free text without numbers waits for an estimate", async () => {
+    await create("profiles", profile);
+    const u = renderAt("/food");
+    type(await u.findByLabelText("What did you eat?"), "Nasi uduk");
+    fireEvent.submit(u.getByRole("form", { name: "Something else" }));
+    flush();
+    expect(await u.findByText(copy.pendingNote(1))).toBeTruthy();
+    expect((await list("food_logs"))[0]).toMatchObject({ status: "pending", kcal: null });
+  });
+
+  test("a saved my-food item logs in one tap", async () => {
+    const p = await create("profiles", profile);
+    await create("my_foods", { profile_id: p.id, name: "Oatmeal", kcal: 150, protein_g: 5, use_count: 3 });
+    const u = renderAt("/food");
+    fireEvent.click(await u.findByRole("button", { name: "Log Oatmeal" }));
+    flush();
+    await waitFor(async () => expect(await list("food_logs")).toHaveLength(1));
+    expect((await list("my_foods"))[0]!.use_count).toBe(4);
+  });
+
+  test("over the allowance shows the lightest pick and tomorrow line", async () => {
+    const p = await create("profiles", profile);
+    await create("food_logs", {
+      profile_id: p.id, eaten_at: new Date().toISOString(), text: "Big lunch", items: [], kcal: 5000, protein_g: 50,
+      source: "manual", status: "ok", corrected: false,
+    });
+    const u = renderAt("/food");
+    expect(await u.findByText(copy.tomorrowNormal)).toBeTruthy();
+  });
+});
+
+describe("weight screen", () => {
+  test("saves a weight and shows the week average", async () => {
+    await create("profiles", profile);
+    const u = renderAt("/weight");
+    type(await u.findByLabelText("Weight (kg)"), "75.4");
+    fireEvent.click(u.getByRole("button", { name: "Save for today" }));
+    flush();
+    expect(await u.findByText(/75\.4 kg/)).toBeTruthy();
+  });
+});

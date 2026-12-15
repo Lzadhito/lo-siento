@@ -25,3 +25,8 @@ export function baseSets(firstFinishedAt: string | null, now: Date | string): nu
   if (firstFinishedAt === null) return SETS_FIRST_WEEK;
   return weekStart(now) === weekStart(firstFinishedAt) ? SETS_FIRST_WEEK : SETS_LATER_WEEKS;
 }
+
+/** Jakarta calendar day of an instant, as YYYY-MM-DD. */
+export function localDate(date: Date | string): string {
+  return new Date(new Date(date).getTime() + JAKARTA_OFFSET_MS).toISOString().slice(0, 10);
+}
