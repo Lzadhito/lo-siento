@@ -32,6 +32,8 @@ export interface Profile extends BaseRow {
   tier?: string;
   is_pregnant_or_breastfeeding: boolean;
   share_with_partner: boolean;
+  /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */
+  share_button?: boolean;
 }
 
 interface Personal extends BaseRow {

@@ -1,0 +1,23 @@
+// Calm and plain (CLAUDE.md rule 3): weeks, never days; nothing is "lost" or "missed".
+
+export const weekProgress = (count: number, target: number) => `${count} of ${target} this week`;
+export const streak = (n: number) => (n === 0 ? "Your first complete week is close." : n === 1 ? "1 complete week" : `${n} weeks in a row`);
+export const totalSessions = (n: number) => (n === 1 ? "1 session so far" : `${n} sessions so far`);
+export const shortOffer = "Short on time? 30-minute version";
+export const freshStart = "New week. A 30-minute session is a great start.";
+export const rewardReached = "You reached a milestone you set a reward for";
+export const rewardIdeas = "Ideas, if you want them: workout gear, time for yourself, a date night or padel, something you've wanted, a reward to share.";
+export const foodRewardNote = "Enjoy it. Maybe share it, and the next day is a normal day.";
+export const baselineIntro = "Quick check of everyday things. Answer again any time to see the change.";
+export const baselineQuestions = {
+  child: "Carrying a child or groceries",
+  sleep: "Sleep",
+  back: "Back during the day",
+  stairs: "Climbing stairs",
+} as const;
+export const baselineScale = ["Hard", "Not easy", "OK", "Good", "Easy"];
+export const easier = "easier than at the start";
+export const harder = "harder than at the start";
+export const same = "same as at the start";
+export const shareText = (template: string, exercises: number, sets: number) =>
+  `Session ${template} done: ${exercises} exercises, ${sets} sets. Lo Siento`;

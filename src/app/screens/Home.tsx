@@ -5,6 +5,7 @@ import { useProfile } from "../../features/profile/profileStore";
 import { openSession, readTraining, type Training } from "../../features/session/history";
 import { buildToday } from "../../features/session/plan";
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
+import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
 
 export function Home() {
   const { profile } = useProfile();
@@ -16,6 +17,7 @@ export function Home() {
           <>
             <LowEnergyCard profile={p()} />
             <TodayCard profile={p()} />
+            <ConsistencyCard profile={p()} />
           </>
         )}
       </Show>

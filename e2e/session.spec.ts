@@ -85,3 +85,31 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
 });
+
+test("a short session finishes offline and counts toward the week", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await context.setOffline(true);
+  await completeSetup(page);
+
+  await page.getByRole("link", { name: "Short on time? 30-minute version" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Warm-up, 3 minutes" })).toBeVisible();
+  await page.getByRole("button", { name: "Done, next" }).click();
+  await page.getByRole("button", { name: "Done, next" }).click();
+  for (const name of ["Leg press", "Machine chest press", "Lat pulldown"]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await logAllSets(page);
+  }
+  // No cardio in the short version: straight to finishing.
+  await page.getByRole("button", { name: "A little" }).click();
+  await page.getByRole("button", { name: "Finish session" }).click();
+  const recap = page.getByLabel("Session recap");
+  await expect(recap).toContainText("1 of 3 this week");
+  await expect(recap).not.toContainText("kg");
+  await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Back home" }).click();
+  await expect(page.getByText("1 of 3 this week")).toBeVisible();
+});

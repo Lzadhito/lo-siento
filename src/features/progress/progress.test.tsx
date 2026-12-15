@@ -1,0 +1,125 @@
+import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { memoryHistory } from "@solidjs/router";
+import { flush } from "solid-js";
+import { beforeEach, describe, expect, test } from "vitest";
+import { App } from "../../app/App";
+import { createAppRouter } from "../../app/router";
+import { db } from "../../data/db";
+import { create, list } from "../../data/repo";
+import type { Profile } from "../../data/types";
+import { buildToday } from "../session/plan";
+import { readTraining } from "../session/history";
+import * as copy from "./copy";
+
+const base = {
+  user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 167, weight_kg: 76,
+  activity_factor: 1.375, sessions_per_week: 2, tier: "tier_1", is_pregnant_or_breastfeeding: false, share_with_partner: false,
+};
+const renderAt = (path: string) => render(() => <App Router={createAppRouter(memoryHistory(path))} />);
+const click = (el: HTMLElement) => {
+  fireEvent.click(el);
+  flush();
+};
+const type = (el: HTMLElement, value: string) => {
+  fireEvent.input(el, { target: { value } });
+  flush();
+};
+let profile: Profile;
+
+beforeEach(async () => {
+  await Promise.all([...db.tables].map((t) => t.clear()));
+  profile = await create("profiles", base);
+});
+
+async function finished(at: string, withSet = true) {
+  const s = await create("workout_sessions", { profile_id: profile.id, template: "A", variant: "full", started_at: at, finished_at: at, soreness: 2, back_note: null });
+  if (withSet) await create("set_logs", { profile_id: profile.id, session_id: s.id, exercise_id: "leg_press", pattern: "squat", set_no: 1, weight_kg: 40, reps: 10, reps_in_reserve: 2 });
+  return s;
+}
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+
+describe("short version", () => {
+  test("3 weighted exercises, short warm-up, no cardio", async () => {
+    const t = buildToday({ profile, training: await readTraining(profile.id), now: new Date().toISOString(), lowEnergy: false, knee: "none", short: true });
+    expect(t.items).toHaveLength(3);
+    expect(t.warmupMinutes).toBe(3);
+  });
+
+  test("starting from the link saves a short session", async () => {
+    const u = renderAt("/session?short=1");
+    click(await u.findByRole("button", { name: "Continue" }));
+    expect(await u.findByRole("heading", { name: "Warm-up, 3 minutes" })).toBeTruthy();
+    await waitFor(async () => expect((await list("workout_sessions"))[0]?.variant).toBe("short"));
+  });
+});
+
+describe("home consistency card", () => {
+  test("this week, total and the short-version link", async () => {
+    await finished(new Date().toISOString());
+    const u = renderAt("/");
+    expect(await u.findByText(copy.weekProgress(1, 2))).toBeTruthy();
+    expect(u.getByText(copy.totalSessions(1))).toBeTruthy();
+    expect(u.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/session?short=1");
+    expect(u.getAllByRole("listitem", { name: /^Week of/ })).toHaveLength(12);
+  });
+
+  test("a session with no weighted set does not count", async () => {
+    await finished(new Date().toISOString(), false);
+    const u = renderAt("/");
+    expect(await u.findByText(copy.weekProgress(0, 2))).toBeTruthy();
+  });
+
+  test("a reached reward shows on Home and can be claimed", async () => {
+    await create("rewards", { profile_id: profile.id, milestone_type: "sessions", milestone_value: 1, text: "New gym shoes", shared: false, claimed_at: null });
+    await finished(daysAgo(1));
+    const u = renderAt("/");
+    expect(await u.findByText("New gym shoes")).toBeTruthy();
+    click(u.getByRole("button", { name: "Claimed" }));
+    await waitFor(async () => expect((await list("rewards"))[0]!.claimed_at).not.toBeNull());
+  });
+});
+
+describe("progress tab", () => {
+  test("writes a private reward; a food reward gets a gentle line", async () => {
+    const u = renderAt("/progress");
+    const input = await u.findByLabelText("4 complete weeks");
+    type(input, "Martabak night");
+    expect(u.getByText(copy.foodRewardNote)).toBeTruthy();
+    click(u.getByRole("button", { name: "Save reward for 4 complete weeks" }));
+    await waitFor(async () => expect((await list("rewards"))[0]).toMatchObject({ milestone_type: "weeks", milestone_value: 4, text: "Martabak night", shared: false }));
+  });
+
+  test("baseline answers are saved, then compared in words", async () => {
+    await create("checkins", { profile_id: profile.id, date: "2026-12-01", answers: { child: 2, sleep: 3, back: 3, stairs: 2 }, photo_path: null });
+    await create("checkins", { profile_id: profile.id, date: "2026-12-28", answers: { child: 2, sleep: 3, back: 2, stairs: 4 }, photo_path: null });
+    const u = renderAt("/progress");
+    expect(await u.findByText(`${copy.baselineQuestions.stairs}: ${copy.easier}`)).toBeTruthy();
+    expect(u.getByText(`${copy.baselineQuestions.back}: ${copy.harder}`)).toBeTruthy();
+  });
+
+  test("first visit asks the baseline questions", async () => {
+    const u = renderAt("/progress");
+    const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
+    expect(group).toBeTruthy();
+    for (const label of Object.values(copy.baselineQuestions)) click(u.getByRole("group", { name: label }).querySelectorAll("button")[3] as HTMLElement);
+    click(u.getByRole("button", { name: "Save answers" }));
+    await waitFor(async () => expect((await list("checkins"))[0]!.answers).toEqual({ child: 4, sleep: 4, back: 4, stairs: 4 }));
+  });
+
+  test("load chart and summary", async () => {
+    await finished(daysAgo(3));
+    const u = renderAt("/progress");
+    expect(await u.findByRole("img", { name: "Load: 40 kg" })).toBeTruthy();
+    expect(u.getByLabelText("Summary").textContent).toContain("Sessions finished");
+  });
+});
+
+describe("settings", () => {
+  test("share button is off by default and can be turned on", async () => {
+    const u = renderAt("/settings");
+    const toggle = (await u.findByRole("checkbox")) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    click(toggle);
+    await waitFor(async () => expect((await list("profiles"))[0]!.share_button).toBe(true));
+  });
+});

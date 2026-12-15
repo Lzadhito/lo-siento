@@ -48,3 +48,10 @@ export function glutePick(lastBridgeSets: SetResult[] | null): { recommended: "g
 export function restRemaining(endsAtMs: number | null, nowMs: number): number {
   return endsAtMs === null ? 0 : Math.max(0, Math.ceil((endsAtMs - nowMs) / 1000));
 }
+
+/** RULES.md ±30-minute session (assumption): first SHORT_LOAD_EXERCISES weighted exercises that are on today. */
+export function shortItems<T extends { skipped: boolean }>(items: T[], max: number): T[] {
+  const out: T[] = [];
+  for (const i of items) if (!i.skipped && out.length < max) out.push(i);
+  return out;
+}

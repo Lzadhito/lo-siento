@@ -17,12 +17,12 @@ import {
   setsInSession,
 } from "./history";
 
-export function startSession(profile: Profile, template: Template, lowEnergy: boolean): Promise<WorkoutSession> {
+export function startSession(profile: Profile, template: Template, lowEnergy: boolean, variant: "full" | "short" = "full"): Promise<WorkoutSession> {
   const now = new Date().toISOString();
   return create("workout_sessions", {
     profile_id: profile.id,
     template,
-    variant: "full",
+    variant,
     started_at: now,
     finished_at: null,
     soreness: null,

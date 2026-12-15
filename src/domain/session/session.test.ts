@@ -64,3 +64,9 @@ describe("restRemaining", () => {
     expect(restRemaining(61_000, 31_000)).toBe(30);
   });
 });
+
+import { shortItems } from "./session";
+test("short session keeps the first 3 exercises that are on today", () => {
+  const items = [{ id: "a", skipped: true }, { id: "b", skipped: false }, { id: "c", skipped: false }, { id: "d", skipped: false }, { id: "e", skipped: false }];
+  expect(shortItems(items, 3).map((i) => i.id)).toEqual(["b", "c", "d"]);
+});

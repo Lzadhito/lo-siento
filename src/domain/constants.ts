@@ -79,3 +79,12 @@ export const LOW_ENERGY_INTAKE_SHARE = 0.8;
 export const LOW_ENERGY_DAYS = 3;
 /** Sessions in a row with a drop in load or reps. RULES.md. */
 export const LOW_ENERGY_DROP_SESSIONS = 2;
+
+// Consistency (cp06).
+/** PRD_DETAIL F22: default reward milestones, in complete weeks. */
+export const DEFAULT_MILESTONE_WEEKS = [4, 8, 12] as const;
+/** Weeks shown on the consistency map. */
+export const MAP_WEEKS = 12;
+/** ASSUMPTION (RULES.md ±30-minute session): warm-up minutes and weighted exercises in the short version. */
+export const SHORT_WARMUP_MINUTES = 3;
+export const SHORT_LOAD_EXERCISES = 3;
