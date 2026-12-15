@@ -2,7 +2,8 @@ import { createSignal } from "solid-js";
 import { adoptAccount } from "./account";
 import { list, update } from "./repo";
 import { pullShared, pushOutbox } from "./sync";
-import { supabase, supabaseApi } from "./supabase";
+import { supabase, supabaseApi, supabaseEstimator } from "./supabase";
+import { estimatePending } from "../features/food/estimate";
 
 export type SyncState = { signedIn: boolean; email: string | null; userId: string | null; lastSync: string | null; error: string | null; left: number };
 const [state, setState] = createSignal<SyncState>({ signedIn: false, email: null, userId: null, lastSync: null, error: null, left: 0 });
@@ -30,6 +31,8 @@ export async function syncNow(): Promise<void> {
       ctx.householdId = (again.data?.household_id as string | undefined) ?? null;
     }
     await pullShared(api, ctx);
+    // Free-text entries saved offline get their estimate now (cp08), then go out with the next push.
+    if (profile && (await estimatePending(profile.id, supabaseEstimator(supabase))) > 0) await pushOutbox(api, ctx);
     setState({ ...state(), lastSync: new Date().toISOString(), error: null, left });
   } catch (e) {
     setState({ ...state(), error: e instanceof Error ? e.message : String(e) });

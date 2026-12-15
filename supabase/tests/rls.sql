@@ -145,3 +145,12 @@ do $$ begin
 exception when insufficient_privilege then null; end $$;
 reset role;
 select pg_temp.check(true, 'anon has no access');
+
+-- cp08: daily AI call limit, per person.
+select pg_temp.as_user(:A);
+select pg_temp.check(use_ai_call(2) and use_ai_call(2) and not use_ai_call(2), 'AI calls stop at the daily limit');
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check(use_ai_call(2), 'the limit is per person');
+select pg_temp.check((select count(*) from ai_calls where user_id = :A) = 0, 'B cannot read A AI usage');
+reset role;

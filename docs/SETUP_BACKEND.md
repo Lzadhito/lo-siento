@@ -25,13 +25,19 @@ The app works fully offline without any of this. These steps turn on login, sync
 3. Never put `MODEL_API_KEY` or the service role key in Netlify.
 4. Budget: production deploys cost credits on the free plan. Deploy from `master` only (see ARCHITECTURE.md).
 
-## 4. Check on both phones
+## 4. AI food estimate (cp08)
+1. Read Meta's official Model API docs, pricing and data-use terms (couldn't be loaded from the build environment; the request format follows third-party docs and must be checked).
+2. Secrets (Supabase → Edge Functions → Secrets, or `supabase secrets set`): `MODEL_API_KEY` (required), `MODEL_NAME` (default `muse-ember-1.1`), `MODEL_BASE_URL` (default `https://api.meta.ai/v1`), `MODEL_REASONING_EFFORT` (default `low`), `AI_DAILY_LIMIT` (default 40 per person per day).
+3. Deploy: `supabase functions deploy estimate-food`.
+4. Fill `supabase/tests/ai-foods.json` with 20 known values (labels or TKPI, with the source), then `MODEL_API_KEY=... pnpm test:ai`. Pass = median difference ≤ 25%.
+
+## 5. Check on both phones
 - Install from Safari/Chrome → Add to Home Screen.
 - Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
 - After signing in once, turn on airplane mode and reopen the app: it should still open and work.
 - Settings → **Share my progress with my partner** is off by default. Turn it on, then on the other phone open Settings → Partner and pull to sync (Sync now).
 
-## 5. Run the privacy tests yourself
+## 6. Run the privacy tests yourself
 `pnpm test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.
 
 ## Limit to understand

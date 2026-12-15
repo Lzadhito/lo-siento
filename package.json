@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
-    "test:rls": "bash scripts/test-rls.sh"
+    "test:rls": "bash scripts/test-rls.sh",
+    "test:ai": "node scripts/ai-food-test.ts"
   },
   "dependencies": {
     "@solidjs/router": "2.0.1",
