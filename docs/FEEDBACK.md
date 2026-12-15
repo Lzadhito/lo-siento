@@ -41,7 +41,6 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 | FB-008 | 2026-12-14 | idea | Notification when a friend is working out | partner | P3 | new | | Very low priority. Privacy first (rule 1): only if both sides opt in, enforced in RLS; default hidden. Probably post-launch |
 | FB-009 | 2026-12-15 | idea | Daily adjustment based on today's body weight / underweight | safety | P2 | new | | Body-safety topic: ask Dito before deciding anything (CLAUDE.md: don't guess). Explore: what triggers it (weight drop vs. target), what changes (load, volume, or a rest/eat prompt?), and how it's worded. No "underweight" label or red color (rule 3). Likely needs RULES.md formulas first |
 | FB-010 | 2026-12-15 | idea | Jumble across sections: let the user finish a section (core, legs, chest, etc.) in any order, e.g. when the machine is occupied | session | P2 | new | | Today the order is fixed: warm-up, McGill Big 3, five load exercises as A-B-A / B-A-B (`CONTENT.md`), then cardio. Also fixed in `RULES.md`: the ±30-min session takes the first 3 weighted exercises. F08 "do another exercise first" is only a one-off swap. Needs: rule for which order is allowed (sections done as a whole? core and warm-up fixed?), and how the ±30-min cut-off works when order changes. Plan first; no code until approved |
-| FB-011 | 2026-12-15 | idea | Merge Profile and Settings into one page opened from a clickable avatar at the top right, so the bottom navbar has only three tabs (Home, Food, Progress) | app shell | P2 | planned | branch `claude/project-thread-iu18yp` | Keep all profile and settings features; old `/settings` links still land on the merged page; must fit 360-430 px with no sideways scroll |
 | FB-012 | 2026-12-15 | idea | Cartoon theme like Brawl Stars, with animations | other | P3 | new | | Visual style, not a feature change. Explore: a custom daisyUI theme (built on `cupcake`, rule 8), bold outlines, chunky buttons, playful motion. Animations: keep them short, skip when the OS asks for reduced motion, and don't use red or shake for a missed session (rule 3). Check phone performance and the 360-430 px layout. Plan and show a sample screen before any code |
 
 ## Done / Dropped (archive)
@@ -50,3 +49,4 @@ Move finished rows here to keep the Inbox short. Keep the ID.
 
 | ID | Idea | Outcome | Tracked in |
 |---|---|---|---|
+| FB-011 | Profile and Settings behind a top-right avatar menu | Done: dock is Home, Food, Progress; avatar opens a menu with Profile and Settings | PR 14, openspec `2026-12-15-avatar-profile-menu` |
