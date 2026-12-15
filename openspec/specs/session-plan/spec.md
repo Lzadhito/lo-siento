@@ -63,3 +63,10 @@ Opening and doing a session SHALL work with no signal, reading only from the loc
 #### Scenario: Airplane mode
 - **WHEN** the phone has no signal
 - **THEN** the full session can be opened, done and saved
+
+### Requirement: Plan reflects swaps
+Today's plan SHALL replace an exercise with today's swap or a permanent swap, and SHALL tag an item whose machine is `not_found_yet` with "Try finding it again".
+
+#### Scenario: Permanent swap
+- **WHEN** the leg press has a permanent swap to the goblet squat
+- **THEN** every Session A shows the goblet squat in that slot
