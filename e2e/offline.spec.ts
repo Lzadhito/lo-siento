@@ -31,7 +31,8 @@ test("profile setup works offline and survives a reload", async ({ page, context
   await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Profile and settings" }).click();
+  await page.getByRole("button", { name: "Profile and settings" }).click();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
   await expect(page.getByLabel("Name")).toHaveValue("Budi");
   await expect(page.getByLabel("Height (cm)")).toHaveValue("167");
   await expect(page.getByLabel("Weight (kg)")).toHaveValue("76");
@@ -50,7 +51,10 @@ test("makes no requests to other hosts through a full setup", async ({ page, bas
   await completeSetup(page);
   const dock = page.getByRole("navigation", { name: "Main" });
   await dock.getByRole("link", { name: "Progress" }).click();
-  await page.getByRole("link", { name: "Profile and settings" }).click();
+  await page.getByRole("button", { name: "Profile and settings" }).click();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page.getByRole("button", { name: "Profile and settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await page.goto("/nowhere");
   await expect(page.getByRole("heading", { name: "Nothing here" })).toBeVisible();

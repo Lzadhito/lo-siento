@@ -2,6 +2,7 @@ import { createRouter, type RouterHistory } from "@solidjs/router";
 import { Home } from "./screens/Home";
 import { NotFound } from "./screens/NotFound";
 import { ProfileScreen } from "../features/profile/ProfileScreen";
+import { SettingsScreen } from "../features/profile/SettingsScreen";
 import { SessionScreen } from "../features/session/SessionScreen";
 import { SetupScreen } from "../features/profile/SetupScreen";
 import { FoodScreen } from "../features/food/FoodScreen";
@@ -25,8 +26,7 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/progress", component: ProgressScreen },
       { path: "/partner", component: PartnerScreen },
       { path: "/profile", component: ProfileScreen },
-      // Old link (and the sign-in return address) for settings, now part of the profile page.
-      { path: "/settings", component: ProfileScreen },
+      { path: "/settings", component: SettingsScreen },
       { path: "/setup", component: SetupScreen },
       { path: "*404", component: NotFound },
     ],

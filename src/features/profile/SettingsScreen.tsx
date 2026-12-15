@@ -1,15 +1,24 @@
+import { Show } from "solid-js";
+import { useProfile } from "./profileStore";
 import { setShareButton } from "../progress/actions";
 import { AccountCard } from "../partner/AccountCard";
 import { ShareToggle } from "../partner/ShareToggle";
 import type { Profile } from "../../data/types";
 
-/** Account, partner and sharing settings. Lives on the profile page, under the avatar. */
-export function SettingsSection(props: { profile: Profile }) {
+/** Account, partner and sharing settings, opened from the avatar menu at the top right. */
+export function SettingsScreen() {
+  const { profile } = useProfile();
   return (
-    <section class="flex flex-col gap-4" aria-labelledby="settings-heading">
-      <h2 id="settings-heading" class="text-xl font-bold">
-        Settings
-      </h2>
+    <section class="flex flex-col gap-4 p-4">
+      <h1 class="text-2xl font-bold">Settings</h1>
+      <Show when={profile()}>{(p) => <SettingsBody profile={p()} />}</Show>
+    </section>
+  );
+}
+
+function SettingsBody(props: { profile: Profile }) {
+  return (
+    <>
       <AccountCard />
       <a href="/partner" class="btn btn-outline">
         Partner
@@ -27,7 +36,7 @@ export function SettingsSection(props: { profile: Profile }) {
           onChange={(e) => void setShareButton(props.profile, e.currentTarget.checked)}
         />
       </label>
-    </section>
+    </>
   );
 }
 

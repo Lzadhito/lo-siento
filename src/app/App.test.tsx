@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../data/db";
 import { create } from "../data/repo";
 import { App } from "./App";
-import { initial } from "./Layout";
+import { initial } from "./AvatarMenu";
+import { fireEvent } from "@solidjs/testing-library";
 import { createAppRouter } from "./router";
 
 function renderAt(path: string) {
@@ -37,7 +38,7 @@ describe("with a profile", () => {
   test.each([
     ["/", "Lo Siento"],
     ["/profile", "Profile"],
-    ["/settings", "Profile"],
+    ["/settings", "Settings"],
     ["/nope/nothing", "Nothing here"],
   ])("%s shows %s", async (path, heading) => {
     const { findByRole } = renderAt(path);
@@ -52,22 +53,39 @@ describe("with a profile", () => {
     expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/food");
   });
 
-  test("the avatar at the top shows the first letter and opens profile and settings", async () => {
-    const { findByRole } = renderAt("/");
-    const avatar = await findByRole("link", { name: "Profile and settings" });
-    expect(avatar.getAttribute("href")).toBe("/profile");
+  test("the avatar shows the first letter and opens a menu with Profile and Settings", async () => {
+    const { findByRole, getByRole } = renderAt("/");
+    const avatar = await findByRole("button", { name: "Profile and settings" });
     expect(avatar.textContent?.trim()).toBe("R");
+    const menu = avatar.closest("details")!;
+    expect(menu.open).toBe(false);
+    fireEvent.click(avatar);
+    expect(menu.open).toBe(true);
+    expect(getByRole("link", { name: "Profile" }).getAttribute("href")).toBe("/profile");
+    const settings = getByRole("link", { name: "Settings" });
+    expect(settings.getAttribute("href")).toBe("/settings");
+    fireEvent.click(settings);
+    expect(menu.open).toBe(false);
+  });
+
+  test("tapping outside closes the avatar menu", async () => {
+    const { findByRole } = renderAt("/");
+    const avatar = await findByRole("button", { name: "Profile and settings" });
+    const menu = avatar.closest("details")!;
+    fireEvent.click(avatar);
+    expect(menu.open).toBe(true);
+    fireEvent.pointerDown(document.body);
+    expect(menu.open).toBe(false);
   });
 
   test("the avatar steps aside during a session", async () => {
     const { findByRole, queryByRole } = renderAt("/session");
     await findByRole("navigation", { name: "Main" });
-    expect(queryByRole("link", { name: "Profile and settings" })).toBeNull();
+    expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });
 
-  test("profile page holds the settings too", async () => {
-    const { findByRole } = renderAt("/profile");
-    expect(await findByRole("heading", { name: "Profile" })).toBeTruthy();
+  test("settings page holds account and sharing", async () => {
+    const { findByRole } = renderAt("/settings");
     expect(await findByRole("heading", { name: "Settings" })).toBeTruthy();
     expect(await findByRole("checkbox", { name: /Share button after a session/ })).toBeTruthy();
   });
@@ -83,7 +101,7 @@ describe("without a profile", () => {
     const { findByRole, queryByRole } = renderAt(path);
     expect(await findByRole("heading", { name: "Who is using this phone?" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();
-    expect(queryByRole("link", { name: "Profile and settings" })).toBeNull();
+    expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });
 
   test("setup asks for a name and offers no fixed people", async () => {

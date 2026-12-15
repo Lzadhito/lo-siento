@@ -26,19 +26,20 @@ test("dock has three tabs and navigates between screens", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
 });
 
-test("avatar opens one page with profile and settings", async ({ page }) => {
+test("avatar menu opens Profile or Settings", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
-  await page.getByRole("link", { name: "Profile and settings" }).click();
+  const avatar = page.getByRole("button", { name: "Profile and settings" });
+  await avatar.click();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  // The menu closes after picking.
+  await expect(page.getByRole("link", { name: "Settings", exact: true })).toBeHidden();
+
+  await avatar.click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Partner" })).toBeVisible();
-});
-
-test("old settings link still opens the profile page", async ({ page }) => {
-  await page.goto("/");
-  await completeSetup(page);
-  await page.goto("/settings");
-  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
 });
