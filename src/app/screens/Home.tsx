@@ -40,7 +40,7 @@ function TodayCard(props: { profile: Profile }) {
             when={props.profile.tier}
             fallback={
               <div class="card bg-base-200 p-4">
-                <p>Pick your starting weights first, so today's session fits you.</p>
+                <p>Pick your level first, so today's session fits you.</p>
                 <a href="/profile" class="btn btn-primary btn-lg mt-3 w-full">
                   Open profile
                 </a>

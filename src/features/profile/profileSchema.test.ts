@@ -10,7 +10,7 @@ const valid = {
   height_cm: 153,
   weight_kg: 65,
   sessions_per_week: 2,
-  tier: "tier_2",
+  level: "starting",
 };
 
 const errorPaths = (input: unknown) => {
@@ -33,7 +33,7 @@ describe("profile schema", () => {
     expect(DEFAULT_ACTIVITY_FACTOR).toBe(1.375);
   });
 
-  test.each(["display_name", "sex", "birth_year", "height_cm", "weight_kg", "sessions_per_week", "tier"])(
+  test.each(["display_name", "sex", "birth_year", "height_cm", "weight_kg", "sessions_per_week", "level"])(
     "%s is required",
     (field) => {
       const input: Record<string, unknown> = { ...valid };
@@ -41,6 +41,13 @@ describe("profile schema", () => {
       expect(errorPaths(input)).toContain(field);
     },
   );
+
+  test("the level sets the starting-load tier (FB-003)", () => {
+    expect(schema.parse({ ...valid, level: "starting" }).tier).toBe("tier_2");
+    expect(schema.parse({ ...valid, level: "steady" }).tier).toBe("tier_1");
+    expect(schema.parse({ ...valid, level: "strong" }).tier).toBe("tier_1");
+    expect(errorPaths({ ...valid, level: "expert" })).toContain("level");
+  });
 
   test("no person label is needed, and an old profile's label still reads", () => {
     expect(schema.parse(valid).who).toBeUndefined();

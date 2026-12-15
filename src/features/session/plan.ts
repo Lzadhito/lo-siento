@@ -4,6 +4,7 @@ import { baseSets } from "../../domain/week/week";
 import { setsForToday, isLegExercise, type KneeStatus } from "../../domain/safety/safety";
 import { glutePick, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
 import { SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
+import { levelOf } from "../../domain/profile/level";
 import type { EquipmentKind, Load } from "../../domain/progression/progression";
 import {
   finishedSessions,
@@ -102,12 +103,13 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const template = nextTemplate(
     finished.map((s) => ({ template: s.template, finished_at: s.finished_at! })),
   );
-  const sets = setsForToday(baseSets(finished[0]?.finished_at ?? null, now), {
+  const level = levelOf(profile);
+  const sets = setsForToday(baseSets(finished[0]?.finished_at ?? null, now, level.fullSetsFromStart), {
     lowEnergy,
     heavySorenessLast: heavySorenessLast(training),
   });
   const kneeMode = kneeModeNow(training) || knee !== "none";
-  const tier = profile.tier ?? "tier_2";
+  const tier = profile.level ? level.tier : (profile.tier ?? "tier_2");
   const program = programs.find((p) => p.id === template)!;
 
   const all = program.items.map((item): PlanItem => {
@@ -143,6 +145,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     }),
     sessionOrder.warmup.recommended,
     kneeMode,
+    level.experienced,
   );
 
   return {

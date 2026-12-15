@@ -23,6 +23,16 @@ Items marked **(assumption)** have not yet been decided by Dito.
 
 Body weight is only for the initial guess and never changes the load afterward.
 Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
+Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
+
+## Levels (FB-003) **(assumption)**
+A level changes the starting load and first-week volume, never the exercises (`CONTENT.md` "Levels").
+| Level | Starting load | First week | Rowing warm-up |
+|---|---|---|---|
+| Just starting | Tier 2 (lighter) | 2 sets | hidden |
+| Getting steady | Tier 1 (heavier) | 2 sets | hidden |
+| Going strong | Tier 1 (heavier) | 3 sets | shown |
+Recommended level by sex keeps the old tier recommendation (male: Getting steady, female: Just starting); always changeable. Calibration and progression rules are the same at every level. Changing level later doesn't touch saved loads.
 
 ## Knees
 | Condition | Action |

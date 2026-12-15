@@ -30,6 +30,8 @@ export interface Profile extends BaseRow {
   sessions_per_week: number;
   /** Load column (tier_1, tier_2). Missing on profiles saved before CP02: the app asks once. */
   tier?: string;
+  /** FB-003: starting, steady or strong. Sets `tier`. Missing on older profiles: read from `tier` (domain/profile/level.ts). */
+  level?: string;
   is_pregnant_or_breastfeeding: boolean;
   share_with_partner: boolean;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */

@@ -12,15 +12,16 @@ export function nextTemplate(finished: { template: Template; finished_at: string
 export type WarmupOption = { id: string; knee_heavy?: true; experienced_only?: true };
 
 /**
- * Hides rowing for everyone until a level picker exists (FB-003), and the stair climber in knee mode.
+ * Hides rowing unless the level is "Going strong" (FB-003), and the stair climber in knee mode.
  * In knee mode the recumbent bike is recommended.
  */
 export function warmupChoices(
   options: WarmupOption[],
   recommended: string,
   kneeMode: boolean,
+  experienced = false,
 ): { recommended: string; options: string[] } {
-  const shown = options.filter((o) => !o.experienced_only && !(kneeMode && o.knee_heavy)).map((o) => o.id);
+  const shown = options.filter((o) => !(o.experienced_only && !experienced) && !(kneeMode && o.knee_heavy)).map((o) => o.id);
   const pick = kneeMode && shown.includes(KNEE_WARMUP_ID) ? KNEE_WARMUP_ID : recommended;
   return { recommended: shown.includes(pick) ? pick : shown[0]!, options: shown };
 }
