@@ -3,6 +3,7 @@ import { useProfile } from "./profileStore";
 import { setShareButton } from "../progress/actions";
 import { AccountCard } from "../partner/AccountCard";
 import { ShareToggle } from "../partner/ShareToggle";
+import { DownloadData } from "./DownloadData";
 import type { Profile } from "../../data/types";
 
 /** Account, partner and sharing settings, opened from the avatar menu at the top right. */
@@ -36,6 +37,7 @@ function SettingsBody(props: { profile: Profile }) {
           onChange={(e) => void setShareButton(props.profile, e.currentTarget.checked)}
         />
       </label>
+      <DownloadData profile={props.profile} />
     </>
   );
 }
