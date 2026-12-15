@@ -8,7 +8,8 @@ import { calibrateAfterSet1, logSet, saveLoad, saveSeatNote, stopExerciseForPain
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
 import { machineStatus, sessionsDoneOn, setsInSession, settingFor, type Training } from "./history";
-import { Gallery, SwapPanel } from "./SwapPanel";
+import { SwapPanel } from "./SwapPanel";
+import { ExerciseLoop, Gallery } from "./Media";
 import { markFound, markMissing } from "./swap";
 import type { SwapReason } from "../../domain/replacement/replacement";
 import { swapCopy } from "../safety/copy";
@@ -98,15 +99,8 @@ export function ExerciseStep(props: Props) {
         <span class="badge badge-info badge-soft">{swapCopy.retryMachine}</span>
       </Show>
 
-      <Show
-        when={gallery()}
-        fallback={
-          <div class="flex h-24 items-center justify-center rounded-box bg-base-200 text-sm opacity-70" role="img" aria-label="Photo coming soon">
-            Photo coming soon
-          </div>
-        }
-      >
-        <Gallery name={ex().name} />
+      <Show when={gallery()} fallback={<ExerciseLoop exerciseId={ex().id} name={ex().name} />}>
+        <Gallery exerciseId={ex().id} name={ex().name} />
       </Show>
       <button type="button" class="btn btn-ghost btn-sm self-start" onClick={() => setGallery(!gallery())}>
         {gallery() ? "Hide other angles" : "See other angles"}

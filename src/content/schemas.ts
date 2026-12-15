@@ -122,7 +122,6 @@ export const ReplacementSchema = z.strictObject({
   back_friendly: z.literal(true),
   knee_friendly: z.boolean(),
   cues: z.array(text).min(1),
-  media: text.nullable(),
   /** Starting load per tier, calibrated like any new exercise (RULES.md). */
   start_load: z.record(z.string().regex(/^tier_\d+$/), z.union([z.number().nonnegative(), z.literal("bodyweight")])),
 });

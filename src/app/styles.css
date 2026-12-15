@@ -7,3 +7,16 @@
 .dock a[aria-current="page"] {
   @apply dock-active;
 }
+
+/* F02: start and end photos cross-fade like a GIF. Reduced motion shows the start photo only. */
+@keyframes exercise-loop {
+  0%, 35% { opacity: 0; }
+  50%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.exercise-loop-end {
+  animation: exercise-loop 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .exercise-loop-end { animation: none; opacity: 0; }
+}

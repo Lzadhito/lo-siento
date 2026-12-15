@@ -6,6 +6,7 @@ import { machineRow, type Training } from "./history";
 import type { PlanItem } from "./plan";
 import { markMissing, offersFor, otherMachines, swapForGood, swapToday } from "./swap";
 import { swapCopy } from "../safety/copy";
+import { Thumb } from "./Media";
 
 type Props = {
   profile: Profile;
@@ -112,9 +113,12 @@ export function SwapPanel(props: Props) {
             <For each={offers()} fallback={<li class="text-sm">{swapCopy.noOffers}</li>}>
               {(e) => (
                 <li>
-                  <button type="button" class="btn btn-lg h-auto w-full flex-col items-start py-2 text-left" aria-label={`Use ${e.name}`} onClick={() => void choose(e)}>
-                    <span>{e.name}</span>
-                    <span class="text-xs font-normal opacity-70">{e.why}</span>
+                  <button type="button" class="btn btn-lg h-auto w-full justify-start gap-3 py-2 text-left" aria-label={`Use ${e.name}`} onClick={() => void choose(e)}>
+                    <Thumb exerciseId={e.id} />
+                    <span class="flex flex-col items-start">
+                      <span>{e.name}</span>
+                      <span class="text-xs font-normal opacity-70">{e.why}</span>
+                    </span>
                   </button>
                 </li>
               )}
@@ -140,22 +144,6 @@ export function SwapPanel(props: Props) {
           </Show>
         </Show>
       </Show>
-    </div>
-  );
-}
-
-/** F03: start and end slots, swipeable. Real photos and GIFs arrive in CP09. */
-export function Gallery(props: { name: string }) {
-  const slots = ["Start position", "End position"];
-  return (
-    <div class="carousel carousel-center w-full gap-2" role="region" aria-label={`${props.name} gallery`}>
-      <For each={slots}>
-        {(label) => (
-          <div class="carousel-item flex h-40 w-4/5 items-center justify-center rounded-box bg-base-200 text-sm opacity-70" role="img" aria-label={label}>
-            {label}: photo coming soon
-          </div>
-        )}
-      </For>
     </div>
   );
 }

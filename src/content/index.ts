@@ -37,3 +37,4 @@ const exerciseById = new Map(allExercises.map((e) => [e.id, e]));
 export const findExercise = (id: string) => exerciseById.get(id);
 
 export * from "./schemas";
+export { exerciseMedia, photosFor, mediaCredit, type ExercisePhotos } from "./media";

@@ -59,7 +59,7 @@ Built in cp07: `src/data/sync.ts` (push/pull, tested with a fake API), `src/data
 
 ## Media and offline
 - Precache: app shell, content, exercise media in the programs + their replacements.
-- GIF source: ExerciseDB V1 (personal use only; not in a public repo or a sold app). Free fallback: free-exercise-db (public domain, 2 photos per exercise).
+- Photo source (cp09): free-exercise-db (public domain, start and end photo per exercise), 640 px WebP in `public/media/exercises/`, about 1 MB precached. The exercise screen cross-fades the two photos like a GIF. ExerciseDB V1 GIFs are personal use only, so they stay out of this public repo.
 
 ## Hosting and free-tier limits
 Every service is on a permanent free plan (not a trial). Checked 14 Dec 2026.

@@ -28,8 +28,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Shell and content are bundled JS/CSS/HTML, so precaching the build output covers them.
-        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        // Shell and content are bundled JS/CSS/HTML; exercise photos are public/media/**/*.webp (about 1 MB).
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,webmanifest}"],
         navigateFallback: "/index.html",
       },
     }),
