@@ -5,7 +5,7 @@
 ## Session order (±50-55 minutes)
 1. 5-minute warm-up, easy pace: pick one from "Warm-up options" (easy bike recommended).
 2. McGill Big 3, 3 x hold 10 seconds each: curl-up, side plank on knees, bird dog.
-3. Five load exercises (A or B), 10-12 reps, leave 2-3 in reserve.
+3. Five load exercises (A or B), 10-12 reps, leave 2-3 in reserve. Suggested order is the table order; any order works (`RULES.md` "Session order").
 4. Zone 2 cardio, 10-15 minutes (bike or incline walk).
 
 Dito: A-B-A, then B-A-B. Wife: A, then B.

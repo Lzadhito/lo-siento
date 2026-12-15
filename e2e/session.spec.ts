@@ -86,6 +86,38 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
 });
 
+test("weighted exercises can be done in any order, offline (FB-010)", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await context.setOffline(true);
+  await completeSetup(page);
+
+  await page.getByRole("link", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  // Warm-up and core stay first.
+  await expect(page.getByText("Machine busy? Pick another one")).toHaveCount(0);
+  await page.getByRole("button", { name: "Done, next" }).click();
+  await page.getByRole("button", { name: "Done, next" }).click();
+
+  await expect(page.getByRole("heading", { name: "Leg press" })).toBeVisible();
+  await page.getByText("Machine busy? Pick another one").click();
+  await page.getByRole("button", { name: "Farmer carry" }).click();
+  await expect(page.getByRole("heading", { name: "Farmer carry" })).toBeVisible();
+  await logAllSets(page);
+  await page.getByText("Machine busy? Pick another one").click();
+  await page.getByRole("button", { name: "Lat pulldown" }).click();
+  for (const name of ["Lat pulldown", "Leg press", "Machine chest press", "Glute bridge"]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await logAllSets(page);
+  }
+  // Cardio stays last.
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "A little" }).click();
+  await page.getByRole("button", { name: "Finish session" }).click();
+  await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
+});
+
 test("a short session finishes offline and counts toward the week", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);

@@ -1,4 +1,4 @@
-import { createMemo, createSignal, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { useLocation } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -7,6 +7,7 @@ import { countedSessions, hasScreening, heavySorenessLast, kneeChecks, openSessi
 import { buildToday, type PlanItem } from "./plan";
 import { dropSession, finishSession, startSession, savePain, type LoadChange } from "./actions";
 import { kneeStatus, type KneeStatus } from "../../domain/safety/safety";
+import { bringForward } from "../../domain/session/session";
 import { moveLater } from "../../domain/replacement/replacement";
 import { PreSessionCheck, type CheckResult } from "../safety/PreSessionCheck";
 import { DangerStop } from "../safety/DangerStop";
@@ -33,7 +34,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const [step, setStep] = createSignal<number | null>(null);
   const [chosen, setChosen] = createSignal<Record<string, string>>({});
   const [changes, setChanges] = createSignal<LoadChange[]>([]);
-  /** "Do another exercise first": slot order for this session only. */
+  /** Weighted exercises in any order (FB-010) and "Do another exercise first": slot order for this session only. */
   const [order, setOrder] = createSignal<string[] | null>(null);
   const startedAt = new Date().toISOString();
 
@@ -77,6 +78,17 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const moveLaterAt = (slot: string) => {
     const items = ordered(today()!.items.filter((i) => !i.skipped)).map((i) => i.slot);
     setOrder(moveLater(items, items.indexOf(slot)));
+  };
+  /** Do `slot` now, in the current step's place. Warm-up and core stay first, cardio stays last. */
+  const doNow = (slot: string) => {
+    const items = ordered(today()!.items.filter((i) => !i.skipped)).map((i) => i.slot);
+    const firstLoad = steps().findIndex((x) => x.kind === "load");
+    setOrder(bringForward(items, current() - firstLoad, slot));
+  };
+  /** Weighted exercises after the current one, which can be done now instead. */
+  const later = () => {
+    const list = steps();
+    return list.slice(current() + 1).flatMap((x) => (x.kind === "load" ? [x.item] : []));
   };
 
   // Resume at the first load exercise that still has sets to log.
@@ -190,6 +202,21 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
         </Show>
         <Show when={s().kind === "core"}>
           <CoreStep today={p.today} onNext={next} />
+        </Show>
+        <Show when={s().kind === "load" && later().length > 0 && !training()!.sets.some((x) => x.session_id === sessionId() && x.exercise_id === loadKey())}>
+          <details class="collapse collapse-arrow rounded-box border border-base-300">
+            <summary class="collapse-title font-semibold">Machine busy? Pick another one</summary>
+            <div class="collapse-content flex flex-col gap-2">
+              <p class="text-sm opacity-70">Any order works. You'll get back to this one after.</p>
+              <For each={later()}>
+                {(i) => (
+                  <button type="button" class="btn btn-outline btn-lg justify-start" onClick={() => doNow(i.slot)}>
+                    {i.exercise.name}
+                  </button>
+                )}
+              </For>
+            </div>
+          </details>
         </Show>
         {/* Keyed by exercise, so each exercise gets fresh state (counts, rest, stopped). */}
         <Show when={loadKey()} keyed>

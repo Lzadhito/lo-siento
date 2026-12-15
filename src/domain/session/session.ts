@@ -55,3 +55,16 @@ export function shortItems<T extends { skipped: boolean }>(items: T[], max: numb
   for (const i of items) if (!i.skipped && out.length < max) out.push(i);
   return out;
 }
+
+/**
+ * Weighted exercises can be done in any order (FB-010). Moves `item` to position `at`, keeping the
+ * rest in their order. Items before `at` are already done, so an item there is left where it is.
+ */
+export function bringForward<T>(order: T[], at: number, item: T): T[] {
+  const from = order.indexOf(item);
+  if (from <= at || at < 0) return order;
+  const next = [...order];
+  next.splice(from, 1);
+  next.splice(at, 0, item);
+  return next;
+}

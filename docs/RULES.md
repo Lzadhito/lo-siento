@@ -46,8 +46,14 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Complete when completed sessions >= target (Dito 3, wife 2).
 - Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
 
+## Session order
+- Warm-up and core always come first, cardio always comes last.
+- The weighted exercises can be done in any order (FB-010), e.g. when a machine is busy. The program order is the suggested order; the person can pick any weighted exercise they haven't done yet. Each exercise is still done as a whole (all its sets) before the next. **(assumption)**
+- A new order lasts for that session only.
+
 ## ±30-minute session **(assumption)**
-3-minute warm-up, core, the first 3 weighted exercises, no cardio.
+3-minute warm-up, core, the first 3 weighted exercises of the program, no cardio.
+The 3 are picked from the program order when the session starts, so doing them in another order doesn't change which 3 are in.
 
 ## Daily allowance
 - BMR (Mifflin-St Jeor): male `10w + 6.25h - 5a + 5`; female `10w + 6.25h - 5a - 161`.
