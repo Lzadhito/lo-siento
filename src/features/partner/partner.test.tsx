@@ -65,6 +65,7 @@ describe("I'm unsure", () => {
     click(await u.findByRole("button", { name: "Continue" }));
     click(await u.findByRole("button", { name: "Done, next" }));
     click(await u.findByRole("button", { name: "Done, next" }));
+    click(await u.findByRole("button", { name: /Suggested/ })); // FB-010: "What's next?"
     click(await u.findByRole("button", { name: copy.unsureLabel }));
     fireEvent.input(u.getByLabelText("Your question"), { target: { value: "Is my back flat enough?" } });
     flush();

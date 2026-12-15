@@ -68,12 +68,16 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     return [
       { kind: "warmup" as const },
       { kind: "core" as const },
-      ...ordered(t.items.filter((i) => !i.skipped)).map((item) => ({ kind: "load" as const, item })),
+      // FB-010: before each weighted exercise (while 2+ are left), the person picks which one is next.
+      ...loadsInOrder(t).flatMap((item, at, all) =>
+        all.length - at > 1 ? [{ kind: "pick" as const, at, left: all.slice(at) }, { kind: "load" as const, item }] : [{ kind: "load" as const, item }],
+      ),
       ...(t.short ? [] : [{ kind: "cardio" as const }]),
       { kind: "finish" as const },
     ];
   };
 
+  const loadsInOrder = (t: NonNullable<ReturnType<typeof today>>) => ordered(t.items.filter((i) => !i.skipped));
   const ordered = (items: PlanItem[]) => {
     const o = order();
     return o ? [...items].sort((a, b) => o.indexOf(a.slot) - o.indexOf(b.slot)) : items;
@@ -82,16 +86,11 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const items = ordered(today()!.items.filter((i) => !i.skipped)).map((i) => i.slot);
     setOrder(moveLater(items, items.indexOf(slot)));
   };
-  /** Do `slot` now, in the current step's place. Warm-up and core stay first, cardio stays last. */
-  const doNow = (slot: string) => {
-    const items = ordered(today()!.items.filter((i) => !i.skipped)).map((i) => i.slot);
-    const firstLoad = steps().findIndex((x) => x.kind === "load");
-    setOrder(bringForward(items, current() - firstLoad, slot));
-  };
-  /** Weighted exercises after the current one, which can be done now instead. */
-  const later = () => {
-    const list = steps();
-    return list.slice(current() + 1).flatMap((x) => (x.kind === "load" ? [x.item] : []));
+  /** FB-010: do `slot` next, at load position `at`, then go to it. Warm-up and core stay first, cardio stays last. */
+  const pickNext = (at: number, slot: string) => {
+    const items = loadsInOrder(today()!).map((i) => i.slot);
+    setOrder(bringForward(items, at, slot));
+    next();
   };
 
   // Resume at the first load exercise that still has sets to log.
@@ -182,7 +181,10 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   function Run(p: { today: NonNullable<ReturnType<typeof today>>; notes: string[] }) {
     const s = () => steps()[Math.min(current(), steps().length - 1)]!;
-    const total = () => steps().length;
+    // Pick screens don't count as steps in the counter.
+    const real = () => steps().filter((x) => x.kind !== "pick");
+    const total = () => real().length;
+    const position = () => steps().slice(0, Math.min(current(), steps().length - 1) + 1).filter((x) => x.kind !== "pick").length || 1;
     const loadKey = () => {
       const x = s();
       return x.kind === "load" ? x.item.exercise.id : null;
@@ -193,10 +195,10 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
         <header class="flex items-center justify-between">
           <h1 class="text-2xl font-bold">Session {p.today.template}</h1>
           <span class="text-sm opacity-70">
-            {Math.min(current() + 1, total())} / {total()}
+            {position()} / {total()}
           </span>
         </header>
-        <progress class="progress progress-primary" value={Math.min(current() + 1, total())} max={total()} />
+        <progress class="progress progress-primary" value={position()} max={total()} />
         <Show when={current() === 0 && p.notes.length > 0}>
           <div role="status" class="alert alert-info alert-soft">
             <ul class="list-inside">{p.notes.map((n) => <li>{n}</li>)}</ul>
@@ -208,20 +210,27 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
         <Show when={s().kind === "core"}>
           <CoreStep today={p.today} onNext={next} />
         </Show>
-        <Show when={s().kind === "load" && later().length > 0 && !training()!.sets.some((x) => x.session_id === sessionId() && x.exercise_id === loadKey())}>
-          <details class="collapse collapse-arrow rounded-box border border-base-300">
-            <summary class="collapse-title font-semibold">Machine busy? Pick another one</summary>
-            <div class="collapse-content flex flex-col gap-2">
-              <p class="text-sm opacity-70">Any order works. You'll get back to this one after.</p>
-              <For each={later()}>
-                {(i) => (
-                  <button type="button" class="btn btn-outline btn-lg justify-start" onClick={() => doNow(i.slot)}>
-                    {i.exercise.name}
-                  </button>
-                )}
-              </For>
+        <Show when={s().kind === "pick" ? (s() as { at: number; left: PlanItem[] }) : null}>
+          {(pick) => (
+            <div class="flex flex-col gap-3">
+              <h2 class="text-xl font-bold">What's next?</h2>
+              <p class="opacity-70">Any order works. Pick whatever's free.</p>
+              <ul class="flex flex-col gap-2" aria-label="Exercises left">
+                <For each={pick().left}>
+                  {(i, n) => (
+                    <li>
+                      <button type="button" class={`btn btn-lg h-auto w-full justify-between py-3 ${n() === 0 ? "btn-primary" : "btn-outline"}`} onClick={() => pickNext(pick().at, i.slot)}>
+                        <span>{i.exercise.name}</span>
+                        <Show when={n() === 0}>
+                          <span class="badge badge-sm">Suggested</span>
+                        </Show>
+                      </button>
+                    </li>
+                  )}
+                </For>
+              </ul>
             </div>
-          </details>
+          )}
         </Show>
         {/* Keyed by exercise, so each exercise gets fresh state (counts, rest, stopped). */}
         <Show when={loadKey()} keyed>

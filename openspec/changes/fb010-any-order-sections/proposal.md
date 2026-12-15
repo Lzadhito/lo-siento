@@ -4,7 +4,7 @@
 At a busy gym the next machine is often taken. Today the only way around it is "Do another exercise first", which moves the current exercise back by one. People want to jump straight to whatever is free.
 
 ## What Changes
-- On each weighted exercise, before its first set, a "Machine busy? Pick another one" panel lists the weighted exercises still to do. Tapping one makes it the current exercise; the rest keep their order.
+- After core, and after each weighted exercise while 2 or more are left, a "What's next?" screen lists the weighted exercises still to do (program order, the next one marked "Suggested"). The person taps whichever they want. The step counter doesn't count this screen.
 - Warm-up and core stay locked at the start, cardio stays at the end. **(assumption, Dito didn't answer)**
 - Each exercise is still done as a whole (all sets) before the next.
 - The new order lasts for this session only. No "out of order" wording.

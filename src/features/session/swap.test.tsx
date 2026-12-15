@@ -84,6 +84,8 @@ async function toLegPress(u: U) {
   click(u, "Done, next");
   await u.findByRole("heading", { name: "Core" });
   click(u, "Done, next");
+  await u.findByRole("heading", { name: "What's next?" });
+  click(u, /^Leg press/);
   await u.findByRole("heading", { name: "Leg press" });
   await u.findByRole("button", { name: "Swap" });
 }

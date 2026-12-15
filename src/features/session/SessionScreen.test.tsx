@@ -84,6 +84,7 @@ describe("knee check (RULES.md)", () => {
     click(u, "Done, next");
     await u.findByRole("heading", { name: "Core" });
     click(u, "Done, next");
+    await pickSuggested(u);
   };
 
   test("sharp pain stops the leg exercises, upper body stays", async () => {
@@ -113,6 +114,13 @@ describe("knee check (RULES.md)", () => {
   });
 });
 
+/** FB-010: the "What's next?" screen before each weighted exercise; take the suggested one. */
+async function pickSuggested(u: ReturnType<typeof render>) {
+  await u.findByRole("heading", { name: "What's next?" });
+  fireEvent.click(u.getByRole("button", { name: /Suggested/ }));
+  flush();
+}
+
 describe("a session", () => {
   test("warm-up to first set, then a logged set is saved with its reps left", async () => {
     const u = renderAt("/session");
@@ -122,6 +130,7 @@ describe("a session", () => {
     click(u, "Done, next");
     await u.findByRole("heading", { name: "Core" });
     click(u, "Done, next");
+    await pickSuggested(u);
     expect(await u.findByRole("heading", { name: "Leg press" })).toBeTruthy();
     expect(u.getByText("40 kg")).toBeTruthy();
     expect(u.getByText(/Set 1 of 2/)).toBeTruthy();
@@ -138,8 +147,8 @@ describe("a session", () => {
     await u.findByRole("heading", { name: "Quick check first" });
     click(u, "Continue");
     // Walk every step without logging a set: warm-up, core, five exercises (stopped for pain), cardio.
-    const advance = /^(Done, next|Done|Next exercise|Sharp pain\? Stop this exercise)$/;
-    for (let i = 0; i < 20 && !u.queryByRole("button", { name: "Stop for today" }); i++) {
+    const advance = /^(Done, next|Done|Next exercise|Sharp pain\? Stop this exercise|.*Suggested)$/;
+    for (let i = 0; i < 30 && !u.queryByRole("button", { name: "Stop for today" }); i++) {
       const btn = u.queryAllByRole("button", { name: advance })[0];
       if (btn) {
         fireEvent.click(btn);

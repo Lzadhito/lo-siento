@@ -58,7 +58,7 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 
 ## Session order
 - Warm-up and core always come first, cardio always comes last.
-- The weighted exercises can be done in any order (FB-010), e.g. when a machine is busy. The program order is the suggested order; the person can pick any weighted exercise they haven't done yet. Each exercise is still done as a whole (all its sets) before the next. **(assumption)**
+- The weighted exercises can be done in any order (FB-010), e.g. when a machine is busy. Before each weighted exercise (while 2 or more are left) a "What's next?" screen lists the ones left, the program order's next one marked "Suggested"; the person picks any. Each exercise is still done as a whole (all its sets) before the next. **(assumption)**
 - A new order lasts for that session only.
 
 ## ±30-minute session **(assumption)**

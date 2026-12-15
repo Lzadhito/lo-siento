@@ -18,6 +18,16 @@ async function logAllSets(page: Page) {
   await next.click();
 }
 
+
+/** FB-010: before each weighted exercise (while 2+ are left) the app asks "What's next?". Pick `name`. */
+async function goTo(page: Page, name: string) {
+  const heading = page.getByRole("heading", { name, exact: true });
+  const pick = page.getByRole("heading", { name: "What's next?" });
+  await expect(heading.or(pick)).toBeVisible();
+  if (await pick.isVisible()) await page.getByRole("list", { name: "Exercises left" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await expect(heading).toBeVisible();
+}
+
 test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -39,7 +49,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.getByRole("button", { name: "Done, next" }).click();
 
   for (const name of ["Leg press", "Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]) {
-    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await goTo(page, name);
     await logAllSets(page);
   }
 
@@ -66,19 +76,19 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
   await page.getByRole("button", { name: "Done, next" }).click();
   await page.getByRole("button", { name: "Done, next" }).click();
 
-  await expect(page.getByRole("heading", { name: "Leg press" })).toBeVisible();
+  await goTo(page, "Leg press");
   await page.getByRole("button", { name: "Can't find it" }).click();
   await page.getByRole("button", { name: "Use Goblet squat to bench" }).click();
   await expect(page.getByRole("heading", { name: "Goblet squat to bench" })).toBeVisible();
   await logAllSets(page);
 
-  await expect(page.getByRole("heading", { name: "Machine chest press" })).toBeVisible();
+  await goTo(page, "Machine chest press");
   await page.getByRole("button", { name: "Swap" }).click();
   await page.getByRole("button", { name: "Someone's using it" }).click();
   await page.getByRole("button", { name: "Do another exercise first" }).click();
   await expect(page.getByRole("heading", { name: "Lat pulldown" })).toBeVisible();
   for (const name of ["Lat pulldown", "Machine chest press", "Glute bridge", "Farmer carry"]) {
-    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await goTo(page, name);
     await logAllSets(page);
   }
   await page.getByRole("button", { name: "Done" }).click();
@@ -97,19 +107,16 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await page.getByRole("link", { name: "Start session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   // Warm-up and core stay first.
-  await expect(page.getByText("Machine busy? Pick another one")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
   await page.getByRole("button", { name: "Done, next" }).click();
   await page.getByRole("button", { name: "Done, next" }).click();
 
-  await expect(page.getByRole("heading", { name: "Leg press" })).toBeVisible();
-  await page.getByText("Machine busy? Pick another one").click();
-  await page.getByRole("button", { name: "Farmer carry" }).click();
-  await expect(page.getByRole("heading", { name: "Farmer carry" })).toBeVisible();
-  await logAllSets(page);
-  await page.getByText("Machine busy? Pick another one").click();
-  await page.getByRole("button", { name: "Lat pulldown" }).click();
-  for (const name of ["Lat pulldown", "Leg press", "Machine chest press", "Glute bridge"]) {
-    await expect(page.getByRole("heading", { name })).toBeVisible();
+  // Then every weighted exercise is picked by the person, in any order.
+  const left = page.getByRole("list", { name: "Exercises left" });
+  await expect(left.getByRole("button")).toHaveCount(5);
+  await expect(left.getByRole("button").first()).toContainText("Suggested");
+  for (const name of ["Farmer carry", "Lat pulldown", "Glute bridge", "Leg press", "Machine chest press"]) {
+    await goTo(page, name);
     await logAllSets(page);
   }
   // Cardio stays last.
@@ -132,7 +139,7 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   await page.getByRole("button", { name: "Done, next" }).click();
   await page.getByRole("button", { name: "Done, next" }).click();
   for (const name of ["Leg press", "Machine chest press", "Lat pulldown"]) {
-    await expect(page.getByRole("heading", { name })).toBeVisible();
+    await goTo(page, name);
     await logAllSets(page);
   }
   // No cardio in the short version: straight to finishing.
