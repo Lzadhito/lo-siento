@@ -25,13 +25,13 @@ beforeEach(async () => {
 describe("settings: account and sharing", () => {
   test("without Supabase settings the app says it stays local", async () => {
     await create("profiles", base);
-    const u = renderAt("/settings");
+    const u = renderAt("/profile");
     expect(await u.findByText(copy.notConfigured)).toBeTruthy();
   });
 
   test("sharing is off by default, explained, and can be turned on", async () => {
     await create("profiles", base);
-    const u = renderAt("/settings");
+    const u = renderAt("/profile");
     const toggle = (await u.findByRole("checkbox", { name: copy.shareLabel })) as HTMLInputElement;
     expect(toggle.checked).toBe(false);
     expect(u.getByText(copy.ownerLimit)).toBeTruthy();

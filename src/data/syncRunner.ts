@@ -59,7 +59,7 @@ export function startSync(): void {
 }
 
 export async function signIn(): Promise<void> {
-  await supabase?.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/settings" } });
+  await supabase?.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/profile" } });
 }
 
 /** Sign out deletes this account's data from the phone, so it only goes once everything is sent. */

@@ -1,8 +1,10 @@
 import { createSignal, Show } from "solid-js";
 import { ProfileForm } from "./ProfileForm";
+import { SettingsSection } from "./SettingsSection";
 import { PermanentSwaps } from "../session/PermanentSwaps";
 import { useProfile } from "./profileStore";
 
+/** Profile and settings in one page, opened from the avatar at the top right. */
 export function ProfileScreen() {
   const { profile } = useProfile();
   const [saved, setSaved] = createSignal(false);
@@ -20,6 +22,8 @@ export function ProfileScreen() {
           <>
             <ProfileForm initial={p()} submitLabel="Save" onSaved={() => setSaved(true)} />
             <PermanentSwaps profile={p()} />
+            <div class="divider my-0" />
+            <SettingsSection profile={p()} />
           </>
         )}
       </Show>

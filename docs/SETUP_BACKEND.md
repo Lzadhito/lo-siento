@@ -33,9 +33,9 @@ The app works fully offline without any of this. These steps turn on login, sync
 
 ## 5. Check on both phones
 - Install from Safari/Chrome → Add to Home Screen.
-- Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
+- Avatar (top right) → Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
 - After signing in once, turn on airplane mode and reopen the app: it should still open and work.
-- Settings → **Share my progress with my partner** is off by default. Turn it on, then on the other phone open Settings → Partner and pull to sync (Sync now).
+- Avatar (top right) → Settings → **Share my progress with my partner** is off by default. Turn it on, then on the other phone open the avatar → Partner and pull to sync (Sync now).
 
 ## 6. Run the privacy tests yourself
 `pnpm test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.
