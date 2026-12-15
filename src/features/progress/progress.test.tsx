@@ -117,7 +117,7 @@ describe("progress tab", () => {
 describe("settings", () => {
   test("share button is off by default and can be turned on", async () => {
     const u = renderAt("/settings");
-    const toggle = (await u.findByRole("checkbox")) as HTMLInputElement;
+    const toggle = (await u.findByRole("checkbox", { name: /Share button after a session/ })) as HTMLInputElement;
     expect(toggle.checked).toBe(false);
     click(toggle);
     await waitFor(async () => expect((await list("profiles"))[0]!.share_button).toBe(true));

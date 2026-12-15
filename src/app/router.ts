@@ -11,6 +11,7 @@ import { CatalogScreen } from "../features/food/CatalogScreen";
 import { WartegScreen } from "../features/food/WartegScreen";
 import { HomeMenuScreen } from "../features/food/HomeMenuScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
+import { PartnerScreen } from "../features/partner/PartnerScreen";
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({
@@ -23,6 +24,7 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/food/warteg", component: WartegScreen },
       { path: "/food/home-menu", component: HomeMenuScreen },
       { path: "/progress", component: ProgressScreen },
+      { path: "/partner", component: PartnerScreen },
       { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: Settings },
       { path: "/setup", component: SetupScreen },

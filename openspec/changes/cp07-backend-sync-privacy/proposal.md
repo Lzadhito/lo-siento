@@ -19,7 +19,7 @@ Two phones need to share some data, and the wife's privacy must be enforced in t
 - **F11** "I'm unsure": wife flags an exercise, Dito replies with text.
 - Tests: account B cannot read A's data while the toggle is off; hidden data is removed from the partner cache.
 
-_Detail to be worked out later (open: allowlist vs open sign-up, username rules, first-login move, offline session)._
+Decided in design.md: allowlist (email → household), display name is free text, first login moves the local data, sign-out only after everything is sent. Still open: open sign-up later, username rules, offline session after login (check on the phone).
 
 ## Capabilities
 
@@ -31,7 +31,7 @@ _Detail to be worked out later (open: allowlist vs open sign-up, username rules,
 - `partner/doubts`
 
 ### Modified Capabilities
-- `local-store`: outbox entries are now sent; one database per account.
+- `local-store`: outbox entries are now sent; one database per account; partner caches.
 - `user-profile`: profile linked to an auth user, prefilled from Google, with a separate display name or username.
 
 ## Impact

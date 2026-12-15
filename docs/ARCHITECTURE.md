@@ -32,11 +32,14 @@ Picked for M0 (14-15 Dec 2026) after a Solid 2.0 compatibility spike (router, De
 - Deletes use `deleted_at` (soft delete).
 - Partner data is fetched separately and **removed from Dexie** as soon as its visibility is turned off.
 
+Built in cp07: `src/data/sync.ts` (push/pull, tested with a fake API), `src/data/supabase.ts` (the only Supabase code), `src/data/account.ts` (one local database per account, `lo-siento:<user id>`). Setup steps: `docs/SETUP_BACKEND.md`.
+
 ## Privacy
 - Two separate accounts in one `household`. Public sign-up is turned off.
 - Default: data can only be read by its owner.
 - The partner may read only if the owner turns on `share_with_partner`.
-- A RLS test is required: account B cannot read A's data while the toggle is off.
+- A RLS test is required: account B cannot read A's data while the toggle is off. `pnpm test:rls` runs it on a throwaway Postgres with a small Supabase shim (`supabase/tests/`).
+- Sign-up is an email allowlist (`allowed_emails`), which also places each person in their household.
 - Photo storage: private bucket, signed URLs.
 - **Limit to understand:** RLS does not restrict the owner of the Supabase project. Anyone with access to the dashboard or the service key can read all data. The wife needs to know this. If she wants full privacy from Dito, on-device encryption is needed (not in the plan yet).
 
