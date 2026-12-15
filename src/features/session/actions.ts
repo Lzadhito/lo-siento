@@ -3,7 +3,7 @@ import type { PainCheck, Profile, SetLog, WorkoutSession } from "../../data/type
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { calibrate, nextLoad, stepDown, stepUp, type EquipmentKind, type Load, type Reason } from "../../domain/progression/progression";
 import type { Template } from "../../domain/session/session";
-import { exercises } from "../../content";
+import { findExercise } from "../../content";
 import { isBodyweightOnly, isTimed, equipmentKind } from "./plan";
 import {
   bestRepsHistory,
@@ -119,7 +119,7 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
   const done = [...new Set(t.sets.filter((s) => s.session_id === sessionId).map((s) => s.exercise_id))];
 
   for (const id of done) {
-    const ex = exercises.find((e) => e.id === id);
+    const ex = findExercise(id);
     if (!ex || ex.kind !== "load") continue;
     const sets = setsInSession(t, sessionId, id);
     const used = sets.at(-1)!.weight_kg === null ? "bodyweight" : sets.at(-1)!.weight_kg!;

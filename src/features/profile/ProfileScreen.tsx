@@ -1,5 +1,6 @@
 import { createSignal, Show } from "solid-js";
 import { ProfileForm } from "./ProfileForm";
+import { PermanentSwaps } from "../session/PermanentSwaps";
 import { useProfile } from "./profileStore";
 
 export function ProfileScreen() {
@@ -15,7 +16,12 @@ export function ProfileScreen() {
         </div>
       </Show>
       <Show when={profile()}>
-        {(p) => <ProfileForm initial={p()} submitLabel="Save" onSaved={() => setSaved(true)} />}
+        {(p) => (
+          <>
+            <ProfileForm initial={p()} submitLabel="Save" onSaved={() => setSaved(true)} />
+            <PermanentSwaps profile={p()} />
+          </>
+        )}
       </Show>
     </section>
   );

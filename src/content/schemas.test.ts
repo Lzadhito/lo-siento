@@ -183,13 +183,16 @@ describe("ReplacementSchema", () => {
   const replacement = {
     id: "wall_sit",
     name: "Wall sit",
+    replaces: ["leg_press"],
     pattern: "squat",
+    why: "Legs without a machine",
     muscles: ["quads"],
     machine_id: null,
     back_friendly: true,
     knee_friendly: true,
     cues: ["Back flat against the wall"],
     media: null,
+    start_load: { tier_1: "bodyweight" as const },
   };
 
   test("accepts a back-friendly replacement", () => {

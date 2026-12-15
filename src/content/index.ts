@@ -3,7 +3,7 @@ import { exercises as rawExercises } from "./exercises";
 import { foods as rawFoods } from "./foods";
 import { machines as rawMachines } from "./machines";
 import { programs as rawPrograms, sessionOrder as rawSessionOrder } from "./programs";
-import { replacements as rawReplacements } from "./replacements";
+import { programSwaps, replacements as rawReplacements } from "./replacements";
 import {
   ExerciseSchema,
   FoodSchema,
@@ -20,5 +20,20 @@ export const sessionOrder = SessionOrderSchema.parse(rawSessionOrder);
 export const machines = z.array(MachineSchema).parse(rawMachines);
 export const replacements = z.array(ReplacementSchema).parse(rawReplacements);
 export const foods = z.array(FoodSchema).parse(rawFoods);
+export { programSwaps };
+
+/** Replacements as exercises, so the session, logging and finish logic treat them the same. */
+export const replacementExercises: z.infer<typeof ExerciseSchema>[] = replacements.map((r) => ({
+  id: r.id,
+  name: r.name,
+  kind: "load",
+  pattern: r.pattern,
+  machine_id: r.machine_id,
+  cues: r.cues,
+  why: r.why,
+}));
+export const allExercises = [...exercises, ...replacementExercises];
+const exerciseById = new Map(allExercises.map((e) => [e.id, e]));
+export const findExercise = (id: string) => exerciseById.get(id);
 
 export * from "./schemas";

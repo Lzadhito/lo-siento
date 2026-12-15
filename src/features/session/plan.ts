@@ -1,4 +1,4 @@
-import { exercises, machines, programs, sessionOrder, type Exercise, type Target } from "../../content";
+import { findExercise, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { setsForToday, isLegExercise, type KneeStatus } from "../../domain/safety/safety";
@@ -10,7 +10,9 @@ import {
   kneeModeNow,
   lastSetsFor,
   loadFromKg,
+  machineStatus,
   settingFor,
+  swapFor,
   type Training,
 } from "./history";
 
@@ -25,6 +27,12 @@ export type PlanItem = {
   offerThrust: boolean;
   /** Leg exercise skipped today because of knee pain. */
   skipped: boolean;
+  /** The program exercise this slot belongs to (swaps are stored against it). */
+  slot: string;
+  /** Set when a swap (today or permanent) replaced the program exercise. */
+  swappedFrom: string | null;
+  /** The machine wasn't found last time: "Try finding it again" (PRD_DETAIL F07). */
+  retryMachine: boolean;
 };
 
 export type Today = {
@@ -37,9 +45,8 @@ export type Today = {
   cardio: { exercise: Exercise; minutes: { min: number; max: number } };
 };
 
-const byId = new Map(exercises.map((e) => [e.id, e]));
 const exercise = (id: string) => {
-  const e = byId.get(id);
+  const e = findExercise(id);
   if (!e) throw new Error(`unknown exercise ${id}`);
   return e;
 };
@@ -67,9 +74,24 @@ export type TodayInput = {
   knee: KneeStatus;
   /** Slot choice made on the screen, e.g. the hip thrust. */
   chosen?: Record<string, string>;
+  /** The open session, so today's swaps apply. */
+  sessionId?: string;
 };
 
-export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {} }: TodayInput): Today {
+/** Starting load of any exercise for a tier: a program item's, or a replacement's own. */
+export function startLoadFor(tier: string, exerciseId: string): Load {
+  for (const p of programs) {
+    for (const item of p.items) {
+      const ids = typeof item.exercise === "string" ? [item.exercise] : item.exercise.options;
+      if (ids.includes(exerciseId)) return startLoad(tier, item);
+    }
+  }
+  const r = replacements.find((x) => x.id === exerciseId);
+  if (r) return (r.start_load[tier] ?? r.start_load["tier_2"] ?? "bodyweight") as StartLoad;
+  return "bodyweight";
+}
+
+export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId }: TodayInput): Today {
   const finished = finishedSessions(training);
   const template = nextTemplate(
     finished.map((s) => ({ template: s.template, finished_at: s.finished_at! })),
@@ -86,7 +108,9 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const rec = pickChoice(item.exercise);
     const glute = rec === "glute_bridge" ? glutePick(lastSetsFor(training, "glute_bridge")) : null;
     const slotKey = glute ? "glute" : rec;
-    const id = glute ? (chosen[slotKey] ?? glute.recommended) : rec;
+    const programId = glute ? (chosen[slotKey] ?? glute.recommended) : rec;
+    const swap = swapFor(training, rec, sessionId);
+    const id = swap?.to_exercise ?? programId;
     const e = exercise(id);
     const saved = loadFromKg(settingFor(training, id)?.current_weight_kg ?? null);
     return {
@@ -94,10 +118,13 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
       target: item.target,
       sets,
-      load: saved ?? startLoad(tier, item),
+      load: saved ?? (swap ? startLoadFor(tier, id) : startLoad(tier, item)),
       kind: equipmentKind(e),
-      offerThrust: glute?.offerThrust ?? false,
+      offerThrust: !swap && (glute?.offerThrust ?? false),
       skipped: knee === "stop_legs" && isLegExercise(e.pattern),
+      slot: rec,
+      swappedFrom: swap ? rec : null,
+      retryMachine: e.machine_id !== null && machineStatus(training, e.machine_id) === "not_found_yet",
     };
   });
 

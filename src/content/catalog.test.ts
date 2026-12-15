@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { exercises, foods, machines, programs, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
+import { allExercises, exercises, foods, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
@@ -41,7 +41,7 @@ describe("content files", () => {
     const machineIds = new Set(machines.map((m) => m.id));
     for (const p of programs) for (const i of p.items) for (const id of slotIds(i)) expect(exerciseIds.has(id)).toBe(true);
     for (const e of exercises) if (e.machine_id) expect(machineIds.has(e.machine_id)).toBe(true);
-    for (const m of machines) for (const id of m.exercise_ids) expect(exerciseIds.has(id)).toBe(true);
+    for (const m of machines) for (const id of m.exercise_ids) expect(allExercises.some((e) => e.id === id), id).toBe(true);
     for (const id of sessionOrder.warmup.options) expect(exerciseIds.has(id)).toBe(true);
     expect(exerciseIds.has(sessionOrder.cardio.exercise_id)).toBe(true);
     for (const id of sessionOrder.core.exercise_ids) expect(exerciseIds.has(id)).toBe(true);
@@ -152,5 +152,37 @@ describe("foods and replacements (rules 5 and 7)", () => {
 
   test("every replacement is back-friendly", () => {
     for (const r of replacements) expect(r.back_friendly).toBe(true);
+  });
+
+  const loadIds = exercises.filter((e) => e.kind === "load").map((e) => e.id);
+  const optionsFor = (id: string) => [...(programSwaps[id] ?? []), ...replacements.filter((r) => r.replaces.includes(id)).map((r) => r.id)];
+
+  test("replacements and swaps point at program exercises with the same pattern", () => {
+    for (const r of replacements) for (const id of r.replaces) {
+      expect(loadIds, `${r.id} replaces ${id}`).toContain(id);
+      expect(exercises.find((e) => e.id === id)!.pattern).toBe(r.pattern);
+    }
+    for (const [from, tos] of Object.entries(programSwaps)) for (const to of tos) {
+      expect(exercises.find((e) => e.id === from)!.pattern).toBe(exercises.find((e) => e.id === to)!.pattern);
+    }
+  });
+
+  test("every replacement machine exists and replacements are not banned", () => {
+    for (const r of replacements) {
+      if (r.machine_id) expect(machines.map((m) => m.id)).toContain(r.machine_id);
+      expect(r.name).not.toMatch(BANNED);
+    }
+  });
+
+  test("every program machine exercise has an option with no machine", () => {
+    for (const id of loadIds.filter((i) => exercises.find((e) => e.id === i)!.machine_id !== null)) {
+      const noMachine = optionsFor(id).some((o) => allExercises.find((e) => e.id === o)!.machine_id === null);
+      expect(noMachine, id).toBe(true);
+    }
+  });
+
+  test("ids are unique across exercises and replacements", () => {
+    const ids = allExercises.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
