@@ -34,6 +34,7 @@ Personal data has `user_id`.
 | Table | Key columns |
 |---|---|
 | rewards | user_id, milestone_type, milestone_value, text, shared, claimed_at |
+| week_plans | user_id, week (Monday, Asia/Jakarta), days (0 = Mon ... 6 = Sun). Optional (FB-006). Owner only, never shared, even while sharing is on |
 | reactions | from_user, to_user, session_id, emoji |
 
 ## Static content (in `src/content/`, not in the database)

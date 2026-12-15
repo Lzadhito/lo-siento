@@ -18,7 +18,7 @@ describe("local database", () => {
       [
         "households", "profiles", "workout_sessions", "set_logs", "exercise_settings", "swaps",
         "pain_checks", "gym_machines", "doubts", "food_logs", "my_foods", "body_metrics",
-        "checkins", "rewards", "reactions",
+        "checkins", "rewards", "reactions", "week_plans",
       ].sort(),
     );
   });

@@ -15,7 +15,7 @@
 | F31 | Focus of the day | Manual templates: legs, chest+biceps, back+triceps, cardio; warm-up and core stay; counted toward the complete week |
 | F32 | Weekly muscle map | Body parts already trained; suggestions, not requirements |
 | F33 | First-visit guide | Gym etiquette, how to use machines, basics |
-| F34 | Promise and comeback card | Monday target, Sunday promise vs actual; card returns after a missed week |
+| F34 | Promise and comeback card | Monday target, Sunday promise vs actual; card returns after a missed week. The optional week plan (FB-006, pick the days) is already built and is the "Monday target" half |
 | F35 | Calories from food photos | Same model; results can be corrected |
 
 ## Later

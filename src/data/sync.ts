@@ -19,7 +19,7 @@ export type SyncContext = { userId: string; householdId: string | null };
 
 const PERSONAL = new Set<TableName>([
   "workout_sessions", "set_logs", "exercise_settings", "swaps", "pain_checks", "doubts",
-  "food_logs", "my_foods", "body_metrics", "checkins", "rewards",
+  "food_logs", "my_foods", "body_metrics", "checkins", "rewards", "week_plans",
 ]);
 
 /** Local row → server row. Local personal rows say `profile_id`; on the server they say `user_id`. */

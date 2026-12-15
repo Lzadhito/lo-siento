@@ -33,3 +33,10 @@ export const steadyLines = [
 ] as const;
 export const steadyStart = "Start light. Coming back every week matters more than the weight.";
 export const steadyAfterUp = "Going up because you kept showing up. Keep it comfortable.";
+
+// FB-006: optional week plan. Looks forward only; never says anything about days that went by.
+export const planOffer = "Plan your week? (optional)";
+export const planHeader = "This week's plan";
+export const planToday = "Today's on your plan";
+export const planHint = (target: number) => `Pick the days that look free. Aiming for ${target}, but any day you go counts.`;
+export const planDays = (...names: string[]) => (names.length === 0 ? "Plans change. Any day still works." : names.join(" · "));

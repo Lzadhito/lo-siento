@@ -40,6 +40,7 @@ values (gen_random_uuid(), :A, now(), 'nasi', 270, 'catalog', 'ok', false, now()
 insert into body_metrics (id, user_id, date, weight_kg, created_at, updated_at) values (gen_random_uuid(), :A, current_date, 65, now(), now());
 insert into rewards (id, user_id, milestone_type, milestone_value, text, created_at, updated_at)
 values (gen_random_uuid(), :A, 'weeks', 4, 'private reward', now(), now());
+insert into week_plans (id, user_id, week, days, created_at, updated_at) values (gen_random_uuid(), :A, current_date, '{1,3}', now(), now());
 reset role;
 
 select pg_temp.as_user(:B);
@@ -84,6 +85,7 @@ select pg_temp.as_user(:B);
 select pg_temp.check((select count(*) from workout_sessions where user_id = :A) = 1, 'B reads A sessions while shared');
 select pg_temp.check((select count(*) from food_logs where user_id = :A) = 1, 'B reads A food while shared');
 select pg_temp.check((select count(*) from rewards where user_id = :A) = 0, 'unshared reward stays hidden even while sharing');
+select pg_temp.check((select count(*) from week_plans where user_id = :A) = 0, 'week plan stays private even while sharing');
 insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
 values (gen_random_uuid(), :B, :A, 'a0000000-0000-0000-0000-000000000001', '👏', now(), now());
 select pg_temp.check(true, 'B reacts to a visible session');

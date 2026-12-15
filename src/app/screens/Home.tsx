@@ -6,6 +6,7 @@ import { openSession, readTraining, type Training } from "../../features/session
 import { buildToday } from "../../features/session/plan";
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
+import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { steadyLines } from "../../features/progress/copy";
 import { lineOfTheDay } from "../../domain/consistency/consistency";
 
@@ -19,6 +20,7 @@ export function Home() {
           <>
             <LowEnergyCard profile={p()} />
             <TodayCard profile={p()} />
+            <WeekPlanCard profile={p()} />
             <ConsistencyCard profile={p()} />
           </>
         )}
