@@ -213,6 +213,31 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
             {doneCount()} of {total()} done
           </span>
         </header>
+        {/* FB-010: jump to any section, in any order: scrollable tabs, progress below. Hidden during the warm-up. */}
+        <Show when={s().kind !== "warmup"}>
+          <nav class="-mx-4 overflow-x-auto px-4" aria-label="Sections">
+            <div role="tablist" class="tabs tabs-box w-max flex-nowrap">
+              <For each={sections()}>
+                {(sec) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    class={`tab whitespace-nowrap ${sec.index === current() ? "tab-active" : ""}`}
+                    aria-selected={String(sec.index === current()) as "true" | "false"}
+                    ref={(el) => {
+                      // Keep the open section in view.
+                      if (sec.index === current()) queueMicrotask(() => el.scrollIntoView?.({ inline: "center", block: "nearest" }));
+                    }}
+                    onClick={() => setStep(sec.index)}
+                  >
+                    {sec.step.kind !== "finish" && isDone(sec.step) ? <span class="text-success mr-1" aria-label="done">✓</span> : null}
+                    {sectionLabel(sec.step)}
+                  </button>
+                )}
+              </For>
+            </div>
+          </nav>
+        </Show>
         <progress class="progress progress-primary" value={doneCount()} max={total()} />
         <Show when={current() === 0 && p.notes.length > 0}>
           <div role="status" class="alert alert-info alert-soft">
@@ -224,26 +249,6 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
         </Show>
         <Show when={s().kind === "core"}>
           <CoreStep today={p.today} onNext={next} />
-        </Show>
-        {/* FB-010: jump to any section, in any order. Hidden during the warm-up. */}
-        <Show when={s().kind !== "warmup"}>
-          <nav class="-mx-4 overflow-x-auto px-4" aria-label="Sections">
-            <div class="flex w-max gap-2">
-              <For each={sections()}>
-                {(sec) => (
-                  <button
-                    type="button"
-                    class={`btn btn-sm ${sec.index === current() ? "btn-primary" : sec.step.kind !== "finish" && isDone(sec.step) ? "btn-soft btn-success" : "btn-outline"}`}
-                    aria-current={sec.index === current() ? "step" : undefined}
-                    onClick={() => setStep(sec.index)}
-                  >
-                    {sec.step.kind !== "finish" && isDone(sec.step) ? "✓ " : ""}
-                    {sectionLabel(sec.step)}
-                  </button>
-                )}
-              </For>
-            </div>
-          </nav>
         </Show>
         {/* Keyed by exercise, so each exercise gets fresh state (counts, rest, stopped). */}
         <Show when={loadKey()} keyed>

@@ -58,7 +58,7 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 
 ## Session order
 - The warm-up always comes first.
-- After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. A bar of sections at the top of the session jumps to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**
+- After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**
 - The program order is only the suggestion. Nothing is "out of order".
 
 ## ±30-minute session **(assumption)**

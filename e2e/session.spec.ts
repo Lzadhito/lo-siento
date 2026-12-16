@@ -25,7 +25,7 @@ async function goTo(page: Page, name: string) {
 
 /** FB-010: jump to any section with the section bar. */
 async function jumpTo(page: Page, name: string) {
-  await page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: new RegExp(`^(✓ )?${name}$`) }).click();
+  await page.getByRole("tab", { name: new RegExp(`^(done ?)?✓? ?${name}$`) }).click();
   await goTo(page, name);
 }
 
@@ -114,7 +114,7 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
 
   // Any section, any order, even back and forth mid-exercise.
   await goTo(page, "Leg press");
-  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("button")).toHaveCount(8); // core, 5 exercises, cardio, finish
+  await expect(page.getByRole("tab")).toHaveCount(8); // core, 5 exercises, cardio, finish
   await jumpTo(page, "Farmer carry");
   await logAllSets(page); // "Next" goes to the first section not done yet
   await goTo(page, "Leg press");
