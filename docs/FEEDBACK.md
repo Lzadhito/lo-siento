@@ -31,7 +31,6 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 
 | ID | Date | Type | Idea | Area | Prio | Status | Tracked in | Notes |
 |---|---|---|---|---|---|---|---|---|
-| FB-013 | 2026-12-16 | tweak | Hide scrollbars across the app (scrolling still works) | other | P1 | planned | | Global CSS only |
 
 ## Done / Dropped (archive)
 
@@ -50,3 +49,4 @@ Move finished rows here to keep the Inbox short. Keep the ID.
 | FB-009 | Fuel check: pause the calorie cut on low or fast-dropping weight | done; safety numbers and copy still to sign off in LAUNCH.md | PR #17 |
 | FB-010 | Sections in any order (scrollable section tabs) | done | PR #17 |
 | FB-012 | Opt-in playful look | done | PR #17 |
+| FB-013 | Hide scrollbars across the app | done | PR (this branch) |

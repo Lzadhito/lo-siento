@@ -99,3 +99,14 @@
 @media (prefers-reduced-motion: reduce) {
   .exercise-loop-end { animation: none; opacity: 0; }
 }
+
+/*
+ * FB-013: no visible scrollbars anywhere. Scrolling (touch, wheel, keyboard) still works;
+ * only the bar is hidden. Mobile-first app, so swipe is the main way to scroll.
+ */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
