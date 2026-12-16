@@ -1,32 +1,38 @@
 import { test, expect, type Page } from "@playwright/test";
 import { completeSetup } from "./helpers";
 
-async function logAllSets(page: Page) {
-  // Strength sets answer "how many more could you do?" with 3; carries use "Log set". Rest is skipped.
-  const next = page.getByRole("button", { name: "Next exercise" });
-  const rest = page.getByRole("timer");
-  const reps = page.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true });
-  const timed = page.getByRole("button", { name: "Log set" });
+/** FB-014: every section is a card on one page. */
+const card = (page: Page, name: string) => page.getByRole("article", { name, exact: true });
+
+async function logAllSets(page: Page, name: string) {
+  // Strength sets pick "3" reps left, then tap the row's check; carries just tap the check. Rest is skipped.
+  const c = card(page, name);
+  await expect(c).toBeVisible();
+  const next = c.getByRole("button", { name: "Next exercise" });
+  const reps = c.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true });
+  const check = c.getByRole("button", { name: /^Log set \d+$/ });
+  const rest = c.getByRole("timer");
   for (let set = 0; set < 3; set++) {
-    await expect(reps.or(timed).or(next)).toBeVisible();
+    await expect(check.or(next)).toBeVisible();
     if (await next.isVisible()) break;
-    await (await reps.isVisible() ? reps : timed).click();
+    if (await reps.isVisible()) await reps.click();
+    await expect(check).toBeEnabled();
+    await check.click();
     // Wait for the app to react: either rest starts or the exercise is complete.
     await expect(rest.or(next)).toBeVisible();
-    if (await rest.isVisible()) await page.getByRole("button", { name: "Skip rest" }).click();
+    if (await rest.isVisible()) await c.getByRole("button", { name: "Skip rest" }).click();
   }
   await next.click();
 }
 
-
-async function goTo(page: Page, name: string) {
-  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+async function done(page: Page, section: string, label = "Done, next") {
+  await card(page, section).getByRole("button", { name: label }).click();
 }
 
-/** FB-010: jump to any section with the section bar. */
+/** The tab bar scrolls the page to a section. */
 async function jumpTo(page: Page, name: string) {
   await page.getByRole("tab", { name: new RegExp(`^(done ?)?✓? ?${name}$`) }).click();
-  await goTo(page, name);
+  await expect(card(page, name)).toBeInViewport();
 }
 
 test("one full session works offline at 390 px", async ({ page, context }) => {
@@ -45,16 +51,15 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
-  await page.getByRole("button", { name: "Done, next" }).click();
-  await expect(page.getByRole("heading", { name: "Core" })).toBeVisible();
-  await page.getByRole("button", { name: "Done, next" }).click();
+  await done(page, "Warm-up");
+  await done(page, "Core");
 
   for (const name of ["Leg press", "Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]) {
-    await goTo(page, name);
-    await logAllSets(page);
+    await logAllSets(page, name);
   }
 
-  await page.getByRole("button", { name: "Done" }).click();
+  await done(page, "Cardio", "Done");
+  await expect(page.getByRole("tab", { name: /Cardio/ })).toHaveClass(/bg-success/);
   await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
@@ -74,25 +79,25 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
 
   await page.getByRole("link", { name: "Start session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Done, next" }).click();
-  await page.getByRole("button", { name: "Done, next" }).click();
+  await done(page, "Warm-up");
+  await done(page, "Core");
 
-  await goTo(page, "Leg press");
-  await page.getByRole("button", { name: "Can't find it" }).click();
-  await page.getByRole("button", { name: "Use Goblet squat to bench" }).click();
+  const leg = card(page, "Leg press");
+  await leg.getByRole("button", { name: "Can't find it" }).click();
+  await leg.getByRole("button", { name: "Use Goblet squat to bench" }).click();
   await expect(page.getByRole("heading", { name: "Goblet squat to bench" })).toBeVisible();
-  await logAllSets(page);
+  await logAllSets(page, "Goblet squat to bench");
 
-  await goTo(page, "Machine chest press");
-  await page.getByRole("button", { name: "Swap" }).click();
-  await page.getByRole("button", { name: "Someone's using it" }).click();
-  await page.getByRole("button", { name: "Do another exercise first" }).click();
-  await expect(page.getByRole("heading", { name: "Lat pulldown" })).toBeVisible();
+  const chest = card(page, "Machine chest press");
+  await chest.getByRole("button", { name: "Swap" }).click();
+  await chest.getByRole("button", { name: "Someone's using it" }).click();
+  await chest.getByRole("button", { name: "Do another exercise first" }).click();
+  // The chest press card moves below the lat pulldown, and the page goes to the lat pulldown.
+  await expect(card(page, "Lat pulldown")).toBeInViewport();
   for (const name of ["Lat pulldown", "Machine chest press", "Glute bridge", "Farmer carry"]) {
-    await goTo(page, name);
-    await logAllSets(page);
+    await logAllSets(page, name);
   }
-  await page.getByRole("button", { name: "Done" }).click();
+  await done(page, "Cardio", "Done");
   await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
@@ -107,31 +112,30 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
 
   await page.getByRole("link", { name: "Start session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  // Warm-up and core stay first.
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
-  await page.getByRole("button", { name: "Done, next" }).click();
-  await page.getByRole("button", { name: "Done, next" }).click();
+  await done(page, "Warm-up");
+  await done(page, "Core");
 
   // Any section, any order, even back and forth mid-exercise.
-  await goTo(page, "Leg press");
-  await expect(page.getByRole("tab")).toHaveCount(8); // core, 5 exercises, cardio, finish
+  await expect(page.getByRole("tab")).toHaveCount(9); // warm-up, core, 5 exercises, cardio, finish
+  await expect(page.getByRole("tab", { name: /Core/ })).toHaveClass(/bg-success/);
   await jumpTo(page, "Farmer carry");
-  await logAllSets(page); // "Next" goes to the first section not done yet
-  await goTo(page, "Leg press");
+  await logAllSets(page, "Farmer carry"); // "Next" goes to the first section not done yet
+  await expect(card(page, "Leg press")).toBeInViewport();
   await jumpTo(page, "Glute bridge");
-  await page.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true }).click();
-  await page.getByRole("button", { name: "Skip rest" }).click();
+  const bridge = card(page, "Glute bridge");
+  await bridge.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true }).click();
+  await bridge.getByRole("button", { name: "Log set 1" }).click();
+  await bridge.getByRole("button", { name: "Skip rest" }).click();
   await jumpTo(page, "Lat pulldown"); // leave the bridge half done
-  await logAllSets(page);
-  await goTo(page, "Leg press");
-  await logAllSets(page);
-  await goTo(page, "Machine chest press");
-  await logAllSets(page);
-  await goTo(page, "Glute bridge"); // back to the one left half done
-  await expect(page.getByText(/Set 2 of 2/)).toBeVisible();
-  await logAllSets(page);
-  await expect(page.getByRole("heading", { name: "Easy cardio" })).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
+  await logAllSets(page, "Lat pulldown");
+  await logAllSets(page, "Leg press");
+  await logAllSets(page, "Machine chest press");
+  await expect(bridge).toBeInViewport(); // back to the one left half done
+  await expect(bridge.getByRole("img", { name: "Set 1 logged" })).toBeVisible();
+  await logAllSets(page, "Glute bridge");
+  await expect(card(page, "Cardio")).toBeInViewport();
+  await done(page, "Cardio", "Done");
   await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
@@ -147,11 +151,10 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   await page.getByRole("link", { name: "Short on time? 30-minute version" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Warm-up, 3 minutes" })).toBeVisible();
-  await page.getByRole("button", { name: "Done, next" }).click();
-  await page.getByRole("button", { name: "Done, next" }).click();
+  await done(page, "Warm-up");
+  await done(page, "Core");
   for (const name of ["Leg press", "Machine chest press", "Lat pulldown"]) {
-    await goTo(page, name);
-    await logAllSets(page);
+    await logAllSets(page, name);
   }
   // No cardio in the short version: straight to finishing.
   await page.getByRole("button", { name: "A little" }).click();

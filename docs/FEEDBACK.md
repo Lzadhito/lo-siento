@@ -31,7 +31,7 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 
 | ID | Date | Type | Idea | Area | Prio | Status | Tracked in | Notes |
 |---|---|---|---|---|---|---|---|---|
-| FB-014 | 2026-12-16 | tweak | Workout page too packed: compact set rows (Set N, load, reps, check), smaller "how many more" picker, all sections on one page with a sticky section tab bar, completed sections and tabs highlighted | session | P1 | triaged | | Reference: older "Latihan Hari Ini" artifact |
+| FB-014 | 2026-12-16 | tweak | Workout page too packed: compact set rows (Set N, load, reps, check), smaller "how many more" picker, all sections on one page with a sticky section tab bar, completed sections and tabs highlighted | session | P1 | planned | branch claude/project-thread-deo4v7 (PR) | Reference: older "Latihan Hari Ini" artifact. Seat note and "I'm unsure" folded into one panel |
 
 ## Done / Dropped (archive)
 

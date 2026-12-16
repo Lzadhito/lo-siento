@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, Show } from "solid-js";
+import { createSignal, For, onCleanup, Show } from "solid-js";
 import type { Profile } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
@@ -26,11 +26,13 @@ type Props = {
   /** There is another exercise after this one to do first. */
   canMoveLater?: boolean;
   onMoveLater?: () => void;
+  /** Stopped for pain: the section counts as done. */
+  onStopped?: () => void;
 };
 
 const RIR = [0, 1, 2, 3, 4, 5];
 
-/** One load exercise: technique, load, then set by set with a rest timer between. */
+/** One load exercise card: technique, then one compact row per set (FB-014) with a rest timer between. */
 export function ExerciseStep(props: Props) {
   const ex = () => props.item.exercise;
   const timed = () => isTimed(ex());
@@ -39,6 +41,7 @@ export function ExerciseStep(props: Props) {
 
   const [count, setCount] = createSignal(defaultCount());
   const [formBroke, setFormBroke] = createSignal(false);
+  const [rir, setRir] = createSignal<number | null>(null);
   const [restEnds, setRestEnds] = createSignal<number | null>(null);
   const [now, setNow] = createSignal(Date.now());
   const [message, setMessage] = createSignal<string | null>(null);
@@ -75,6 +78,7 @@ export function ExerciseStep(props: Props) {
       setMessage(next === props.item.load ? calibrationMove.keep : next === "bodyweight" || (typeof next === "number" && typeof props.item.load === "number" && next > props.item.load) ? calibrationMove.up : calibrationMove.down);
     }
     setFormBroke(false);
+    setRir(null);
     if (n < props.item.sets) setRestEnds(Date.now() + REST_MIN_S * 1000);
   }
 
@@ -83,7 +87,14 @@ export function ExerciseStep(props: Props) {
   async function stop() {
     await stopExerciseForPain(props.profile, props.sessionId, ex().id);
     setStopped(true);
+    props.onStopped?.();
   }
+
+  const aim = () => (timed() ? `${target().seconds} seconds` : `${target().reps?.min} to ${target().reps?.max} reps`);
+  const unit = () => (timed() ? "sec" : "reps");
+  const setNos = () => Array.from({ length: Math.max(props.item.sets, logged().length) }, (_, i) => i + 1);
+  // Sets are saved against the open session, so wait until it has loaded.
+  const canLog = () => !!props.sessionId && (timed() || rir() !== null);
 
   return (
     <div class="flex flex-col gap-3">
@@ -92,7 +103,7 @@ export function ExerciseStep(props: Props) {
         <Show when={props.item.machineName}>
           <p class="text-sm opacity-70">Machine: {props.item.machineName}</p>
         </Show>
-        <p class="mt-1">{ex().why}</p>
+        <p class="mt-1 text-sm">{ex().why}</p>
       </div>
 
       <Show when={props.item.retryMachine && !swapping()}>
@@ -102,9 +113,16 @@ export function ExerciseStep(props: Props) {
       <Show when={gallery()} fallback={<ExerciseLoop exerciseId={ex().id} name={ex().name} />}>
         <Gallery exerciseId={ex().id} name={ex().name} />
       </Show>
-      <button type="button" class="btn btn-ghost btn-sm self-start" onClick={() => setGallery(!gallery())}>
-        {gallery() ? "Hide other angles" : "See other angles"}
-      </button>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-ghost btn-sm" onClick={() => setGallery(!gallery())}>
+          {gallery() ? "Hide other angles" : "See other angles"}
+        </button>
+        <Show when={canSwap() && !swapping()}>
+          <button type="button" class="btn btn-outline btn-sm" onClick={() => setSwapping("ask")}>
+            Swap
+          </button>
+        </Show>
+      </div>
 
       <Show when={canSwap() && machineUnconfirmed() && !swapping()}>
         <div class="flex flex-col gap-2 rounded-box border border-base-300 p-3">
@@ -135,14 +153,9 @@ export function ExerciseStep(props: Props) {
           />
         )}
       </Show>
-      <Show when={canSwap() && !swapping()}>
-        <button type="button" class="btn btn-outline self-start" onClick={() => setSwapping("ask")}>
-          Swap
-        </button>
-      </Show>
 
-      <details class="collapse collapse-arrow rounded-box border border-base-300" open>
-        <summary class="collapse-title font-semibold">Technique</summary>
+      <details class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100" open={!done()}>
+        <summary class="collapse-title min-h-0 py-2.5 font-semibold">Technique</summary>
         <ul class="collapse-content list-inside list-disc text-sm">{ex().cues.map((c) => <li>{c}</li>)}</ul>
       </details>
 
@@ -160,96 +173,161 @@ export function ExerciseStep(props: Props) {
         </button>
       </Show>
 
-      <UnsureBox profile={props.profile} exerciseId={ex().id} />
-
-      <label class="floating-label">
-        <span>Seat or pad setting</span>
-        <input class="input input-lg w-full" placeholder="e.g. seat 4, pad 3" value={seat()} onChange={(e) => void saveSeatNote(props.profile, ex().id, e.currentTarget.value)} />
-      </label>
-
-      <div class="flex items-center justify-between rounded-box border border-base-300 p-3">
-        <div>
-          <p class="text-sm opacity-70">Load{timed() && target().per ? ` (per ${target().per})` : ""}</p>
-          <p class="text-2xl font-bold">{loadLabel(props.item.load)}</p>
+      {/* FB-014: the seat note and the partner question are occasional, so they sit folded. The saved seat note shows in the title. */}
+      <details class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100">
+        <summary class="collapse-title min-h-0 py-2.5 text-sm">
+          <span class="font-semibold">Seat setting & questions</span>
+          <Show when={seat()}>
+            <span class="opacity-70"> · {seat()}</span>
+          </Show>
+        </summary>
+        <div class="collapse-content flex flex-col gap-2">
+          <label class="flex flex-col gap-1">
+            <span class="text-sm">Seat or pad setting</span>
+            <input class="input w-full" placeholder="e.g. seat 4, pad 3" value={seat()} onChange={(e) => void saveSeatNote(props.profile, ex().id, e.currentTarget.value)} />
+          </label>
+          <UnsureBox profile={props.profile} exerciseId={ex().id} />
         </div>
+      </details>
+
+      {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-sm">
+          <span class="font-semibold">{props.item.sets} sets</span>
+          <span class="opacity-70"> · aim for {aim()}</span>
+        </p>
         <Show when={!isBodyweightOnly(ex().id)}>
-          <div class="join">
-            <button type="button" class="btn join-item btn-lg" aria-label="Lighter" onClick={() => void changeLoad(stepDown(props.item.load, props.item.kind))}>
-              −
-            </button>
-            <button type="button" class="btn join-item btn-lg" aria-label="Heavier" onClick={() => void changeLoad(stepUp(props.item.load, props.item.kind))}>
-              +
-            </button>
+          <div class="flex items-center gap-1">
+            <span class="sr-only">Load{timed() && target().per ? ` (per ${target().per})` : ""}</span>
+            <div class="join">
+              <button type="button" class="btn join-item btn-sm btn-square" aria-label="Lighter" onClick={() => void changeLoad(stepDown(props.item.load, props.item.kind))}>
+                −
+              </button>
+              <span class="join-item flex items-center border border-base-300 px-2 text-sm font-bold whitespace-nowrap" aria-live="polite">
+                {loadLabel(props.item.load)}
+              </span>
+              <button type="button" class="btn join-item btn-sm btn-square" aria-label="Heavier" onClick={() => void changeLoad(stepUp(props.item.load, props.item.kind))}>
+                +
+              </button>
+            </div>
           </div>
         </Show>
       </div>
+      <Show when={timed() && target().per}>
+        <p class="-mt-2 text-xs opacity-70">Load is per {target().per}.</p>
+      </Show>
 
-      <Show when={!done()} fallback={<DoneBlock stopped={stopped()} onNext={props.onNext} />}>
-        <Show
-          when={restLeft() > 0}
-          fallback={
-            <div class="flex flex-col gap-3">
-              <p class="font-semibold">
-                Set {setNo()} of {props.item.sets}
-                <span class="font-normal opacity-70">
-                  {" "}
-                  · aim for {timed() ? `${target().seconds} seconds` : `${target().reps?.min} to ${target().reps?.max} reps`}
-                </span>
-              </p>
-              <div class="flex items-center justify-between rounded-box border border-base-300 p-2">
-                <button type="button" class="btn btn-lg" aria-label={timed() ? "Fewer seconds" : "Fewer reps"} onClick={() => setCount(Math.max(1, count() - 1))}>
-                  −
-                </button>
-                <span class="text-3xl font-bold" aria-live="polite">
-                  {count()} <span class="text-base font-normal">{timed() ? "sec" : "reps"}</span>
-                </span>
-                <button type="button" class="btn btn-lg" aria-label={timed() ? "More seconds" : "More reps"} onClick={() => setCount(count() + 1)}>
-                  +
-                </button>
-              </div>
-              <Show
-                when={!timed()}
-                fallback={
-                  <button type="button" class="btn btn-primary btn-lg w-full" onClick={() => void log(null)}>
-                    Log set
-                  </button>
-                }
-              >
-                <p class="font-semibold">How many more could you do?</p>
-                <div class="grid grid-cols-3 gap-2" role="group" aria-label="Reps left">
-                  {RIR.map((n) => (
-                    <button type="button" class="btn btn-primary btn-lg" onClick={() => void log(n)}>
-                      {n === 5 ? "5+" : n}
+      <ul class="flex flex-col gap-2" aria-label="Sets">
+        <For each={setNos()}>
+          {(n: number) => {
+            const row = () => logged().find((x) => x.set_no === n);
+            const active = () => !done() && !row() && n === setNo();
+            return (
+              <li class={`grid grid-cols-[3.25rem_1fr_auto_2.75rem] items-center gap-2 rounded-box px-2 py-1 ${active() ? "bg-base-200" : ""}`}>
+                <span class="text-sm font-semibold">Set {n}</span>
+                <span class="truncate text-sm opacity-70">{row() ? loadLabel(row()!.weight_kg ?? "bodyweight") : loadLabel(props.item.load)}</span>
+                <Show
+                  when={active()}
+                  fallback={
+                    <span class={`text-right text-sm ${row() ? "font-semibold" : "opacity-50"}`}>
+                      {row() ? `${row()!.reps} ${unit()}` : "–"}
+                    </span>
+                  }
+                >
+                  <div class="join">
+                    <button type="button" class="btn join-item btn-sm btn-square" aria-label={timed() ? "Fewer seconds" : "Fewer reps"} onClick={() => setCount(Math.max(1, count() - 1))}>
+                      −
                     </button>
-                  ))}
-                </div>
-                <Show when={calibrating() && setNo() === 1}>
-                  <label class="label flex w-full cursor-pointer justify-between">
-                    <span>My form broke down</span>
-                    <input type="checkbox" class="toggle" checked={formBroke()} onChange={(e) => setFormBroke(e.currentTarget.checked)} />
-                  </label>
+                    <span class="join-item flex w-14 items-center justify-center border border-base-300 text-sm" aria-live="polite">
+                      <strong>{count()}</strong>&nbsp;<span class="opacity-70">{unit()}</span>
+                    </span>
+                    <button type="button" class="btn join-item btn-sm btn-square" aria-label={timed() ? "More seconds" : "More reps"} onClick={() => setCount(count() + 1)}>
+                      +
+                    </button>
+                  </div>
                 </Show>
-              </Show>
-              <button type="button" class="btn btn-ghost btn-sm self-start" onClick={() => void stop()}>
-                Sharp pain? Stop this exercise
-              </button>
-            </div>
-          }
-        >
-          <div class="flex flex-col items-center gap-2 rounded-box bg-base-200 p-4" role="timer" aria-live="off">
-            <p class="text-sm opacity-70">Rest</p>
-            <p class="text-4xl font-bold">{restLeft()} s</p>
+                <Show
+                  when={active()}
+                  fallback={
+                    <span
+                      role="img"
+                      class={`btn btn-sm btn-square pointer-events-none ${row() ? "btn-success" : "btn-ghost opacity-40"}`}
+                      aria-label={row() ? `Set ${n} logged` : `Set ${n}`}
+                    >
+                      ✓
+                    </span>
+                  }
+                >
+                  <button
+                    type="button"
+                    class={`btn btn-sm btn-square ${canLog() ? "btn-primary" : "btn-outline"}`}
+                    aria-label={`Log set ${n}`}
+                    disabled={!canLog()}
+                    onClick={() => void log(timed() ? null : rir())}
+                  >
+                    ✓
+                  </button>
+                </Show>
+              </li>
+            );
+          }}
+        </For>
+      </ul>
+
+      <Show when={!done()}>
+        <Show when={!timed()}>
+          {/* FB-014: one compact segmented row instead of six big buttons. Pick, then tap the check. */}
+          <div class="flex flex-col gap-1">
             <p class="text-sm">
-              Next: set {setNo()} of {props.item.sets} at {loadLabel(props.item.load)}
+              <span class="font-semibold">Reps left in the tank</span>
+              <Show when={rir() === null}>
+                <span class="opacity-70"> · pick, then tap ✓</span>
+              </Show>
             </p>
-            <Show when={message()}>
-              <p class="text-sm">{message()}</p>
-            </Show>
-            <button type="button" class="btn btn-outline" onClick={() => setRestEnds(null)}>
+            <div class="join w-full" role="group" aria-label="Reps left">
+              {RIR.map((n) => (
+                <button
+                  type="button"
+                  class={`btn join-item btn-sm flex-1 ${rir() === n ? "btn-primary" : ""}`}
+                  aria-pressed={String(rir() === n) as "true" | "false"}
+                  onClick={() => setRir(n)}
+                >
+                  {n === 5 ? "5+" : n}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Show when={calibrating() && setNo() === 1}>
+            <label class="label flex w-full cursor-pointer justify-between text-sm">
+              <span>My form broke down</span>
+              <input type="checkbox" class="toggle toggle-sm" checked={formBroke()} onChange={(e) => setFormBroke(e.currentTarget.checked)} />
+            </label>
+          </Show>
+        </Show>
+        <Show when={restLeft() > 0}>
+          <div class="flex items-center justify-between gap-2 rounded-box bg-base-200 px-3 py-2" role="timer" aria-live="off">
+            <div class="text-sm">
+              <p>
+                <span class="opacity-70">Rest</span> <strong class="text-lg">{restLeft()} s</strong>
+              </p>
+              <p class="opacity-70">
+                Next: set {setNo()} at {loadLabel(props.item.load)}
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onClick={() => setRestEnds(null)}>
               Skip rest
             </button>
           </div>
         </Show>
+        <Show when={message()}>
+          <p class="text-sm">{message()}</p>
+        </Show>
+        <button type="button" class="btn btn-ghost btn-sm self-start" onClick={() => void stop()}>
+          Sharp pain? Stop this exercise
+        </button>
+      </Show>
+      <Show when={done()}>
+        <DoneBlock stopped={stopped()} onNext={props.onNext} />
       </Show>
     </div>
   );
@@ -257,9 +335,9 @@ export function ExerciseStep(props: Props) {
 
 function DoneBlock(props: { stopped: boolean; onNext: () => void }) {
   return (
-    <div class="flex flex-col gap-3">
-      <p>{props.stopped ? "Stopped. Good call. Next time we'll ease the weight." : "All sets done."}</p>
-      <button type="button" class="btn btn-primary btn-lg w-full" onClick={props.onNext}>
+    <div class="flex flex-col gap-2">
+      <p class="text-sm">{props.stopped ? "Stopped. Good call. Next time we'll ease the weight." : "All sets done."}</p>
+      <button type="button" class="btn btn-primary w-full" onClick={props.onNext}>
         Next exercise
       </button>
     </div>
