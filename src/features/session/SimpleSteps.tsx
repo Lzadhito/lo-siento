@@ -1,5 +1,6 @@
 import { createSignal, Show } from "solid-js";
 import type { Today } from "./plan";
+import { PhotoCarousel } from "./Media";
 
 /** FB-014: once a section is done the button steps aside; the card itself shows it's done. */
 const Next = (p: { onNext: () => void; label?: string; done?: boolean }) => (
@@ -53,6 +54,7 @@ export function CardioStep(props: { today: Today; onNext: () => void; done?: boo
   return (
     <div class="flex flex-col gap-3">
       <h2 class="text-xl font-bold">Easy cardio</h2>
+      <PhotoCarousel exerciseId={props.today.cardio.exercise.id} name="Easy cardio" />
       <p class="opacity-70">
         {min} to {max} minutes, easy bike or incline walk. Skip it if you're out of time.
       </p>

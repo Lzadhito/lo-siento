@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { patternFocus } from "./focus";
 import { exercises as rawExercises } from "./exercises";
 import { foods as rawFoods, homeMenus, plateGuide, wartegPacks, wartegTips } from "./foods";
 import { machines as rawMachines } from "./machines";
@@ -38,3 +39,6 @@ export const findExercise = (id: string) => exerciseById.get(id);
 
 export * from "./schemas";
 export { exerciseMedia, photosFor, mediaCredit, type ExercisePhotos } from "./media";
+export { patternFocus } from "./focus";
+/** The muscles an exercise mostly works (FB-014), or null for warm-up, core and cardio. */
+export const focusFor = (e: { pattern: string | null }) => (e.pattern ? (patternFocus[e.pattern] ?? null) : null);

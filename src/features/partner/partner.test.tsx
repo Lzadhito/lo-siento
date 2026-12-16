@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from "@solidjs/testing-library";
+import { fireEvent, render, waitFor } from "@solidjs/testing-library";
 import { memoryHistory } from "@solidjs/router";
 import { flush } from "solid-js";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -58,18 +58,3 @@ describe("partner screen", () => {
   });
 });
 
-describe("I'm unsure", () => {
-  test("a question is saved offline and waits for a reply", async () => {
-    await create("profiles", base);
-    const u = renderAt("/session");
-    click(await u.findByRole("button", { name: "Continue" }));
-    // FB-014: every section is on one page; the question lives in the leg press card's folded setup panel.
-    const card = within(await u.findByRole("article", { name: "Leg press" }));
-    click(card.getByRole("button", { name: copy.unsureLabel }));
-    fireEvent.input(card.getByLabelText("Your question"), { target: { value: "Is my back flat enough?" } });
-    flush();
-    click(card.getByRole("button", { name: "Send question" }));
-    expect(await card.findByText("Waiting for a reply")).toBeTruthy();
-    expect((await list("doubts"))[0]).toMatchObject({ exercise_id: "leg_press", question: "Is my back flat enough?", reply: null });
-  });
-});

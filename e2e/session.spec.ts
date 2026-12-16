@@ -82,16 +82,16 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
   await done(page, "Warm-up");
   await done(page, "Core");
 
-  const leg = card(page, "Leg press");
-  await leg.getByRole("button", { name: "Can't find it" }).click();
-  await leg.getByRole("button", { name: "Use Goblet squat to bench" }).click();
-  await expect(page.getByRole("heading", { name: "Goblet squat to bench" })).toBeVisible();
+  // FB-014: the swap icon opens a dialog with the options straight away.
+  await card(page, "Leg press").getByRole("button", { name: "Swap" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Use Goblet squat to bench" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(card(page, "Goblet squat to bench")).toBeVisible();
   await logAllSets(page, "Goblet squat to bench");
 
   const chest = card(page, "Machine chest press");
   await chest.getByRole("button", { name: "Swap" }).click();
-  await chest.getByRole("button", { name: "Someone's using it" }).click();
-  await chest.getByRole("button", { name: "Do another exercise first" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Do another exercise first" }).click();
   // The chest press card moves below the lat pulldown, and the page goes to the lat pulldown.
   await expect(card(page, "Lat pulldown")).toBeInViewport();
   for (const name of ["Lat pulldown", "Machine chest press", "Glute bridge", "Farmer carry"]) {

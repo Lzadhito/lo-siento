@@ -90,59 +90,53 @@ async function toLegPress(u: U) {
 const cardOrder = (u: U) => u.getAllByRole("article").map((a) => a.getAttribute("aria-label"));
 
 describe("swap on the exercise screen", () => {
-  test("bored: pick a replacement and it shows with its own load", async () => {
+  test("the card is titled by the muscle, with the exercise name and a swap icon below", async () => {
+    const u = renderAt("/session");
+    const c = await toLegPress(u);
+    expect(c.getByRole("heading", { name: "Legs" })).toBeTruthy();
+    expect(c.getByText("Leg press", { selector: "p" })).toBeTruthy();
+    expect(c.queryByRole("button", { name: "Found it" })).toBeNull(); // FB-014: no machine question
+    expect(c.queryByRole("button", { name: "See other angles" })).toBeNull();
+  });
+
+  test("swap opens a dialog with the options straight away, no reason asked", async () => {
     const u = renderAt("/session");
     const c = await toLegPress(u);
     click(c, "Swap");
-    click(c, "Want something different");
-    click(c, "Use Goblet squat to bench");
-    expect(await u.findByRole("heading", { name: "Goblet squat to bench" })).toBeTruthy();
+    const d = within(u.getByRole("dialog", { name: "Swap Leg press" }));
+    expect(d.queryByText("Want something different")).toBeNull();
+    expect(d.getByRole("img", { name: "Goblet squat to bench, moving from start to end" })).toBeTruthy();
+    click(d, "Use Goblet squat to bench");
+    expect(await u.findByRole("article", { name: "Goblet squat to bench" })).toBeTruthy();
+    expect(u.queryByRole("dialog")).toBeNull();
     expect(within(u.getByRole("article", { name: "Goblet squat to bench" })).getAllByText("8 kg").length).toBeGreaterThan(0);
     expect((await list("swaps"))[0]).toMatchObject({ from_exercise: "leg_press", to_exercise: "goblet_squat", reason: "bored" });
   });
 
-  test("in use: do another exercise first", async () => {
+  test("do another exercise first, from the swap dialog", async () => {
     const u = renderAt("/session");
     const c = await toLegPress(u);
     expect(cardOrder(u).indexOf("Leg press")).toBeLessThan(cardOrder(u).indexOf("Machine chest press"));
     click(c, "Swap");
-    click(c, "Someone's using it");
-    click(c, "Do another exercise first");
+    click(within(u.getByRole("dialog")), "Do another exercise first");
     await waitFor(() => expect(cardOrder(u).indexOf("Machine chest press")).toBeLessThan(cardOrder(u).indexOf("Leg press")));
   });
 
-  test("can't find it: marks the machine and offers other options, including a different machine", async () => {
+  test("the photo carousel has the moving photo, then start and end", async () => {
     const u = renderAt("/session");
     const c = await toLegPress(u);
-    click(c, "Can't find it");
-    await waitFor(async () => expect((await list("gym_machines"))[0]).toMatchObject({ status: "not_found_yet", miss_count: 1 }));
-    expect(c.getByRole("button", { name: "Use Goblet squat to bench" })).toBeTruthy();
-    click(c, "I see a different machine");
-    expect(c.getByRole("list", { name: "Other machines" })).toBeTruthy();
-  });
-
-  test("found it hides the question", async () => {
-    const u = renderAt("/session");
-    const c = await toLegPress(u);
-    click(c, "Found it");
-    await waitFor(() => expect(c.queryByRole("button", { name: "Found it" })).toBeNull());
-    expect((await list("gym_machines")).find((m) => m.machine_id === "leg_press_machine")!.status).toBe("found");
-  });
-
-  test("see other angles opens the gallery", async () => {
-    const u = renderAt("/session");
-    const c = await toLegPress(u);
-    click(c, "See other angles");
-    const start = c.getByRole("img", { name: "Start position" }) as HTMLImageElement;
-    expect(start.getAttribute("src")).toBe("/media/exercises/Leg_Press/0.webp");
-    expect(c.getByRole("img", { name: "End position" }).getAttribute("src")).toBe("/media/exercises/Leg_Press/1.webp");
+    const photos = within(c.getByRole("region", { name: "Leg press photos" }));
+    expect(photos.getByRole("img", { name: "Leg press, moving from start to end" })).toBeTruthy();
+    expect(photos.getByRole("img", { name: "Start position" }).querySelector("img")!.getAttribute("src")).toBe("/media/exercises/Leg_Press/0.webp");
+    expect(photos.getByRole("img", { name: "End position" }).querySelector("img")!.getAttribute("src")).toBe("/media/exercises/Leg_Press/1.webp");
     expect(c.getByText("Photos: free-exercise-db (public domain)")).toBeTruthy();
+    expect(c.queryByRole("img", { name: "Photo coming soon" })).toBeNull();
   });
 
-  test("the exercise shows its moving photo, not a placeholder", async () => {
+  test("easy cardio shows its photo", async () => {
     const u = renderAt("/session");
-    const c = await toLegPress(u);
-    expect(c.getByRole("img", { name: "Leg press, moving from start to end" })).toBeTruthy();
-    expect(c.queryByRole("img", { name: "Photo coming soon" })).toBeNull();
+    await toLegPress(u);
+    const cardio = within(u.getByRole("article", { name: "Cardio" }));
+    expect(cardio.getByRole("img", { name: "Easy cardio, moving from start to end" })).toBeTruthy();
   });
 });

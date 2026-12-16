@@ -85,14 +85,14 @@ describe("knee check (RULES.md)", () => {
     const u = renderAt("/session");
     await checkWith(u, 2, ["Sharp"]);
     expect(await u.findByText(/needs a rest day/)).toBeTruthy();
-    expect(await u.findByRole("heading", { name: "Machine chest press" })).toBeTruthy();
-    expect(u.queryByRole("heading", { name: "Leg press" })).toBeNull();
+    expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
+    expect(u.queryByRole("article", { name: "Leg press" })).toBeNull();
   });
 
   test("pain 4+ stops the leg exercises too", async () => {
     const u = renderAt("/session");
     await checkWith(u, 4);
-    expect(await u.findByRole("heading", { name: "Machine chest press" })).toBeTruthy();
+    expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
   });
 
   test("pain 1-3 turns on knee mode: stair climber hidden, recumbent bike recommended", async () => {
@@ -101,7 +101,7 @@ describe("knee check (RULES.md)", () => {
     expect(await u.findByText(/Knee mode is on/)).toBeTruthy();
     expect(u.queryByText("Stair climber")).toBeNull();
     expect(u.getByText("Recumbent bike").parentElement?.textContent).toMatch(/Recommended/);
-    expect(await u.findByRole("heading", { name: "Leg press" })).toBeTruthy();
+    expect(await u.findByRole("article", { name: "Leg press" })).toBeTruthy();
   });
 });
 

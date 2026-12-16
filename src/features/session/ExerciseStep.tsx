@@ -4,16 +4,13 @@ import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
 import { isCalibrating, stepDown, stepUp, type Load } from "../../domain/progression/progression";
 import { calibrationMove } from "../safety/copy";
-import { calibrateAfterSet1, logSet, saveLoad, saveSeatNote, stopExerciseForPain } from "./actions";
+import { calibrateAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
-import { machineStatus, sessionsDoneOn, setsInSession, settingFor, type Training } from "./history";
-import { SwapPanel } from "./SwapPanel";
-import { ExerciseLoop, Gallery } from "./Media";
-import { markFound, markMissing } from "./swap";
-import type { SwapReason } from "../../domain/replacement/replacement";
-import { swapCopy } from "../safety/copy";
-import { UnsureBox } from "../partner/UnsureBox";
+import { sessionsDoneOn, setsInSession, type Training } from "./history";
+import { SwapDialog } from "./SwapDialog";
+import { PhotoCarousel } from "./Media";
+import { focusFor } from "../../content";
 
 type Props = {
   profile: Profile;
@@ -46,8 +43,7 @@ export function ExerciseStep(props: Props) {
   const [now, setNow] = createSignal(Date.now());
   const [message, setMessage] = createSignal<string | null>(null);
   const [stopped, setStopped] = createSignal(false);
-  const [swapping, setSwapping] = createSignal<SwapReason | "ask" | null>(null);
-  const [gallery, setGallery] = createSignal(false);
+  const [swapping, setSwapping] = createSignal(false);
 
   // The timer stores an end time, so it stays right even if the screen sleeps.
   const tick = setInterval(() => setNow(Date.now()), 250);
@@ -58,15 +54,9 @@ export function ExerciseStep(props: Props) {
   const setNo = () => logged().length + 1;
   const restLeft = () => restRemaining(restEnds(), now());
   const calibrating = () => isCalibrating(sessionsDoneOn(props.training, ex().id)) && !isBodyweightOnly(ex().id) && !timed();
-  const seat = () => settingFor(props.training, ex().id)?.seat_note ?? "";
-  const machineUnconfirmed = () => ex().machine_id !== null && machineStatus(props.training, ex().machine_id!) !== "found";
   // Swaps are saved against the open session, so wait until it has loaded.
   const canSwap = () => !!props.sessionId && logged().length === 0 && !stopped();
 
-  async function cantFind() {
-    await markMissing(props.training, ex().machine_id!);
-    setSwapping("not_found");
-  }
 
   async function log(rir: number | null) {
     const n = setNo();
@@ -98,60 +88,38 @@ export function ExerciseStep(props: Props) {
 
   return (
     <div class="flex flex-col gap-3">
+      {/* FB-014: the muscle it works is the title; the exercise name sits below with the swap icon beside it. */}
       <div>
-        <h2 class="text-xl font-bold">{ex().name}</h2>
+        <h2 class="text-xl font-bold">{focusFor(ex()) ?? ex().name}</h2>
+        <div class="flex items-center gap-1">
+          <p class="font-semibold">{ex().name}</p>
+          <Show when={canSwap()}>
+            <button type="button" class="btn btn-ghost btn-sm btn-circle" aria-label="Swap" onClick={() => setSwapping(true)}>
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
+              </svg>
+            </button>
+          </Show>
+        </div>
         <Show when={props.item.machineName}>
           <p class="text-sm opacity-70">Machine: {props.item.machineName}</p>
         </Show>
         <p class="mt-1 text-sm">{ex().why}</p>
       </div>
 
-      <Show when={props.item.retryMachine && !swapping()}>
-        <span class="badge badge-info badge-soft">{swapCopy.retryMachine}</span>
-      </Show>
-
-      <Show when={gallery()} fallback={<ExerciseLoop exerciseId={ex().id} name={ex().name} />}>
-        <Gallery exerciseId={ex().id} name={ex().name} />
-      </Show>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn btn-ghost btn-sm" onClick={() => setGallery(!gallery())}>
-          {gallery() ? "Hide other angles" : "See other angles"}
-        </button>
-        <Show when={canSwap() && !swapping()}>
-          <button type="button" class="btn btn-outline btn-sm" onClick={() => setSwapping("ask")}>
-            Swap
-          </button>
-        </Show>
-      </div>
-
-      <Show when={canSwap() && machineUnconfirmed() && !swapping()}>
-        <div class="flex flex-col gap-2 rounded-box border border-base-300 p-3">
-          <p class="font-semibold">{swapCopy.machineQuestion}</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" class="btn btn-primary" onClick={() => void markFound(props.training, ex().machine_id!)}>
-              Found it
-            </button>
-            <button type="button" class="btn btn-outline" onClick={() => void cantFind()}>
-              Can't find it
-            </button>
-          </div>
-        </div>
-      </Show>
+      <PhotoCarousel exerciseId={ex().id} name={ex().name} />
 
       <Show when={swapping()}>
-        {(r) => (
-          <SwapPanel
-            profile={props.profile}
-            sessionId={props.sessionId}
-            item={props.item}
-            training={props.training}
-            kneeMode={props.kneeMode ?? false}
-            initialReason={r() === "ask" ? undefined : (r() as SwapReason)}
-            canMoveLater={props.canMoveLater ?? false}
-            onMoveLater={() => props.onMoveLater?.()}
-            onClose={() => setSwapping(null)}
-          />
-        )}
+        <SwapDialog
+          profile={props.profile}
+          sessionId={props.sessionId}
+          item={props.item}
+          training={props.training}
+          kneeMode={props.kneeMode ?? false}
+          canMoveLater={props.canMoveLater ?? false}
+          onMoveLater={() => props.onMoveLater?.()}
+          onClose={() => setSwapping(false)}
+        />
       </Show>
 
       <details class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100" open={!done()}>
@@ -172,23 +140,6 @@ export function ExerciseStep(props: Props) {
           Back to the bridge
         </button>
       </Show>
-
-      {/* FB-014: the seat note and the partner question are occasional, so they sit folded. The saved seat note shows in the title. */}
-      <details class="collapse collapse-arrow rounded-box border border-base-300 bg-base-100">
-        <summary class="collapse-title min-h-0 py-2.5 text-sm">
-          <span class="font-semibold">Seat setting & questions</span>
-          <Show when={seat()}>
-            <span class="opacity-70"> · {seat()}</span>
-          </Show>
-        </summary>
-        <div class="collapse-content flex flex-col gap-2">
-          <label class="flex flex-col gap-1">
-            <span class="text-sm">Seat or pad setting</span>
-            <input class="input w-full" placeholder="e.g. seat 4, pad 3" value={seat()} onChange={(e) => void saveSeatNote(props.profile, ex().id, e.currentTarget.value)} />
-          </label>
-          <UnsureBox profile={props.profile} exerciseId={ex().id} />
-        </div>
-      </details>
 
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
       <div class="flex items-center justify-between gap-2">
