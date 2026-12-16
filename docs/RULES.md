@@ -23,6 +23,16 @@ Items marked **(assumption)** have not yet been decided by Dito.
 
 Body weight is only for the initial guess and never changes the load afterward.
 Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
+Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
+
+## Levels (FB-003) **(assumption)**
+A level changes the starting load and first-week volume, never the exercises (`CONTENT.md` "Levels").
+| Level | Starting load | First week | Rowing warm-up |
+|---|---|---|---|
+| Just starting | Tier 2 (lighter) | 2 sets | hidden |
+| Getting steady | Tier 1 (heavier) | 2 sets | hidden |
+| Going strong | Tier 1 (heavier) | 3 sets | shown |
+Recommended level by sex keeps the old tier recommendation (male: Getting steady, female: Just starting); always changeable. Calibration and progression rules are the same at every level. Changing level later doesn't touch saved loads.
 
 ## Knees
 | Condition | Action |
@@ -46,8 +56,14 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Complete when completed sessions >= target (Dito 3, wife 2).
 - Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
 
+## Session order
+- The warm-up always comes first.
+- After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**
+- The program order is only the suggestion. Nothing is "out of order".
+
 ## ±30-minute session **(assumption)**
-3-minute warm-up, core, the first 3 weighted exercises, no cardio.
+3-minute warm-up, core, the first 3 weighted exercises of the program, no cardio.
+The 3 are picked from the program order when the session starts, so doing them in another order doesn't change which 3 are in.
 
 ## Daily allowance
 - BMR (Mifflin-St Jeor): male `10w + 6.25h - 5a + 5`; female `10w + 6.25h - 5a - 161`.
@@ -57,6 +73,14 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Protein: 1.4 g/kg **(assumption)**.
 - Recalculate when the weekly average weight changes by >= 2 kg **(assumption)**.
 - **Pregnant or breastfeeding: no deficit.** The app suggests consulting a doctor.
+
+## Fuel check (FB-009) **(assumption, needs Dito's safety sign-off)**
+Checked every time the food screen reads, so a new weigh-in changes today's number. Only ever makes the plan gentler.
+- Low weight: BMI (lower of the latest weigh-in and the latest weekly average) under 18.5 (WHO adult cut-off).
+- Fast drop: the weekly average falls by more than 1% of body weight a week, 2 weeks in a row.
+- Either one: **no deficit today** (allowance = TDEE, the floor and protein unchanged). The food card says "No cut for now" and that a doctor can help if unsure.
+- Never shown as a label or number: no "underweight", no BMI, no red (rule 3). No medical claims.
+- Training load does not change (body weight never changes the load). The low-energy alarm keeps working on top.
 - Birth year is required; don't use a guessed age.
 - These are estimates, not medical advice.
 

@@ -30,6 +30,8 @@ export interface Profile extends BaseRow {
   sessions_per_week: number;
   /** Load column (tier_1, tier_2). Missing on profiles saved before CP02: the app asks once. */
   tier?: string;
+  /** FB-003: starting, steady or strong. Sets `tier`. Missing on older profiles: read from `tier` (domain/profile/level.ts). */
+  level?: string;
   is_pregnant_or_breastfeeding: boolean;
   share_with_partner: boolean;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */
@@ -135,6 +137,14 @@ export interface Checkin extends Personal {
   photo_path: string | null;
 }
 
+/** FB-006: days the person means to train this week. Optional, a plan not a promise. */
+export interface WeekPlan extends Personal {
+  /** Monday (Asia/Jakarta) of the week, YYYY-MM-DD. */
+  week: string;
+  /** 0 = Monday ... 6 = Sunday. */
+  days: number[];
+}
+
 export interface Reward extends Personal {
   milestone_type: string;
   milestone_value: number;
@@ -175,6 +185,7 @@ export interface Tables {
   checkins: Checkin;
   rewards: Reward;
   reactions: Reaction;
+  week_plans: WeekPlan;
 }
 
 export type TableName = keyof Tables;

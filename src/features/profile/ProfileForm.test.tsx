@@ -135,16 +135,17 @@ describe("edit form", () => {
     expect((await list("profiles"))[0]!.birth_year).toBe(1993);
   });
 
-  test("a recommended tier is preselected and can be changed", async () => {
+  test("a recommended level is preselected and can be changed", async () => {
     const u = render(() => <ProfileForm submitLabel="Save and start" />);
     fill(u, { Name: "Sam", ...complete });
     pickSex(u, "M");
     expect(u.getByText("Recommended")).toBeTruthy();
-    fireEvent.click(u.getByLabelText(/Lighter start/));
+    fireEvent.click(u.getByLabelText(/Just starting/));
     flush();
     submit(u);
     await waitFor(async () => expect(await list("profiles")).toHaveLength(1));
     expect((await list("profiles"))[0]?.tier).toBe("tier_2");
+    expect((await list("profiles"))[0]?.level).toBe("starting");
   });
 
   test("a profile without a tier saves with the recommended one", async () => {

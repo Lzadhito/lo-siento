@@ -9,6 +9,8 @@ export type AllowanceInput = {
   age: number;
   activityFactor: number;
   pregnantOrBreastfeeding: boolean;
+  /** FB-009 fuel check: pause the deficit today (low weight or a fast drop). */
+  pauseDeficit?: boolean;
 };
 
 export type Allowance = {
@@ -30,7 +32,7 @@ export function bmr(sex: Sex, weightKg: number, heightCm: number, age: number): 
 export function dailyAllowance(p: AllowanceInput): Allowance {
   const tdee = Math.round(bmr(p.sex, p.weightKg, p.heightCm, p.age) * p.activityFactor);
   const protein_g = Math.round(p.weightKg * PROTEIN_G_PER_KG);
-  if (p.pregnantOrBreastfeeding) return { kcal: tdee, protein_g, tdee, deficit: false, floored: false };
+  if (p.pregnantOrBreastfeeding || p.pauseDeficit) return { kcal: tdee, protein_g, tdee, deficit: false, floored: false };
   const target = tdee - DEFICIT_KCAL;
   const floor = KCAL_FLOOR[p.sex];
   return target < floor

@@ -31,6 +31,8 @@ export default defineConfig({
         // Shell and content are bundled JS/CSS/HTML; exercise photos are public/media/**/*.webp (about 1 MB).
         globPatterns: ["**/*.{js,css,html,svg,png,webp,webmanifest}"],
         navigateFallback: "/index.html",
+        // FB-007 / FB-008: push and notification-click handlers.
+        importScripts: ["/push-sw.js"],
       },
     }),
   ],

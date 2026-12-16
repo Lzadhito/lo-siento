@@ -38,6 +38,24 @@ describe("food screen", () => {
     expect(await u.findByText(copy.pregnantNote)).toBeTruthy();
   });
 
+  test("fuel check (FB-009): a low weigh-in pauses the deficit, with no label or number", async () => {
+    const p = await create("profiles", profile);
+    const today = new Date().toISOString().slice(0, 10);
+    await create("body_metrics", { profile_id: p.id, date: today, weight_kg: 50, waist_cm: null });
+    const u = renderAt("/food");
+    const note = await u.findByRole("status", { name: "Fuel check" });
+    expect(note.textContent).toContain(copy.fuelNote.low_weight);
+    expect(note.textContent).not.toMatch(/underweight|BMI|\d/i);
+    expect(u.queryByText(copy.pregnantNote)).toBeNull();
+  });
+
+  test("no fuel note at a normal weight", async () => {
+    await create("profiles", profile);
+    const u = renderAt("/food");
+    await u.findByText("Left today");
+    expect(u.queryByRole("status", { name: "Fuel check" })).toBeNull();
+  });
+
   test("search and tap logs a catalog food, labelled as an estimate", async () => {
     await create("profiles", profile);
     const u = renderAt("/food");

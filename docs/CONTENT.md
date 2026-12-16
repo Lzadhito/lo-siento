@@ -5,12 +5,19 @@
 ## Session order (±50-55 minutes)
 1. 5-minute warm-up, easy pace: pick one from "Warm-up options" (easy bike recommended).
 2. McGill Big 3, 3 x hold 10 seconds each: curl-up, side plank on knees, bird dog.
-3. Five load exercises (A or B), 10-12 reps, leave 2-3 in reserve.
+3. Five load exercises (A or B), 10-12 reps, leave 2-3 in reserve. Suggested order is the table order; any order works (`RULES.md` "Session order").
 4. Zone 2 cardio, 10-15 minutes (bike or incline walk).
 
 Dito: A-B-A, then B-A-B. Wife: A, then B.
 
-Starting loads are per **tier**, not per person: Tier 1 is the heavier column, Tier 2 the lighter one. A person's tier is picked in their profile (recommended by sex, changeable; built in cp02). Tiers are the start of workout levels (FEEDBACK FB-003).
+Starting loads are per **tier**, not per person: Tier 1 is the heavier column, Tier 2 the lighter one.
+
+## Levels
+A person picks a level in their profile (FB-003); the level picks the tier. Exercises are the same at every level.
+- **Just starting**: Tier 2, 2 sets in the first week.
+- **Getting steady**: Tier 1, 2 sets in the first week.
+- **Going strong**: Tier 1, 3 sets from the first week, rowing warm-up shown.
+Details in `RULES.md` "Levels".
 
 ## Warm-up options
 5 minutes, easy pace (you can still talk). Pick whatever machine is free.
@@ -24,7 +31,7 @@ Starting loads are per **tier**, not per person: Tier 1 is the heavier column, T
 | Flat walk (treadmill) | |
 | Arm bike | |
 | Stair climber | Hard on the knees: hidden while knee mode is on (`RULES.md`) |
-| Rowing machine | Needs technique (rounded lower back risk): hidden until the level picker exists |
+| Rowing machine | Needs technique (rounded lower back risk): shown only at level "Going strong" |
 
 ## Session A
 | Exercise | Pattern | Tier 1 start | Tier 2 start |

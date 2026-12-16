@@ -1,4 +1,5 @@
-import { shareText, weekProgress } from "../progress/copy";
+import { shareText, steadyAfterUp, steadyLines, weekProgress } from "../progress/copy";
+import { lineOfTheDay } from "../../domain/consistency/consistency";
 import { createSignal, Show } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
 import { loadReason, sessionStopped } from "../safety/copy";
@@ -70,12 +71,16 @@ export function DoneScreen(props: { changes: LoadChange[]; recap?: SessionRecap 
               ))}
             </ul>
             <p class="mt-3 font-semibold">{weekProgress(r().week.count, r().week.target)}</p>
+            <p class="mt-1 text-sm opacity-80">{lineOfTheDay(steadyLines, new Date(), 1)}</p>
           </div>
         )}
       </Show>
       <Show when={props.changes.length > 0}>
         <div class="rounded-box border border-base-300 p-3">
           <p class="font-semibold">Next time</p>
+          <Show when={props.changes.some((c) => c.reason === "up")}>
+            <p class="text-sm opacity-70">{steadyAfterUp}</p>
+          </Show>
           <ul class="mt-1 flex flex-col gap-1">
             {props.changes.map((c) => (
               <li>

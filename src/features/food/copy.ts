@@ -2,6 +2,12 @@
 
 export const estimateNote = "Estimate, not medical advice.";
 export const pregnantNote = "No deficit while pregnant or breastfeeding. Check with your doctor what's right for you.";
+/** FB-009: never names the reason as a label or a number (no "underweight"), never a medical claim. */
+export const fuelNote: Record<"low_weight" | "fast_drop", string> = {
+  low_weight: "No cut for now. Today's number is what your body uses, so training stays well fueled.",
+  fast_drop: "Your weight has been coming down quicker than planned, so no cut for now. Today's number is what your body uses.",
+};
+export const fuelDoctor = "Not sure what's right for you? A doctor can help.";
 export const pendingNote = (n: number) => (n === 1 ? "1 entry is waiting for an estimate." : `${n} entries are waiting for an estimate.`);
 export const pendingItem = "Waiting for an estimate";
 export const ideasTitle = "Ideas for the rest of today";

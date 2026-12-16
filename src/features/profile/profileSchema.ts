@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { validateBirthYear, type BirthYearResult } from "../../domain/profile/birthYear";
+import { LEVELS } from "../../domain/profile/level";
 
 /** docs/RULES.md: default activity factor. */
 export const DEFAULT_ACTIVITY_FACTOR = 1.375;
@@ -43,7 +44,7 @@ export function makeProfileSchema(currentYear: number) {
         .int("Use a whole number")
         .min(1, "At least 1 a week")
         .max(7, "Max 7 a week"),
-      tier: z.string(required("Pick a starting weight")).regex(/^tier_\d+$/, "Pick a starting weight"),
+      level: z.enum(LEVELS.map((l) => l.id) as ["starting", "steady", "strong"], required("Pick a level")),
       activity_factor: z.number().positive().default(DEFAULT_ACTIVITY_FACTOR),
       is_pregnant_or_breastfeeding: z.boolean().default(false),
       // Hidden from the partner until the owner turns it on (CLAUDE.md rule 1).
@@ -51,6 +52,8 @@ export function makeProfileSchema(currentYear: number) {
     })
     .transform((p) => ({
       ...p,
+      // FB-003: the level picks the starting-load column.
+      tier: LEVELS.find((l) => l.id === p.level)!.tier as string,
       // The flag only applies to female profiles.
       is_pregnant_or_breastfeeding: p.sex === "F" ? p.is_pregnant_or_breastfeeding : false,
     }));

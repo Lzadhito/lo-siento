@@ -17,6 +17,7 @@ export const TABLE_NAMES = [
   "checkins",
   "rewards",
   "reactions",
+  "week_plans",
 ] as const satisfies readonly (keyof Tables)[];
 
 const base = "id, updated_at, deleted_at";
@@ -38,6 +39,7 @@ export class LoSientoDB extends Dexie {
   checkins!: Table<Tables["checkins"], string>;
   rewards!: Table<Tables["rewards"], string>;
   reactions!: Table<Tables["reactions"], string>;
+  week_plans!: Table<Tables["week_plans"], string>;
   /** Every write waits here until sync sends it (cp07). */
   outbox!: Table<OutboxEntry, string>;
   /** cp07: the partner's shared sessions, fetched from the server. Emptied as soon as they stop sharing. */
@@ -73,6 +75,8 @@ export class LoSientoDB extends Dexie {
       partner_doubts: "id, user_id",
       partner_members: "user_id",
     });
+    // FB-006: optional weekly plan.
+    this.version(3).stores({ week_plans: `${personal}, week` });
   }
 }
 

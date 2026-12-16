@@ -21,7 +21,8 @@ export function daysBetween(from: Date | string, to: Date | string): number {
  * Sets per load exercise: 2 in the person's first week of training, 3 after (RULES.md).
  * `firstFinishedAt` is the first finished session, or null when there is none yet.
  */
-export function baseSets(firstFinishedAt: string | null, now: Date | string): number {
+export function baseSets(firstFinishedAt: string | null, now: Date | string, fullSetsFromStart = false): number {
+  if (fullSetsFromStart) return SETS_LATER_WEEKS; // FB-003: "Going strong" skips the 2-set first week.
   if (firstFinishedAt === null) return SETS_FIRST_WEEK;
   return weekStart(now) === weekStart(firstFinishedAt) ? SETS_FIRST_WEEK : SETS_LATER_WEEKS;
 }

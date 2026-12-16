@@ -1,4 +1,4 @@
-import { createMemo, createSignal, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { useLocation } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -16,6 +16,9 @@ import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
 import { findExercise } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
+import { supabase } from "../../data/supabase";
+import { syncNow, syncState } from "../../data/syncRunner";
+import { announceStart } from "../notify/push";
 
 export function SessionScreen() {
   const { profile } = useProfile();
@@ -33,7 +36,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const [step, setStep] = createSignal<number | null>(null);
   const [chosen, setChosen] = createSignal<Record<string, string>>({});
   const [changes, setChanges] = createSignal<LoadChange[]>([]);
-  /** "Do another exercise first": slot order for this session only. */
+  /** Weighted exercises in any order (FB-010) and "Do another exercise first": slot order for this session only. */
   const [order, setOrder] = createSignal<string[] | null>(null);
   const startedAt = new Date().toISOString();
 
@@ -64,12 +67,13 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     return [
       { kind: "warmup" as const },
       { kind: "core" as const },
-      ...ordered(t.items.filter((i) => !i.skipped)).map((item) => ({ kind: "load" as const, item })),
+      ...loadsInOrder(t).map((item) => ({ kind: "load" as const, item })),
       ...(t.short ? [] : [{ kind: "cardio" as const }]),
       { kind: "finish" as const },
     ];
   };
 
+  const loadsInOrder = (t: NonNullable<ReturnType<typeof today>>) => ordered(t.items.filter((i) => !i.skipped));
   const ordered = (items: PlanItem[]) => {
     const o = order();
     return o ? [...items].sort((a, b) => o.indexOf(a.slot) - o.indexOf(b.slot)) : items;
@@ -78,6 +82,23 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const items = ordered(today()!.items.filter((i) => !i.skipped)).map((i) => i.slot);
     setOrder(moveLater(items, items.indexOf(slot)));
   };
+  /**
+   * FB-010: sections can be done in any order. The section bar jumps to any section after the warm-up;
+   * "next" goes to the first section not done yet, in program order, then to finish.
+   */
+  const [doneSteps, setDoneSteps] = createSignal<Set<string>>(new Set());
+  const stepKey = (x: ReturnType<typeof steps>[number]) => (x.kind === "load" ? x.item.slot : x.kind);
+  const isDone = (x: ReturnType<typeof steps>[number]) => {
+    if (doneSteps().has(stepKey(x))) return true;
+    if (x.kind !== "load") return false;
+    const t = training();
+    const s = open();
+    return !!t && !!s && setsInSession(t, s.id, x.item.exercise.id).length >= x.item.sets;
+  };
+  /** Sections the bar can jump to: everything after the warm-up, finish last. */
+  const sections = () => steps().flatMap((x, i) => (x.kind === "warmup" ? [] : [{ step: x, index: i }]));
+  const sectionLabel = (x: ReturnType<typeof steps>[number]) =>
+    x.kind === "load" ? x.item.exercise.name : x.kind === "core" ? "Core" : x.kind === "cardio" ? "Cardio" : "Finish";
 
   // Resume at the first load exercise that still has sets to log.
   const resumeAt = () => {
@@ -90,7 +111,15 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     return logged ? (idx === -1 ? list.length - 2 : idx) : 0;
   };
   const current = () => step() ?? resumeAt();
-  const next = () => setStep(current() + 1);
+  const next = () => {
+    const list = steps();
+    const here = list[current()];
+    const done = here ? new Set(doneSteps()).add(stepKey(here)) : doneSteps();
+    setDoneSteps(done);
+    if (!here || here.kind === "warmup") return setStep(current() + 1);
+    const open = list.findIndex((x, i) => i !== current() && x.kind !== "warmup" && x.kind !== "finish" && !done.has(stepKey(x)) && !isDone(x));
+    setStep(open === -1 ? list.length - 1 : open);
+  };
 
   async function onChecked(r: CheckResult) {
     if (r.danger) return setPhase("blocked");
@@ -106,6 +135,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const s = await startSession(profile, today()!.template, r.lowEnergy, isShort() ? "short" : "full");
     await savePain(profile, s.id, "knee", r.knee);
     if (r.back) await savePain(profile, s.id, "back", { score: 3 });
+    // FB-008: the server needs the session row first; the database decides if anyone is told.
+    if (supabase && syncState().signedIn) void syncNow().then(() => announceStart(supabase!, s.id));
   }
 
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
@@ -165,7 +196,10 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   function Run(p: { today: NonNullable<ReturnType<typeof today>>; notes: string[] }) {
     const s = () => steps()[Math.min(current(), steps().length - 1)]!;
-    const total = () => steps().length;
+    // FB-010: in any order, so the counter shows how many sections are done, not a position.
+    const countable = () => steps().filter((x) => x.kind !== "finish");
+    const total = () => countable().length;
+    const doneCount = () => countable().filter((x) => x.kind === "warmup" ? current() > 0 || doneSteps().has("warmup") : isDone(x)).length;
     const loadKey = () => {
       const x = s();
       return x.kind === "load" ? x.item.exercise.id : null;
@@ -176,10 +210,35 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
         <header class="flex items-center justify-between">
           <h1 class="text-2xl font-bold">Session {p.today.template}</h1>
           <span class="text-sm opacity-70">
-            {Math.min(current() + 1, total())} / {total()}
+            {doneCount()} of {total()} done
           </span>
         </header>
-        <progress class="progress progress-primary" value={Math.min(current() + 1, total())} max={total()} />
+        {/* FB-010: jump to any section, in any order: scrollable tabs, progress below. Hidden during the warm-up. */}
+        <Show when={s().kind !== "warmup"}>
+          <nav class="-mx-4 overflow-x-auto px-4" aria-label="Sections">
+            <div role="tablist" class="tabs tabs-box w-max flex-nowrap">
+              <For each={sections()}>
+                {(sec) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    class={`tab whitespace-nowrap ${sec.index === current() ? "tab-active" : ""}`}
+                    aria-selected={String(sec.index === current()) as "true" | "false"}
+                    ref={(el) => {
+                      // Keep the open section in view.
+                      if (sec.index === current()) queueMicrotask(() => el.scrollIntoView?.({ inline: "center", block: "nearest" }));
+                    }}
+                    onClick={() => setStep(sec.index)}
+                  >
+                    {sec.step.kind !== "finish" && isDone(sec.step) ? <span class="text-success mr-1" aria-label="done">✓</span> : null}
+                    {sectionLabel(sec.step)}
+                  </button>
+                )}
+              </For>
+            </div>
+          </nav>
+        </Show>
+        <progress class="progress progress-primary" value={doneCount()} max={total()} />
         <Show when={current() === 0 && p.notes.length > 0}>
           <div role="status" class="alert alert-info alert-soft">
             <ul class="list-inside">{p.notes.map((n) => <li>{n}</li>)}</ul>

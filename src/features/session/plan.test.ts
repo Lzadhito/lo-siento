@@ -39,4 +39,23 @@ describe("buildToday", () => {
     expect(t.kneeMode).toBe(true);
     expect(t.warmup.recommended).toBe("recumbent_bike");
   });
+
+  test("levels (FB-003): same exercises; level picks the load column, first-week sets and rowing", () => {
+    const at = (level: string, tier?: string) => buildToday({ ...base, profile: { ...profile, tier, level } as Profile, training: emptyTraining });
+    const starting = at("starting", "tier_2");
+    const strong = at("strong", "tier_1");
+    expect(starting.items.map((i) => i.exercise.id)).toEqual(strong.items.map((i) => i.exercise.id));
+    expect(starting.items[0]!.load).toBe(20);
+    expect(at("steady", "tier_1").items[0]!.load).toBe(40);
+    expect(starting.sets).toBe(2);
+    expect(at("steady", "tier_1").sets).toBe(2);
+    expect(strong.sets).toBe(3);
+    expect(strong.warmup.options.map((o) => o.id)).toContain("rowing_warmup");
+    expect(at("steady", "tier_1").warmup.options.map((o) => o.id)).not.toContain("rowing_warmup");
+  });
+
+  test("strong + low energy still drops a set", () => {
+    const t = buildToday({ ...base, profile: { ...profile, level: "strong" } as Profile, training: emptyTraining, lowEnergy: true });
+    expect(t.sets).toBe(2);
+  });
 });

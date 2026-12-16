@@ -3,6 +3,85 @@
   themes: cupcake --default;
 }
 
+/*
+ * FB-012: "Playful", an opt-in cartoon look built on cupcake's daisyUI components (rule 8).
+ * Original palette: violet, sunny yellow, teal on cream, with chunky outlines. No red anywhere (rule 3):
+ * the error color is a warm orange.
+ */
+@plugin "daisyui/theme" {
+  name: "playful";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(98.5% 0.02 95);
+  --color-base-200: oklch(95% 0.05 95);
+  --color-base-300: oklch(89% 0.07 95);
+  --color-base-content: oklch(26% 0.09 285);
+  --color-primary: oklch(58% 0.23 295);
+  --color-primary-content: oklch(98% 0.01 295);
+  --color-secondary: oklch(86% 0.17 92);
+  --color-secondary-content: oklch(26% 0.09 285);
+  --color-accent: oklch(78% 0.13 190);
+  --color-accent-content: oklch(26% 0.09 285);
+  --color-neutral: oklch(26% 0.09 285);
+  --color-neutral-content: oklch(98% 0.02 95);
+  --color-info: oklch(74% 0.14 235);
+  --color-info-content: oklch(26% 0.09 285);
+  --color-success: oklch(78% 0.17 150);
+  --color-success-content: oklch(26% 0.09 285);
+  --color-warning: oklch(84% 0.16 80);
+  --color-warning-content: oklch(26% 0.09 285);
+  --color-error: oklch(72% 0.17 55);
+  --color-error-content: oklch(26% 0.09 285);
+  --radius-selector: 1rem;
+  --radius-field: 1rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* Chunky outlines and a "pressable" drop shadow. Ghost and link buttons stay flat. */
+[data-theme="playful"] {
+  .btn:not(.btn-ghost, .btn-link) {
+    border: 2px solid var(--color-base-content);
+    box-shadow: 0 4px 0 var(--color-base-content);
+    font-weight: 800;
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+  }
+  .btn:not(.btn-ghost, .btn-link):active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--color-base-content);
+  }
+  .card,
+  .alert {
+    border: 2px solid var(--color-base-content);
+    box-shadow: 0 4px 0 var(--color-base-content);
+  }
+  h1,
+  h2 {
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  .card {
+    animation: playful-pop 220ms ease-out both;
+  }
+  .dock {
+    border-top: 2px solid var(--color-base-content);
+  }
+}
+/* A short, happy pop when a card appears. Never a shake (rule 3). */
+@keyframes playful-pop {
+  from { transform: scale(0.96) translateY(6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="playful"] .card { animation: none; }
+  [data-theme="playful"] .btn { transition: none; }
+}
+
 /* Router sets aria-current="page" on the active link; show it as the active dock item. */
 .dock a[aria-current="page"] {
   @apply dock-active;

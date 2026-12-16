@@ -1,6 +1,7 @@
 import { createSignal, Show } from "solid-js";
 import type { Profile } from "../../data/types";
-import { recommendTier, TIERS } from "../../domain/profile/tier";
+import { LEVELS, levelOf, recommendLevel } from "../../domain/profile/level";
+import { steadyStart } from "../progress/copy";
 import { makeProfileSchema } from "./profileSchema";
 import { saveProfile } from "./profileStore";
 
@@ -21,7 +22,8 @@ export function ProfileForm(props: Props) {
   const [height, setHeight] = createSignal(initial ? String(initial.height_cm) : "");
   const [weight, setWeight] = createSignal(initial ? String(initial.weight_kg) : "");
   const [sessions, setSessions] = createSignal(initial ? String(initial.sessions_per_week) : "");
-  const [tier, setTier] = createSignal<string>(initial?.tier ?? "");
+  const [level, setLevel] = createSignal<string>(initial?.tier || initial?.level ? levelOf(initial).id : "");
+  const recommended = () => (sex() === "M" || sex() === "F" ? recommendLevel(sex() as "M" | "F") : "");
   const [pregnant, setPregnant] = createSignal(initial?.is_pregnant_or_breastfeeding ?? false);
   const [errors, setErrors] = createSignal<Record<string, string>>({});
   const [saving, setSaving] = createSignal(false);
@@ -36,7 +38,7 @@ export function ProfileForm(props: Props) {
       height_cm: num(height()),
       weight_kg: num(weight()),
       sessions_per_week: num(sessions()),
-      tier: tier() || (sex() === "M" || sex() === "F" ? recommendTier(sex() as "M" | "F") : undefined),
+      level: level() || recommended() || undefined,
       activity_factor: initial?.activity_factor,
       is_pregnant_or_breastfeeding: pregnant(),
       share_with_partner: initial?.share_with_partner,
@@ -110,18 +112,19 @@ export function ProfileForm(props: Props) {
         <input id="sessions_per_week" class="input input-lg w-full" inputmode="numeric" value={sessions()} onInput={(e) => setSessions(e.currentTarget.value)} />,
       )}
       {field(
-        "tier",
-        "Starting weights",
+        "level",
+        "Level",
         <div class="flex flex-col gap-2">
-          {TIERS.map((t) => {
-            const picked = () => (tier() || (sex() === "M" || sex() === "F" ? recommendTier(sex() as "M" | "F") : "")) === t.id;
-            const recommended = () => (sex() === "M" || sex() === "F") && recommendTier(sex() as "M" | "F") === t.id;
+          <p class="text-sm opacity-70">{steadyStart}</p>
+          {LEVELS.map((t) => {
+            const picked = () => (level() || recommended()) === t.id;
+            const isRecommended = () => recommended() === t.id;
             return (
               <label class="label cursor-pointer items-start justify-start gap-3 whitespace-normal rounded-box border border-base-300 p-3 text-base-content">
-                <input type="radio" name="tier" class="radio mt-0.5 shrink-0" checked={picked()} onChange={() => setTier(t.id)} />
+                <input type="radio" name="level" class="radio mt-0.5 shrink-0" checked={picked()} onChange={() => setLevel(t.id)} />
                 <span>
                   <strong>{t.label}</strong>
-                  <Show when={recommended()}> <span class="badge badge-primary badge-sm">Recommended</span></Show>
+                  <Show when={isRecommended()}> <span class="badge badge-primary badge-sm">Recommended</span></Show>
                   <br />
                   <span class="text-sm opacity-70">{t.why}</span>
                 </span>

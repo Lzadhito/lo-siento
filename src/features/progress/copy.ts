@@ -21,3 +21,22 @@ export const harder = "harder than at the start";
 export const same = "same as at the start";
 export const shareText = (template: string, exercises: number, sets: number) =>
   `Session ${template} done: ${exercises} exercises, ${sets} sets. Lo Siento`;
+
+// FB-004: consistency over pushing hard. Short, casual, no guilt, no days or streaks.
+export const steadyLines = [
+  "Showing up beats going hard.",
+  "Leave 2-3 reps in the tank. You'll be back next week.",
+  "A calm session still counts.",
+  "Easy enough to repeat is the goal.",
+  "The weight goes up on its own when you keep coming.",
+  "Short on energy? A short session is a real session.",
+] as const;
+export const steadyStart = "Start light. Coming back every week matters more than the weight.";
+export const steadyAfterUp = "Going up because you kept showing up. Keep it comfortable.";
+
+// FB-006: optional week plan. Looks forward only; never says anything about days that went by.
+export const planOffer = "Plan your week? (optional)";
+export const planHeader = "This week's plan";
+export const planToday = "Today's on your plan";
+export const planHint = (target: number) => `Pick the days that look free. Aiming for ${target}, but any day you go counts.`;
+export const planDays = (...names: string[]) => (names.length === 0 ? "Plans change. Any day still works." : names.join(" · "));

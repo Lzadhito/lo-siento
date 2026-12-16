@@ -38,7 +38,7 @@ describe("home", () => {
     await db.profiles.clear();
     await create("profiles", { ...profile, tier: undefined });
     const u = renderAt("/");
-    expect(await u.findByText(/Pick your starting weights/)).toBeTruthy();
+    expect(await u.findByText(/Pick your level first/)).toBeTruthy();
   });
 });
 
