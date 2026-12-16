@@ -132,11 +132,11 @@ describe("swap on the exercise screen", () => {
     expect(c.queryByRole("img", { name: "Photo coming soon" })).toBeNull();
   });
 
-  test("+ Add set adds a row for today, and the section isn't done until it's logged", async () => {
+  test("+ Set adds a row for today, and the section isn't done until it's logged", async () => {
     const u = renderAt("/session");
     const c = await toLegPress(u);
     expect(c.getByText("2 sets")).toBeTruthy();
-    click(c, "+ Add set");
+    click(c, "Add a set");
     expect(c.getByText("3 sets")).toBeTruthy();
     expect(c.getByText("Set 3")).toBeTruthy();
   });

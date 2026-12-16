@@ -232,13 +232,14 @@ export function ExerciseStep(props: Props) {
       <Show when={!stopped()}>
         <button
           type="button"
-          class="btn btn-ghost btn-sm self-start"
+          class="btn btn-ghost btn-sm self-end"
+          aria-label="Add a set"
           onClick={() => {
             setExtra(extra() + 1);
             props.onSetsChange?.(total());
           }}
         >
-          + Add set
+          + Set
         </button>
       </Show>
 
