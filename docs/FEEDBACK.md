@@ -49,4 +49,4 @@ Move finished rows here to keep the Inbox short. Keep the ID.
 | FB-009 | Fuel check: pause the calorie cut on low or fast-dropping weight | done; safety numbers and copy still to sign off in LAUNCH.md | PR #17 |
 | FB-010 | Sections in any order (scrollable section tabs) | done | PR #17 |
 | FB-012 | Opt-in playful look | done | PR #17 |
-| FB-013 | Hide scrollbars across the app | done | PR (this branch) |
+| FB-013 | Hide scrollbars across the app | done | pushed to master |
