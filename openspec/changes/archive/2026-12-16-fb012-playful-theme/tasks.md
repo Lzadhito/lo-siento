@@ -5,4 +5,4 @@
 - [x] 1.3 Settings "Look" picker; persists after reload; fits 360 px. Verify: `e2e/theme.spec.ts`.
 - [x] 1.4 Sample screens in project files (`screens/playful-theme/`).
 - [x] 1.5 typecheck, test, build pass (`pnpm check:all`).
-- [ ] 1.6 Archive this change after the PR merges.
+- [x] 1.6 Archive this change after the PR merges.

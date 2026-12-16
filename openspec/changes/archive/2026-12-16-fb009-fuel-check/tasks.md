@@ -6,4 +6,4 @@
 - [x] 1.4 RULES.md "Fuel check", LAUNCH.md sign-off line, constants marked.
 - [x] 1.5 typecheck, test, build pass (`pnpm check:all`).
 - [ ] 1.6 Dito signs off the numbers and copy (`docs/LAUNCH.md`).
-- [ ] 1.7 Archive this change after the PR merges.
+- [x] 1.7 Archive this change after the PR merges.

@@ -5,4 +5,4 @@
 - [x] 1.3 Profile schema and form: Level picker, level sets tier. Verify: `profileSchema.test.ts`, `ProfileForm.test.tsx`.
 - [x] 1.4 Migration adds `profiles.level`; RULES, CONTENT, DATA_MODEL updated.
 - [x] 1.5 typecheck, test, build pass (`pnpm check:all`).
-- [ ] 1.6 Archive this change after the PR merges.
+- [x] 1.6 Archive this change after the PR merges.

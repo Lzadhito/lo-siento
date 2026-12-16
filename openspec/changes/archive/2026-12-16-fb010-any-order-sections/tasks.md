@@ -5,4 +5,4 @@
 - [x] 1.3 Leaving an exercise half done keeps its sets; coming back continues at the next set. Verify: `e2e/session.spec.ts`.
 - [x] 1.4 RULES.md "Session order" and CONTENT.md note.
 - [x] 1.5 typecheck, test, build pass (`pnpm check:all`).
-- [ ] 1.6 Archive this change after the PR merges.
+- [x] 1.6 Archive this change after the PR merges.
