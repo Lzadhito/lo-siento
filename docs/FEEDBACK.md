@@ -31,6 +31,7 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 
 | ID | Date | Type | Idea | Area | Prio | Status | Tracked in | Notes |
 |---|---|---|---|---|---|---|---|---|
+| FB-013 | 2026-12-16 | tweak | Hide scrollbars across the app (scrolling still works) | other | P1 | planned | | Global CSS only |
 
 ## Done / Dropped (archive)
 
