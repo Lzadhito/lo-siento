@@ -4,4 +4,4 @@
 - [x] 1.2 "Download my data" in Settings, offline. Verify: `e2e/download-data.spec.ts`.
 - [x] 1.3 ARCHITECTURE.md backup note.
 - [x] 1.4 typecheck, test, build pass (`pnpm check:all`).
-- [ ] 1.5 Archive this change after the PR merges.
+- [x] 1.5 Archive this change after the PR merges.

@@ -31,15 +31,6 @@ Anything that needs new exercises or nutrition numbers also goes through `docs/C
 
 | ID | Date | Type | Idea | Area | Prio | Status | Tracked in | Notes |
 |---|---|---|---|---|---|---|---|---|
-| FB-003 | 2026-12-14 | idea | Add workout level: newbie, intermediate, expert (wordsmith the names) | session | P2 | planned | PR #17 (`fb003-workout-levels`) | Tiers (`tier_1`, `tier_2`) are the start: load columns that can grow. Level picker and names come after launch. Wording options (no ranking feel, rule 3): `Just starting` / `Getting steady` / `Going strong`, or `Easing in` / `Building` / `Pushing`. Open: what changes per level (load, volume, exercises)? Exercises must stay within CONTENT.md (rule 5); check safety in RULES.md. App is built for two beginners, so may be post-launch (PRD_LANJUTAN) |
-| FB-004 | 2026-12-14 | idea | Highlight consistency over pushing hard: remind it on level selection and other moments | progress | P2 | planned | PR #17 (`fb004-steady-over-hard`)
-| FB-005 | 2026-12-14 | idea | Download my data / backup | pwa/sync | P2 | planned | PR #17 (`fb005-download-my-data`)
-| FB-006 | 2026-12-14 | idea | Optional: pick the workout day for the week. People often don't know their schedule and are inconsistent with a different schedule each week | session | P2 | planned | PR #17 (`fb006-week-plan`)
-| FB-007 | 2026-12-14 | idea | Notification reminder to work out | session | P3 | planned | PR #17 (`fb007-fb008-push-notifications`)
-| FB-008 | 2026-12-14 | idea | Notification when a friend is working out | partner | P3 | planned | PR #17 (`fb007-fb008-push-notifications`)
-| FB-009 | 2026-12-15 | idea | Daily adjustment based on today's body weight / underweight | safety | P2 | planned | PR #17 (`fb009-fuel-check`), needs safety sign-off
-| FB-010 | 2026-12-15 | idea | Jumble across sections: let the user finish a section (core, legs, chest, etc.) in any order, e.g. when the machine is occupied | session | P2 | planned | PR #17 (`fb010-any-order-sections`)
-| FB-012 | 2026-12-15 | idea | Cartoon theme like Brawl Stars, with animations | other | P3 | planned | PR #17 (`fb012-playful-theme`)
 
 ## Done / Dropped (archive)
 
@@ -49,3 +40,12 @@ Move finished rows here to keep the Inbox short. Keep the ID.
 |---|---|---|---|
 | FB-002 | Warm-up variety: pick from 8 back-friendly options based on which machine is free | done: choice of 8 warm-ups, easy bike recommended; stair climber hidden in knee mode, rowing hidden until levels exist | cp01b-foundation-refinements, cp02 |
 | FB-011 | Profile and Settings behind a top-right avatar, three-tab dock | done | PR #14 |
+| FB-003 | Workout levels: Just starting, Getting steady, Going strong | done | PR #17 |
+| FB-004 | Consistency over pushing hard reminders | done | PR #17 |
+| FB-005 | Download my data | done | PR #17 |
+| FB-006 | Optional week plan | done | PR #17 |
+| FB-007 | Workout reminder notification | done; needs VAPID keys, functions, cron (SETUP_BACKEND step 5) | PR #17 |
+| FB-008 | Partner working out notification (opt-in both sides) | done; needs the same push setup as FB-007 | PR #17 |
+| FB-009 | Fuel check: pause the calorie cut on low or fast-dropping weight | done; safety numbers and copy still to sign off in LAUNCH.md | PR #17 |
+| FB-010 | Sections in any order (scrollable section tabs) | done | PR #17 |
+| FB-012 | Opt-in playful look | done | PR #17 |

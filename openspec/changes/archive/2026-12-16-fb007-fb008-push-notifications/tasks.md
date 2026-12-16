@@ -7,4 +7,4 @@
 - [x] 1.5 SETUP_BACKEND, DATA_MODEL, LAUNCH updated.
 - [x] 1.6 typecheck, test, build pass (`pnpm check:all`).
 - [ ] 1.7 Dito: VAPID keys, secrets, deploy functions, hourly schedule, test on both phones.
-- [ ] 1.8 Archive this change after the PR merges.
+- [x] 1.8 Archive this change after the PR merges.

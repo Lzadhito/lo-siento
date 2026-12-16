@@ -5,4 +5,4 @@
 - [x] 1.3 Week plan card on Home, offline, survives reload, fits 360 px. Verify: `e2e/week-plan.spec.ts`, `e2e/layout.spec.ts`.
 - [x] 1.4 Copy passes the no-judgment test; DATA_MODEL and PRD_LANJUTAN updated.
 - [x] 1.5 typecheck, test, build pass (`pnpm check:all`).
-- [ ] 1.6 Archive this change after the PR merges.
+- [x] 1.6 Archive this change after the PR merges.
