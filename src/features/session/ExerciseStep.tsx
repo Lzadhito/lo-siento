@@ -9,7 +9,7 @@ import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
 import { sessionsDoneOn, setsInSession, type Training } from "./history";
 import { SwapDialog } from "./SwapDialog";
-import { PhotoCarousel } from "./Media";
+import { ExercisePhoto } from "./Media";
 import { focusFor } from "../../content";
 
 type Props = {
@@ -25,6 +25,8 @@ type Props = {
   onMoveLater?: () => void;
   /** Stopped for pain: the section counts as done. */
   onStopped?: () => void;
+  /** The set count for today changed ("+ Add set"), so the section isn't done yet. */
+  onSetsChange?: (sets: number) => void;
 };
 
 const RIR = [0, 1, 2, 3, 4, 5];
@@ -44,13 +46,16 @@ export function ExerciseStep(props: Props) {
   const [message, setMessage] = createSignal<string | null>(null);
   const [stopped, setStopped] = createSignal(false);
   const [swapping, setSwapping] = createSignal(false);
+  /** FB-014: "+ Add set" adds sets for today only. */
+  const [extra, setExtra] = createSignal(0);
+  const total = () => props.item.sets + extra();
 
   // The timer stores an end time, so it stays right even if the screen sleeps.
   const tick = setInterval(() => setNow(Date.now()), 250);
   onCleanup(() => clearInterval(tick));
 
   const logged = () => setsInSession(props.training, props.sessionId, ex().id);
-  const done = () => stopped() || logged().length >= props.item.sets;
+  const done = () => stopped() || logged().length >= total();
   const setNo = () => logged().length + 1;
   const restLeft = () => restRemaining(restEnds(), now());
   const calibrating = () => isCalibrating(sessionsDoneOn(props.training, ex().id)) && !isBodyweightOnly(ex().id) && !timed();
@@ -69,7 +74,7 @@ export function ExerciseStep(props: Props) {
     }
     setFormBroke(false);
     setRir(null);
-    if (n < props.item.sets) setRestEnds(Date.now() + REST_MIN_S * 1000);
+    if (n < total()) setRestEnds(Date.now() + REST_MIN_S * 1000);
   }
 
   const changeLoad = async (to: Load) => saveLoad(props.profile, ex().id, to, false);
@@ -82,7 +87,7 @@ export function ExerciseStep(props: Props) {
 
   const aim = () => (timed() ? `${target().seconds} seconds` : `${target().reps?.min} to ${target().reps?.max} reps`);
   const unit = () => (timed() ? "sec" : "reps");
-  const setNos = () => Array.from({ length: Math.max(props.item.sets, logged().length) }, (_, i) => i + 1);
+  const setNos = () => Array.from({ length: Math.max(total(), logged().length) }, (_, i) => i + 1);
   // Sets are saved against the open session, so wait until it has loaded.
   const canLog = () => !!props.sessionId && (timed() || rir() !== null);
 
@@ -107,7 +112,7 @@ export function ExerciseStep(props: Props) {
         <p class="mt-1 text-sm">{ex().why}</p>
       </div>
 
-      <PhotoCarousel exerciseId={ex().id} name={ex().name} />
+      <ExercisePhoto exerciseId={ex().id} name={ex().name} />
 
       <Show when={swapping()}>
         <SwapDialog
@@ -144,7 +149,7 @@ export function ExerciseStep(props: Props) {
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
       <div class="flex items-center justify-between gap-2">
         <p class="text-sm">
-          <span class="font-semibold">{props.item.sets} sets</span>
+          <span class="font-semibold">{total()} sets</span>
           <span class="opacity-70"> · aim for {aim()}</span>
         </p>
         <Show when={!isBodyweightOnly(ex().id)}>
@@ -224,6 +229,18 @@ export function ExerciseStep(props: Props) {
           }}
         </For>
       </ul>
+      <Show when={!stopped()}>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm self-start"
+          onClick={() => {
+            setExtra(extra() + 1);
+            props.onSetsChange?.(total());
+          }}
+        >
+          + Add set
+        </button>
+      </Show>
 
       <Show when={!done()}>
         <Show when={!timed()}>

@@ -91,13 +91,15 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
    * "next" goes to the first section not done yet, in program order, then to finish.
    */
   const [doneSteps, setDoneSteps] = createSignal<Set<string>>(new Set());
+  /** FB-014: sets per exercise for today, when "+ Add set" was used. */
+  const [setCounts, setSetCounts] = createSignal<Record<string, number>>({});
   const stepKey = (x: ReturnType<typeof steps>[number]) => (x.kind === "load" ? x.item.slot : x.kind);
   const isDone = (x: ReturnType<typeof steps>[number]) => {
     if (doneSteps().has(stepKey(x))) return true;
     if (x.kind !== "load") return false;
     const t = training();
     const s = open();
-    return !!t && !!s && setsInSession(t, s.id, x.item.exercise.id).length >= x.item.sets;
+    return !!t && !!s && setsInSession(t, s.id, x.item.exercise.id).length >= (setCounts()[x.item.exercise.id] ?? x.item.sets);
   };
   const sectionLabel = (x: ReturnType<typeof steps>[number]) =>
     x.kind === "load" ? x.item.exercise.name : x.kind === "warmup" ? "Warm-up" : x.kind === "core" ? "Core" : x.kind === "cardio" ? "Cardio" : "Finish";
@@ -323,6 +325,12 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         training={training()!}
                         onNext={() => next(sec())}
                         onStopped={() => markDone(sec())}
+                        onSetsChange={(n) => {
+                          setSetCounts({ ...setCounts(), [exId]: n });
+                          const d = new Set(doneSteps());
+                          d.delete(stepKey(sec()));
+                          setDoneSteps(d);
+                        }}
                         onChoose={(slot, exerciseId) => setChosen({ ...chosen(), [slot]: exerciseId })}
                         kneeMode={p.today.kneeMode}
                         canMoveLater={(() => {

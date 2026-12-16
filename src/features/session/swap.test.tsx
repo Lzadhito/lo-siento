@@ -122,15 +122,23 @@ describe("swap on the exercise screen", () => {
     await waitFor(() => expect(cardOrder(u).indexOf("Machine chest press")).toBeLessThan(cardOrder(u).indexOf("Leg press")));
   });
 
-  test("the photo carousel has the moving photo, then start and end", async () => {
+  test("the exercise shows its moving photo once, not repeated as start and end slides", async () => {
     const u = renderAt("/session");
     const c = await toLegPress(u);
-    const photos = within(c.getByRole("region", { name: "Leg press photos" }));
-    expect(photos.getByRole("img", { name: "Leg press, moving from start to end" })).toBeTruthy();
-    expect(photos.getByRole("img", { name: "Start position" }).querySelector("img")!.getAttribute("src")).toBe("/media/exercises/Leg_Press/0.webp");
-    expect(photos.getByRole("img", { name: "End position" }).querySelector("img")!.getAttribute("src")).toBe("/media/exercises/Leg_Press/1.webp");
+    const photo = c.getByRole("img", { name: "Leg press, moving from start to end" });
+    expect([...photo.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/media/exercises/Leg_Press/0.webp", "/media/exercises/Leg_Press/1.webp"]);
+    expect(c.queryByRole("img", { name: "Start position" })).toBeNull();
     expect(c.getByText("Photos: free-exercise-db (public domain)")).toBeTruthy();
     expect(c.queryByRole("img", { name: "Photo coming soon" })).toBeNull();
+  });
+
+  test("+ Add set adds a row for today, and the section isn't done until it's logged", async () => {
+    const u = renderAt("/session");
+    const c = await toLegPress(u);
+    expect(c.getByText("2 sets")).toBeTruthy();
+    click(c, "+ Add set");
+    expect(c.getByText("3 sets")).toBeTruthy();
+    expect(c.getByText("Set 3")).toBeTruthy();
   });
 
   test("easy cardio shows its photo", async () => {
