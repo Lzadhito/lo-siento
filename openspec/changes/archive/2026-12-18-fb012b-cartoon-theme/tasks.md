@@ -6,4 +6,4 @@
 - [x] 1.4 e2e: default cartoon, Calm persists after reload, 360 px. Verify: `e2e/theme.spec.ts`.
 - [x] 1.5 Sample screens in project files (`screens/cartoon-theme/`).
 - [x] 1.6 typecheck, test, build, e2e pass.
-- [ ] 1.7 Archive this change after the PR merges.
+- [x] 1.7 Archive this change after the PR merges.
