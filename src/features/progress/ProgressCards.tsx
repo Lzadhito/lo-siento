@@ -5,21 +5,16 @@ import { useLiveQuery } from "../../data/useLiveQuery";
 import { list } from "../../data/repo";
 import { isFoodReward } from "../../domain/consistency/consistency";
 import { DEFAULT_MILESTONE_WEEKS } from "../../domain/constants";
-import { useProfile } from "../profile/profileStore";
 import { finishedSessions, setsInSession } from "../session/history";
 import { saveCheckin, saveReward, type Baseline, type MilestoneType } from "./actions";
 import * as copy from "./copy";
 import { readProgress, type Progress } from "./data";
 import { compare, summarize } from "./summary";
 
-export function ProgressScreen() {
-  const { profile } = useProfile();
-  return <Show when={profile()}>{(p) => <ProgressBody profile={p()} />}</Show>;
-}
-
 type Extra = Pick<Parameters<typeof summarize>[0], "logs" | "metrics">;
 
-function ProgressBody(props: { profile: Profile }) {
+/** The progress cards, shown on Home under the calendar (FB-023). */
+export function ProgressCards(props: { profile: Profile }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   const extra = useLiveQuery<Extra>(
     async () => ({
@@ -29,19 +24,16 @@ function ProgressBody(props: { profile: Profile }) {
     { logs: [], metrics: [] },
   );
   return (
-    <section class="flex flex-col gap-4 p-4">
-      <h1 class="text-2xl font-bold">Progress</h1>
-      <Show when={data()}>
-        {(d) => (
-          <>
-            <Rewards profile={props.profile} rewards={d().rewards} />
-            <BaselineCard profile={props.profile} data={d()} />
-            <LoadChart data={d()} />
-            <SummaryCard data={d()} extra={extra()} />
-          </>
-        )}
-      </Show>
-    </section>
+    <Show when={data()}>
+      {(d) => (
+        <>
+          <Rewards profile={props.profile} rewards={d().rewards} />
+          <BaselineCard profile={props.profile} data={d()} />
+          <LoadChart data={d()} />
+          <SummaryCard data={d()} extra={extra()} />
+        </>
+      )}
+    </Show>
   );
 }
 

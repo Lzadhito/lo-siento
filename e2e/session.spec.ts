@@ -42,7 +42,11 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await context.setOffline(true);
 
   await completeSetup(page);
-  await expect(page.getByText("Today: Session A")).toBeVisible();
+  // FB-023: Home shows the calendar with the start button below; the brief is its own page.
+  await expect(page.getByLabel("Calendar")).toBeVisible();
+  await page.getByRole("link", { name: "Start today's session" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await expect(page.getByText("Session A", { exact: true })).toBeVisible();
   await expect(page.getByTestId("steady-line")).not.toBeEmpty();
   expect(page.viewportSize()?.width).toBe(390);
 
@@ -67,7 +71,10 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   // Next session is B, and the data is still there after a reload with no network.
   await page.getByRole("link", { name: "Back home" }).click();
   await page.reload();
-  await expect(page.getByText("Today: Session B")).toBeVisible();
+  // Today is marked done on the calendar, and the next brief is Session B.
+  await expect(page.getByTestId("calendar-note")).toHaveText("Session done ✓");
+  await page.getByRole("link", { name: "Start today's session" }).click();
+  await expect(page.getByText("Session B", { exact: true })).toBeVisible();
 });
 
 test("a missing machine is swapped mid-session, offline", async ({ page, context }) => {
@@ -77,6 +84,7 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
   await context.setOffline(true);
   await completeSetup(page);
 
+  await page.goto("/today");
   await page.getByRole("link", { name: "Start session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await done(page, "Warm-up");
@@ -110,6 +118,7 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await context.setOffline(true);
   await completeSetup(page);
 
+  await page.goto("/today");
   await page.getByRole("link", { name: "Start session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();

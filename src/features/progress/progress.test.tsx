@@ -81,7 +81,7 @@ describe("home consistency card", () => {
 
 describe("progress tab", () => {
   test("writes a private reward; a food reward gets a gentle line", async () => {
-    const u = renderAt("/progress");
+    const u = renderAt("/");
     const input = await u.findByLabelText("4 complete weeks");
     type(input, "Martabak night");
     expect(u.getByText(copy.foodRewardNote)).toBeTruthy();
@@ -92,13 +92,13 @@ describe("progress tab", () => {
   test("baseline answers are saved, then compared in words", async () => {
     await create("checkins", { profile_id: profile.id, date: "2026-12-01", answers: { child: 2, sleep: 3, back: 3, stairs: 2 }, photo_path: null });
     await create("checkins", { profile_id: profile.id, date: "2026-12-28", answers: { child: 2, sleep: 3, back: 2, stairs: 4 }, photo_path: null });
-    const u = renderAt("/progress");
+    const u = renderAt("/");
     expect(await u.findByText(`${copy.baselineQuestions.stairs}: ${copy.easier}`)).toBeTruthy();
     expect(u.getByText(`${copy.baselineQuestions.back}: ${copy.harder}`)).toBeTruthy();
   });
 
   test("first visit asks the baseline questions", async () => {
-    const u = renderAt("/progress");
+    const u = renderAt("/");
     const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
     expect(group).toBeTruthy();
     for (const label of Object.values(copy.baselineQuestions)) click(u.getByRole("group", { name: label }).querySelectorAll("button")[3] as HTMLElement);
@@ -108,7 +108,7 @@ describe("progress tab", () => {
 
   test("load chart and summary", async () => {
     await finished(daysAgo(3));
-    const u = renderAt("/progress");
+    const u = renderAt("/");
     expect(await u.findByRole("img", { name: "Load: 40 kg" })).toBeTruthy();
     expect(u.getByLabelText("Summary").textContent).toContain("Sessions finished");
   });
@@ -121,5 +121,27 @@ describe("settings", () => {
     expect(toggle.checked).toBe(false);
     click(toggle);
     await waitFor(async () => expect((await list("profiles"))[0]!.share_button).toBe(true));
+  });
+});
+
+describe("Home calendar (FB-023)", () => {
+  test("today with a finished session says so; the button below resumes or opens the brief", async () => {
+    await finished(new Date().toISOString());
+    const u = renderAt("/");
+    await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarDone(1)));
+    expect(u.getByRole("link", { name: copy.startToday }).getAttribute("href")).toBe("/today");
+  });
+
+  test("an unfinished session makes the button resume it", async () => {
+    await create("workout_sessions", { profile_id: profile.id, template: "A", variant: "full", started_at: new Date().toISOString(), finished_at: null, soreness: null, back_note: null });
+    const u = renderAt("/");
+    expect((await u.findByRole("link", { name: copy.resumeToday })).getAttribute("href")).toBe("/session");
+  });
+
+  test("a day without a session has no mark", async () => {
+    await finished(daysAgo(3));
+    const u = renderAt("/");
+    await u.findByRole("link", { name: copy.startToday });
+    expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarToday);
   });
 });

@@ -7,7 +7,7 @@ for (const width of [360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
-    for (const path of ["/", "/food", "/progress", "/profile", "/settings"]) {
+    for (const path of ["/", "/food", "/today", "/profile", "/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -27,7 +27,7 @@ for (const width of [360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
-    for (const path of ["/", "/food", "/food/browse", "/food/warteg", "/food/home-menu", "/progress", "/partner", "/profile", "/settings"]) {
+    for (const path of ["/", "/food", "/food/browse", "/food/warteg", "/food/home-menu", "/today", "/partner", "/profile", "/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
       const wrapped = await page.evaluate(() =>

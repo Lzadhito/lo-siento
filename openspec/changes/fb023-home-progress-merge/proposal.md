@@ -1,0 +1,15 @@
+# FB-023: Home and Progress in one page, calendar first
+
+## Why
+Dito (18 Dec): "Merge home and progress into the same page, with calendar as the main widget of the homepage and below it the start today session button. And today session brief should be in another page." Home was getting long with the session brief, and Progress was a separate tab.
+
+## What changes
+- Home = Home + Progress. Order: low-energy card (when it shows), **calendar**, **Start today's session** button, week plan, consistency, rewards, everyday strength, load over time, summary.
+- Calendar: daisyUI's calendar (Cally web component, rule 8), Monday first, one month, swipe through months with the arrows. A day with a finished session is a filled green day; a planned day from today on has a dashed ring; today has a navy ring. A day that went by without a session has **no mark** (rule 3). Tapping a day shows one line under it ("Session done ✓", "On your plan", "Today").
+- Start button: "Start today's session" opens the brief on `/today`. With an unfinished session it reads "Resume session" and goes straight to `/session`.
+- New page `/today`: today's brief (Session A/B, sets, steady line, exercise list with why lines), with "Start session" at the bottom and "← Home" at the top.
+- Dock goes from three tabs to two (Home, Food). `/progress` still works and lands on Home, so old links and installed shortcuts don't break.
+- Offline: the calendar reads Dexie like the rest of Home; Cally is bundled and precached (rule 2).
+
+## Impact
+`src/app/screens/Home.tsx`, `src/app/router.tsx`, `src/app/Layout.tsx`, `src/app/styles.css`, new `src/features/session/TodayScreen.tsx`, `src/features/progress/CalendarCard.tsx`, `ProgressScreen.tsx` → `ProgressCards.tsx`, new pure logic `src/domain/week/calendar.ts`, tests and e2e. New dependency: `cally` (MIT, ~60 KB unpacked).

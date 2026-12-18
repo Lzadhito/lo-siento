@@ -10,7 +10,8 @@ import { WeightScreen } from "../features/body/WeightScreen";
 import { CatalogScreen } from "../features/food/CatalogScreen";
 import { WartegScreen } from "../features/food/WartegScreen";
 import { HomeMenuScreen } from "../features/food/HomeMenuScreen";
-import { ProgressScreen } from "../features/progress/ProgressScreen";
+import { TodayScreen } from "../features/session/TodayScreen";
+import { Redirect } from "./screens/Redirect";
 import { PartnerScreen } from "../features/partner/PartnerScreen";
 
 export function createAppRouter(history?: RouterHistory) {
@@ -23,7 +24,9 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/food/browse", component: CatalogScreen },
       { path: "/food/warteg", component: WartegScreen },
       { path: "/food/home-menu", component: HomeMenuScreen },
-      { path: "/progress", component: ProgressScreen },
+      { path: "/today", component: TodayScreen },
+      // FB-023: Progress moved into Home; old links and installed shortcuts still land somewhere useful.
+      { path: "/progress", component: () => <Redirect to="/" /> },
       { path: "/partner", component: PartnerScreen },
       { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: SettingsScreen },
