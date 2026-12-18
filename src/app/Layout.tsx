@@ -7,7 +7,6 @@ import { AvatarMenu } from "./AvatarMenu";
 const items = [
   { href: "/", label: "Home", icon: "M3 11l9-8 9 8v10h-6v-6H9v6H3z" },
   { href: "/food", label: "Food", icon: "M6 3v8a3 3 0 006 0V3M9 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8" },
-  { href: "/progress", label: "Progress", icon: "M4 20V10M10 20V4M16 20v-8M22 20H2" },
 ];
 
 export function Layout(props: { children?: JSX.Element }) {

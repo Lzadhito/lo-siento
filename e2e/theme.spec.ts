@@ -7,7 +7,7 @@ test("cartoon look is the default, calm is opt-in and stays after a reload, both
   await completeSetup(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "cartoon");
 
-  for (const path of ["/", "/food", "/progress", "/settings"]) {
+  for (const path of ["/", "/food", "/today", "/settings"]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "cartoon");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

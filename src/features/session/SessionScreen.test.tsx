@@ -25,10 +25,19 @@ beforeEach(async () => {
   await create("profiles", profile);
 });
 
-describe("home", () => {
-  test("shows today's session with a why line and a start button", async () => {
+describe("today's brief (FB-023: its own page)", () => {
+  test("Home has the calendar, then a button to the brief", async () => {
     const u = renderAt("/");
-    expect(await u.findByText("Today: Session A")).toBeTruthy();
+    const start = await u.findByRole("link", { name: "Start today's session" });
+    expect(start.getAttribute("href")).toBe("/today");
+    const calendar = u.getByLabelText("Calendar");
+    expect(calendar.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(u.queryByText("Leg press")).toBeNull();
+  });
+
+  test("shows today's session with a why line and a start button", async () => {
+    const u = renderAt("/today");
+    expect(await u.findByText("Session A")).toBeTruthy();
     expect(u.getByText("Leg press")).toBeTruthy();
     expect(u.getByText(/Strong legs for squatting/)).toBeTruthy();
     expect(u.getByRole("link", { name: "Start session" })).toBeTruthy();
@@ -37,7 +46,7 @@ describe("home", () => {
   test("a profile without a tier is asked to pick one first", async () => {
     await db.profiles.clear();
     await create("profiles", { ...profile, tier: undefined });
-    const u = renderAt("/");
+    const u = renderAt("/today");
     expect(await u.findByText(/Pick your level first/)).toBeTruthy();
   });
 });
