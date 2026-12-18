@@ -40,6 +40,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-019 | 2026-12-18 | idea | pengen memperbanyak suatu mesin. Contoh pengen banyak menggunakan barbel | session | P3 | new | | Not built. Barbell only in the replacement list; free weights are F39. Open: earlier? back-friendly check. |
 | FB-020 | 2026-12-18 | idea | buat achievements. Contoh non pull up progress | progress | P2 | triaged | cp11 gamification (ROADMAP) | Not built. Moved to the first change after launch (18 Dec). Open: what "non pull up progress" means. No streaks or miss-based badges (rule 3); private by default (rule 1). |
 | FB-022 | 2026-12-18 | idea | workout program/personalized challenges. Contoh: pul up. Clarified 18 Dec: Challenges -> pull up challenge, ada achievementnya jika selesai | session | P2 | triaged | cp11 gamification (ROADMAP) | Not built. Moved to the first change after launch (18 Dec). Pull-up challenge with an achievement when completed (this also covers the pull-up example in FB-020). Pull-up not in CONTENT.md (rule 5): add it there first, back-friendly check, assisted option. |
+| FB-023 | 2026-12-18 | idea | Merge home and progress into the same page, with calendar as the main widget if the homepage and below it the start today session button. And today session brief should be in another page | progress | P1 | planned | fb023-home-progress-merge | Calendar shows done and planned days only, nothing marked for missed days (rule 3). |
 
 ## Done / Dropped (archive)
 
