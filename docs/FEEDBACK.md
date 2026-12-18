@@ -51,4 +51,4 @@ Move finished rows here to keep the Inbox short. Keep the ID.
 | FB-010 | Sections in any order (scrollable section tabs) | done | PR #17 |
 | FB-012 | Opt-in playful look | done | PR #17 |
 | FB-013 | Hide scrollbars across the app | done | pushed to master |
-| FB-013 | 2026-12-18 | question | Which muscles still feel weak? Track weak muscle groups and use it when choosing exercises | progress | P3 | new | | Captured as-is from Dito's note (Indonesian). Open: is this a per-person self-report (for example a "still weak" tag per muscle group), and should it change exercise choice or only show progress? Ask Dito which muscles he means before designing anything. Exercises stay within CONTENT.md (rule 5) |
+| FB-015 | 2026-12-18 | question | Which muscles still feel weak? Track weak muscle groups and use it when choosing exercises | progress | P3 | new | | Captured as-is from Dito's note (Indonesian). Open: is this a per-person self-report (for example a "still weak" tag per muscle group), and should it change exercise choice or only show progress? Ask Dito which muscles he means before designing anything. Exercises stay within CONTENT.md (rule 5) |
