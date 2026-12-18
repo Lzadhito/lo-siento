@@ -84,6 +84,10 @@ Details in `RULES.md` "Levels".
 | Leg curl | Hamstrings to support the knees |
 | Suitcase carry | Core resisting sideways lean, like carrying on one side |
 
+## Muscle focus titles (FB-014)
+Each exercise card is titled by the muscles its movement pattern mostly works, from `src/content/focus.ts`:
+squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · horizontal push: Chest · vertical push: Shoulders · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core.
+
 ## Not allowed in the first 4 weeks
 Loaded sit-ups/crunches, Russian twists, deadlifts, back squats, barbell good mornings, loaded back extensions, RDLs.
 

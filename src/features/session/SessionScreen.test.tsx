@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { fireEvent, render, waitFor, within } from "@solidjs/testing-library";
 import { memoryHistory } from "@solidjs/router";
 import { flush } from "solid-js";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -80,26 +80,19 @@ describe("knee check (RULES.md)", () => {
     click(u, "Continue");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
   }
-  const toExercises = async (u: U) => {
-    click(u, "Done, next");
-    await u.findByRole("heading", { name: "Core" });
-    click(u, "Done, next");
-  };
 
   test("sharp pain stops the leg exercises, upper body stays", async () => {
     const u = renderAt("/session");
     await checkWith(u, 2, ["Sharp"]);
     expect(await u.findByText(/needs a rest day/)).toBeTruthy();
-    await toExercises(u);
-    expect(await u.findByRole("heading", { name: "Machine chest press" })).toBeTruthy();
-    expect(u.queryByRole("heading", { name: "Leg press" })).toBeNull();
+    expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
+    expect(u.queryByRole("article", { name: "Leg press" })).toBeNull();
   });
 
   test("pain 4+ stops the leg exercises too", async () => {
     const u = renderAt("/session");
     await checkWith(u, 4);
-    await toExercises(u);
-    expect(await u.findByRole("heading", { name: "Machine chest press" })).toBeTruthy();
+    expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
   });
 
   test("pain 1-3 turns on knee mode: stair climber hidden, recumbent bike recommended", async () => {
@@ -108,46 +101,55 @@ describe("knee check (RULES.md)", () => {
     expect(await u.findByText(/Knee mode is on/)).toBeTruthy();
     expect(u.queryByText("Stair climber")).toBeNull();
     expect(u.getByText("Recumbent bike").parentElement?.textContent).toMatch(/Recommended/);
-    await toExercises(u);
-    expect(await u.findByRole("heading", { name: "Leg press" })).toBeTruthy();
+    expect(await u.findByRole("article", { name: "Leg press" })).toBeTruthy();
   });
 });
 
 describe("a session", () => {
-  test("warm-up to first set, then a logged set is saved with its reps left", async () => {
+  test("all sections sit on one page; a set is logged from its row with the reps left", async () => {
     const u = renderAt("/session");
     await u.findByRole("heading", { name: "Quick check first" });
     click(u, "Continue");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
-    click(u, "Done, next");
-    await u.findByRole("heading", { name: "Core" });
-    click(u, "Done, next");
-    expect(await u.findByRole("heading", { name: "Leg press" })).toBeTruthy();
-    expect(u.getByText("40 kg")).toBeTruthy();
-    expect(u.getByText(/Set 1 of 2/)).toBeTruthy();
-    click(u, "3");
+    // FB-014: one page, a tab per section.
+    expect(u.getByRole("heading", { name: "Core" })).toBeTruthy();
+    expect(u.getAllByRole("tab")).toHaveLength(9);
+    fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
+    flush();
+    expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);
+
+    const card = within(await u.findByRole("article", { name: "Leg press" }));
+    expect(card.getAllByText("40 kg").length).toBeGreaterThan(0);
+    expect(card.getByText(/aim for 10 to 12 reps/)).toBeTruthy();
+    const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
+    expect(logBtn.disabled).toBe(true); // pick the reps left first
+    fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "3" }));
+    flush();
+    await waitFor(() => expect(logBtn.disabled).toBe(false));
+    fireEvent.click(logBtn);
+    flush();
     await waitFor(async () => {
       const sets = (await db.set_logs.toArray())[0];
       expect(sets).toMatchObject({ exercise_id: "leg_press", set_no: 1, weight_kg: 40, reps: 10, reps_in_reserve: 3 });
     });
-    expect(await u.findByText("Rest")).toBeTruthy();
+    expect(await card.findByText("Rest")).toBeTruthy();
+    expect(await card.findByRole("img", { name: "Set 1 logged" })).toBeTruthy();
   });
 
   test("finishing needs at least one logged exercise; otherwise it offers to stop for today", async () => {
     const u = renderAt("/session");
     await u.findByRole("heading", { name: "Quick check first" });
     click(u, "Continue");
-    // Walk every step without logging a set: warm-up, core, five exercises (stopped for pain), cardio.
-    const advance = /^(Done, next|Done|Next exercise|Sharp pain\? Stop this exercise)$/;
-    for (let i = 0; i < 20 && !u.queryByRole("button", { name: "Stop for today" }); i++) {
-      const btn = u.queryAllByRole("button", { name: advance })[0];
-      if (btn) {
-        fireEvent.click(btn);
-        flush();
-      }
-      await new Promise((r) => setTimeout(r, 30));
-    }
     expect(await u.findByRole("button", { name: "Stop for today" })).toBeTruthy();
+    expect(u.queryByRole("button", { name: "Finish session" })).toBeNull();
+    const card = within(u.getByRole("article", { name: "Leg press" }));
+    fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "2" }));
+    flush();
+    const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
+    await waitFor(() => expect(logBtn.disabled).toBe(false)); // the new session has loaded
+    fireEvent.click(logBtn);
+    flush();
+    expect(await u.findByRole("heading", { name: "How sore are you?" })).toBeTruthy();
   });
 });
 

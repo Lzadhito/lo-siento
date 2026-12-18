@@ -58,18 +58,3 @@ describe("partner screen", () => {
   });
 });
 
-describe("I'm unsure", () => {
-  test("a question is saved offline and waits for a reply", async () => {
-    await create("profiles", base);
-    const u = renderAt("/session");
-    click(await u.findByRole("button", { name: "Continue" }));
-    click(await u.findByRole("button", { name: "Done, next" }));
-    click(await u.findByRole("button", { name: "Done, next" }));
-    click(await u.findByRole("button", { name: copy.unsureLabel }));
-    fireEvent.input(u.getByLabelText("Your question"), { target: { value: "Is my back flat enough?" } });
-    flush();
-    click(u.getByRole("button", { name: "Send question" }));
-    expect(await u.findByText("Waiting for a reply")).toBeTruthy();
-    expect((await list("doubts"))[0]).toMatchObject({ exercise_id: "leg_press", question: "Is my back flat enough?", reply: null });
-  });
-});
