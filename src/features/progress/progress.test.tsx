@@ -92,13 +92,13 @@ describe("progress tab", () => {
   test("baseline answers are saved, then compared in words", async () => {
     await create("checkins", { profile_id: profile.id, date: "2026-12-01", answers: { child: 2, sleep: 3, back: 3, stairs: 2 }, photo_path: null });
     await create("checkins", { profile_id: profile.id, date: "2026-12-28", answers: { child: 2, sleep: 3, back: 2, stairs: 4 }, photo_path: null });
-    const u = renderAt("/");
+    const u = renderAt("/today");
     expect(await u.findByText(`${copy.baselineQuestions.stairs}: ${copy.easier}`)).toBeTruthy();
     expect(u.getByText(`${copy.baselineQuestions.back}: ${copy.harder}`)).toBeTruthy();
   });
 
   test("first visit asks the baseline questions", async () => {
-    const u = renderAt("/");
+    const u = renderAt("/today");
     const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
     expect(group).toBeTruthy();
     for (const label of Object.values(copy.baselineQuestions)) click(u.getByRole("group", { name: label }).querySelectorAll("button")[3] as HTMLElement);
@@ -143,5 +143,18 @@ describe("Home calendar (FB-023)", () => {
     const u = renderAt("/");
     await u.findByRole("link", { name: copy.startToday });
     expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarToday);
+  });
+});
+
+describe("Today's session page holds the plan and Everyday strength (FB-023)", () => {
+  test("both cards are on /today and not on Home", async () => {
+    const today = renderAt("/today");
+    expect(await today.findByLabelText("Week plan")).toBeTruthy();
+    expect(await today.findByLabelText("Everyday strength")).toBeTruthy();
+    today.unmount();
+    const home = renderAt("/");
+    await home.findByRole("link", { name: copy.startToday });
+    expect(home.queryByLabelText("Week plan")).toBeNull();
+    expect(home.queryByLabelText("Everyday strength")).toBeNull();
   });
 });

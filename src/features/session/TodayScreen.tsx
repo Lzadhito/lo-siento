@@ -2,12 +2,14 @@ import { Show } from "solid-js";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { lineOfTheDay } from "../../domain/consistency/consistency";
+import { EverydayStrengthCard } from "../progress/ProgressCards";
+import { WeekPlanCard } from "../progress/WeekPlanCard";
 import { steadyLines } from "../progress/copy";
 import { useProfile } from "../profile/profileStore";
 import { openSession, readTraining, type Training } from "./history";
 import { buildToday } from "./plan";
 
-/** FB-023: today's session brief, on its own page. Home links here; "Start session" opens the session. */
+/** FB-023: today's session brief on its own page, with the week plan above it and Everyday strength below. Home links here; "Start session" opens the session. */
 export function TodayScreen() {
   const { profile } = useProfile();
   return (
@@ -16,7 +18,15 @@ export function TodayScreen() {
         ← Home
       </a>
       <h1 class="text-2xl font-bold">Today's session</h1>
-      <Show when={profile()}>{(p) => <TodayBrief profile={p()} />}</Show>
+      <Show when={profile()}>
+        {(p) => (
+          <>
+            <WeekPlanCard profile={p()} />
+            <TodayBrief profile={p()} />
+            <EverydayStrengthCard profile={p()} />
+          </>
+        )}
+      </Show>
     </section>
   );
 }

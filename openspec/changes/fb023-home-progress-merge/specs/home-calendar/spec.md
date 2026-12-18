@@ -22,8 +22,12 @@ Home SHALL show a month calendar (daisyUI calendar) above everything else except
 - **THEN** the button below the calendar reads "Resume session" and opens the session directly
 
 ### Requirement: Today's brief on its own page
-The brief of today's session (session letter, sets, a steady line, the exercises and why each one is there) SHALL be on its own page at `/today`, not on Home. Without a level picked, the page SHALL ask the person to pick one first.
+The brief of today's session (session letter, sets, a steady line, the exercises and why each one is there) SHALL be on its own page at `/today`, not on Home. The page SHALL also hold the optional week plan card above the brief and the Everyday strength card below it; neither SHALL show on Home. Without a level picked, the page SHALL ask the person to pick one first.
 
 #### Scenario: Open the brief
 - **WHEN** the person opens `/today`
 - **THEN** they see today's session and a "Start session" button
+
+#### Scenario: Plan and Everyday strength
+- **WHEN** the person opens `/today`
+- **THEN** the week plan card is above the brief, Everyday strength is below it, and Home shows neither

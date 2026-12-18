@@ -28,7 +28,6 @@ export function ProgressCards(props: { profile: Profile }) {
       {(d) => (
         <>
           <Rewards profile={props.profile} rewards={d().rewards} />
-          <BaselineCard profile={props.profile} data={d()} />
           <LoadChart data={d()} />
           <SummaryCard data={d()} extra={extra()} />
         </>
@@ -118,6 +117,12 @@ function Rewards(props: { profile: Profile; rewards: Reward[] }) {
 }
 
 const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
+
+/** FB-023: Everyday strength lives on the Today's session page, next to the week plan. */
+export function EverydayStrengthCard(props: { profile: Profile }) {
+  const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
+  return <Show when={data()}>{(d) => <BaselineCard profile={props.profile} data={d()} />}</Show>;
+}
 
 function BaselineCard(props: { profile: Profile; data: Progress }) {
   const [answers, setAnswers] = createSignal<Partial<Baseline>>({});

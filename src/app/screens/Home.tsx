@@ -6,11 +6,10 @@ import { openSession, readTraining, type Training } from "../../features/session
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 import { CalendarCard } from "../../features/progress/CalendarCard";
 import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
-import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { ProgressCards } from "../../features/progress/ProgressCards";
 import * as copy from "../../features/progress/copy";
 
-/** FB-023: Home and Progress in one page. Calendar first, then the start button, then the progress cards. */
+/** FB-023: Home and Progress in one page. Calendar first, then the start button, then consistency, rewards, load and summary. */
 export function Home() {
   const { profile } = useProfile();
   return (
@@ -22,7 +21,6 @@ export function Home() {
             <LowEnergyCard profile={p()} />
             <CalendarCard profile={p()} />
             <StartButton profile={p()} />
-            <WeekPlanCard profile={p()} />
             <ConsistencyCard profile={p()} />
             <ProgressCards profile={p()} />
           </>

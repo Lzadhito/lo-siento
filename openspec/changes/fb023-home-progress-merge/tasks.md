@@ -8,4 +8,5 @@
 - [x] 1.6 Unit and e2e tests updated (dock, routing, session flow, layout at 360-430 px).
 - [x] 1.7 Screens in project files (`screens/home-calendar/`).
 - [x] 1.8 typecheck, test, build, e2e pass.
-- [ ] 1.9 Archive this change after the PR merges.
+- [x] 1.9 Week plan and Everyday strength cards move from Home to `/today` (19 Dec). Verify: `progress.test.tsx`, `e2e/week-plan.spec.ts`.
+- [ ] 1.10 Archive this change after the PR merges.
