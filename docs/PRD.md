@@ -65,9 +65,10 @@
 | F25 | Session complete | Screen that's nice to screenshot (Dito). Wife: no share button. No body weight or food |
 
 ## Not now
-- **Coming soon:** full Story card, cross-sport circle, "last seen", poke card, reward moment, focus of the day, muscle map, first-visit guide, promise/comeback card, calories from photos.
+- **Coming soon:** full Story card, cross-sport circle, "last seen", poke card, focus of the day, muscle map, first-visit guide, promise/comeback card, calories from photos.
 - **Later:** 2-minute sitting break, friend check-in link, variation rotation, free weights, program generator.
-- **Far:** mature gamification, friend accounts, weight module toggle.
+- **Next after launch:** gamification (achievements, challenges, reward moment), see `docs/ROADMAP.md`.
+- **Far:** fuller gamification beyond cp11, friend accounts, weight module toggle.
 - **Very last:** Hevy migration.
 
 ## If time runs short, cut in this order

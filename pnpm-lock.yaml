@@ -207,6 +207,12 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@fontsource-variable/nunito':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/lilita-one':
+        specifier: 5.3.1
+        version: 5.3.1
       '@playwright/test':
         specifier: 1.66.0
         version: 1.66.0
@@ -774,6 +780,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource-variable/nunito@5.3.1':
+    resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
+
+  '@fontsource/lilita-one@5.3.1':
+    resolution: {integrity: sha512-L/RE6BZiqJt75wu6A4a2Np1FONioWxEONPS1n67PuhusLZb5RnHZww9rog+IlVC4WLDmlMp6PZBKvcoPgrpuVA==}
 
   '@isaacs/cliui@9.0.0':
     resolution: {integrity: sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg==}
@@ -3463,6 +3475,10 @@ snapshots:
     optional: true
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource-variable/nunito@5.3.1': {}
+
+  '@fontsource/lilita-one@5.3.1': {}
 
   '@isaacs/cliui@9.0.0': {}
 

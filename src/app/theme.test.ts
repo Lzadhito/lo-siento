@@ -7,21 +7,28 @@ const mem = () => {
 };
 
 describe("theme (FB-012)", () => {
-  test("defaults to calm cupcake, ignores unknown values", () => {
+  test("defaults to the cartoon look, ignores unknown values", () => {
     const s = mem();
-    expect(readTheme(s)).toBe("cupcake");
+    expect(readTheme(s)).toBe("cartoon");
     s.setItem(THEME_KEY, "neon");
+    expect(readTheme(s)).toBe("cartoon");
+  });
+  test("an old 'playful' choice becomes cartoon; calm stays calm", () => {
+    const s = mem();
+    s.setItem(THEME_KEY, "playful");
+    expect(readTheme(s)).toBe("cartoon");
+    s.setItem(THEME_KEY, "cupcake");
     expect(readTheme(s)).toBe("cupcake");
   });
   test("save stores it and sets data-theme on the page", () => {
     const s = mem();
-    saveTheme("playful", s);
-    expect(readTheme(s)).toBe("playful");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("playful");
-    applyTheme("cupcake");
+    saveTheme("cupcake", s);
+    expect(readTheme(s)).toBe("cupcake");
     expect(document.documentElement.getAttribute("data-theme")).toBe("cupcake");
+    applyTheme("cartoon");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("cartoon");
   });
-  test("a storage that throws falls back to calm", () => {
-    expect(readTheme({ getItem: () => { throw new Error("blocked"); } })).toBe("cupcake");
+  test("a storage that throws falls back to the default", () => {
+    expect(readTheme({ getItem: () => { throw new Error("blocked"); } })).toBe("cartoon");
   });
 });

@@ -9,6 +9,4 @@ export const unsentWarning = (n: number) => `${n} changes haven't been sent yet.
 export const noPartner = "No partner sharing yet.";
 export const partnerHidden = (name: string) => `${name} keeps their progress private. That's fine.`;
 export const partnerWeek = (name: string, n: number) => `${name}: ${n} ${n === 1 ? "session" : "sessions"} this week`;
-export const unsureLabel = "I'm unsure about this one";
-export const unsureHelp = "Your partner will see this question and can reply.";
 export const cheers = ["👏", "💪", "🔥", "🙌"];

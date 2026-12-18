@@ -11,7 +11,7 @@
 | F27 | Cross-sport circle | List of @friends with their sport, becomes mention suggestions |
 | F28 | Sport "last seen" | Mark with one tap, or all at once during the week recap |
 | F29 | Poke card | Pick a friend, create a Story card with an inviting tone; any time, no time threshold |
-| F30 | Reward moment | Session 10/25/50, 4/8/12 complete weeks, load record |
+| F30 | Reward moment | Session 10/25/50, 4/8/12 complete weeks, load record. **Moved up to cp11 gamification, first after launch (see `docs/ROADMAP.md`)** |
 | F31 | Focus of the day | Manual templates: legs, chest+biceps, back+triceps, cardio; warm-up and core stay; counted toward the complete week |
 | F32 | Weekly muscle map | Body parts already trained; suggestions, not requirements |
 | F33 | First-visit guide | Gym etiquette, how to use machines, basics |
@@ -30,7 +30,7 @@
 ## Far
 | ID | Feature |
 |---|---|
-| F41 | Mature gamification (decided after 12 weeks of data) |
+| F41 | Mature gamification. **Started early in cp11 (achievements and challenges, see `docs/ROADMAP.md`)**; anything beyond that is still decided after 12 weeks of data |
 | F42 | Invite friends, own accounts; feed/leaderboard/comments not yet decided |
 | F43 | Weight module toggle for other users |
 

@@ -12,6 +12,26 @@
 | cp02 training session | 16-19 Dec | One full session can be done offline at the gym |
 | Dry run at the gym | 19-20 Dec | A full session done on both phones; fixes |
 
+## Next up: gamification (first after launch)
+Dito moved gamification up on 18 Dec 2026: it is the first change after launch, ahead of everything still open below. It pulls F30 (reward moment) forward from `docs/PRD_LANJUTAN.md`, starts F41 (mature gamification) early instead of waiting for 12 weeks of data, and covers FB-020 (achievements) and FB-022 (pull-up challenge) from `docs/FEEDBACK.md`.
+
+| Change | Dates | Done when |
+|---|---|---|
+| cp11 gamification | 21-24 Dec | Achievements unlock offline from real sessions; at least one challenge (pull-up) can be started and finished; nothing is lost by missing a week |
+
+Draft scope (to confirm with `/openspec-propose` before coding):
+- **Achievements**: unlocked by doing, never by not missing. Examples: first session, sessions 10/25/50, 4/8/12 complete weeks (F30), first load increase per exercise, first full week of food logs.
+- **Challenges**: opt-in goals with steps, finished at the user's own pace. First one: pull-up (assisted first). Pull-up is not in `docs/CONTENT.md` yet, so it goes there first with a back-friendly check (rule 5).
+- **Reward moment**: a short celebration screen when something unlocks, tied to the user's own rewards (F22).
+
+Guardrails (from `CLAUDE.md`):
+- No daily streaks, no "streak lost", no badges for missing or for pushing harder than the program (rule 3).
+- Achievements are private by default and shared only by switch, enforced in RLS (rule 1). The wife's achievements never reach cards or friend views.
+- Unlock logic is pure functions in `src/domain/` with tests, and runs from Dexie offline (rule 2).
+- No leaderboards or comparison with other users (F42 is still undecided).
+
+Open for Dito: XP or levels, or achievements only? Which achievements matter most for the first version?
+
 ## After launch
 | Change | Dates | Done when |
 |---|---|---|

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { allExercises, exercises, foods, homeMenus, wartegPacks, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
+import { allExercises, focusFor, exercises, foods, homeMenus, wartegPacks, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
@@ -194,4 +194,8 @@ describe("foods and replacements (rules 5 and 7)", () => {
     const ids = allExercises.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
+});
+
+test("every movement pattern has a muscle focus title (FB-014)", () => {
+  for (const e of allExercises) if (e.pattern) expect(focusFor(e), e.id).toBeTruthy();
 });

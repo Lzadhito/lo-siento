@@ -170,7 +170,7 @@ function BaselineCard(props: { profile: Profile; data: Progress }) {
                   {(word, i) => (
                     <button
                       type="button"
-                      class={`btn join-item btn-sm flex-1 ${answers()[k] === i() + 1 ? "btn-primary" : ""}`}
+                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${answers()[k] === i() + 1 ? "btn-primary" : ""}`}
                       aria-pressed={String(answers()[k] === i() + 1) as "true" | "false"}
                       onClick={() => setAnswers({ ...answers(), [k]: i() + 1 })}
                     >
