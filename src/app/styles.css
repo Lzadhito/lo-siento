@@ -5,7 +5,7 @@
 
 /*
  * FB-012b: "Cartoon", the default look. A bold, game-like style in the spirit of mobile brawler games,
- * with an original palette: soft mint backdrop, green main buttons, red and sunny-yellow accents, chunky navy outlines,
+ * with an original palette: soft mint backdrop, green main buttons, red and sky-blue accents, chunky navy outlines,
  * a display font for headings and buttons. Built on daisyUI components (rule 8). Red is a decorative
  * accent only (avatar, active tab, secondary buttons). It never marks a missed session or an error
  * (rule 3): the error color is a warm orange. Calm (cupcake) stays one tap away in Settings.
@@ -15,23 +15,23 @@
   default: false;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: oklch(97% 0.02 95);
-  --color-base-200: oklch(95.5% 0.04 95);
-  --color-base-300: oklch(89% 0.06 95);
+  --color-base-100: oklch(96.5% 0.01 165);
+  --color-base-200: oklch(94.5% 0.018 165);
+  --color-base-300: oklch(88% 0.035 165);
   --color-base-content: oklch(24% 0.08 268);
   --color-primary: oklch(76% 0.2 146);
   --color-primary-content: oklch(22% 0.08 268);
   --color-secondary: oklch(62% 0.23 27);
   --color-secondary-content: oklch(99% 0.01 27);
-  --color-accent: oklch(87% 0.17 92);
-  --color-accent-content: oklch(24% 0.08 268);
+  --color-accent: oklch(72% 0.15 235);
+  --color-accent-content: oklch(99% 0.01 235);
   --color-neutral: oklch(24% 0.08 268);
-  --color-neutral-content: oklch(99% 0.012 95);
+  --color-neutral-content: oklch(97% 0.01 165);
   --color-info: oklch(76% 0.13 225);
   --color-info-content: oklch(24% 0.08 268);
   --color-success: oklch(80% 0.19 150);
   --color-success-content: oklch(24% 0.08 268);
-  --color-warning: oklch(83% 0.16 75);
+  --color-warning: oklch(76% 0.16 55);
   --color-warning-content: oklch(24% 0.08 268);
   --color-error: oklch(72% 0.17 55);
   --color-error-content: oklch(24% 0.08 268);
@@ -68,7 +68,7 @@
   font-family: "Nunito Variable", system-ui, sans-serif;
   font-weight: 600;
   /* Soft mint backdrop with faint stripes: easy on the eyes, and the cards pop against it. */
-  background-color: oklch(92% 0.045 160);
+  background-color: oklch(90% 0.05 160);
   background-image: repeating-linear-gradient(135deg, oklch(100% 0 0 / 0.22) 0 18px, transparent 18px 36px);
   background-attachment: fixed;
   min-height: 100dvh;
