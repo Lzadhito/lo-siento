@@ -58,6 +58,6 @@ Move finished rows here to keep the Inbox short. Keep the ID. Audit of 18 Dec: e
 | FB-009 | Next day adjustment for today weight / underweight | done as a "fuel check" that pauses the calorie deficit (never changes training load). Safety numbers and copy still need Dito's sign-off in LAUNCH.md. Gap: it is not literally a next-day adjustment | PR #17 |
 | FB-010 | Usually workout plan are chunked by sections such as core, leg, chest, etc. Often the user wants to finish the section not in the suggested order (often because the machine is occupied). Make it flexible for the user to jumble accross section | done: section tabs, jump to any section | PR #17 (reshaped by FB-014, PR #27 open) |
 | FB-011 | Profile and Settings behind a top-right avatar, three-tab dock | done (prompt text from another session) | PR #14 |
-| FB-012 | cartoonize theme like brawl star + animations | done as an opt-in playful look; check against the Brawl Stars reference | PR #17 |
+| FB-012 | cartoonize theme like brawl star + animations | done: bold cartoon look is now the default (FB-012b), calm stays in Settings | PR #17, fb012b PR |
 | FB-013 | Hide scrollbars across the app | done (prompt text from another session) | pushed to master |
 | FB-021 | Program: add pull-up (example) | dropped: duplicate of FB-022, not a prompt found in the thread | |

@@ -1,22 +1,27 @@
 /**
- * FB-012: look of the app on this phone. A device preference (like dark mode), so it lives in
- * localStorage, not in the synced profile. Default is the calm cupcake theme.
+ * FB-012 / FB-012b: look of the app on this phone. A device preference (like dark mode), so it lives in
+ * localStorage, not in the synced profile. Default is the bold cartoon look; Calm (cupcake) is one tap away.
  */
 export const THEMES = [
+  { id: "cartoon", label: "Cartoon" },
   { id: "cupcake", label: "Calm" },
-  { id: "playful", label: "Playful" },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]["id"];
 export const THEME_KEY = "lo-siento:theme";
+export const DEFAULT_THEME: ThemeId = "cartoon";
+
+/** Older builds stored "playful"; it grew into the cartoon look. */
+const LEGACY: Record<string, ThemeId> = { playful: "cartoon" };
 
 const valid = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v);
 
 export function readTheme(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): ThemeId {
   try {
     const v = storage?.getItem(THEME_KEY);
-    return valid(v) ? v : "cupcake";
+    if (valid(v)) return v;
+    return (v && LEGACY[v]) || DEFAULT_THEME;
   } catch {
-    return "cupcake";
+    return DEFAULT_THEME;
   }
 }
 
