@@ -198,10 +198,14 @@ insert into week_plans (id, user_id, week, days, created_at, updated_at)
 select gen_random_uuid(), :B, (date_trunc('week', (now() at time zone 'Asia/Jakarta') + d * interval '1 week'))::date, '{0,1,2,3,4,5,6}', now(), now()
 from generate_series(0, 1) d;
 insert into notify_prefs (user_id, remind_workout, remind_hour) values (:C, true, 7);
-update notify_prefs set remind_workout = true, remind_hour = extract(hour from now() at time zone 'Asia/Jakarta')::smallint where user_id = :B;
-select pg_temp.check((select count(*) from due_workout_reminders(now())) = 0, 'no reminder on a day a session already started');
-select pg_temp.check((select count(*) from due_workout_reminders(now() + interval '1 day')) = 1, 'reminder on a planned day at the chosen hour');
-select pg_temp.check((select count(*) from due_workout_reminders(now() + interval '1 day 1 hour')) = 0, 'no reminder at another hour');
+-- Fixed check time: today 10:00 in Jakarta, so the test passes at any hour (remind_hour must be 5-21).
+create function pg_temp.t0() returns timestamptz language sql stable as $$
+  select (date_trunc('day', now() at time zone 'Asia/Jakarta') + interval '10 hours') at time zone 'Asia/Jakarta'
+$$;
+update notify_prefs set remind_workout = true, remind_hour = 10 where user_id = :B;
+select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0())) = 0, 'no reminder on a day a session already started');
+select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '1 day')) = 1, 'reminder on a planned day at the chosen hour');
+select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '1 day 1 hour')) = 0, 'no reminder at another hour');
 update week_plans set days = '{}' where user_id = :B;
-select pg_temp.check((select count(*) from due_workout_reminders(now() + interval '1 day')) = 0, 'no reminder on a day not in the plan');
+select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '1 day')) = 0, 'no reminder on a day not in the plan');
 update notify_prefs set remind_workout = false where user_id = :B;
