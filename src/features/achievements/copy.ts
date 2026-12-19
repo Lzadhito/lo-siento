@@ -13,4 +13,3 @@ export const yourReward = "Your reward for this";
 export const claim = "Claimed";
 export const nice = "Nice!";
 export const seeAll = "See all";
-export const homeCard = "Achievements";

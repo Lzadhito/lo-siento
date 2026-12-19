@@ -13,8 +13,16 @@ const Toggle = (p: { label: string; checked: boolean; onChange: (v: boolean) => 
   </label>
 );
 
-/** One screen before every session. The first time it also asks about existing back and knee problems. */
-export function PreSessionCheck(props: { firstTime: boolean; profile: Profile; onDone: (r: CheckResult) => void }) {
+/**
+ * The safety check before every session, shown on the Today page. The first time it also asks about existing
+ * back and knee problems. With `bind`, the page's own Start button submits it and the Continue button is hidden.
+ */
+export function PreSessionCheck(props: {
+  firstTime: boolean;
+  profile: Profile;
+  onDone: (r: CheckResult) => void | Promise<void>;
+  bind?: (submit: () => Promise<void>) => void;
+}) {
   const [danger, setDanger] = createSignal<string[]>([]);
   const [score, setScore] = createSignal(0);
   const [sharp, setSharp] = createSignal(false);
@@ -35,7 +43,7 @@ export function PreSessionCheck(props: { firstTime: boolean; profile: Profile; o
         if (oldBack()) await savePain(props.profile, null, "back", { score: 3 });
         if (oldKnee()) await savePain(props.profile, null, "knee", { score: 2 });
       }
-      props.onDone({
+      await props.onDone({
         danger: hasDangerSign(danger()),
         knee: { score: score(), sharp: sharp(), swelling: swelling(), unstable: unstable() },
         back: back(),
@@ -46,11 +54,13 @@ export function PreSessionCheck(props: { firstTime: boolean; profile: Profile; o
     }
   }
 
+  props.bind?.(go);
+
   const toggleDanger = (id: string, on: boolean) => setDanger(on ? [...danger(), id] : danger().filter((d) => d !== id));
 
   return (
     <div class="flex flex-col gap-4">
-      <h1 class="text-2xl font-bold">{props.firstTime ? "Quick check first" : "Quick check"}</h1>
+      <h2 class="text-xl font-bold">{props.firstTime ? "Quick check first" : "Quick check"}</h2>
       <Show when={props.firstTime}>
         <p class="text-sm opacity-70">{notMedicalAdvice}</p>
         <div class="rounded-box border border-base-300 p-2">
@@ -91,9 +101,11 @@ export function PreSessionCheck(props: { firstTime: boolean; profile: Profile; o
         <Toggle label="Low energy or poor sleep" checked={low()} onChange={setLow} />
       </div>
 
-      <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void go()}>
-        Continue
-      </button>
+      <Show when={!props.bind}>
+        <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void go()}>
+          Continue
+        </button>
+      </Show>
     </div>
   );
 }

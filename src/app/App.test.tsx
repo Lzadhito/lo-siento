@@ -2,7 +2,8 @@ import { render } from "@solidjs/testing-library";
 import { memoryHistory } from "@solidjs/router";
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../data/db";
-import { create } from "../data/repo";
+import { create, list } from "../data/repo";
+import { startSession } from "../features/session/actions";
 import { App } from "./App";
 import { initial } from "./AvatarMenu";
 import { fireEvent } from "@solidjs/testing-library";
@@ -81,8 +82,12 @@ describe("with a profile", () => {
   });
 
   test("the avatar steps aside during a session", async () => {
+    // Without an open session /session goes to /today, so start one first.
+    const p = (await list("profiles"))[0]!;
+    await startSession(p, "A", false);
     const { findByRole, queryByRole } = renderAt("/session");
     await findByRole("navigation", { name: "Main" });
+    await findByRole("heading", { name: "Warm-up, 5 minutes" });
     expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });
 
