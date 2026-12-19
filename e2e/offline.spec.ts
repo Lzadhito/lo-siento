@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, startLink } from "./helpers";
 import { exerciseMedia, photosFor } from "../src/content/media";
 
 async function visitOnceOnline(page: Page) {
@@ -7,7 +7,7 @@ async function visitOnceOnline(page: Page) {
   await page.evaluate(() => navigator.serviceWorker.ready);
   // Reload once online so the page is controlled by the service worker.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Who is using this phone?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
 }
 
 test("app shell and deep links load offline after one visit", async ({ page, context }) => {
@@ -15,10 +15,10 @@ test("app shell and deep links load offline after one visit", async ({ page, con
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Who is using this phone?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
 
   await page.goto("/profile");
-  await expect(page.getByRole("heading", { name: "Who is using this phone?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
 });
 
 test("profile setup works offline and survives a reload", async ({ page, context }) => {
@@ -49,7 +49,7 @@ test("makes no requests to other hosts through a full setup", async ({ page, bas
 
   await page.goto("/");
   await completeSetup(page);
-  await page.getByRole("link", { name: "Start today's session" }).click();
+  await page.getByRole("link", { name: startLink }).click();
   await page.getByRole("link", { name: "Food" }).click();
   await page.getByRole("button", { name: "Profile and settings" }).click();
   await page.getByRole("link", { name: "Profile", exact: true }).click();

@@ -9,6 +9,7 @@ import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
 import { ProgressCards } from "../../features/progress/ProgressCards";
 import { AchievementsCard } from "../../features/achievements/AchievementsCard";
 import * as copy from "../../features/progress/copy";
+import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
 /** FB-023: Home and Progress in one page. Calendar first, then the start button, then consistency, rewards, load and summary. */
 export function Home() {
@@ -21,6 +22,7 @@ export function Home() {
           <>
             <LowEnergyCard profile={p()} />
             <CalendarCard profile={p()} />
+            <PendingReminderCard />
             <StartButton profile={p()} />
             <ConsistencyCard profile={p()} />
             <AchievementsCard profile={p()} />
@@ -36,9 +38,20 @@ export function Home() {
 function StartButton(props: { profile: Profile }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
   const open = () => !!training() && !!openSession(training()!);
-  return (
+  // Onboarding ends here: until the first session exists, the button sits in a small welcome card.
+  const first = () => training()?.sessions.length === 0;
+  const button = () => (
     <a href={open() ? "/session" : "/today"} class="btn btn-primary btn-lg w-full">
-      {open() ? copy.resumeToday : copy.startToday}
+      {open() ? copy.resumeToday : first() ? copy.startFirst : copy.startToday}
     </a>
+  );
+  return (
+    <Show when={first()} fallback={button()}>
+      <div class="card bg-base-200 gap-3 p-4" aria-label="First session">
+        <p class="font-semibold">{copy.firstSessionTitle}</p>
+        <p class="text-sm opacity-70">{copy.firstSessionBody}</p>
+        {button()}
+      </div>
+    </Show>
   );
 }

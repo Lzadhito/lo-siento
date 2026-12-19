@@ -8,7 +8,8 @@ import { ideas, onDay, remaining, totals, type Option } from "../../domain/nutri
 import { useProfile } from "../profile/profileStore";
 import { logCatalogFood, logMyFood, logText, removeLog, saveAsMyFood } from "./actions";
 import * as copy from "./copy";
-import { syncNow } from "../../data/syncRunner";
+import { signIn, syncNow, syncState } from "../../data/syncRunner";
+import { supabase } from "../../data/supabase";
 import { correctLog } from "./estimate";
 import { itemsOf } from "./actions";
 import { allowanceFor, readFood, type FoodData } from "./data";
@@ -162,7 +163,15 @@ function FoodFlow(props: { profile: Profile }) {
           <input class="input w-full" inputmode="numeric" aria-label="kcal (optional)" placeholder="kcal (optional)" value={kcal()} onInput={(e) => setKcal(e.currentTarget.value)} />
           <input class="input w-full" inputmode="numeric" aria-label="Protein g (optional)" placeholder="protein g" value={protein()} onInput={(e) => setProtein(e.currentTarget.value)} />
         </div>
-        <p class="text-xs opacity-60">No numbers? It's saved now and estimated later.</p>
+        <Show
+          when={supabase && !syncState().signedIn}
+          fallback={<p class="text-xs opacity-60">No numbers? It's saved now and estimated later.</p>}
+        >
+          <p class="text-xs opacity-60">{copy.estimateNeedsAccount}</p>
+          <button type="button" class="btn btn-ghost btn-sm self-start px-0" onClick={() => void signIn()}>
+            Sign in for estimates
+          </button>
+        </Show>
         <button type="submit" class="btn btn-primary btn-lg">
           Save
         </button>

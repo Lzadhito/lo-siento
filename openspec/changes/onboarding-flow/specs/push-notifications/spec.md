@@ -16,11 +16,11 @@ Every notification SHALL be off until the person turns it on, in Settings or on 
 ## ADDED Requirements
 
 ### Requirement: Reminder wish kept until sign-in
-When a person who is not signed in turns reminders on during onboarding, the app SHALL save the wish and chosen hour on the phone, and SHALL turn reminders on right after their first sign-in, asking the phone for notification permission then. It SHALL send nothing before that.
+When a person turns reminders on during onboarding, the app SHALL save the wish and chosen hour on the phone. Once signed in, Home SHALL offer to turn them on with one tap, which asks the phone for notification permission. Nothing SHALL be sent before that.
 
 #### Scenario: Guest picks 7 PM
 - **WHEN** a guest turns reminders on at 19:00 in onboarding and later signs in
-- **THEN** after sign-in the app asks for notification permission and, if allowed, reminders are on at 19:00
+- **THEN** after sign-in Home offers reminders at 19:00, and one tap asks for permission and, if allowed, turns them on
 
 #### Scenario: Permission refused
 - **WHEN** the phone refuses notification permission after sign-in

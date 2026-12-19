@@ -9,3 +9,5 @@ export const remindHint = "Only on days in your week plan, and not if you've alr
 export const tellHint = "Your partner only hears it if they turned it on too. Just your name, nothing else.";
 export const tellNeedsSharing = "Works while \"Share my progress\" is on, and only if your partner turned it on too.";
 export const hearHint = "Only if your partner turned on telling you.";
+/** Onboarding: a reminder picked before signing in, offered once signed in. */
+export const pendingTitle = (time: string) => `You asked for reminders at ${time}. Turn them on?`;

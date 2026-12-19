@@ -89,15 +89,15 @@ Onboarding SHALL NOT ask about a partner, a household or sharing. A new profile'
 - **THEN** no step mentions a partner or sharing, and sharing is off
 
 ### Requirement: Guest use with sign-in later
-Onboarding and the app SHALL work fully without an account. The Welcome step SHALL offer a small "Have an account? Sign in" link. For a person not signed in, the app SHALL offer sign-in after their first finished session ("Save your progress") and when they tap the AI food estimate, and SHALL never block other features behind it.
+Onboarding and the app SHALL work fully without an account. The Welcome step SHALL offer a small "Have an account? Sign in" link. For a person not signed in, the app SHALL offer sign-in on the session recap ("Save your progress", until signed in or closed once) and where free-text food would get an AI estimate, and SHALL never block other features behind it.
 
 #### Scenario: Guest finishes first session
 - **WHEN** a person who is not signed in finishes their first session
 - **THEN** the recap offers "Save your progress" with Google sign-in, and closing it changes nothing else
 
-#### Scenario: Guest taps AI estimate
-- **WHEN** a person who is not signed in taps the AI food estimate
-- **THEN** the app explains it needs an account and offers sign-in, and manual food logging still works
+#### Scenario: Guest logs food without numbers
+- **WHEN** a person who is not signed in looks at the free-text food entry
+- **THEN** the app says estimates need an account and offers sign-in, and the entry still saves without numbers
 
 #### Scenario: Sign in from Welcome
 - **WHEN** a person taps "Have an account? Sign in" on Welcome

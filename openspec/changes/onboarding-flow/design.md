@@ -32,10 +32,12 @@ See proposal.md (Why). Today `/setup` renders `ProfileForm` on one page, `Layout
    The day count becomes `sessions_per_week`. The days are saved with `saveWeekPlan` for the current Jakarta week. Next week starts empty, as today, and the person can re-plan from Home.
 
 6. **Reminders for guests.**
-   Signed in: the step calls the same enable flow as Settings. Guest: the wish and hour are kept on the phone (`lo-siento:pending-reminder`). The first successful sign-in reads it, asks for notification permission, saves `notify_prefs`, then clears it. Hours use the existing `REMIND_HOURS`.
+   The step always keeps the wish and hour on the phone (`lo-siento:pending-reminder`), signed in or not. Once signed in, Home shows a small card ("You asked for reminders at 18:00. Turn them on?"). Its button asks for notification permission, saves `notify_prefs`, then clears the wish. "Not now" clears it too.
+   - Why a card, not an automatic prompt right after sign-in: iPhone only shows the permission prompt after a tap, and a surprise prompt is easy to refuse forever.
+   - Hours use the existing `REMIND_HOURS`.
 
 7. **Sign-in asks for guests.**
-   The asks after the first session and on the AI estimate tap only call the existing `signIn()`. The Login change owns what the sign-in screen looks like. A dismissed "Save your progress" card stays dismissed (localStorage flag).
+   The "Save your progress" card on the session recap and the sign-in line under free-text food only call the existing `signIn()` (the AI estimate runs on its own when signed in, so there is no button to tap). The Login change owns what the sign-in screen looks like. A dismissed "Save your progress" card stays dismissed (localStorage flag).
 
 8. **UI pieces from daisyUI.**
    `steps` or `progress` for progress, `btn btn-lg` pinned to the bottom for Next, `join` buttons or toggle chips for days, and the existing level radio cards. No custom components.

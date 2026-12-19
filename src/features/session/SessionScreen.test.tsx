@@ -7,6 +7,7 @@ import { createAppRouter } from "../../app/router";
 import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
 import { finishedSessions, readTraining } from "./history";
+import { saveScreening } from "./actions";
 
 const profile = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
@@ -28,8 +29,9 @@ beforeEach(async () => {
 describe("today's brief (FB-023: its own page)", () => {
   test("Home has the calendar, then a button to the brief", async () => {
     const u = renderAt("/");
-    const start = await u.findByRole("link", { name: "Start today's session" });
+    const start = await u.findByRole("link", { name: "Start your first session" });
     expect(start.getAttribute("href")).toBe("/today");
+    expect(u.getByLabelText("First session").textContent).toContain("Your first session is ready");
     const calendar = u.getByLabelText("Calendar");
     expect(calendar.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(u.queryByText("Leg press")).toBeNull();
@@ -52,6 +54,14 @@ describe("today's brief (FB-023: its own page)", () => {
 });
 
 describe("pre-session check", () => {
+  test("screening answered in onboarding is not asked again", async () => {
+    const p = (await list("profiles"))[0]!;
+    await saveScreening(p, { back: false, knee: true });
+    const u = renderAt("/session");
+    expect(await u.findByRole("heading", { name: "Quick check" })).toBeTruthy();
+    expect(u.queryByText("Anything we should know about?")).toBeNull();
+  });
+
   test("first time shows the screening and the not-medical-advice note", async () => {
     const u = renderAt("/session");
     expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
