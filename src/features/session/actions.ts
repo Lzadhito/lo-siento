@@ -17,9 +17,17 @@ import {
   setsInSession,
 } from "./history";
 
-export function startSession(profile: Profile, template: Template, lowEnergy: boolean, variant: "full" | "short" = "full"): Promise<WorkoutSession> {
+export function startSession(
+  profile: Profile,
+  template: Template,
+  lowEnergy: boolean,
+  variant: "full" | "short" = "full",
+  focus: string | null = null,
+): Promise<WorkoutSession> {
   const now = new Date().toISOString();
   return create("workout_sessions", {
+    // Only focus sessions carry the field, so A/B rows look exactly as before (FB-024).
+    ...(focus ? { focus } : {}),
     profile_id: profile.id,
     template,
     variant,

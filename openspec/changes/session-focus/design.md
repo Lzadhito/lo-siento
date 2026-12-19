@@ -32,7 +32,8 @@ Every focus session keeps warm-up first, Big 3 core, and zone 2 cardio, like A a
 ### UI
 - /today: a daisyUI radio card list ("Pick your session"), Recommended first and selected, showing "Session A" or "B" and a one-line why per focus. The existing brief below shows the chosen list. Start session navigates to `/session?focus=<id>`; an open session ignores the query and uses its stored focus.
 - Labels: recap, share text and partner feed say the focus name ("Legs & glutes done") instead of "Session A".
-- Knee stop-legs: Legs & glutes rendered disabled with "Legs rest today, try Upper body". Neutral color, no red.
+- Knee stop-legs: the knee is answered in the same quick check on /today, after the pick, so a Legs & glutes pick starts as Upper body (`focusForToday`) and the existing knee rest note explains it. Neutral color, no red.
+- Partner feed keeps "Session A/B" for now: pulling `focus` from the server before the migration is applied would break the partner pull, and friends (PR 28) replaces that feed.
 
 ## Risks / Trade-offs
 - Chest with three pressing moves adds chest volume for beginners; mitigated by the same 2-3 sets and RIR rule. Flagged for Dito's sign-off in `docs/LAUNCH.md`.

@@ -28,11 +28,11 @@ Every focus session SHALL be a fixed list from `src/content/` made only of exerc
 - **THEN** it starts at their saved chest press load, not a new starting load
 
 ### Requirement: Focus respects knee safety
-When the knee check says to stop leg training today, Legs & glutes SHALL NOT be offered, with a short line pointing to Upper body. Leg moves in other focus sessions SHALL be skipped as they are in A and B.
+The knee is answered on the same page as the pick, so when the knee check says to stop leg training today, a Legs & glutes pick SHALL start as Upper body instead, with the usual knee rest note. Leg moves in other focus sessions SHALL be skipped as they are in A and B.
 
 #### Scenario: Knee says stop legs
-- **WHEN** the knee answer is stop legs
-- **THEN** Legs & glutes is not selectable and Upper body is suggested, with no judgment wording
+- **WHEN** the person picks Legs & glutes and the knee answer is stop legs
+- **THEN** an Upper body session starts, the knee rest note shows, and nothing uses judgment wording
 
 ### Requirement: Focus is saved with the session
 A started session SHALL store its focus (or none for A/B), so resuming opens the same list and history, recap and sync show its name.

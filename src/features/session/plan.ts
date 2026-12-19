@@ -1,4 +1,4 @@
-import { findExercise, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
+import { findExercise, findFocus, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { setsForToday, isLegExercise, type KneeStatus } from "../../domain/safety/safety";
@@ -38,7 +38,10 @@ export type PlanItem = {
 };
 
 export type Today = {
+  /** The recommended A or B. A focus session keeps it too, but doesn't move the rotation. */
   template: Template;
+  /** FB-024: the ready-made focus session, or null for the recommended A or B. */
+  focus: { id: string; name: string } | null;
   /** ±30-minute version: short warm-up, first 3 weighted exercises, no cardio (RULES.md, assumption). */
   short: boolean;
   warmupMinutes: number;
@@ -83,6 +86,8 @@ export type TodayInput = {
   sessionId?: string;
   /** The ±30-minute version. */
   short?: boolean;
+  /** FB-024: a ready-made focus session id (src/content/focus-sessions.ts); none means the recommended A or B. */
+  focus?: string | null;
 };
 
 /** Starting load of any exercise for a tier: a program item's, or a replacement's own. */
@@ -98,11 +103,12 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
   return "bodyweight";
 }
 
-export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false }: TodayInput): Today {
+export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null }: TodayInput): Today {
   const finished = finishedSessions(training);
   const template = nextTemplate(
-    finished.map((s) => ({ template: s.template, finished_at: s.finished_at! })),
+    finished.map((s) => ({ template: s.template, finished_at: s.finished_at!, focus: s.focus ?? null })),
   );
+  const focusSession = findFocus(focus);
   const level = levelOf(profile);
   const sets = setsForToday(baseSets(finished[0]?.finished_at ?? null, now, level.fullSetsFromStart), {
     lowEnergy,
@@ -112,7 +118,12 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const tier = profile.level ? level.tier : (profile.tier ?? "tier_2");
   const program = programs.find((p) => p.id === template)!;
 
-  const all = program.items.map((item): PlanItem => {
+  // A focus list reuses the same slot logic: its items have no per-tier column, so a new exercise starts from
+  // its own starting load (program column or replacement), like a swap. Saved loads always win.
+  const source: { exercise: string | { recommended: string }; target: Target; start_load?: Record<string, unknown> }[] =
+    focusSession ? focusSession.items : program.items;
+
+  const mapped = source.map((item): PlanItem => {
     const rec = pickChoice(item.exercise);
     const glute = rec === "glute_bridge" ? glutePick(lastSetsFor(training, "glute_bridge")) : null;
     const slotKey = glute ? "glute" : rec;
@@ -126,7 +137,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
       target: item.target,
       sets,
-      load: saved ?? (swap ? startLoadFor(tier, id) : startLoad(tier, item)),
+      load: saved ?? (swap || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load })),
       kind: equipmentKind(e),
       offerThrust: !swap && (glute?.offerThrust ?? false),
       skipped: knee === "stop_legs" && isLegExercise(e.pattern),
@@ -136,6 +147,9 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     };
   });
 
+  // A swap can land on an exercise that is already in a focus list (chest press swapped to the cable press on a
+  // Chest day): keep the first, so nothing shows twice.
+  const all = mapped.filter((item, i) => mapped.findIndex((x) => x.exercise.id === item.exercise.id) === i);
   const items = short ? shortItems(all, SHORT_LOAD_EXERCISES) : all;
 
   const wu = warmupChoices(
@@ -150,6 +164,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
 
   return {
     template,
+    focus: focusSession ? { id: focusSession.id, name: focusSession.name } : null,
     short,
     warmupMinutes: short ? SHORT_WARMUP_MINUTES : sessionOrder.warmup_minutes,
     sets,

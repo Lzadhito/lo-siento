@@ -42,3 +42,4 @@ export { exerciseMedia, photosFor, mediaCredit, type ExercisePhotos } from "./me
 export { patternFocus } from "./focus";
 /** The muscles an exercise mostly works (FB-014), or null for warm-up, core and cardio. */
 export const focusFor = (e: { pattern: string | null }) => (e.pattern ? (patternFocus[e.pattern] ?? null) : null);
+export { focusSessions, focusIds, findFocus, isFocusId, type FocusId, type FocusSession, type FocusItem } from "./focus-sessions";
