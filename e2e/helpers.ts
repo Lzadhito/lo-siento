@@ -13,3 +13,11 @@ export async function completeSetup(page: Page) {
   await page.getByRole("button", { name: "Save and start" }).click();
   await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
 }
+
+/** cp11: something new unlocked. Checks the reward moment names it, then closes it. */
+export async function celebrate(page: Page, title: string) {
+  const moment = page.getByRole("dialog", { name: "Reward moment" });
+  await expect(moment).toContainText(title);
+  await moment.getByRole("button", { name: "Nice!" }).click();
+  await expect(moment).toBeHidden();
+}

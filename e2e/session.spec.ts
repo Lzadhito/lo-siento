@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { celebrate, completeSetup } from "./helpers";
 
 /** FB-014: every section is a card on one page. */
 const card = (page: Page, name: string) => page.getByRole("article", { name, exact: true });
@@ -63,6 +63,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
+  await celebrate(page, "First session");
 
   // Next session is B, and the data is still there after a reload with no network.
   await page.getByRole("link", { name: "Back home" }).click();
@@ -164,6 +165,7 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   await expect(recap).not.toContainText("kg");
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0);
 
+  await celebrate(page, "Short still counts");
   await page.getByRole("link", { name: "Back home" }).click();
   await expect(page.getByText("1 of 3 this week")).toBeVisible();
 });

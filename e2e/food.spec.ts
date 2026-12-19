@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { celebrate, completeSetup } from "./helpers";
 
 test("food logging and weight work offline at 390 px", async ({ page, context }) => {
   await page.goto("/");
@@ -17,6 +17,7 @@ test("food logging and weight work offline at 390 px", async ({ page, context })
   await page.getByRole("button", { name: "Log Tempe goreng" }).click();
   await expect(page.getByRole("button", { name: "Remove Tempe goreng" })).toBeVisible();
   expect(Date.now() - started).toBeLessThan(15_000);
+  await celebrate(page, "First meal logged");
 
   // Free text with no numbers waits for an estimate.
   await page.getByLabel("What did you eat?").fill("Nasi uduk");
@@ -55,6 +56,7 @@ test("warteg plate is built and logged offline at 390 px", async ({ page, contex
   await expect(page.getByLabel("Your plate")).toContainText("305 kcal");
   await page.getByRole("button", { name: "Log this plate" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Logged" })).toBeVisible();
+  await celebrate(page, "First meal logged");
 
   await page.getByRole("link", { name: "Back to food" }).click();
   await expect(page.getByText("Nasi putih, half, Tempe goreng, Sayur bening")).toBeVisible();
