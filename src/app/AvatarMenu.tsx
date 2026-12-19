@@ -1,6 +1,6 @@
 import { onCleanup } from "solid-js";
 
-/** Avatar at the top right. Tapping it opens a small menu: Profile or Settings. */
+/** Avatar at the top right. Tapping it opens a small menu: Profile, Achievements or Settings. */
 export function AvatarMenu(props: { name: string | undefined }) {
   let menu: HTMLDetailsElement | undefined;
   const close = () => menu?.removeAttribute("open");
@@ -25,6 +25,11 @@ export function AvatarMenu(props: { name: string | undefined }) {
         <li>
           <a href="/profile" class="py-3 text-base" onClick={close}>
             Profile
+          </a>
+        </li>
+        <li>
+          <a href="/achievements" class="py-3 text-base" onClick={close}>
+            Achievements
           </a>
         </li>
         <li>

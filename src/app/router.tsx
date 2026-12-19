@@ -13,6 +13,7 @@ import { HomeMenuScreen } from "../features/food/HomeMenuScreen";
 import { TodayScreen } from "../features/session/TodayScreen";
 import { Redirect } from "./screens/Redirect";
 import { PartnerScreen } from "../features/partner/PartnerScreen";
+import { AchievementsScreen } from "../features/achievements/AchievementsScreen";
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({
@@ -28,6 +29,7 @@ export function createAppRouter(history?: RouterHistory) {
       // FB-023: Progress moved into Home; old links and installed shortcuts still land somewhere useful.
       { path: "/progress", component: () => <Redirect to="/" /> },
       { path: "/partner", component: PartnerScreen },
+      { path: "/achievements", component: AchievementsScreen },
       { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: SettingsScreen },
       { path: "/setup", component: SetupScreen },

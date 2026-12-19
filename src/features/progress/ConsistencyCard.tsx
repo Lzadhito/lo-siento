@@ -22,7 +22,7 @@ export function ConsistencyCard(props: { profile: Profile }) {
           <>
             <For each={due()}>
               {(r) => (
-                <div class="alert alert-success alert-soft flex flex-col items-start" role="status" aria-label="Reward">
+                <div class="alert alert-success alert-soft text-base-content flex flex-col items-start" role="status" aria-label="Reward">
                   <p class="text-sm">{copy.rewardReached}</p>
                   <p class="text-lg font-bold">{r.text}</p>
                   <button type="button" class="btn btn-sm" onClick={() => void claimReward(r)}>

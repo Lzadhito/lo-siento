@@ -267,3 +267,37 @@
   & ::part(done) { background: var(--color-success); color: var(--color-success-content); font-weight: 700; }
   & ::part(today done) { background: var(--color-success); }
 }
+
+/* cp11 reward moment: a sunburst behind the icon that slowly turns, and a happy pop. Reduced motion keeps it still. */
+.reward-burst {
+  display: grid;
+  place-items: center;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(from 0deg, var(--color-primary) 0 15deg, var(--color-base-100) 15deg 30deg);
+  animation: reward-spin 12s linear infinite;
+}
+.reward-burst > span {
+  animation: reward-counter-spin 12s linear infinite;
+  filter: drop-shadow(0 4px 0 oklch(0% 0 0 / 0.25));
+}
+.reward-moment {
+  animation: cartoon-pop 420ms var(--pop, ease-out) both;
+}
+[data-theme="cartoon"] .reward-moment {
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+}
+[data-theme="cartoon"] .reward-burst {
+  border: 3px solid var(--ink);
+}
+@keyframes reward-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes reward-counter-spin {
+  to { transform: rotate(-360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-burst, .reward-burst > span, .reward-moment { animation: none; }
+}

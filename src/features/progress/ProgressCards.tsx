@@ -50,68 +50,99 @@ function Rewards(props: { profile: Profile; rewards: Reward[] }) {
   const [newValue, setNewValue] = createSignal("");
   const [newText, setNewText] = createSignal("");
 
+  // Nothing saved yet: open for writing. Once something is saved the card folds to slim rows; one Edit button opens it all.
+  const [editing, setEditing] = createSignal(props.rewards.length === 0);
+  const saved = () => slots().flatMap((slot) => props.rewards.filter((r) => r.milestone_type === slot.type && r.milestone_value === slot.value));
+
   return (
     <div class="card bg-base-200 p-4" aria-label="Rewards">
-      <h2 class="font-bold">Your rewards</h2>
-      <p class="text-sm opacity-70">{copy.rewardIdeas}</p>
-      <ul class="mt-3 flex flex-col gap-3">
-        <For each={slots()}>
-          {(slot) => {
-            const current = () => props.rewards.find((r) => r.milestone_type === slot.type && r.milestone_value === slot.value);
-            const [text, setText] = createSignal(current()?.text ?? "");
-            return (
-              <li class="flex flex-col gap-1">
-                <label class="text-sm font-medium" for={`reward-${slot.type}-${slot.value}`}>
-                  {milestoneLabel(slot.type, slot.value)}
-                  <Show when={current()?.claimed_at}>
-                    <span class="badge badge-success badge-soft badge-sm ml-2">claimed</span>
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold">Your rewards</h2>
+        <Show when={props.rewards.length > 0}>
+          <button type="button" class="btn btn-ghost btn-sm" aria-label={editing() ? "Done editing rewards" : "Edit rewards"} onClick={() => setEditing(!editing())}>
+            {editing() ? "Done" : "Edit"}
+          </button>
+        </Show>
+      </div>
+      <Show
+        when={editing()}
+        fallback={
+          <ul class="mt-2 flex flex-col gap-1">
+            <For each={saved()}>
+              {(r) => (
+                <li class="flex items-baseline gap-2">
+                  <span class="w-24 shrink-0 text-xs opacity-70">{milestoneLabel(r.milestone_type, r.milestone_value).replace(" complete weeks", " weeks")}</span>
+                  <span class="min-w-0 flex-1 truncate font-bold">{r.text}</span>
+                  <Show when={r.claimed_at}>
+                    <span class="badge badge-success badge-soft badge-xs">claimed</span>
                   </Show>
-                </label>
-                <div class="join w-full">
-                  <input
-                    id={`reward-${slot.type}-${slot.value}`}
-                    class="input join-item w-full"
-                    placeholder="Write my own reward"
-                    value={text()}
-                    onInput={(e) => setText(e.currentTarget.value)}
-                  />
-                  <button type="button" class="btn join-item" aria-label={`Save reward for ${milestoneLabel(slot.type, slot.value)}`} onClick={() => void saveReward(props.profile, slot.type, slot.value, text(), props.rewards)}>
-                    Save
-                  </button>
-                </div>
-                <Show when={isFoodReward(text())}>
-                  <p class="text-xs">{copy.foodRewardNote}</p>
-                </Show>
-              </li>
-            );
-          }}
-        </For>
-      </ul>
-      <form
-        class="mt-4 flex flex-col gap-2"
-        aria-label="Add a milestone"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const v = Number(newValue());
-          if (!Number.isInteger(v) || v <= 0 || !newText().trim()) return;
-          await saveReward(props.profile, newType(), v, newText(), props.rewards);
-          setNewValue("");
-          setNewText("");
-        }}
+                </li>
+              )}
+            </For>
+          </ul>
+        }
       >
-        <p class="text-sm font-medium">Add your own milestone</p>
-        <div class="flex gap-2">
-          <input class="input w-24" inputmode="numeric" aria-label="Milestone number" placeholder="25" value={newValue()} onInput={(e) => setNewValue(e.currentTarget.value)} />
-          <select class="select" aria-label="Milestone kind" value={newType()} onChange={(e) => setNewType(e.currentTarget.value as MilestoneType)}>
-            <option value="sessions">sessions</option>
-            <option value="weeks">complete weeks</option>
-          </select>
-        </div>
-        <input class="input w-full" aria-label="Reward" placeholder="Write my own reward" value={newText()} onInput={(e) => setNewText(e.currentTarget.value)} />
-        <button type="submit" class="btn">
-          Add
-        </button>
-      </form>
+        <p class="text-sm opacity-70">{copy.rewardIdeas}</p>
+        <ul class="mt-3 flex flex-col gap-3">
+          <For each={slots()}>
+            {(slot) => {
+              const current = () => props.rewards.find((r) => r.milestone_type === slot.type && r.milestone_value === slot.value);
+              const [text, setText] = createSignal(current()?.text ?? "");
+              const label = () => milestoneLabel(slot.type, slot.value);
+              return (
+                <li class="flex flex-col gap-1">
+                  <label class="text-sm font-medium" for={`reward-${slot.type}-${slot.value}`}>
+                    {label()}
+                    <Show when={current()?.claimed_at}>
+                      <span class="badge badge-success badge-soft badge-sm ml-2">claimed</span>
+                    </Show>
+                  </label>
+                  <div class="join w-full">
+                    <input
+                      id={`reward-${slot.type}-${slot.value}`}
+                      class="input join-item w-full"
+                      placeholder="Write my own reward"
+                      value={text()}
+                      onInput={(e) => setText(e.currentTarget.value)}
+                    />
+                    <button type="button" class="btn join-item" aria-label={`Save reward for ${label()}`} onClick={() => void saveReward(props.profile, slot.type, slot.value, text(), props.rewards)}>
+                      Save
+                    </button>
+                  </div>
+                  <Show when={isFoodReward(text())}>
+                    <p class="text-xs">{copy.foodRewardNote}</p>
+                  </Show>
+                </li>
+              );
+            }}
+          </For>
+        </ul>
+        <form
+          class="mt-4 flex flex-col gap-2"
+          aria-label="Add a milestone"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const v = Number(newValue());
+            if (!Number.isInteger(v) || v <= 0 || !newText().trim()) return;
+            await saveReward(props.profile, newType(), v, newText(), props.rewards);
+            setNewValue("");
+            setNewText("");
+          }}
+        >
+          <p class="text-sm font-medium">Add your own milestone</p>
+          <div class="flex gap-2">
+            <input class="input w-24" inputmode="numeric" aria-label="Milestone number" placeholder="25" value={newValue()} onInput={(e) => setNewValue(e.currentTarget.value)} />
+            <select class="select" aria-label="Milestone kind" value={newType()} onChange={(e) => setNewType(e.currentTarget.value as MilestoneType)}>
+              <option value="sessions">sessions</option>
+              <option value="weeks">complete weeks</option>
+            </select>
+          </div>
+          <input class="input w-full" aria-label="Reward" placeholder="Write my own reward" value={newText()} onInput={(e) => setNewText(e.currentTarget.value)} />
+          <button type="submit" class="btn">
+            Add
+          </button>
+        </form>
+      </Show>
     </div>
   );
 }
