@@ -77,8 +77,8 @@ function TodayBody(props: { profile: Profile }) {
                   ))}
                 </ol>
               </div>
-              {/* Fixed just above the dock (dock-lg is 4.5rem plus the safe area). */}
-              <div class="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
+              {/* Fixed just above the nav pill (4rem tall, 0.75rem up, plus the safe area). */}
+              <div class="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
                 <button type="button" class="btn btn-primary btn-lg w-full" onClick={() => void start()}>
                   {openSession(t()) ? resumeToday : "Start session"}
                 </button>

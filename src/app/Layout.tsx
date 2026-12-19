@@ -44,7 +44,8 @@ export function Layout(props: { children?: JSX.Element }) {
       </main>
       <Show when={showDock() ? profile() : undefined}>{(p) => <RewardMoment profile={p()} />}</Show>
       <Show when={showDock()}>
-        <nav class="dock dock-lg" aria-label="Main">
+        {/* A floating pill on the left: Netlify's free plan pins a "Powered by Netlify" badge to the bottom right. */}
+        <nav class="dock dock-pill" aria-label="Main">
           {items.map((item) => (
             <a href={item.href}>
               <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

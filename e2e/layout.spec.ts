@@ -44,3 +44,15 @@ for (const width of [360, 390, 430]) {
     }
   });
 }
+
+// Netlify's free plan pins a "Powered by Netlify" badge (about 170 px wide) to the bottom right.
+// The main nav must leave that corner free so every tab stays tappable.
+for (const width of [360, 390, 430]) {
+  test(`main nav leaves the bottom-right corner free at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await completeSetup(page);
+    const box = await page.getByRole("navigation", { name: "Main" }).boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width - 190);
+  });
+}
