@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useProfile } from "../features/profile/profileStore";
 import { AvatarMenu } from "./AvatarMenu";
+import { RewardMoment } from "../features/achievements/RewardMoment";
 
 const items = [
   { href: "/", label: "Home", icon: "M3 11l9-8 9 8v10h-6v-6H9v6H3z" },
@@ -42,6 +43,7 @@ export function Layout(props: { children?: JSX.Element }) {
       <main>
         <Show when={ready()}>{props.children}</Show>
       </main>
+      <Show when={showDock() ? profile() : undefined}>{(p) => <RewardMoment profile={p()} />}</Show>
       <Show when={showDock()}>
         <nav class="dock dock-lg" aria-label="Main">
           {items.map((item) => (

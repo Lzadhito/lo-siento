@@ -1,0 +1,101 @@
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { useLocation } from "@solidjs/router";
+import type { Profile } from "../../data/types";
+import { useLiveQuery } from "../../data/useLiveQuery";
+import { fresh, rewardMilestone, unlocked } from "../../domain/achievements/achievements";
+import { claimReward } from "../progress/actions";
+import { openSession, readTraining } from "../session/history";
+import * as copy from "./copy";
+import { readAchievements, type AchievementsData } from "./data";
+import { markSeen, readSeen } from "./seen";
+
+type Data = AchievementsData & { inSession: boolean };
+
+/**
+ * cp11 reward moment: a short celebration when something new unlocks. Waits until no session is open,
+ * so it never interrupts sets; right after "Finish session" it shows over the done screen.
+ */
+export function RewardMoment(props: { profile: Profile }) {
+  const location = useLocation();
+  const data = useLiveQuery<Data | null>(async () => {
+    const [d, t] = await Promise.all([readAchievements(props.profile), readTraining(props.profile.id)]);
+    return { ...d, inSession: !!openSession(t) };
+  }, null);
+  // localStorage isn't reactive; bump this after writing to it.
+  const [tick, setTick] = createSignal(0);
+
+  const items = createMemo(() => {
+    tick();
+    const d = data();
+    if (!d) return [];
+    const seen = readSeen(props.profile.id);
+    // First look on this phone: older history counts as already celebrated, so nothing floods in at once.
+    if (seen === null) {
+      markSeen(
+        props.profile.id,
+        unlocked(d.all).map((x) => x.id),
+      );
+      return [];
+    }
+    return fresh(d.all, seen);
+  });
+  const show = () => items().length > 0 && !data()?.inSession && !location.pathname.startsWith("/setup");
+  const rewards = () =>
+    items().flatMap((x) => {
+      const m = rewardMilestone(x);
+      const r = m && data()?.rewards.find((r) => r.milestone_type === m.type && r.milestone_value === m.value && !r.claimed_at);
+      return r ? [r] : [];
+    });
+  const close = () => {
+    markSeen(
+      props.profile.id,
+      items().map((x) => x.id),
+    );
+    setTick((n) => n + 1);
+  };
+
+  return (
+    <Show when={show()}>
+      <div class="modal modal-open" role="dialog" aria-modal="true" aria-label="Reward moment">
+        <div class="modal-box reward-moment flex flex-col items-center gap-3 text-center">
+          <div class="reward-burst" aria-hidden="true">
+            <span class="text-6xl">{items().at(-1)!.icon}</span>
+          </div>
+          <h2 class="text-3xl font-bold">{copy.momentHeading(items().length)}</h2>
+          <ul class="flex w-full flex-col gap-2">
+            <For each={items()}>
+              {(x) => (
+                <li class="rounded-box bg-base-200 flex items-center gap-3 p-3 text-left">
+                  <span class="text-3xl" aria-hidden="true">
+                    {x.icon}
+                  </span>
+                  <span>
+                    <strong class="block text-lg leading-tight">{x.title}</strong>
+                    <span class="text-sm opacity-70">{x.how}</span>
+                  </span>
+                </li>
+              )}
+            </For>
+          </ul>
+          <For each={rewards()}>
+            {(r) => (
+              <div class="alert alert-success alert-soft text-base-content flex w-full flex-col items-start text-left" aria-label="Your reward">
+                <p class="text-sm">{copy.yourReward}</p>
+                <p class="text-lg font-bold">{r.text}</p>
+                <button type="button" class="btn btn-sm" onClick={() => void claimReward(r)}>
+                  {copy.claim}
+                </button>
+              </div>
+            )}
+          </For>
+          <button type="button" class="btn btn-primary btn-lg w-full" onClick={close}>
+            {copy.nice}
+          </button>
+          <a href="/achievements" class="btn btn-ghost w-full" onClick={close}>
+            {copy.seeAll}
+          </a>
+        </div>
+      </div>
+    </Show>
+  );
+}
