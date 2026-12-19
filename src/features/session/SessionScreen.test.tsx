@@ -40,7 +40,7 @@ describe("today's brief (FB-023: its own page)", () => {
     expect(await u.findByText("Session A")).toBeTruthy();
     expect(u.getByText("Leg press")).toBeTruthy();
     expect(u.getByText(/Strong legs for squatting/)).toBeTruthy();
-    expect(u.getByRole("link", { name: "Start session" })).toBeTruthy();
+    expect(u.getByRole("button", { name: "Start session" })).toBeTruthy();
   });
 
   test("a profile without a tier is asked to pick one first", async () => {

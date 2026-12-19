@@ -7,7 +7,8 @@ Dito (18 Dec): "Merge home and progress into the same page, with calendar as the
 - Home = Home + Progress. Order: low-energy card (when it shows), **calendar**, **Start today's session** button, consistency, rewards, load over time, summary.
 - Calendar: daisyUI's calendar (Cally web component, rule 8), Monday first, one month, swipe through months with the arrows. A day with a finished session is a filled green day; a planned day from today on has a dashed ring; today has a navy ring. A day that went by without a session has **no mark** (rule 3). Tapping a day shows one line under it ("Session done ✓", "On your plan", "Today").
 - Start button: "Start today's session" opens the brief on `/today`. With an unfinished session it reads "Resume session" and goes straight to `/session`.
-- New page `/today`: the week plan card ("Today's on your plan") on top, then today's brief (Session A/B, sets, steady line, exercise list with why lines) with "Start session", then Everyday strength. "← Home" at the top. (Dito, 19 Dec: the plan and Everyday strength moved here from Home.)
+- New page `/today`, top to bottom: the week plan card ("Today's on your plan"), the quick check (Everyday strength), then today's brief (Session A/B, sets, steady line, exercise list with why lines). "← Home" at the top. (Dito, 19 Dec: the plan and Everyday strength moved here from Home, and the quick check went above the brief.)
+- One **Start session** button is fixed at the bottom, above the dock. It is the only submit: it saves the quick-check answers when all four are answered (otherwise the check is skipped, nothing partial is stored) and opens the session. The quick check has no Save button of its own.
 - Dock goes from three tabs to two (Home, Food). `/progress` still works and lands on Home, so old links and installed shortcuts don't break.
 - Offline: the calendar reads Dexie like the rest of Home; Cally is bundled and precached (rule 2).
 

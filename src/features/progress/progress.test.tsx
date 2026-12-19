@@ -97,13 +97,25 @@ describe("progress tab", () => {
     expect(u.getByText(`${copy.baselineQuestions.back}: ${copy.harder}`)).toBeTruthy();
   });
 
-  test("first visit asks the baseline questions", async () => {
+  test("first visit asks the baseline questions; Start session saves them and opens the session", async () => {
     const u = renderAt("/today");
     const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
     expect(group).toBeTruthy();
+    expect(u.queryByRole("button", { name: "Save answers" })).toBeNull();
     for (const label of Object.values(copy.baselineQuestions)) click(u.getByRole("group", { name: label }).querySelectorAll("button")[3] as HTMLElement);
-    click(u.getByRole("button", { name: "Save answers" }));
+    click(await u.findByRole("button", { name: "Start session" }));
     await waitFor(async () => expect((await list("checkins"))[0]!.answers).toEqual({ child: 4, sleep: 4, back: 4, stairs: 4 }));
+    expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
+  });
+
+  test("Start session without answering all four skips the quick check", async () => {
+    const u = renderAt("/today");
+    const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
+    click(group.querySelectorAll("button")[2] as HTMLElement);
+    expect(u.getByText(copy.quickCheckPartial)).toBeTruthy();
+    click(await u.findByRole("button", { name: "Start session" }));
+    expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
+    expect(await list("checkins")).toHaveLength(0);
   });
 
   test("load chart and summary", async () => {
@@ -146,7 +158,16 @@ describe("Home calendar (FB-023)", () => {
   });
 });
 
-describe("Today's session page holds the plan and Everyday strength (FB-023)", () => {
+describe("Today's session page holds the plan, the quick check and the brief (FB-023)", () => {
+  test("order: quick check above the brief, one fixed Start session button", async () => {
+    const u = renderAt("/today");
+    const check = await u.findByLabelText("Everyday strength");
+    const brief = await u.findByText("Session A");
+    expect(check.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(u.getAllByRole("button", { name: "Start session" })).toHaveLength(1);
+    expect(u.getByRole("button", { name: "Start session" }).parentElement!.className).toContain("fixed");
+  });
+
   test("both cards are on /today and not on Home", async () => {
     const today = renderAt("/today");
     expect(await today.findByLabelText("Week plan")).toBeTruthy();

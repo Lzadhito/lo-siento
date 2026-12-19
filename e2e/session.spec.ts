@@ -50,7 +50,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await expect(page.getByTestId("steady-line")).not.toBeEmpty();
   expect(page.viewportSize()?.width).toBe(390);
 
-  await page.getByRole("link", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
   await expect(page.getByRole("heading", { name: "Quick check first" })).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -85,7 +85,7 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
   await completeSetup(page);
 
   await page.goto("/today");
-  await page.getByRole("link", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await done(page, "Warm-up");
   await done(page, "Core");
@@ -119,7 +119,7 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await completeSetup(page);
 
   await page.goto("/today");
-  await page.getByRole("link", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
   await done(page, "Warm-up");
@@ -175,4 +175,31 @@ test("a short session finishes offline and counts toward the week", async ({ pag
 
   await page.getByRole("link", { name: "Back home" }).click();
   await expect(page.getByText("1 of 3 this week")).toBeVisible();
+});
+
+test("quick check sits above the brief and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/");
+  await completeSetup(page);
+  await page.getByRole("link", { name: "Start today's session" }).click();
+
+  const check = page.getByLabel("Everyday strength");
+  const start = page.getByRole("button", { name: "Start session" });
+  // The button is pinned at the bottom, visible without scrolling, above the dock.
+  await expect(start).toBeInViewport({ ratio: 1 });
+  const [checkBox, briefBox] = [await check.boundingBox(), await page.getByText("Session A", { exact: true }).boundingBox()];
+  expect(checkBox!.y).toBeLessThan(briefBox!.y);
+
+  for (const label of ["Carrying a child or groceries", "Sleep", "Back during the day", "Climbing stairs"]) {
+    await check.getByRole("group", { name: label }).getByRole("button", { name: "Good" }).click();
+  }
+  await expect(page.getByRole("button", { name: "Save answers" })).toHaveCount(0);
+  await start.click();
+  await expect(page.getByRole("heading", { name: "Quick check first" })).toBeVisible();
+
+  // The answers were saved: back on Today, the card now shows the summary instead of questions.
+  await page.goto("/today");
+  await expect(page.getByLabel("Everyday strength").getByRole("button", { name: "Answer again" })).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
 });
