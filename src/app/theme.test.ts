@@ -7,11 +7,19 @@ const mem = () => {
 };
 
 describe("theme (FB-012)", () => {
-  test("defaults to the cartoon look, ignores unknown values", () => {
+  test("defaults to Arcade, dark when the phone is dark, ignores unknown values", () => {
     const s = mem();
-    expect(readTheme(s)).toBe("cartoon");
+    expect(readTheme(s, false)).toBe("arcade");
+    expect(readTheme(s, true)).toBe("arcade-dark");
     s.setItem(THEME_KEY, "neon");
-    expect(readTheme(s)).toBe("cartoon");
+    expect(readTheme(s, false)).toBe("arcade");
+  });
+  test("a saved choice wins over the phone's dark mode; cartoon stays selectable", () => {
+    const s = mem();
+    s.setItem(THEME_KEY, "arcade");
+    expect(readTheme(s, true)).toBe("arcade");
+    s.setItem(THEME_KEY, "cartoon");
+    expect(readTheme(s, true)).toBe("cartoon");
   });
   test("an old 'playful' choice becomes cartoon; calm stays calm", () => {
     const s = mem();
@@ -29,6 +37,6 @@ describe("theme (FB-012)", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("cartoon");
   });
   test("a storage that throws falls back to the default", () => {
-    expect(readTheme({ getItem: () => { throw new Error("blocked"); } })).toBe("cartoon");
+    expect(readTheme({ getItem: () => { throw new Error("blocked"); } }, false)).toBe("arcade");
   });
 });
