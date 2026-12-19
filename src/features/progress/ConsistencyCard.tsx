@@ -51,7 +51,7 @@ export function ConsistencyCard(props: { profile: Profile }) {
               <Show when={fresh()}>
                 <p class="mt-2">{copy.freshStart}</p>
               </Show>
-              <a href="/session?short=1" class={`btn mt-3 w-full ${fresh() ? "btn-primary btn-lg" : "btn-outline"}`}>
+              <a href="/today?short=1" class={`btn mt-3 w-full ${fresh() ? "btn-primary btn-lg" : "btn-outline"}`}>
                 {copy.shortOffer}
               </a>
             </div>

@@ -7,6 +7,7 @@ import { createAppRouter } from "../../app/router";
 import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
 import { finishedSessions, readTraining } from "./history";
+import { savePain } from "./actions";
 
 const profile = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
@@ -53,25 +54,25 @@ describe("today's brief (FB-023: its own page)", () => {
 
 describe("pre-session check", () => {
   test("first time shows the screening and the not-medical-advice note", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
     expect(u.getByText(/isn't medical advice/)).toBeTruthy();
   });
 
   test("a danger sign stops the session and no session is created", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
     fireEvent.click(u.getByLabelText("Numbness or weakness"));
     flush();
-    click(u, "Continue");
+    click(u, "Start session");
     expect(await u.findByRole("heading", { name: "Let's stop for today" })).toBeTruthy();
     expect((await readTraining((await list("profiles"))[0]!.id)).sessions).toHaveLength(0);
   });
 
   test("a clean check starts the session at the warm-up", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    click(u, "Continue");
+    click(u, "Start session");
     expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
     expect(u.queryByText("Rowing machine")).toBeNull();
   });
@@ -86,26 +87,39 @@ describe("knee check (RULES.md)", () => {
       fireEvent.click(u.getByLabelText(label));
       flush();
     }
-    click(u, "Continue");
+    click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
   }
 
   test("sharp pain stops the leg exercises, upper body stays", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await checkWith(u, 2, ["Sharp"]);
     expect(await u.findByText(/needs a rest day/)).toBeTruthy();
     expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
     expect(u.queryByRole("article", { name: "Leg press" })).toBeNull();
   });
 
+  test("knee pain higher than last check stops the leg exercises (kept when the session opens from /today)", async () => {
+    const p = (await list("profiles"))[0]!;
+    await savePain(p, null, "screening");
+    await savePain(p, null, "knee", { score: 1 });
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check" });
+    fireEvent.click(u.getByRole("button", { name: "2", pressed: false }));
+    flush();
+    click(u, "Start session");
+    await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
+    expect(await u.findByText(/needs a rest day/)).toBeTruthy();
+  });
+
   test("pain 4+ stops the leg exercises too", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await checkWith(u, 4);
     expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
   });
 
   test("pain 1-3 turns on knee mode: stair climber hidden, recumbent bike recommended", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await checkWith(u, 2);
     expect(await u.findByText(/Knee mode is on/)).toBeTruthy();
     expect(u.queryByText("Stair climber")).toBeNull();
@@ -116,9 +130,9 @@ describe("knee check (RULES.md)", () => {
 
 describe("a session", () => {
   test("all sections sit on one page; a set is logged from its row with the reps left", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    click(u, "Continue");
+    click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     // FB-014: one page, a tab per section.
     expect(u.getByRole("heading", { name: "Core" })).toBeTruthy();
@@ -146,9 +160,9 @@ describe("a session", () => {
   });
 
   test("finishing needs at least one logged exercise; otherwise it offers to stop for today", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    click(u, "Continue");
+    click(u, "Start session");
     expect(await u.findByRole("button", { name: "Stop for today" })).toBeTruthy();
     expect(u.queryByRole("button", { name: "Finish session" })).toBeNull();
     const card = within(u.getByRole("article", { name: "Leg press" }));
@@ -163,9 +177,9 @@ describe("a session", () => {
 });
 
 test("an open session is resumed on the next visit", async () => {
-  const u = renderAt("/session");
+  const u = renderAt("/today");
   await u.findByRole("heading", { name: "Quick check first" });
-  click(u, "Continue");
+  click(u, "Start session");
   await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
   u.unmount();
   const again = renderAt("/");
