@@ -40,3 +40,15 @@ export const planHeader = "This week's plan";
 export const planToday = "Today's on your plan";
 export const planHint = (target: number) => `Pick the days that look free. Aiming for ${target}, but any day you go counts.`;
 export const planDays = (...names: string[]) => (names.length === 0 ? "Plans change. Any day still works." : names.join(" · "));
+
+// FB-023: Home calendar. Marks good news and plans only; a day without a session says nothing.
+export const calendarDone = (n: number) => (n === 1 ? "Session done ✓" : `${n} sessions done ✓`);
+export const calendarPlanned = "On your plan";
+export const calendarToday = "Today";
+export const calendarLegendDone = "Done";
+export const calendarLegendPlanned = "Plan";
+export const startToday = "Start today's session";
+export const resumeToday = "Resume session";
+
+// FB-023: the quick check is saved by the Start session button, only when all four are answered.
+export const quickCheckPartial = "Answer all four and they're saved when you start. Or skip it.";

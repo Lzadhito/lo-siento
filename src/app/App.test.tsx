@@ -37,6 +37,8 @@ describe("with a profile", () => {
 
   test.each([
     ["/", "Lo Siento"],
+    ["/today", "Today's session"],
+    ["/progress", "Lo Siento"],
     ["/profile", "Profile"],
     ["/settings", "Settings"],
     ["/nope/nothing", "Nothing here"],
@@ -45,11 +47,11 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("dock has three tabs and marks the current one", async () => {
+  test("dock has two tabs (Progress lives on Home) and marks the current one", async () => {
     const { findByRole } = renderAt("/food");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/food", "/progress"]);
+    expect(links).toEqual(["/", "/food"]);
     expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/food");
   });
 

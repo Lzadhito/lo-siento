@@ -81,7 +81,7 @@ describe("home consistency card", () => {
 
 describe("progress tab", () => {
   test("writes a private reward; a food reward gets a gentle line", async () => {
-    const u = renderAt("/progress");
+    const u = renderAt("/");
     const input = await u.findByLabelText("4 complete weeks");
     type(input, "Martabak night");
     expect(u.getByText(copy.foodRewardNote)).toBeTruthy();
@@ -89,26 +89,54 @@ describe("progress tab", () => {
     await waitFor(async () => expect((await list("rewards"))[0]).toMatchObject({ milestone_type: "weeks", milestone_value: 4, text: "Martabak night", shared: false }));
   });
 
+  test("saved rewards are slim rows; one Edit button opens the fields", async () => {
+    await create("rewards", { profile_id: profile.id, milestone_type: "weeks", milestone_value: 4, text: "New gym shoes", shared: false, claimed_at: null });
+    const u = renderAt("/progress");
+    expect(await u.findByText("New gym shoes")).toBeTruthy();
+    expect(u.queryByLabelText("4 complete weeks")).toBeNull();
+    click(u.getByRole("button", { name: "Edit rewards" }));
+    const input = (await u.findByLabelText("4 complete weeks")) as HTMLInputElement;
+    expect(input.value).toBe("New gym shoes");
+    type(input, "New watch");
+    click(u.getByRole("button", { name: "Save reward for 4 complete weeks" }));
+    await waitFor(async () => expect((await list("rewards"))[0]!.text).toBe("New watch"));
+    click(u.getByRole("button", { name: "Done editing rewards" }));
+    expect(await u.findByText("New watch")).toBeTruthy();
+    expect(u.queryByLabelText("4 complete weeks")).toBeNull();
+  });
+
   test("baseline answers are saved, then compared in words", async () => {
     await create("checkins", { profile_id: profile.id, date: "2026-12-01", answers: { child: 2, sleep: 3, back: 3, stairs: 2 }, photo_path: null });
     await create("checkins", { profile_id: profile.id, date: "2026-12-28", answers: { child: 2, sleep: 3, back: 2, stairs: 4 }, photo_path: null });
-    const u = renderAt("/progress");
+    const u = renderAt("/today");
     expect(await u.findByText(`${copy.baselineQuestions.stairs}: ${copy.easier}`)).toBeTruthy();
     expect(u.getByText(`${copy.baselineQuestions.back}: ${copy.harder}`)).toBeTruthy();
   });
 
-  test("first visit asks the baseline questions", async () => {
-    const u = renderAt("/progress");
+  test("first visit asks the baseline questions; Start session saves them and opens the session", async () => {
+    const u = renderAt("/today");
     const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
     expect(group).toBeTruthy();
+    expect(u.queryByRole("button", { name: "Save answers" })).toBeNull();
     for (const label of Object.values(copy.baselineQuestions)) click(u.getByRole("group", { name: label }).querySelectorAll("button")[3] as HTMLElement);
-    click(u.getByRole("button", { name: "Save answers" }));
+    click(await u.findByRole("button", { name: "Start session" }));
     await waitFor(async () => expect((await list("checkins"))[0]!.answers).toEqual({ child: 4, sleep: 4, back: 4, stairs: 4 }));
+    expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
+  });
+
+  test("Start session without answering all four skips the quick check", async () => {
+    const u = renderAt("/today");
+    const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
+    click(group.querySelectorAll("button")[2] as HTMLElement);
+    expect(u.getByText(copy.quickCheckPartial)).toBeTruthy();
+    click(await u.findByRole("button", { name: "Start session" }));
+    expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
+    expect(await list("checkins")).toHaveLength(0);
   });
 
   test("load chart and summary", async () => {
     await finished(daysAgo(3));
-    const u = renderAt("/progress");
+    const u = renderAt("/");
     expect(await u.findByRole("img", { name: "Load: 40 kg" })).toBeTruthy();
     expect(u.getByLabelText("Summary").textContent).toContain("Sessions finished");
   });
@@ -121,5 +149,49 @@ describe("settings", () => {
     expect(toggle.checked).toBe(false);
     click(toggle);
     await waitFor(async () => expect((await list("profiles"))[0]!.share_button).toBe(true));
+  });
+});
+
+describe("Home calendar (FB-023)", () => {
+  test("today with a finished session says so; the button below resumes or opens the brief", async () => {
+    await finished(new Date().toISOString());
+    const u = renderAt("/");
+    await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarDone(1)));
+    expect(u.getByRole("link", { name: copy.startToday }).getAttribute("href")).toBe("/today");
+  });
+
+  test("an unfinished session makes the button resume it", async () => {
+    await create("workout_sessions", { profile_id: profile.id, template: "A", variant: "full", started_at: new Date().toISOString(), finished_at: null, soreness: null, back_note: null });
+    const u = renderAt("/");
+    expect((await u.findByRole("link", { name: copy.resumeToday })).getAttribute("href")).toBe("/session");
+  });
+
+  test("a day without a session has no mark", async () => {
+    await finished(daysAgo(3));
+    const u = renderAt("/");
+    await u.findByRole("link", { name: copy.startToday });
+    expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarToday);
+  });
+});
+
+describe("Today's session page holds the plan, the quick check and the brief (FB-023)", () => {
+  test("order: quick check above the brief, one fixed Start session button", async () => {
+    const u = renderAt("/today");
+    const check = await u.findByLabelText("Everyday strength");
+    const brief = await u.findByText("Session A");
+    expect(check.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(u.getAllByRole("button", { name: "Start session" })).toHaveLength(1);
+    expect(u.getByRole("button", { name: "Start session" }).parentElement!.className).toContain("fixed");
+  });
+
+  test("both cards are on /today and not on Home", async () => {
+    const today = renderAt("/today");
+    expect(await today.findByLabelText("Week plan")).toBeTruthy();
+    expect(await today.findByLabelText("Everyday strength")).toBeTruthy();
+    today.unmount();
+    const home = renderAt("/");
+    await home.findByRole("link", { name: copy.startToday });
+    expect(home.queryByLabelText("Week plan")).toBeNull();
+    expect(home.queryByLabelText("Everyday strength")).toBeNull();
   });
 });

@@ -89,7 +89,7 @@ describe("low-energy card on Home", () => {
   test("no drops: no card", async () => {
     await create("profiles", profile);
     const u = renderAt("/");
-    await u.findByText(/Today: Session/);
+    await u.findByRole("link", { name: "Start today's session" });
     expect(u.queryByText(lowEnergy.title)).toBeNull();
   });
 });

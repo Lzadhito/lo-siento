@@ -104,7 +104,8 @@ export function swapFor(t: Training, slot: string, sessionId: string | undefined
 }
 
 /** RULES.md (assumption): a session counts once finished with at least one set of a weighted exercise. Finish times, oldest first. */
-export const countedSessions = (t: Training): string[] =>
-  finishedSessions(t)
-    .filter((s) => t.sets.some((x) => x.session_id === s.id && findExercise(x.exercise_id)?.kind === "load"))
-    .map((s) => s.finished_at!);
+export const countedSessions = (t: Training): string[] => countedSessionRows(t).map((s) => s.finished_at!);
+
+/** The counted sessions themselves, oldest first (cp11 achievements need the variant and the sets). */
+export const countedSessionRows = (t: Training): WorkoutSession[] =>
+  finishedSessions(t).filter((s) => t.sets.some((x) => x.session_id === s.id && findExercise(x.exercise_id)?.kind === "load"));

@@ -5,21 +5,16 @@ import { useLiveQuery } from "../../data/useLiveQuery";
 import { list } from "../../data/repo";
 import { isFoodReward } from "../../domain/consistency/consistency";
 import { DEFAULT_MILESTONE_WEEKS } from "../../domain/constants";
-import { useProfile } from "../profile/profileStore";
 import { finishedSessions, setsInSession } from "../session/history";
-import { saveCheckin, saveReward, type Baseline, type MilestoneType } from "./actions";
+import { saveReward, type Baseline, type MilestoneType } from "./actions";
 import * as copy from "./copy";
 import { readProgress, type Progress } from "./data";
 import { compare, summarize } from "./summary";
 
-export function ProgressScreen() {
-  const { profile } = useProfile();
-  return <Show when={profile()}>{(p) => <ProgressBody profile={p()} />}</Show>;
-}
-
 type Extra = Pick<Parameters<typeof summarize>[0], "logs" | "metrics">;
 
-function ProgressBody(props: { profile: Profile }) {
+/** The progress cards, shown on Home under the calendar (FB-023). */
+export function ProgressCards(props: { profile: Profile }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   const extra = useLiveQuery<Extra>(
     async () => ({
@@ -29,19 +24,15 @@ function ProgressBody(props: { profile: Profile }) {
     { logs: [], metrics: [] },
   );
   return (
-    <section class="flex flex-col gap-4 p-4">
-      <h1 class="text-2xl font-bold">Progress</h1>
-      <Show when={data()}>
-        {(d) => (
-          <>
-            <Rewards profile={props.profile} rewards={d().rewards} />
-            <BaselineCard profile={props.profile} data={d()} />
-            <LoadChart data={d()} />
-            <SummaryCard data={d()} extra={extra()} />
-          </>
-        )}
-      </Show>
-    </section>
+    <Show when={data()}>
+      {(d) => (
+        <>
+          <Rewards profile={props.profile} rewards={d().rewards} />
+          <LoadChart data={d()} />
+          <SummaryCard data={d()} extra={extra()} />
+        </>
+      )}
+    </Show>
   );
 }
 
@@ -59,81 +50,121 @@ function Rewards(props: { profile: Profile; rewards: Reward[] }) {
   const [newValue, setNewValue] = createSignal("");
   const [newText, setNewText] = createSignal("");
 
+  // Nothing saved yet: open for writing. Once something is saved the card folds to slim rows; one Edit button opens it all.
+  const [editing, setEditing] = createSignal(props.rewards.length === 0);
+  const saved = () => slots().flatMap((slot) => props.rewards.filter((r) => r.milestone_type === slot.type && r.milestone_value === slot.value));
+
   return (
     <div class="card bg-base-200 p-4" aria-label="Rewards">
-      <h2 class="font-bold">Your rewards</h2>
-      <p class="text-sm opacity-70">{copy.rewardIdeas}</p>
-      <ul class="mt-3 flex flex-col gap-3">
-        <For each={slots()}>
-          {(slot) => {
-            const current = () => props.rewards.find((r) => r.milestone_type === slot.type && r.milestone_value === slot.value);
-            const [text, setText] = createSignal(current()?.text ?? "");
-            return (
-              <li class="flex flex-col gap-1">
-                <label class="text-sm font-medium" for={`reward-${slot.type}-${slot.value}`}>
-                  {milestoneLabel(slot.type, slot.value)}
-                  <Show when={current()?.claimed_at}>
-                    <span class="badge badge-success badge-soft badge-sm ml-2">claimed</span>
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold">Your rewards</h2>
+        <Show when={props.rewards.length > 0}>
+          <button type="button" class="btn btn-ghost btn-sm" aria-label={editing() ? "Done editing rewards" : "Edit rewards"} onClick={() => setEditing(!editing())}>
+            {editing() ? "Done" : "Edit"}
+          </button>
+        </Show>
+      </div>
+      <Show
+        when={editing()}
+        fallback={
+          <ul class="mt-2 flex flex-col gap-1">
+            <For each={saved()}>
+              {(r) => (
+                <li class="flex items-baseline gap-2">
+                  <span class="w-24 shrink-0 text-xs opacity-70">{milestoneLabel(r.milestone_type, r.milestone_value).replace(" complete weeks", " weeks")}</span>
+                  <span class="min-w-0 flex-1 truncate font-bold">{r.text}</span>
+                  <Show when={r.claimed_at}>
+                    <span class="badge badge-success badge-soft badge-xs">claimed</span>
                   </Show>
-                </label>
-                <div class="join w-full">
-                  <input
-                    id={`reward-${slot.type}-${slot.value}`}
-                    class="input join-item w-full"
-                    placeholder="Write my own reward"
-                    value={text()}
-                    onInput={(e) => setText(e.currentTarget.value)}
-                  />
-                  <button type="button" class="btn join-item" aria-label={`Save reward for ${milestoneLabel(slot.type, slot.value)}`} onClick={() => void saveReward(props.profile, slot.type, slot.value, text(), props.rewards)}>
-                    Save
-                  </button>
-                </div>
-                <Show when={isFoodReward(text())}>
-                  <p class="text-xs">{copy.foodRewardNote}</p>
-                </Show>
-              </li>
-            );
-          }}
-        </For>
-      </ul>
-      <form
-        class="mt-4 flex flex-col gap-2"
-        aria-label="Add a milestone"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const v = Number(newValue());
-          if (!Number.isInteger(v) || v <= 0 || !newText().trim()) return;
-          await saveReward(props.profile, newType(), v, newText(), props.rewards);
-          setNewValue("");
-          setNewText("");
-        }}
+                </li>
+              )}
+            </For>
+          </ul>
+        }
       >
-        <p class="text-sm font-medium">Add your own milestone</p>
-        <div class="flex gap-2">
-          <input class="input w-24" inputmode="numeric" aria-label="Milestone number" placeholder="25" value={newValue()} onInput={(e) => setNewValue(e.currentTarget.value)} />
-          <select class="select" aria-label="Milestone kind" value={newType()} onChange={(e) => setNewType(e.currentTarget.value as MilestoneType)}>
-            <option value="sessions">sessions</option>
-            <option value="weeks">complete weeks</option>
-          </select>
-        </div>
-        <input class="input w-full" aria-label="Reward" placeholder="Write my own reward" value={newText()} onInput={(e) => setNewText(e.currentTarget.value)} />
-        <button type="submit" class="btn">
-          Add
-        </button>
-      </form>
+        <p class="text-sm opacity-70">{copy.rewardIdeas}</p>
+        <ul class="mt-3 flex flex-col gap-3">
+          <For each={slots()}>
+            {(slot) => {
+              const current = () => props.rewards.find((r) => r.milestone_type === slot.type && r.milestone_value === slot.value);
+              const [text, setText] = createSignal(current()?.text ?? "");
+              const label = () => milestoneLabel(slot.type, slot.value);
+              return (
+                <li class="flex flex-col gap-1">
+                  <label class="text-sm font-medium" for={`reward-${slot.type}-${slot.value}`}>
+                    {label()}
+                    <Show when={current()?.claimed_at}>
+                      <span class="badge badge-success badge-soft badge-sm ml-2">claimed</span>
+                    </Show>
+                  </label>
+                  <div class="join w-full">
+                    <input
+                      id={`reward-${slot.type}-${slot.value}`}
+                      class="input join-item w-full"
+                      placeholder="Write my own reward"
+                      value={text()}
+                      onInput={(e) => setText(e.currentTarget.value)}
+                    />
+                    <button type="button" class="btn join-item" aria-label={`Save reward for ${label()}`} onClick={() => void saveReward(props.profile, slot.type, slot.value, text(), props.rewards)}>
+                      Save
+                    </button>
+                  </div>
+                  <Show when={isFoodReward(text())}>
+                    <p class="text-xs">{copy.foodRewardNote}</p>
+                  </Show>
+                </li>
+              );
+            }}
+          </For>
+        </ul>
+        <form
+          class="mt-4 flex flex-col gap-2"
+          aria-label="Add a milestone"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const v = Number(newValue());
+            if (!Number.isInteger(v) || v <= 0 || !newText().trim()) return;
+            await saveReward(props.profile, newType(), v, newText(), props.rewards);
+            setNewValue("");
+            setNewText("");
+          }}
+        >
+          <p class="text-sm font-medium">Add your own milestone</p>
+          <div class="flex gap-2">
+            <input class="input w-24" inputmode="numeric" aria-label="Milestone number" placeholder="25" value={newValue()} onInput={(e) => setNewValue(e.currentTarget.value)} />
+            <select class="select" aria-label="Milestone kind" value={newType()} onChange={(e) => setNewType(e.currentTarget.value as MilestoneType)}>
+              <option value="sessions">sessions</option>
+              <option value="weeks">complete weeks</option>
+            </select>
+          </div>
+          <input class="input w-full" aria-label="Reward" placeholder="Write my own reward" value={newText()} onInput={(e) => setNewText(e.currentTarget.value)} />
+          <button type="submit" class="btn">
+            Add
+          </button>
+        </form>
+      </Show>
     </div>
   );
 }
 
-const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
+export const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
 
-function BaselineCard(props: { profile: Profile; data: Progress }) {
-  const [answers, setAnswers] = createSignal<Partial<Baseline>>({});
+/**
+ * FB-023: Everyday strength (the "quick check") lives on the Today's session page, above the brief.
+ * It has no save button of its own: the page's Start session button saves the answers (once all four are in).
+ * `answers` is owned by the page so that button can read it.
+ */
+export function EverydayStrengthCard(props: { profile: Profile; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
+  const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
+  return <Show when={data()}>{(d) => <BaselineCard data={d()} answers={props.answers} onAnswer={props.onAnswer} />}</Show>;
+}
+
+function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
   const [editing, setEditing] = createSignal(false);
   const first = () => props.data.checkins[0]?.answers as Baseline | undefined;
   const latest = () => (props.data.checkins.length > 1 ? (props.data.checkins.at(-1)!.answers as Baseline) : undefined);
-  const complete = () => QUESTIONS.every(([k]) => answers()[k] !== undefined);
   const asking = () => !first() || editing();
+  const some = () => QUESTIONS.some(([k]) => props.answers[k] !== undefined) && !QUESTIONS.every(([k]) => props.answers[k] !== undefined);
 
   return (
     <div class="card bg-base-200 p-4" aria-label="Everyday strength">
@@ -170,9 +201,9 @@ function BaselineCard(props: { profile: Profile; data: Progress }) {
                   {(word, i) => (
                     <button
                       type="button"
-                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${answers()[k] === i() + 1 ? "btn-primary" : ""}`}
-                      aria-pressed={String(answers()[k] === i() + 1) as "true" | "false"}
-                      onClick={() => setAnswers({ ...answers(), [k]: i() + 1 })}
+                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${props.answers[k] === i() + 1 ? "btn-primary" : ""}`}
+                      aria-pressed={String(props.answers[k] === i() + 1) as "true" | "false"}
+                      onClick={() => props.onAnswer(k, i() + 1)}
                     >
                       {word}
                     </button>
@@ -182,18 +213,9 @@ function BaselineCard(props: { profile: Profile; data: Progress }) {
             </div>
           )}
         </For>
-        <button
-          type="button"
-          class="btn btn-primary mt-3"
-          disabled={!complete()}
-          onClick={async () => {
-            await saveCheckin(props.profile, answers() as Baseline);
-            setAnswers({});
-            setEditing(false);
-          }}
-        >
-          Save answers
-        </button>
+        <Show when={some()}>
+          <p class="mt-3 text-sm opacity-70">{copy.quickCheckPartial}</p>
+        </Show>
       </Show>
     </div>
   );

@@ -45,6 +45,82 @@
   --noise: 0;
 }
 
+/*
+ * Arcade (19 Dec): the playful default, light and dark. Same chunky cartoon components, new palette.
+ * Complementary scheme: electric blue main, tangerine second, lime pop, sky backdrop. Built as OKLCH tonal
+ * steps on one hue family (blue 235-262) with the pops on the opposite side of the wheel. Every text/background
+ * pair passes WCAG AA (body text 11:1+), and blue/orange/lime stay apart for protan, deutan and tritan vision.
+ * Dark keeps near-black outlines (like the light one) so the components read the same.
+ */
+@plugin "daisyui/theme" {
+  name: "arcade";
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(98.5% 0.008 235);
+  --color-base-200: oklch(95.5% 0.025 235);
+  --color-base-300: oklch(89% 0.045 235);
+  --color-base-content: oklch(24% 0.08 262);
+  --color-primary: oklch(56% 0.21 260);
+  --color-primary-content: oklch(99% 0.003 260);
+  --color-secondary: oklch(76% 0.164 55);
+  --color-secondary-content: oklch(22% 0.08 262);
+  --color-accent: oklch(88% 0.2 128);
+  --color-accent-content: oklch(22% 0.08 262);
+  --color-neutral: oklch(22% 0.08 262);
+  --color-neutral-content: oklch(98.5% 0.008 235);
+  --color-info: oklch(72% 0.13 220);
+  --color-info-content: oklch(22% 0.08 262);
+  --color-success: oklch(76% 0.18 150);
+  --color-success-content: oklch(22% 0.08 262);
+  --color-warning: oklch(82% 0.16 80);
+  --color-warning-content: oklch(22% 0.08 262);
+  --color-error: oklch(67% 0.2 25);
+  --color-error-content: oklch(22% 0.08 262);
+  --radius-selector: 1rem;
+  --radius-field: 0.9rem;
+  --radius-box: 1.4rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 3px;
+  --depth: 1;
+  --noise: 0;
+}
+@plugin "daisyui/theme" {
+  name: "arcade-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: oklch(31% 0.07 262);
+  --color-base-200: oklch(26% 0.065 262);
+  --color-base-300: oklch(36% 0.08 262);
+  --color-base-content: oklch(95% 0.02 240);
+  --color-primary: oklch(66% 0.182 258);
+  --color-primary-content: oklch(14% 0.05 262);
+  --color-secondary: oklch(78% 0.148 55);
+  --color-secondary-content: oklch(16% 0.06 262);
+  --color-accent: oklch(88% 0.2 128);
+  --color-accent-content: oklch(16% 0.06 262);
+  --color-neutral: oklch(9% 0.04 262);
+  --color-neutral-content: oklch(95% 0.02 240);
+  --color-info: oklch(76% 0.12 220);
+  --color-info-content: oklch(14% 0.05 262);
+  --color-success: oklch(78% 0.17 150);
+  --color-success-content: oklch(14% 0.05 262);
+  --color-warning: oklch(84% 0.15 80);
+  --color-warning-content: oklch(14% 0.05 262);
+  --color-error: oklch(68% 0.2 25);
+  --color-error-content: oklch(14% 0.05 262);
+  --radius-selector: 1rem;
+  --radius-field: 0.9rem;
+  --radius-box: 1.4rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 3px;
+  --depth: 1;
+  --noise: 0;
+}
+
 /* Fonts ship inside the app (latin only) so the look works offline at the gym. Both are SIL OFL. */
 @font-face {
   font-family: "Lilita One";
@@ -61,15 +137,34 @@
   src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2") format("woff2-variations");
 }
 
+/* Per-theme backdrop and outline ink. The component styles below are shared by every cartoon-style theme. */
 [data-theme="cartoon"] {
   --ink: var(--color-base-content);
+  --title-fill: white;
+  --backdrop: oklch(90% 0.05 160);
+  --stripe: oklch(100% 0 0 / 0.22);
+}
+[data-theme="arcade"] {
+  --ink: oklch(22% 0.08 262);
+  --title-fill: white;
+  --backdrop: oklch(86% 0.075 235);
+  --stripe: oklch(100% 0 0 / 0.22);
+}
+[data-theme="arcade-dark"] {
+  --ink: oklch(9% 0.04 262);
+  --title-fill: var(--color-base-content);
+  --backdrop: oklch(16% 0.06 262);
+  --stripe: oklch(31% 0.07 262 / 0.35);
+}
+
+:is([data-theme="cartoon"], [data-theme="arcade"], [data-theme="arcade-dark"]) {
   --font-display: "Lilita One", "Nunito Variable", system-ui, sans-serif;
   --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: "Nunito Variable", system-ui, sans-serif;
   font-weight: 600;
-  /* Soft mint backdrop with faint stripes: easy on the eyes, and the cards pop against it. */
-  background-color: oklch(90% 0.05 160);
-  background-image: repeating-linear-gradient(135deg, oklch(100% 0 0 / 0.22) 0 18px, transparent 18px 36px);
+  /* Backdrop with faint stripes: easy on the eyes, and the cards pop against it. */
+  background-color: var(--backdrop);
+  background-image: repeating-linear-gradient(135deg, var(--stripe) 0 18px, transparent 18px 36px);
   background-attachment: fixed;
   min-height: 100dvh;
 
@@ -81,7 +176,7 @@
   }
   /* Page titles: white letters with a thick navy outline and a drop. */
   main h1 {
-    color: white;
+    color: var(--title-fill);
     font-size: 1.85rem;
     line-height: 1.1;
     -webkit-text-stroke: 7px var(--ink);
@@ -165,7 +260,7 @@
   main > * > .card:nth-child(4) { animation-delay: 120ms; }
   main > * > .card:nth-child(n + 5) { animation-delay: 160ms; }
   .card.bg-primary h2 {
-    color: white;
+    color: var(--title-fill);
     -webkit-text-stroke: 5px var(--ink);
     paint-order: stroke fill;
   }
@@ -218,8 +313,8 @@
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="cartoon"] :is(.card, .toggle, .checkbox, .dock svg) { animation: none; }
-  [data-theme="cartoon"] .btn { transition: none; }
+  :is([data-theme="cartoon"], [data-theme^="arcade"]) :is(.card, .toggle, .checkbox, .dock svg) { animation: none; }
+  :is([data-theme="cartoon"], [data-theme^="arcade"]) .btn { transition: none; }
 }
 
 /* Router sets aria-current="page" on the active link; show it as the active dock item. */
@@ -249,4 +344,55 @@
 }
 *::-webkit-scrollbar {
   display: none;
+}
+
+/*
+ * FB-023: Home calendar (daisyUI .cally). Bigger day cells for one-handed taps; a filled green dot for a day
+ * with a finished session, a dashed ring for a planned day ahead. Nothing marks a day without a session (rule 3).
+ */
+.lo-calendar {
+  font-size: 0.9rem;
+  &::part(container) { padding: 0.25rem 0.25rem 0; }
+  & ::part(head) { font-size: 0.75rem; }
+  & ::part(day) { font-size: 0.9rem; width: 2.5rem; height: 2.5rem; }
+  & ::part(planned) { outline: 2px dashed currentColor; outline-offset: -4px; }
+  /* Today is a navy ring (not a fill), so it never looks like a done day. */
+  & ::part(today) { background: transparent; color: var(--color-base-content); font-weight: 800; box-shadow: inset 0 0 0 3px var(--color-base-content); }
+  & ::part(selected) { background: var(--color-base-300); color: var(--color-base-content); }
+  & ::part(done) { background: var(--color-success); color: var(--color-success-content); font-weight: 700; }
+  & ::part(today done) { background: var(--color-success); }
+}
+
+/* cp11 reward moment: a sunburst behind the icon that slowly turns, and a happy pop. Reduced motion keeps it still. */
+.reward-burst {
+  display: grid;
+  place-items: center;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(from 0deg, var(--color-primary) 0 15deg, var(--color-base-100) 15deg 30deg);
+  animation: reward-spin 12s linear infinite;
+}
+.reward-burst > span {
+  animation: reward-counter-spin 12s linear infinite;
+  filter: drop-shadow(0 4px 0 oklch(0% 0 0 / 0.25));
+}
+.reward-moment {
+  animation: cartoon-pop 420ms var(--pop, ease-out) both;
+}
+:is([data-theme="cartoon"], [data-theme^="arcade"]) .reward-moment {
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+}
+:is([data-theme="cartoon"], [data-theme^="arcade"]) .reward-burst {
+  border: 3px solid var(--ink);
+}
+@keyframes reward-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes reward-counter-spin {
+  to { transform: rotate(-360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-burst, .reward-burst > span, .reward-moment { animation: none; }
 }
