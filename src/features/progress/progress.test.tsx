@@ -89,6 +89,20 @@ describe("progress tab", () => {
     await waitFor(async () => expect((await list("rewards"))[0]).toMatchObject({ milestone_type: "weeks", milestone_value: 4, text: "Martabak night", shared: false }));
   });
 
+  test("a saved reward is one slim row; Edit opens the field again", async () => {
+    await create("rewards", { profile_id: profile.id, milestone_type: "weeks", milestone_value: 4, text: "New gym shoes", shared: false, claimed_at: null });
+    const u = renderAt("/progress");
+    expect(await u.findByText("New gym shoes")).toBeTruthy();
+    expect(u.queryByLabelText("4 complete weeks")).toBeNull();
+    click(u.getByRole("button", { name: "Edit reward for 4 complete weeks" }));
+    const input = (await u.findByLabelText("4 complete weeks")) as HTMLInputElement;
+    expect(input.value).toBe("New gym shoes");
+    type(input, "New watch");
+    click(u.getByRole("button", { name: "Save reward for 4 complete weeks" }));
+    await waitFor(async () => expect((await list("rewards"))[0]!.text).toBe("New watch"));
+    expect(await u.findByText("New watch")).toBeTruthy();
+  });
+
   test("baseline answers are saved, then compared in words", async () => {
     await create("checkins", { profile_id: profile.id, date: "2026-12-01", answers: { child: 2, sleep: 3, back: 3, stairs: 2 }, photo_path: null });
     await create("checkins", { profile_id: profile.id, date: "2026-12-28", answers: { child: 2, sleep: 3, back: 2, stairs: 4 }, photo_path: null });
