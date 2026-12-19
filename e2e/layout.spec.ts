@@ -9,7 +9,7 @@ for (const width of [360, 390, 430]) {
     await completeSetup(page);
     for (const path of ["/", "/food", "/today", "/profile", "/settings"]) {
       await page.goto(path);
-      await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth, `${path} scrolls sideways`).toBeLessThanOrEqual(width);
     }
@@ -29,7 +29,7 @@ for (const width of [360, 390, 430]) {
     await completeSetup(page);
     for (const path of ["/", "/food", "/food/browse", "/food/warteg", "/food/home-menu", "/today", "/partner", "/profile", "/settings"]) {
       await page.goto(path);
-      await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const wrapped = await page.evaluate(() =>
         [...document.querySelectorAll(".btn, .tab, .badge")]
           .filter((el) => {
@@ -53,14 +53,19 @@ for (const width of [360, 390, 430]) {
 }
 
 // Netlify's free plan pins a "Powered by Netlify" badge to the bottom right of every page.
-// The main nav sits at the top, so the badge never covers a tab.
+// The main tabs sit right under the title of Home and Food, so the badge never covers a tab.
 for (const width of [360, 390, 430]) {
-  test(`main nav sits at the top, clear of the Netlify badge, at ${width} px`, async ({ page }) => {
+  test(`main tabs sit under the title, clear of the Netlify badge, at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
-    const box = await page.getByRole("navigation", { name: "Main" }).boundingBox();
-    expect(box!.y).toBeLessThan(80);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    for (const path of ["/", "/food"]) {
+      await page.goto(path);
+      const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+      const box = await page.getByRole("navigation", { name: "Main" }).boundingBox();
+      expect(box!.y, `${path} tabs sit below the title`).toBeGreaterThanOrEqual(title!.y + title!.height);
+      expect(box!.y).toBeLessThan(200);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    }
   });
 }

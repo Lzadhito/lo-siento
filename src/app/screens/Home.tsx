@@ -1,3 +1,4 @@
+import { MainTabs } from "../MainTabs";
 import { Show } from "solid-js";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -16,6 +17,7 @@ export function Home() {
   return (
     <section class="flex flex-col gap-4 p-4">
       <h1 class="text-2xl font-bold">Lo Siento</h1>
+      <MainTabs />
       <Show when={profile()}>
         {(p) => (
           <>

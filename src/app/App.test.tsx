@@ -80,10 +80,10 @@ describe("with a profile", () => {
     expect(menu.open).toBe(false);
   });
 
-  test("the avatar stays in the top bar during a session (it has its own row now)", async () => {
-    const { findByRole, getByRole } = renderAt("/session");
-    await findByRole("navigation", { name: "Main" });
-    expect(getByRole("button", { name: "Profile and settings" })).toBeTruthy();
+  test("the avatar steps aside during a session", async () => {
+    const { findByRole, queryByRole } = renderAt("/session");
+    await findByRole("heading", { level: 1 });
+    expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });
 
   test("settings page holds account and sharing", async () => {

@@ -1,3 +1,4 @@
+import { MainTabs } from "../../app/MainTabs";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { FoodLog, Profile } from "../../data/types";
@@ -71,6 +72,7 @@ function FoodFlow(props: { profile: Profile }) {
   return (
     <section class="flex flex-col gap-4 p-4">
       <h1 class="text-2xl font-bold">Food</h1>
+      <MainTabs />
 
       <Show when={allowance() && left()}>
         <div class="card bg-base-200 p-4" aria-label="Today">
