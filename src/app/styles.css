@@ -250,3 +250,20 @@
 *::-webkit-scrollbar {
   display: none;
 }
+
+/*
+ * FB-023: Home calendar (daisyUI .cally). Bigger day cells for one-handed taps; a filled green dot for a day
+ * with a finished session, a dashed ring for a planned day ahead. Nothing marks a day without a session (rule 3).
+ */
+.lo-calendar {
+  font-size: 0.9rem;
+  &::part(container) { padding: 0.25rem 0.25rem 0; }
+  & ::part(head) { font-size: 0.75rem; }
+  & ::part(day) { font-size: 0.9rem; width: 2.5rem; height: 2.5rem; }
+  & ::part(planned) { outline: 2px dashed currentColor; outline-offset: -4px; }
+  /* Today is a navy ring (not a fill), so it never looks like a done day. */
+  & ::part(today) { background: transparent; color: var(--color-base-content); font-weight: 800; box-shadow: inset 0 0 0 3px var(--color-base-content); }
+  & ::part(selected) { background: var(--color-base-300); color: var(--color-base-content); }
+  & ::part(done) { background: var(--color-success); color: var(--color-success-content); font-weight: 700; }
+  & ::part(today done) { background: var(--color-success); }
+}

@@ -16,14 +16,17 @@ test("deep link reloads to the same screen", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
-test("dock has three tabs and navigates between screens", async ({ page }) => {
+test("dock has two tabs and an old Progress link lands on Home (FB-023)", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
   const dock = page.getByRole("navigation", { name: "Main" });
-  await expect(dock.getByRole("link")).toHaveText(["Home", "Food", "Progress"]);
-  await dock.getByRole("link", { name: "Progress" }).click();
-  await expect(page).toHaveURL(/\/progress$/);
-  await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
+  await expect(dock.getByRole("link")).toHaveText(["Home", "Food"]);
+  await dock.getByRole("link", { name: "Food" }).click();
+  await expect(page).toHaveURL(/\/food$/);
+  await page.goto("/progress");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByLabel("Calendar")).toBeVisible();
+  await expect(page.getByLabel("Summary")).toBeVisible();
 });
 
 test("avatar menu opens Profile or Settings", async ({ page }) => {

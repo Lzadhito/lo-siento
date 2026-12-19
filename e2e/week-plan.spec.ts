@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { completeSetup } from "./helpers";
 
-test("plan the week on Home, offline, and it stays after a reload (FB-006)", async ({ page, context }) => {
+test("plan the week on Today's session page, offline, and it stays after a reload (FB-006)", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await context.setOffline(true);
   await completeSetup(page);
+  await page.getByRole("link", { name: "Start today's session" }).click();
 
   const card = page.getByLabel("Week plan");
   await card.getByRole("button", { name: "Plan your week? (optional)" }).click();

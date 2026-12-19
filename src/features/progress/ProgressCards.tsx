@@ -5,21 +5,16 @@ import { useLiveQuery } from "../../data/useLiveQuery";
 import { list } from "../../data/repo";
 import { isFoodReward } from "../../domain/consistency/consistency";
 import { DEFAULT_MILESTONE_WEEKS } from "../../domain/constants";
-import { useProfile } from "../profile/profileStore";
 import { finishedSessions, setsInSession } from "../session/history";
-import { saveCheckin, saveReward, type Baseline, type MilestoneType } from "./actions";
+import { saveReward, type Baseline, type MilestoneType } from "./actions";
 import * as copy from "./copy";
 import { readProgress, type Progress } from "./data";
 import { compare, summarize } from "./summary";
 
-export function ProgressScreen() {
-  const { profile } = useProfile();
-  return <Show when={profile()}>{(p) => <ProgressBody profile={p()} />}</Show>;
-}
-
 type Extra = Pick<Parameters<typeof summarize>[0], "logs" | "metrics">;
 
-function ProgressBody(props: { profile: Profile }) {
+/** The progress cards, shown on Home under the calendar (FB-023). */
+export function ProgressCards(props: { profile: Profile }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   const extra = useLiveQuery<Extra>(
     async () => ({
@@ -29,19 +24,15 @@ function ProgressBody(props: { profile: Profile }) {
     { logs: [], metrics: [] },
   );
   return (
-    <section class="flex flex-col gap-4 p-4">
-      <h1 class="text-2xl font-bold">Progress</h1>
-      <Show when={data()}>
-        {(d) => (
-          <>
-            <Rewards profile={props.profile} rewards={d().rewards} />
-            <BaselineCard profile={props.profile} data={d()} />
-            <LoadChart data={d()} />
-            <SummaryCard data={d()} extra={extra()} />
-          </>
-        )}
-      </Show>
-    </section>
+    <Show when={data()}>
+      {(d) => (
+        <>
+          <Rewards profile={props.profile} rewards={d().rewards} />
+          <LoadChart data={d()} />
+          <SummaryCard data={d()} extra={extra()} />
+        </>
+      )}
+    </Show>
   );
 }
 
@@ -125,15 +116,24 @@ function Rewards(props: { profile: Profile; rewards: Reward[] }) {
   );
 }
 
-const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
+export const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
 
-function BaselineCard(props: { profile: Profile; data: Progress }) {
-  const [answers, setAnswers] = createSignal<Partial<Baseline>>({});
+/**
+ * FB-023: Everyday strength (the "quick check") lives on the Today's session page, above the brief.
+ * It has no save button of its own: the page's Start session button saves the answers (once all four are in).
+ * `answers` is owned by the page so that button can read it.
+ */
+export function EverydayStrengthCard(props: { profile: Profile; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
+  const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
+  return <Show when={data()}>{(d) => <BaselineCard data={d()} answers={props.answers} onAnswer={props.onAnswer} />}</Show>;
+}
+
+function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
   const [editing, setEditing] = createSignal(false);
   const first = () => props.data.checkins[0]?.answers as Baseline | undefined;
   const latest = () => (props.data.checkins.length > 1 ? (props.data.checkins.at(-1)!.answers as Baseline) : undefined);
-  const complete = () => QUESTIONS.every(([k]) => answers()[k] !== undefined);
   const asking = () => !first() || editing();
+  const some = () => QUESTIONS.some(([k]) => props.answers[k] !== undefined) && !QUESTIONS.every(([k]) => props.answers[k] !== undefined);
 
   return (
     <div class="card bg-base-200 p-4" aria-label="Everyday strength">
@@ -170,9 +170,9 @@ function BaselineCard(props: { profile: Profile; data: Progress }) {
                   {(word, i) => (
                     <button
                       type="button"
-                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${answers()[k] === i() + 1 ? "btn-primary" : ""}`}
-                      aria-pressed={String(answers()[k] === i() + 1) as "true" | "false"}
-                      onClick={() => setAnswers({ ...answers(), [k]: i() + 1 })}
+                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${props.answers[k] === i() + 1 ? "btn-primary" : ""}`}
+                      aria-pressed={String(props.answers[k] === i() + 1) as "true" | "false"}
+                      onClick={() => props.onAnswer(k, i() + 1)}
                     >
                       {word}
                     </button>
@@ -182,18 +182,9 @@ function BaselineCard(props: { profile: Profile; data: Progress }) {
             </div>
           )}
         </For>
-        <button
-          type="button"
-          class="btn btn-primary mt-3"
-          disabled={!complete()}
-          onClick={async () => {
-            await saveCheckin(props.profile, answers() as Baseline);
-            setAnswers({});
-            setEditing(false);
-          }}
-        >
-          Save answers
-        </button>
+        <Show when={some()}>
+          <p class="mt-3 text-sm opacity-70">{copy.quickCheckPartial}</p>
+        </Show>
       </Show>
     </div>
   );

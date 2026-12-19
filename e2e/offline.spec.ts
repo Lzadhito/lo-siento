@@ -49,8 +49,8 @@ test("makes no requests to other hosts through a full setup", async ({ page, bas
 
   await page.goto("/");
   await completeSetup(page);
-  const dock = page.getByRole("navigation", { name: "Main" });
-  await dock.getByRole("link", { name: "Progress" }).click();
+  await page.getByRole("link", { name: "Start today's session" }).click();
+  await page.getByRole("link", { name: "Food" }).click();
   await page.getByRole("button", { name: "Profile and settings" }).click();
   await page.getByRole("link", { name: "Profile", exact: true }).click();
   await page.getByRole("button", { name: "Profile and settings" }).click();
