@@ -4,8 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * FB-007 / FB-008: web push. Everything here needs signal and a signed-in account; nothing at the gym
  * depends on it. Who gets a push is decided by the database (supabase/migrations/*_push.sql).
  */
-export type NotifyPrefs = { remind_workout: boolean; remind_hour: number; tell_partner: boolean; hear_partner: boolean };
-export const DEFAULT_PREFS: NotifyPrefs = { remind_workout: false, remind_hour: 7, tell_partner: false, hear_partner: false };
+export type NotifyPrefs = { remind_workout: boolean; remind_hour: number; tell_friends: boolean; hear_friends: boolean };
+export const DEFAULT_PREFS: NotifyPrefs = { remind_workout: false, remind_hour: 7, tell_friends: false, hear_friends: false };
 export const REMIND_HOURS = Array.from({ length: 17 }, (_, i) => i + 5); // 05:00-21:00 Asia/Jakarta
 
 export const vapidPublicKey = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? null;
@@ -53,7 +53,7 @@ export async function hasSubscription(): Promise<boolean> {
 }
 
 export async function readPrefs(client: SupabaseClient, userId: string): Promise<NotifyPrefs | null> {
-  const { data, error } = await client.from("notify_prefs").select("remind_workout, remind_hour, tell_partner, hear_partner").eq("user_id", userId).maybeSingle();
+  const { data, error } = await client.from("notify_prefs").select("remind_workout, remind_hour, tell_friends, hear_friends").eq("user_id", userId).maybeSingle();
   if (error) return null;
   return { ...DEFAULT_PREFS, ...(data ?? {}) };
 }
@@ -63,7 +63,16 @@ export async function savePrefs(client: SupabaseClient, userId: string, prefs: N
   return !error;
 }
 
-/** FB-008: after a session starts. The server checks both opt-ins; any failure (offline) is ignored. */
+/** F42: after a poke reaches the server. The server checks the friend opted in; any failure is ignored. */
+export async function announcePoke(client: SupabaseClient, pokeId: string): Promise<void> {
+  try {
+    await client.functions.invoke("notify-partner", { body: { poke_id: pokeId } });
+  } catch {
+    // Offline or not deployed: they still see it on their Friends page.
+  }
+}
+
+/** FB-008 / F42: after a session starts. The server checks both opt-ins; any failure (offline) is ignored. */
 export async function announceStart(client: SupabaseClient, sessionId: string): Promise<void> {
   try {
     await client.functions.invoke("notify-partner", { body: { session_id: sessionId } });

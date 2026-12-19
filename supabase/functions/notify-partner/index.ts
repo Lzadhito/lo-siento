@@ -1,8 +1,9 @@
-// Edge Function (FB-008): "my partner started a session". The app calls it when a session starts.
-// Who gets it is decided by the database (partner_push_targets): both people opted in, the sender shares,
-// same household, the session is the sender's and just started. The service key never leaves the server.
+// Edge Function (FB-008, F42): "<name> is working out" and pokes. The app calls it when a session starts
+// ({ session_id }) or after a poke reached the server ({ poke_id }).
+// Who gets it is decided by the database (partner_push_targets, friend_push_targets, poke_push_targets):
+// both sides opted in, the sender shares, they are friends. The service key never leaves the server.
 import { createClient } from "@supabase/supabase-js";
-import { partnerPayload } from "../_shared/push.ts";
+import { friendPayload, partnerPayload, pokePayload } from "../_shared/push.ts";
 import { sendAll, setupVapid } from "../_deno/webpush.ts";
 
 const cors = {
@@ -24,16 +25,34 @@ Deno.serve(async (req) => {
   if (!user.user) return json(401, { error: "login" });
 
   const body = await req.json().catch(() => null);
-  const session = typeof body?.session_id === "string" ? body.session_id : null;
-  if (!session || !/^[0-9a-f-]{36}$/i.test(session)) return json(400, { error: "input" });
+  const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
+  const session = uuid(body?.session_id);
+  const poke = uuid(body?.poke_id);
+  if (!session && !poke) return json(400, { error: "input" });
 
   const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!);
-  const { data: targets, error } = await admin.rpc("partner_push_targets", { sender: user.user.id, session });
-  if (error) return json(500, { error: "targets" });
-  if (!targets?.length) return json(200, { sent: 0 });
-
   setupVapid(env);
-  const { sent, gone } = await sendAll(targets, partnerPayload(targets[0].sender_name ?? ""));
+  let sent = 0;
+  const gone: string[] = [];
+  const send = async (targets: { endpoint: string; p256dh: string; auth: string }[] | null, payload: ReturnType<typeof friendPayload>) => {
+    if (!targets?.length) return;
+    const r = await sendAll(targets, payload);
+    sent += r.sent;
+    gone.push(...r.gone);
+  };
+
+  if (session) {
+    const partner = await admin.rpc("partner_push_targets", { sender: user.user.id, session });
+    const friends = await admin.rpc("friend_push_targets", { sender: user.user.id, session });
+    if (partner.error || friends.error) return json(500, { error: "targets" });
+    await send(partner.data, partnerPayload(partner.data?.[0]?.sender_name ?? ""));
+    await send(friends.data, friendPayload(friends.data?.[0]?.sender_name ?? ""));
+  }
+  if (poke) {
+    const r = await admin.rpc("poke_push_targets", { sender: user.user.id, poke });
+    if (r.error) return json(500, { error: "targets" });
+    await send(r.data, pokePayload(r.data?.[0]?.sender_name ?? "", r.data?.[0]?.line_id ?? 0));
+  }
   if (gone.length) await admin.from("push_subscriptions").delete().in("endpoint", gone);
   return json(200, { sent });
 });

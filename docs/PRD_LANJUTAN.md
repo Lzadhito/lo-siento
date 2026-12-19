@@ -31,7 +31,7 @@
 | ID | Feature |
 |---|---|
 | F41 | Mature gamification. **Started early in cp11 (achievements and challenges, see `docs/ROADMAP.md`)**; anything beyond that is still decided after 12 weeks of data |
-| F42 | Invite friends, own accounts; feed/leaderboard/comments not yet decided |
+| F42 | Invite friends, own accounts. First slice built (friend-accounts): invite by email, both accept, feed of finished sessions (safe facts), cheers, poke. No comments, no leaderboard (Dito, 18 Dec) |
 | F43 | Weight module toggle for other users |
 
 ## Very last

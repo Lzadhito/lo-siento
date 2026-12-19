@@ -1,32 +1,32 @@
 # Tasks
 
 ## 1. Domain (tests first)
-- [ ] 1.1 `src/domain/friends/poke.ts`: one poke per friend per Asia/Jakarta day; tests around midnight
-- [ ] 1.2 `src/domain/friends/feed.ts`: shape and order feed items (time only), 14-day window, relative time label; tests
-- [ ] 1.3 `src/features/friends/copy.ts` + copy test: poke lines and all friend copy pass the banned-word guard
+- [x] 1.1 `src/domain/friends/poke.ts`: one poke per friend per Asia/Jakarta day, line pick; tests around midnight (`friends.test.ts`)
+- [x] 1.2 `src/domain/friends/feed.ts`: feed order (time only), 14-day window, friends only, soft time label, line without weights; tests
+- [x] 1.3 Poke lines in `supabase/functions/_shared/push.ts` + push copy test; friends copy test with the banned-word guard
 
 ## 2. Database
-- [ ] 2.1 Migration `20270103000000_friends.sql`: tables `friendships`, `friend_invites`, `pokes`; `profiles.share_with_friends`, `notify_prefs.tell_friends/hear_friends` (default false); RPCs `invite_friend`, `cancel_invite`, `respond_friend`, `unfriend`, `my_friends`, `friend_feed`; updated `enforce_allowlist`, `set_household`, reactions insert policy
-- [ ] 2.2 Server-only `friend_push_targets`, `poke_push_target`; revoke from anon/authenticated
-- [ ] 2.3 `supabase/tests/rls.sql` cases: stranger can't sign up; invited email can; pending friend sees nothing; active friend with sharing off sees nothing; friend can't select raw `workout_sessions`/`set_logs`; feed returns safe columns only; friend can't learn the partner; unfriend cuts access; cheer rejected on invisible session; second poke same day rejected
+- [x] 2.1 Migration `20270104000000_friends.sql`: `friendships`, `friend_invites`, `pokes`; `profiles.share_with_friends`, `notify_prefs.tell_friends/hear_friends`; RPCs `invite_friend`, `cancel_invite`, `respond_friend`, `unfriend`, `my_friends`, `friend_feed`; claim-invites trigger; new reactions insert policy; poke once-a-day trigger
+- [x] 2.2 Server-only `friend_push_targets`, `poke_push_targets`; revoked from anon/authenticated
+- [x] 2.3 `supabase/tests/rls.sql`: 32 friend checks (pending sees nothing, sharing off sees nothing, no raw tables, no partner, cheers, pokes, push, invite before joining, silent decline, unfriend); `pnpm test:rls` passes
 
 ## 3. Phone data
-- [ ] 3.1 Dexie v4 caches `friend_list`, `friend_feed`, `friend_pokes`; fetch + replace in `sync.ts`; drop items of removed friends; tests
-- [ ] 3.2 Outbox for pokes, friend cheers and request responses; offline test shows them immediately and sends later
-- [ ] 3.3 Export keeps excluding all friend caches; export test
+- [x] 3.1 Dexie v4: drop partner caches; add `pokes`, `friend_list`, `friend_feed`, `friend_invites`; `pullShared` replaces the caches; sync tests
+- [x] 3.2 Cheers and pokes through the outbox; poke push announced after sync sends it; component tests
+- [x] 3.3 Export includes pokes that involve me, never the friend caches; export tests
 
 ## 4. UI
-- [ ] 4.1 Avatar menu "Friends" and route; signed-out state explains an account is needed; test
-- [ ] 4.2 FriendsScreen: feed with cheers, friends list with Poke, requests (Accept/Decline), invite form (disabled offline), outgoing "Invited" with Cancel, Unfriend with confirm; component tests
-- [ ] 4.3 Settings: "Friends can see my sessions" (default off), "Tell friends" / "Hear friends" under notifications; tests for defaults
+- [x] 4.1 Avatar menu "Friends", `/friends`, `/partner` redirect; not-configured and signed-out states; tests
+- [x] 4.2 FriendsScreen: private note, requests, pokes for you, feed with cheers, cheers for you, friends with Poke and two-tap Unfriend, invite form with open invites; component tests
+- [x] 4.3 Settings: Friends button, "Friends can see my sessions" (default off) with the server note; notification toggles for friends
 
 ## 5. Push
-- [ ] 5.1 `notify-partner` sends friend targets and poke pushes; unit test for the target merge; document the `pokes` webhook in `SETUP_BACKEND.md`
+- [x] 5.1 `notify-partner` takes `session_id` (partner + friend targets) or `poke_id`
 
 ## 6. Docs and checks
-- [ ] 6.1 Update `DATA_MODEL.md`, `ARCHITECTURE.md`, `PRD_LANJUTAN.md` (F42 first slice), `LAUNCH.md`
-- [ ] 6.2 Playwright at 390 px: Friends page signed out and with a mocked feed
-- [ ] 6.3 Run `pnpm typecheck`, `pnpm test`, `pnpm build`, e2e; report failures exactly
+- [x] 6.1 `DATA_MODEL.md`, `ARCHITECTURE.md`, `PRD_LANJUTAN.md`, `SETUP_BACKEND.md`, `LAUNCH.md`
+- [x] 6.2 Playwright at 390 px: Friends from the avatar menu, no overflow, `/partner` lands on Friends
+- [x] 6.3 `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm e2e`, `pnpm test:rls`
 
 ## Workflow follow-up
-- Code goes into PR 28; archive the change after it merges.
+- Merge after PR 36 (open sign-up), or alone: friends work with the allowlist too. Archive the change after it merges.

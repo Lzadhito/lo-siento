@@ -20,8 +20,8 @@ Poke lines SHALL NOT mention time away, missed sessions, body, or words such as 
 - **THEN** every poke line passes the banned-word check
 
 ### Requirement: Receiving a poke
-The friend SHALL see received pokes on their Friends page (last 7 days) and, only if they turned on "Hear friends", a push. Pokes SHALL be readable only by sender and receiver.
+The friend SHALL see received pokes on their Friends page (last 7 days) and, only if they turned on "Friends' starts and pokes", a push. Pokes SHALL be readable only by sender and receiver.
 
 #### Scenario: Push off
-- **WHEN** B has "Hear friends" off and A pokes B
+- **WHEN** B has "Friends' starts and pokes" off and A pokes B
 - **THEN** B gets no push but sees the poke next time they open Friends

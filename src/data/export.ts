@@ -16,7 +16,7 @@ export type DataExport = {
 const SHARED = new Set<TableName>(["households", "gym_machines"]);
 
 /**
- * Pure: picks this person's live rows. Never includes the partner caches or the outbox (they are not in
+ * Pure: picks this person's live rows. Never includes the friend caches or the outbox (they are not in
  * TABLE_NAMES), and never another profile's rows, even if they are on this phone.
  */
 export function buildExport(
@@ -28,7 +28,7 @@ export function buildExport(
   const me = (r: Record<string, unknown>, t: TableName) => {
     if (t === "profiles") return r.id === profile.id;
     if (SHARED.has(t)) return true;
-    if (t === "reactions") return profile.user_id !== null && (r.from_user === profile.user_id || r.to_user === profile.user_id);
+    if (t === "reactions" || t === "pokes") return profile.user_id !== null && (r.from_user === profile.user_id || r.to_user === profile.user_id);
     return r.profile_id === profile.id;
   };
   for (const t of TABLE_NAMES) {

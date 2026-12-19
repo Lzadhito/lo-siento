@@ -18,19 +18,21 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
     async upsert(table, rows) {
       check(await client.from(table).upsert(rows));
     },
-    async members() {
-      return check(await client.rpc("household_members"));
-    },
-    async partnerSessions(userId) {
-      return check(
-        await client.from("workout_sessions").select("id, user_id, template, variant, finished_at").eq("user_id", userId).not("finished_at", "is", null).is("deleted_at", null),
-      );
-    },
     async machines() {
       return check(await client.from("gym_machines").select("*").is("deleted_at", null));
     },
-    async partnerDoubts(userId) {
-      return check(await client.from("doubts").select("id, user_id, exercise_id, question, reply, replied_at, created_at").eq("user_id", userId).is("deleted_at", null));
+    async friends() {
+      return check(await client.rpc("my_friends"));
+    },
+    async friendFeed() {
+      return check(await client.rpc("friend_feed"));
+    },
+    async friendInvites() {
+      return check(await client.from("friend_invites").select("id, email, created_at, expires_at").is("deleted_at", null).gt("expires_at", new Date().toISOString()));
+    },
+    async pokes(userId) {
+      const since = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+      return check(await client.from("pokes").select("*").or(`from_user.eq.${userId},to_user.eq.${userId}`).gt("created_at", since).is("deleted_at", null));
     },
     async myDoubtReplies(userId) {
       return check(await client.from("doubts").select("id, reply, replied_at, updated_at").eq("user_id", userId).not("reply", "is", null));
@@ -41,15 +43,26 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
   };
 }
 
-/** Partner actions that need signal: they go straight to the server. */
-export async function sendReaction(client: SupabaseClient, row: { from_user: string; to_user: string; session_id: string; emoji: string }) {
-  const now = new Date().toISOString();
-  check(await client.from("reactions").insert({ id: crypto.randomUUID(), ...row, created_at: now, updated_at: now }));
-}
+/**
+ * F42 friend actions that change who can see what. They need signal and go straight to the server,
+ * which decides everything (security-definer functions). Each returns false when it couldn't be done.
+ */
+export type FriendAction =
+  | { kind: "invite"; email: string }
+  | { kind: "respond"; id: string; accept: boolean }
+  | { kind: "unfriend"; id: string }
+  | { kind: "cancel"; id: string };
 
-export async function replyToDoubt(client: SupabaseClient, id: string, reply: string) {
-  const now = new Date().toISOString();
-  check(await client.from("doubts").update({ reply, replied_at: now, updated_at: now }).eq("id", id));
+export async function friendAction(client: SupabaseClient, a: FriendAction): Promise<boolean> {
+  const r =
+    a.kind === "invite"
+      ? await client.rpc("invite_friend", { p_email: a.email })
+      : a.kind === "respond"
+        ? await client.rpc("respond_friend", { p_id: a.id, p_accept: a.accept })
+        : a.kind === "unfriend"
+          ? await client.rpc("unfriend", { p_id: a.id })
+          : await client.rpc("cancel_invite", { p_id: a.id });
+  return !r.error;
 }
 
 /** cp08: the Edge Function call. Returns null on any failure; the entry stays pending. */

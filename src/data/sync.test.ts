@@ -3,7 +3,7 @@ import { db, LoSientoDB } from "./db";
 import { create, update } from "./repo";
 import { collapse, pullShared, pushOutbox, toServer, type SyncApi } from "./sync";
 import { moveLocalData } from "./account";
-import type { PartnerMember, PartnerSession } from "./types";
+import type { FeedItem, FriendEntry } from "./types";
 
 const profile = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 167, weight_kg: 76,
@@ -15,10 +15,11 @@ function fakeApi(over: Partial<SyncApi> = {}) {
   const sent: { table: string; rows: Record<string, unknown>[] }[] = [];
   const api: SyncApi = {
     upsert: async (table, rows) => void sent.push({ table, rows }),
-    members: async () => [],
-    partnerSessions: async () => [],
     machines: async () => [],
-    partnerDoubts: async () => [],
+    friends: async () => [],
+    friendFeed: async () => [],
+    friendInvites: async () => [],
+    pokes: async () => [],
     myDoubtReplies: async () => [],
     reactionsTo: async () => [],
     ...over,
@@ -73,25 +74,36 @@ describe("pushOutbox", () => {
 });
 
 describe("pullShared", () => {
-  const partner = (share: boolean): PartnerMember => ({ user_id: "user-b", display_name: "Bo", share_with_partner: share });
-  const session: PartnerSession = { id: "s1", user_id: "user-b", template: "A", variant: "full", finished_at: "2026-12-14T05:00:00Z" };
+  const friend = (status: FriendEntry["status"] = "active"): FriendEntry => ({ friendship_id: "f1", user_id: "user-b", display_name: "Bo", status, since: "x" });
+  const item: FeedItem = { session_id: "s1", user_id: "user-b", display_name: "Bo", template: "A", variant: "full", finished_at: "2026-12-14T05:00:00Z", exercises: 4, sets: 12 };
 
-  test("partner data is cached while shared and removed as soon as it is hidden", async () => {
-    await pullShared(fakeApi({ members: async () => [partner(true)], partnerSessions: async () => [session] }).api, ctx);
-    expect(await db.partner_sessions.count()).toBe(1);
+  test("friend feed is cached, and gone as soon as they unfriend or stop sharing", async () => {
+    await pullShared(fakeApi({ friends: async () => [friend()], friendFeed: async () => [item] }).api, ctx);
+    expect(await db.friend_feed.count()).toBe(1);
+    expect(await db.friend_list.count()).toBe(1);
 
-    let asked = false;
-    await pullShared(fakeApi({ members: async () => [partner(false)], partnerSessions: async () => ((asked = true), [session]) }).api, ctx);
-    expect(asked).toBe(false);
-    expect(await db.partner_sessions.count()).toBe(0);
-    expect((await db.partner_members.toArray())[0]!.share_with_partner).toBe(false);
+    await pullShared(fakeApi({ friends: async () => [friend()], friendFeed: async () => [] }).api, ctx);
+    expect(await db.friend_feed.count()).toBe(0);
+
+    await pullShared(fakeApi({ friends: async () => [friend()], friendFeed: async () => [item] }).api, ctx);
+    await pullShared(fakeApi().api, ctx);
+    expect(await db.friend_feed.count()).toBe(0);
+    expect(await db.friend_list.count()).toBe(0);
   });
 
-  test("someone who leaves the household leaves no cache behind", async () => {
-    await pullShared(fakeApi({ members: async () => [partner(true)], partnerSessions: async () => [session], partnerDoubts: async () => [{ id: "d", user_id: "user-b", exercise_id: "leg_press", question: "?", reply: null, replied_at: null, created_at: "x" }] }).api, ctx);
+  test("feed items from someone who is not an active friend are never cached", async () => {
+    await pullShared(fakeApi({ friends: async () => [friend("pending")], friendFeed: async () => [item] }).api, ctx);
+    expect(await db.friend_feed.count()).toBe(0);
+  });
+
+  test("pokes to me arrive and invites are replaced", async () => {
+    const poke = { id: "k1", from_user: "user-b", to_user: "user-a", line_id: 1, day: "2026-12-20", created_at: "x", updated_at: "x", deleted_at: null };
+    const invite = { id: "i1", email: "c@example.com", created_at: "x", expires_at: "y" };
+    await pullShared(fakeApi({ pokes: async () => [poke], friendInvites: async () => [invite] }).api, ctx);
+    expect(await db.pokes.get("k1")).toMatchObject({ from_user: "user-b" });
+    expect(await db.friend_invites.count()).toBe(1);
     await pullShared(fakeApi().api, ctx);
-    expect(await db.partner_sessions.count()).toBe(0);
-    expect(await db.partner_doubts.count()).toBe(0);
+    expect(await db.friend_invites.count()).toBe(0);
   });
 
   test("shared machines: the newer change wins and takes the server id", async () => {

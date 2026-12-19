@@ -1,0 +1,260 @@
+import { createSignal, For, onCleanup, Show } from "solid-js";
+import { db } from "../../data/db";
+import { friendAction, supabase, type FriendAction } from "../../data/supabase";
+import { syncNow, syncState } from "../../data/syncRunner";
+import type { FeedItem, FriendEntry, FriendInvite, Poke, Profile, Reaction } from "../../data/types";
+import { useLiveQuery } from "../../data/useLiveQuery";
+import { feedLine, shapeFeed, whenLabel } from "../../domain/friends/feed";
+import { canPoke } from "../../domain/friends/poke";
+import { useProfile } from "../profile/profileStore";
+import { cheer, poke } from "./actions";
+import { ShareToggle } from "./ShareToggle";
+import * as copy from "./copy";
+
+/** F42 friends: a circle like Hevy. Everyone has their own account; this page reads only the phone's caches. */
+export function FriendsScreen() {
+  const { profile } = useProfile();
+  return (
+    <section class="flex flex-col gap-4 p-4">
+      <h1 class="text-2xl font-bold">{copy.title}</h1>
+      <Show when={supabase} fallback={<p>{copy.notConfigured}</p>}>
+        <Show
+          when={syncState().signedIn && syncState().userId}
+          fallback={
+            <div class="card bg-base-200 p-4">
+              <p>{copy.needsAccount}</p>
+              <a href="/settings" class="btn btn-primary mt-3">
+                Go to Settings
+              </a>
+            </div>
+          }
+        >
+          {(me) => (
+            <Show when={profile()}>
+              {(p) => <FriendsBody me={me()} profile={p()} act={(a) => friendAction(supabase!, a).then(async (ok) => (ok && (await syncNow()), ok))} />}
+            </Show>
+          )}
+        </Show>
+      </Show>
+    </section>
+  );
+}
+
+type Data = { friends: FriendEntry[]; feed: FeedItem[]; invites: FriendInvite[]; pokes: Poke[]; reactions: Reaction[] };
+
+/** The signed-in page. Exported for tests: `act` sends the actions that need signal. */
+export function FriendsBody(props: { me: string; profile: Profile; act: (a: FriendAction) => Promise<boolean>; now?: () => Date }) {
+  const now = () => props.now?.() ?? new Date();
+  const data = useLiveQuery<Data>(
+    async () => ({
+      friends: await db.friend_list.toArray(),
+      feed: await db.friend_feed.toArray(),
+      invites: await db.friend_invites.toArray(),
+      pokes: (await db.pokes.toArray()).filter((p) => p.deleted_at === null),
+      reactions: (await db.reactions.toArray()).filter((r) => r.deleted_at === null),
+    }),
+    { friends: [], feed: [], invites: [], pokes: [], reactions: [] },
+  );
+  const [online, setOnline] = createSignal(navigator.onLine);
+  const on = () => setOnline(true);
+  const off = () => setOnline(false);
+  window.addEventListener("online", on);
+  window.addEventListener("offline", off);
+  onCleanup(() => {
+    window.removeEventListener("online", on);
+    window.removeEventListener("offline", off);
+  });
+  const [note, setNote] = createSignal<string | null>(null);
+  const [email, setEmail] = createSignal("");
+  const [confirming, setConfirming] = createSignal<string | null>(null);
+
+  const active = () => data().friends.filter((f) => f.status === "active").sort((a, b) => a.display_name.localeCompare(b.display_name));
+  const requests = () => data().friends.filter((f) => f.status === "pending");
+  const names = () => new Map(data().friends.map((f) => [f.user_id, f.display_name]));
+  const feed = () => shapeFeed(data().feed, new Set(active().map((f) => f.user_id)), now());
+  const myCheer = (sessionId: string) => data().reactions.find((r) => r.from_user === props.me && r.session_id === sessionId)?.emoji;
+  const cheersForMe = () => data().reactions.filter((r) => r.to_user === props.me).slice(-10);
+  const weekAgo = () => now().getTime() - 7 * 24 * 60 * 60 * 1000;
+  const pokesForMe = () =>
+    data()
+      .pokes.filter((p) => p.to_user === props.me && Date.parse(p.created_at) >= weekAgo())
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+  async function run(a: FriendAction, done?: string) {
+    if (!online()) return setNote(copy.needsSignal);
+    const ok = await props.act(a);
+    setNote(ok ? (done ?? null) : a.kind === "invite" ? copy.inviteError : copy.needsSignal);
+    return ok;
+  }
+
+  return (
+    <div class="flex flex-col gap-4">
+      <Show when={!(props.profile.share_with_friends ?? false)}>
+        <div role="alert" class="alert alert-info alert-soft">
+          <span>{copy.privateNote}</span>
+        </div>
+      </Show>
+
+      <Show when={note()}>
+        <p role="status" class="text-sm">
+          {note()}
+        </p>
+      </Show>
+
+      <Show when={requests().length > 0}>
+        <div class="card bg-base-200 p-4" aria-label={copy.requestsTitle}>
+          <h2 class="font-bold">{copy.requestsTitle}</h2>
+          <ul class="mt-2 flex flex-col gap-3">
+            <For each={requests()}>
+              {(r) => (
+                <li class="flex items-center justify-between gap-2">
+                  <span class="font-medium">{r.display_name}</span>
+                  <span class="flex gap-2">
+                    <button type="button" class="btn btn-primary" onClick={() => void run({ kind: "respond", id: r.friendship_id, accept: true })}>
+                      Accept
+                    </button>
+                    <button type="button" class="btn btn-ghost" onClick={() => void run({ kind: "respond", id: r.friendship_id, accept: false })}>
+                      Decline
+                    </button>
+                  </span>
+                </li>
+              )}
+            </For>
+          </ul>
+        </div>
+      </Show>
+
+      <Show when={pokesForMe().length > 0}>
+        <div class="card bg-base-200 p-4" aria-label={copy.pokesTitle}>
+          <h2 class="font-bold">{copy.pokesTitle}</h2>
+          <ul class="mt-2 flex flex-col gap-1">
+            <For each={pokesForMe()}>{(p) => <li>{copy.pokeFrom(names().get(p.from_user) ?? "A friend", copy.POKE_LINES[p.line_id] ?? copy.POKE_LINES[0])}</li>}</For>
+          </ul>
+        </div>
+      </Show>
+
+      <div class="card bg-base-200 p-4" aria-label={copy.feedTitle}>
+        <h2 class="font-bold">{copy.feedTitle}</h2>
+        <Show when={feed().length > 0} fallback={<p class="mt-1 text-sm">{copy.feedEmpty}</p>}>
+          <ul class="mt-2 flex flex-col gap-3">
+            <For each={feed()}>
+              {(item) => (
+                <li class="flex flex-col gap-1">
+                  <span>
+                    <span class="font-medium">{item.display_name}</span> <span class="text-sm opacity-70">· {whenLabel(item.finished_at, now())}</span>
+                  </span>
+                  <span class="text-sm">{feedLine(item)}</span>
+                  <Show
+                    when={myCheer(item.session_id)}
+                    fallback={
+                      <span class="join">
+                        <For each={copy.cheers}>
+                          {(emoji) => (
+                            <button type="button" class="btn btn-sm join-item" aria-label={`Cheer ${emoji}`} onClick={() => void cheer(props.me, item, emoji)}>
+                              {emoji}
+                            </button>
+                          )}
+                        </For>
+                      </span>
+                    }
+                  >
+                    {(emoji) => <span aria-label="Your cheer">{emoji()}</span>}
+                  </Show>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
+      </div>
+
+      <Show when={cheersForMe().length > 0}>
+        <div class="card bg-base-200 p-4" aria-label={copy.cheersTitle}>
+          <h2 class="font-bold">{copy.cheersTitle}</h2>
+          <p class="text-2xl">{cheersForMe().map((c) => c.emoji).join(" ")}</p>
+        </div>
+      </Show>
+
+      <div class="card bg-base-200 p-4" aria-label={copy.friendsTitle}>
+        <h2 class="font-bold">{copy.friendsTitle}</h2>
+        <Show when={active().length > 0} fallback={<p class="mt-1 text-sm">{copy.friendsEmpty}</p>}>
+          <ul class="mt-2 flex flex-col gap-3">
+            <For each={active()}>
+              {(f) => {
+                const free = () => canPoke(data().pokes, props.me, f.user_id, now());
+                return (
+                  <li class="flex items-center justify-between gap-2">
+                    <span class="font-medium">{f.display_name}</span>
+                    <span class="flex gap-2">
+                      <button type="button" class="btn btn-sm btn-primary" disabled={!free()} aria-label={`${copy.poke} ${f.display_name}`} onClick={() => void poke(props.me, f.user_id, now())}>
+                        {free() ? copy.poke : copy.pokedToday}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-ghost"
+                        aria-label={`${copy.unfriend} ${f.display_name}`}
+                        onClick={async () => {
+                          if (confirming() !== f.friendship_id) return setConfirming(f.friendship_id);
+                          setConfirming(null);
+                          await run({ kind: "unfriend", id: f.friendship_id });
+                        }}
+                      >
+                        {confirming() === f.friendship_id ? copy.unfriendConfirm : copy.unfriend}
+                      </button>
+                    </span>
+                  </li>
+                );
+              }}
+            </For>
+          </ul>
+        </Show>
+      </div>
+
+      <div class="card bg-base-200 p-4" aria-label={copy.inviteTitle}>
+        <h2 class="font-bold">{copy.inviteTitle}</h2>
+        <p class="text-sm">{copy.inviteHelp}</p>
+        <form
+          class="join mt-2 w-full"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const value = email().trim();
+            if (!value) return;
+            if (await run({ kind: "invite", email: value }, copy.invited)) setEmail("");
+          }}
+        >
+          <input
+            type="email"
+            class="input input-lg join-item w-full"
+            aria-label="Friend's email"
+            placeholder="friend@gmail.com"
+            autocomplete="off"
+            value={email()}
+            onInput={(e) => setEmail(e.currentTarget.value)}
+          />
+          <button type="submit" class="btn btn-lg btn-primary join-item" disabled={!online() || !email().trim()}>
+            Invite
+          </button>
+        </form>
+        <Show when={!online()}>
+          <p class="mt-1 text-sm">{copy.needsSignal}</p>
+        </Show>
+        <Show when={data().invites.length > 0}>
+          <h3 class="mt-3 text-sm font-bold">{copy.invitedTitle}</h3>
+          <ul class="mt-1 flex flex-col gap-2">
+            <For each={data().invites}>
+              {(i) => (
+                <li class="flex items-center justify-between gap-2">
+                  <span class="truncate text-sm">{i.email}</span>
+                  <button type="button" class="btn btn-sm btn-ghost" aria-label={`Cancel invite to ${i.email}`} onClick={() => void run({ kind: "cancel", id: i.id })}>
+                    Cancel
+                  </button>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
+      </div>
+
+      <ShareToggle profile={props.profile} />
+    </div>
+  );
+}

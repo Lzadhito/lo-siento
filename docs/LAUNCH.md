@@ -53,6 +53,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] `pnpm check:all` passes on the commit that is deployed.
 - [ ] Installed to the home screen on both phones; each opened once online, then once in airplane mode.
 - [ ] Each person signs in; sharing stays off until they turn it on.
+- [ ] Friends (F42): apply `supabase/migrations/20270104000000_friends.sql` and redeploy `notify-partner`. Check on two accounts: invite, accept, share on, feed shows the session, cheer, poke, unfriend.
 - [ ] Optional, notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.
 
 ## 5. Gym dry run

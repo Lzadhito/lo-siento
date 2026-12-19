@@ -6,7 +6,7 @@ Let people add friends who have their own accounts, with both sides agreeing and
 ## ADDED Requirements
 
 ### Requirement: Invite by email
-A signed-in person SHALL invite a friend by typing their email on the Friends page. The invite SHALL expire after 14 days, be cancellable by the inviter, and SHALL NOT reveal to the inviter whether that email already has an account. A person SHALL have at most 20 open invites.
+A signed-in person SHALL invite a friend by typing their email on the Friends page, with a connection. The invite SHALL expire after 14 days, be cancellable by the inviter, and SHALL NOT reveal to the inviter whether that email already has an account. A person SHALL have at most 20 open invites.
 
 #### Scenario: Invite a new person
 - **WHEN** the person invites "friend@example.com", who has no account
@@ -17,7 +17,7 @@ A signed-in person SHALL invite a friend by typing their email on the Friends pa
 - **THEN** that user sees a friend request on their Friends page
 
 ### Requirement: Both sides accept
-A friendship SHALL become active only when the invited person accepts. Until then nobody sees anything of the other. Declining SHALL be silent to the inviter (the request just stays "Invited" until it expires).
+A friendship SHALL become active only when the invited person accepts (needs a connection). Until then nobody sees anything of the other. Declining SHALL be silent to the inviter (the request just stays "Invited" until it expires).
 
 #### Scenario: Accept
 - **WHEN** the invited person taps Accept

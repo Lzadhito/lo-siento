@@ -9,7 +9,7 @@ Personal data has `user_id`.
 | Table | Key columns |
 |---|---|
 | households | name |
-| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false), share_button (default false, cp06) |
+| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (default false, F42), share_button (default false, cp06) |
 
 ## Training
 | Table | Key columns |
@@ -41,7 +41,17 @@ Personal data has `user_id`.
 | Table | Key columns |
 |---|---|
 | push_subscriptions | user_id, endpoint, p256dh, auth. Owner only. Server-side only, not in Dexie |
-| notify_prefs | user_id, remind_workout, remind_hour (5-21, Asia/Jakarta), tell_partner, hear_partner. All default off. Owner only |
+| notify_prefs | user_id, remind_workout, remind_hour (5-21, Asia/Jakarta), tell_partner, hear_partner, tell_friends, hear_friends (F42). All default off. Owner only |
+
+## Friends (F42)
+Everyone has their own account; nobody shares a household. Friends are a circle like Hevy.
+| Table | Key columns |
+|---|---|
+| friendships | user_a < user_b, requested_by, status (pending/active), deleted_at. Read by the two people; written only through `invite_friend`, `respond_friend`, `unfriend`, `cancel_invite` |
+| friend_invites | invited_by, email, expires_at (14 days). Read only by the inviter. Max 20 open |
+| pokes | from_user, to_user, line_id (fixed line, no free text), day (Asia/Jakarta). Once per friend per day. Read by sender and receiver |
+
+On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `friend_invites` are caches replaced on every fetch (never exported, never sent back).
 
 ## Static content (in `src/content/`, not in the database)
 exercises, programs, machines, replacements, foods, warteg_packs, menus.
@@ -53,6 +63,13 @@ exercises, programs, machines, replacements, foods, warteg_packs, menus.
 | rewards | read + write | read only if `shared` |
 | gym_machines | both read + write | |
 | doubts | write | read + reply (sending a "doubt" = deliberately sharing that item) |
-| reactions | read | send only if the session is visible |
+| reactions | read | send only if the session is visible (partner) or in the friend feed |
+
+| Data | Owner | Friend (active, both accepted) |
+|---|---|---|
+| Raw personal tables (sessions, sets, food, body, ...) | read + write | never |
+| `friend_feed()`: name, session name, finish time, exercise and set counts, last 14 days | | only if `share_with_friends` |
+| Profile | read + write | display name only, through `my_friends()` / `friend_feed()` |
+| Household, partner | | never |
 
 Derived values (complete week, calories left, trends) are computed, not stored.

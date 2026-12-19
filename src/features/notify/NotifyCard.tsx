@@ -53,7 +53,7 @@ function NotifyBody(props: { client: SupabaseClient; userId: string; vapid: stri
     } else setNote(null);
   }
 
-  const toggle = (label: string, hint: string, key: "remind_workout" | "tell_partner" | "hear_partner") => (
+  const toggle = (label: string, hint: string, key: "remind_workout" | "tell_friends" | "hear_friends") => (
     <label class="label flex w-full cursor-pointer justify-between gap-3 whitespace-normal py-2">
       <span>
         <span class="block font-medium text-base-content">{label}</span>
@@ -88,8 +88,8 @@ function NotifyBody(props: { client: SupabaseClient; userId: string; vapid: stri
                   </select>
                 </label>
               </Show>
-              {toggle("Tell my partner when I start", props.profile.share_with_partner ? copy.tellHint : copy.tellNeedsSharing, "tell_partner")}
-              {toggle("Tell me when my partner starts", copy.hearHint, "hear_partner")}
+              {toggle("Tell my friends when I start", props.profile.share_with_friends ? copy.tellHint : copy.tellNeedsSharing, "tell_friends")}
+              {toggle("Friends' starts and pokes", copy.hearHint, "hear_friends")}
             </>
           )}
         </Show>
