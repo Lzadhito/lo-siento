@@ -380,11 +380,11 @@
 .reward-moment {
   animation: cartoon-pop 420ms var(--pop, ease-out) both;
 }
-[data-theme="cartoon"] .reward-moment {
+:is([data-theme="cartoon"], [data-theme^="arcade"]) .reward-moment {
   border: 3px solid var(--ink);
   box-shadow: 0 6px 0 var(--ink);
 }
-[data-theme="cartoon"] .reward-burst {
+:is([data-theme="cartoon"], [data-theme^="arcade"]) .reward-burst {
   border: 3px solid var(--ink);
 }
 @keyframes reward-spin {
