@@ -47,12 +47,12 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("dock has two tabs (Progress lives on Home) and marks the current one", async () => {
+  test("main tabs: Home and Food (Progress lives on Home), current one marked", async () => {
     const { findByRole } = renderAt("/food");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
     expect(links).toEqual(["/", "/food"]);
-    expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/food");
+    expect(nav.querySelector("a.tab-active")?.getAttribute("href")).toBe("/food");
   });
 
   test("the avatar shows the first letter and opens a menu with Profile and Settings", async () => {
@@ -80,10 +80,10 @@ describe("with a profile", () => {
     expect(menu.open).toBe(false);
   });
 
-  test("the avatar steps aside during a session", async () => {
-    const { findByRole, queryByRole } = renderAt("/session");
+  test("the avatar stays in the top bar during a session (it has its own row now)", async () => {
+    const { findByRole, getByRole } = renderAt("/session");
     await findByRole("navigation", { name: "Main" });
-    expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
+    expect(getByRole("button", { name: "Profile and settings" })).toBeTruthy();
   });
 
   test("settings page holds account and sharing", async () => {
@@ -99,7 +99,7 @@ describe("with a profile", () => {
 });
 
 describe("without a profile", () => {
-  test.each(["/", "/profile", "/settings"])("%s sends you to setup, with no dock", async (path) => {
+  test.each(["/", "/profile", "/settings"])("%s sends you to setup, with no main tabs", async (path) => {
     const { findByRole, queryByRole } = renderAt(path);
     expect(await findByRole("heading", { name: "Who is using this phone?" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();

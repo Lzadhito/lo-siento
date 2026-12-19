@@ -5,8 +5,9 @@ import { useProfile } from "../features/profile/profileStore";
 import { AvatarMenu } from "./AvatarMenu";
 import { RewardMoment } from "../features/achievements/RewardMoment";
 
+// Home holds the training (calendar, today's session), so its icon is a dumbbell.
 const items = [
-  { href: "/", label: "Home", icon: "M3 11l9-8 9 8v10h-6v-6H9v6H3z" },
+  { href: "/", label: "Home", icon: "M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" },
   { href: "/food", label: "Food", icon: "M6 3v8a3 3 0 006 0V3M9 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8" },
 ];
 
@@ -27,35 +28,38 @@ export function Layout(props: { children?: JSX.Element }) {
   );
 
   const ready = () => !loading() && (!!profile() || onSetup());
-  const showDock = () => ready() && !onSetup();
-  // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
-  const showAvatar = () => showDock() && !location.pathname.startsWith("/session");
+  const showNav = () => ready() && !onSetup();
+  // A tab stays lit on its own sub-screens: the session flow belongs to Home, food screens to Food.
+  const homeScreens = ["/today", "/session", "/achievements"];
+  const active = (href: string) => {
+    const path = location.pathname;
+    if (href === "/") return path === "/" || homeScreens.some((p) => path.startsWith(p));
+    return path.startsWith(href);
+  };
 
+  // Main nav is a tab bar at the top, next to the avatar. Netlify's free plan pins a
+  // "Powered by Netlify" badge to the bottom right, so nothing tappable lives down there.
   return (
-    <div class="relative min-h-dvh pb-24">
-      <Show when={showAvatar()}>
-        {/* Sits in the title row of each screen, so it takes no extra height. */}
-        <header class="absolute top-2.5 right-4 z-10">
+    <div class="relative min-h-dvh pb-16">
+      <Show when={showNav()}>
+        <header class="flex items-center gap-3 px-4 pt-3">
+          <nav class="tabs tabs-box main-tabs flex-1" aria-label="Main">
+            {items.map((item) => (
+              <a href={item.href} class={`tab flex-1 gap-2 ${active(item.href) ? "tab-active" : ""}`}>
+                <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d={item.icon} />
+                </svg>
+                {item.label}
+              </a>
+            ))}
+          </nav>
           <AvatarMenu name={profile()?.display_name} />
         </header>
       </Show>
       <main>
         <Show when={ready()}>{props.children}</Show>
       </main>
-      <Show when={showDock() ? profile() : undefined}>{(p) => <RewardMoment profile={p()} />}</Show>
-      <Show when={showDock()}>
-        {/* A floating pill on the left: Netlify's free plan pins a "Powered by Netlify" badge to the bottom right. */}
-        <nav class="dock dock-pill" aria-label="Main">
-          {items.map((item) => (
-            <a href={item.href}>
-              <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d={item.icon} />
-              </svg>
-              <span class="dock-label">{item.label}</span>
-            </a>
-          ))}
-        </nav>
-      </Show>
+      <Show when={showNav() ? profile() : undefined}>{(p) => <RewardMoment profile={p()} />}</Show>
     </div>
   );
 }

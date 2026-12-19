@@ -16,12 +16,12 @@ test("deep link reloads to the same screen", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
-test("dock has two tabs and an old Progress link lands on Home (FB-023)", async ({ page }) => {
+test("main tabs are Home and Food, and an old Progress link lands on Home (FB-023)", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
-  const dock = page.getByRole("navigation", { name: "Main" });
-  await expect(dock.getByRole("link")).toHaveText(["Home", "Food"]);
-  await dock.getByRole("link", { name: "Food" }).click();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link")).toHaveText(["Home", "Food"]);
+  await nav.getByRole("link", { name: "Food" }).click();
   await expect(page).toHaveURL(/\/food$/);
   await page.goto("/progress");
   await expect(page).toHaveURL(/\/$/);

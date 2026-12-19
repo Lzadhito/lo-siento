@@ -168,8 +168,8 @@
   background-attachment: fixed;
   min-height: 100dvh;
 
-  /* Display type: headings, buttons, tabs, badges, dock labels. */
-  :is(h1, h2, h3, legend, .fieldset-legend, .btn, .tab, .badge, .dock-label, .stat-value, .text-3xl, .text-4xl, .text-5xl) {
+  /* Display type: headings, buttons, tabs, badges. */
+  :is(h1, h2, h3, legend, .fieldset-legend, .btn, .tab, .badge, .stat-value, .text-3xl, .text-4xl, .text-5xl) {
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: 0;
@@ -292,12 +292,8 @@
     box-shadow: 0 4px 0 var(--ink);
   }
 
-  /* Bottom bar: white plank with a thick top edge; the active tab bounces in. */
-  .dock {
-    border-top: 3px solid var(--ink);
-    background-color: var(--color-base-200);
-  }
-  .dock a[aria-current="page"] svg {
+  /* Main tabs: the active tab's icon bounces in. */
+  .main-tabs .tab-active svg {
     color: var(--color-secondary);
     animation: cartoon-boing 320ms var(--pop);
   }
@@ -313,37 +309,8 @@
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-theme="cartoon"], [data-theme^="arcade"]) :is(.card, .toggle, .checkbox, .dock svg) { animation: none; }
+  :is([data-theme="cartoon"], [data-theme^="arcade"]) :is(.card, .toggle, .checkbox, .main-tabs svg) { animation: none; }
   :is([data-theme="cartoon"], [data-theme^="arcade"]) .btn { transition: none; }
-}
-
-/* Main nav: a floating pill at the bottom left. The bottom right stays free for the
-   "Powered by Netlify" badge that Netlify's free plan adds to every page. */
-.dock.dock-pill {
-  inset-inline: auto;
-  left: 0.75rem;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
-  width: auto;
-  height: 4rem;
-  padding: 0.25rem;
-  gap: 0.25rem;
-  border-radius: 9999px;
-  box-shadow: 0 4px 0 var(--ink, rgb(0 0 0 / 0.15));
-}
-.dock.dock-pill > * {
-  flex: none;
-  width: 4rem;
-  height: 100%;
-  margin: 0;
-  border-radius: 9999px;
-}
-:is([data-theme="cartoon"], [data-theme^="arcade"]) .dock.dock-pill {
-  border: 3px solid var(--ink);
-}
-
-/* Router sets aria-current="page" on the active link; show it as the active dock item. */
-.dock a[aria-current="page"] {
-  @apply dock-active;
 }
 
 /* F02: start and end photos cross-fade like a GIF. Reduced motion shows the start photo only. */

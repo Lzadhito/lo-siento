@@ -33,9 +33,16 @@ for (const width of [360, 390, 430]) {
       const wrapped = await page.evaluate(() =>
         [...document.querySelectorAll(".btn, .tab, .badge")]
           .filter((el) => {
-            const range = document.createRange();
-            range.selectNodeContents(el);
-            const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+            // Text only: an icon next to the label (main tabs) sits at its own height.
+            const texts: Text[] = [];
+            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) texts.push(walk.currentNode as Text);
+            const rects = texts.flatMap((t) => {
+              const range = document.createRange();
+              range.selectNodeContents(t);
+              return [...range.getClientRects()];
+            });
+            const lines = new Set(rects.filter((r) => r.width > 0).map((r) => Math.round(r.top)));
             return lines.size > 1 || el.scrollWidth > el.clientWidth + 1;
           })
           .map((el) => el.textContent?.trim()),
@@ -45,14 +52,15 @@ for (const width of [360, 390, 430]) {
   });
 }
 
-// Netlify's free plan pins a "Powered by Netlify" badge (about 170 px wide) to the bottom right.
-// The main nav must leave that corner free so every tab stays tappable.
+// Netlify's free plan pins a "Powered by Netlify" badge to the bottom right of every page.
+// The main nav sits at the top, so the badge never covers a tab.
 for (const width of [360, 390, 430]) {
-  test(`main nav leaves the bottom-right corner free at ${width} px`, async ({ page }) => {
+  test(`main nav sits at the top, clear of the Netlify badge, at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
     const box = await page.getByRole("navigation", { name: "Main" }).boundingBox();
-    expect(box!.x + box!.width).toBeLessThanOrEqual(width - 190);
+    expect(box!.y).toBeLessThan(80);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
   });
 }

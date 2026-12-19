@@ -187,7 +187,7 @@ test("quick check sits above the brief and one fixed Start session button saves 
 
   const check = page.getByLabel("Everyday strength");
   const start = page.getByRole("button", { name: "Start session" });
-  // The button is pinned at the bottom, visible without scrolling, above the dock.
+  // The button is pinned at the bottom, visible without scrolling.
   await expect(start).toBeInViewport({ ratio: 1 });
   const [checkBox, briefBox] = [await check.boundingBox(), await page.getByText("Session A", { exact: true }).boundingBox()];
   expect(checkBox!.y).toBeLessThan(briefBox!.y);

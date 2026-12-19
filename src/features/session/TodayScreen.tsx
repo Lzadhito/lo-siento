@@ -21,7 +21,7 @@ const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 export function TodayScreen() {
   const { profile } = useProfile();
   return (
-    // Extra bottom padding keeps the last card clear of the fixed button and the dock.
+    // Extra bottom padding keeps the last card clear of the fixed button.
     <section class="flex flex-col gap-4 p-4 pb-28">
       <a href="/" class="btn btn-ghost btn-sm self-start px-1">
         ← Home
@@ -77,8 +77,8 @@ function TodayBody(props: { profile: Profile }) {
                   ))}
                 </ol>
               </div>
-              {/* Fixed just above the nav pill (4rem tall, 0.75rem up, plus the safe area). */}
-              <div class="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
+              {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
+              <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
                 <button type="button" class="btn btn-primary btn-lg w-full" onClick={() => void start()}>
                   {openSession(t()) ? resumeToday : "Start session"}
                 </button>
