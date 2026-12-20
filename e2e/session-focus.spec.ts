@@ -20,9 +20,17 @@ test("pick a focus session on Today and start it offline (FB-024)", async ({ pag
   }
   await picker.getByRole("radio", { name: /^Chest/ }).check();
   await expect(page.getByTestId("brief-title")).toHaveText("Chest");
+  // Today carousel: the picked session shows as a carousel with a photo per exercise, offline too.
+  const carousel = page.getByTestId("session-carousel");
+  await expect(carousel.getByRole("group").first()).toHaveAttribute("aria-label", /^1 of \d+: Machine chest press$/);
+  await expect.poll(() => carousel.locator("img").first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   if (shots) {
     await page.getByTestId("brief-title").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
     await page.screenshot({ path: `${shots}/brief-chest.png` });
+    await carousel.getByRole("button", { name: "Next exercise" }).click();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${shots}/brief-chest-slide2.png` });
   }
   await page.getByRole("button", { name: "Start session" }).click();
   await expect(page.getByRole("heading", { name: "Chest", exact: true })).toBeVisible();

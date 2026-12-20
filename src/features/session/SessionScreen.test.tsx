@@ -212,6 +212,19 @@ describe("session focus (FB-024)", () => {
     expect(u.queryByText("Leg press")).toBeNull();
   });
 
+  test("the brief shows the picked session as a carousel, one slide per exercise with its photo", async () => {
+    const u = renderAt("/today");
+    const carousel = await u.findByTestId("session-carousel");
+    const slides = () => within(u.getByTestId("session-carousel")).getAllByRole("group");
+    expect(slides()[0]!.getAttribute("aria-label")).toMatch(/^1 of \d+: Leg press$/);
+    expect(within(slides()[0]!).getByRole("img", { name: "Leg press, moving from start to end" })).toBeTruthy();
+    expect([...slides()[0]!.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/media/exercises/Leg_Press/0.webp", "/media/exercises/Leg_Press/1.webp"]);
+    expect(within(carousel).getByRole("button", { name: "Previous exercise" })).toHaveProperty("disabled", true);
+    await pick(u, "Chest");
+    expect(slides()[0]!.getAttribute("aria-label")).toMatch(/^1 of \d+: Machine chest press$/);
+    expect(within(u.getByTestId("session-carousel")).getByRole("button", { name: "Show Incline push-up on a bench" })).toBeTruthy();
+  });
+
   test("starting a focus session saves it and opens its list; A/B stays next", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
