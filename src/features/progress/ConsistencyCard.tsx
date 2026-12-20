@@ -31,7 +31,7 @@ export function ConsistencyCard(props: { profile: Profile }) {
                 </div>
               )}
             </For>
-            <div class="card bg-base-200 tint-lime p-4" aria-label="Consistency">
+            <div class="card bg-base-200 p-4" aria-label="Consistency">
               <div class="flex items-baseline justify-between">
                 <p class="text-xl font-bold">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</p>
                 <p class="text-sm opacity-70">{copy.totalSessions(d().sessions)}</p>
