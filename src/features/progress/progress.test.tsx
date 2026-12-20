@@ -178,7 +178,7 @@ describe("Today's session page holds the plan, the quick check and the brief (FB
   test("order: quick check above the brief, one fixed Start session button", async () => {
     const u = renderAt("/today");
     const check = await u.findByLabelText("Everyday strength");
-    const brief = await u.findByText("Session A");
+    const brief = await u.findByTestId("brief-title");
     expect(check.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(u.getAllByRole("button", { name: "Start session" })).toHaveLength(1);
     expect(u.getByRole("button", { name: "Start session" }).parentElement!.className).toContain("fixed");

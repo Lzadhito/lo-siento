@@ -46,7 +46,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await expect(page.getByLabel("Calendar")).toBeVisible();
   await page.getByRole("link", { name: startLink }).click();
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.getByText("Session A", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("brief-title")).toHaveText("Recommended");
   await expect(page.getByTestId("steady-line")).not.toBeEmpty();
   expect(page.viewportSize()?.width).toBe(390);
 
@@ -72,10 +72,12 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   // Next session is B, and the data is still there after a reload with no network.
   await page.getByRole("link", { name: "Back home" }).click();
   await page.reload();
-  // Today is marked done on the calendar, and the next brief is Session B.
+  // Today is marked done on the calendar, and the next brief is Session B (titled Recommended; B has the shoulder press).
   await expect(page.getByTestId("calendar-note")).toHaveText("Session done ✓");
   await page.getByRole("link", { name: startLink }).click();
-  await expect(page.getByText("Session B", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("brief-title")).toHaveText("Recommended");
+  await expect(page.getByTestId("session-card").getByText("Machine shoulder press", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("session-card").getByText("Leg press", { exact: true })).toHaveCount(0);
 });
 
 test("a missing machine is swapped mid-session, offline", async ({ page, context }) => {
@@ -188,7 +190,7 @@ test("Everyday strength sits above the brief and one fixed Start session button 
   const start = page.getByRole("button", { name: "Start session" });
   // The button is pinned at the bottom, visible without scrolling.
   await expect(start).toBeInViewport({ ratio: 1 });
-  const [checkBox, briefBox] = [await check.boundingBox(), await page.getByText("Session A", { exact: true }).boundingBox()];
+  const [checkBox, briefBox] = [await check.boundingBox(), await page.getByTestId("brief-title").boundingBox()];
   expect(checkBox!.y).toBeLessThan(briefBox!.y);
 
   for (const label of ["Carrying a child or groceries", "Sleep", "Back during the day", "Climbing stairs"]) {
