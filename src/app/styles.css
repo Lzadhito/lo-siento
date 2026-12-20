@@ -372,6 +372,35 @@
   main > * > :is(.card, .rounded-box.border-base-300, .collapse):not(.bg-primary, .bg-secondary, .bg-accent) {
     background-color: var(--color-base-100);
   }
+  /* Five pastel "stickers" used for decoration only: periwinkle, peach, pistachio, butter, lilac. */
+  --sticker-1: var(--color-primary);
+  --sticker-2: var(--color-secondary);
+  --sticker-3: var(--color-accent);
+  --sticker-4: var(--color-warning);
+  --sticker-5: oklch(84% 0.08 305);
+  /* Each top-level card wears a colored stripe along its top edge, taking turns down the page. */
+  main > * > :is(.card, .rounded-box.border-base-300, .collapse):not(.bg-primary, .bg-secondary, .bg-accent) {
+    --stripe-color: var(--sticker-1);
+    box-shadow: inset 0 10px 0 var(--stripe-color), 0 5px 0 var(--ink);
+    padding-top: calc(10px + 0.75rem);
+    &:nth-child(5n + 2) { --stripe-color: var(--sticker-2); }
+    &:nth-child(5n + 3) { --stripe-color: var(--sticker-3); }
+    &:nth-child(5n + 4) { --stripe-color: var(--sticker-4); }
+    &:nth-child(5n) { --stripe-color: var(--sticker-5); }
+  }
+  /* Plain (outline) buttons get pastel fills in turn instead of all-white. Selected and join buttons keep their own look. */
+  main .btn-outline:not(.join-item, [role="radio"], [aria-checked], .btn-active) {
+    background-color: var(--sticker-2);
+    color: var(--color-secondary-content);
+  }
+  main :nth-child(3n + 2 of .btn-outline):not(.join-item, [role="radio"], [aria-checked], .btn-active) { background-color: var(--sticker-3); }
+  main :nth-child(3n of .btn-outline):not(.join-item, [role="radio"], [aria-checked], .btn-active) { background-color: var(--sticker-5); }
+  /* Home/Food tabs: the active one is a peach sticker. */
+  .main-tabs .tab-active { background-color: var(--color-secondary); color: var(--color-secondary-content); }
+  .main-tabs .tab-active svg { color: var(--color-secondary-content); }
+  /* Toggles that are on turn pistachio; checked radios periwinkle. */
+  .toggle:checked { background-color: var(--color-accent); color: var(--color-accent-content); }
+  .radio:checked { background-color: var(--color-primary); }
   .week-chip { background-color: var(--color-base-300); }
   .week-chip-full { background-color: var(--color-accent); border: 2px solid var(--ink); }
   .week-chip-part { background-color: color-mix(in oklab, var(--color-accent) 50%, var(--color-base-100)); border: 2px dashed var(--ink); }
