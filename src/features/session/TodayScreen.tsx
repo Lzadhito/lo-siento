@@ -17,6 +17,7 @@ import { focusForToday } from "../../domain/session/session";
 import { kneeStatus } from "../../domain/safety/safety";
 import { kneeChecks } from "./history";
 import { PageTitle } from "../../app/PageTitle";
+import { SessionCarousel } from "./SessionCarousel";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
@@ -105,15 +106,10 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                   {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : "About 50 minutes"}, {today().sets} sets each.
                 </p>
                 <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
-                <ol class="mt-3 flex list-inside list-decimal flex-col gap-2">
-                  {today().items.map((i) => (
-                    <li>
-                      <strong>{i.exercise.name}</strong>
-                      {i.retryMachine ? <span class="badge badge-info badge-soft badge-sm ml-2">Try finding it again</span> : null}
-                      <span class="block pl-5 text-sm opacity-70">{i.exercise.why}</span>
-                    </li>
-                  ))}
-                </ol>
+                {/* Carousel: one slide per exercise, each with its moving photo. */}
+                <div class="mt-3">
+                  <SessionCarousel items={today().items} />
+                </div>
               </section>
               <Show when={!openSession(t())}>
                 <PreSessionCheck firstTime={!hasScreening(t())} profile={props.profile} onDone={onChecked} bind={(f) => (submitCheck = f)} />
