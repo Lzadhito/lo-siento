@@ -10,7 +10,7 @@ export const screening = { question: "Anything we should know about?", back: "Ba
 
 /** The quick check before each session: one card of tap-to-pick chips. Nothing picked means all good. */
 export const quickCheck = {
-  intro: "All good? Just start. Otherwise tap what fits.",
+  intro: "Optional. All good? Just start. Otherwise tap what fits.",
   signs: "Any of these today?",
   feel: "How's your body?",
   knee: "Knee hurts",

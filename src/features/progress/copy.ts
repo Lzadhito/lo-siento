@@ -8,7 +8,7 @@ export const freshStart = "New week. A 30-minute session is a great start.";
 export const rewardReached = "You reached a milestone you set a reward for";
 export const rewardIdeas = "Ideas, if you want them: workout gear, time for yourself, a date night or padel, something you've wanted, a reward to share.";
 export const foodRewardNote = "Enjoy it. Maybe share it, and the next day is a normal day.";
-export const baselineIntro = "How everyday things feel. Answer again later to see the change.";
+export const baselineIntro = "Answer again later to see the change.";
 export const baselineQuestions = {
   child: "Carrying a child or groceries",
   sleep: "Sleep",

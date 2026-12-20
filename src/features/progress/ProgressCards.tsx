@@ -261,12 +261,12 @@ function BaselineCard(props: { data: Progress; embedded?: boolean; answers: Part
         </div>
       }
     >
-      <details class="collapse collapse-arrow rounded-box bg-base-100" aria-label="Everyday strength">
-        <summary class="collapse-title min-h-0 py-3 font-semibold">
-          Everyday strength <span class="font-normal opacity-60">· optional</span>
-        </summary>
-        <div class="collapse-content">{body}</div>
-      </details>
+      <div aria-label="Everyday strength" class="border-t border-base-300 pt-4">
+        <p class="font-semibold">
+          How do everyday things feel? <span class="font-normal opacity-60">Optional</span>
+        </p>
+        {body}
+      </div>
     </Show>
   );
 }
