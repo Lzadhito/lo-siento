@@ -23,6 +23,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Levels (FB-003, RULES.md "Levels"): names, tier per level, Going strong = 3 sets from week one + rowing warm-up.
 - [ ] Session order (FB-010, RULES.md "Session order"): warm-up first, then every section in any order.
 - [ ] Focus sessions (FB-024, CONTENT.md "Focus sessions", `src/content/focus-sessions.ts`): Chest = 3 presses + 2 pulls; Core = Big 3 (same 3 x 10 s) plus bridge and two carries, a shorter day; a Legs & glutes pick becomes Upper body when the knee check says stop legs.
+- [ ] Hurt hand (RULES.md "Hands"): which exercises count as `uses_hands` (exercises.ts, replacements.ts), the goblet squat to bench-squat stand-in, Upper body or Chest becoming Legs & glutes, and the session note wording.
 
 ### Food and body
 - [ ] Activity factor 1.375 (`src/features/profile/profileSchema.ts`, `DEFAULT_ACTIVITY_FACTOR`).

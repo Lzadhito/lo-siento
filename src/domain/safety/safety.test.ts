@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeModeOn, kneeStatus, setsForToday } from "./safety";
+import { handAreas, handRest, handStatusFrom, handsFree, hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeModeOn, kneeStatus, setsForToday } from "./safety";
 
 const ok = { score: 0, sharp: false, swelling: false, unstable: false };
 
@@ -42,5 +42,29 @@ describe("legs and sets", () => {
     expect(setsForToday(3, { lowEnergy: true, heavySorenessLast: false })).toBe(2);
     expect(setsForToday(3, { lowEnergy: true, heavySorenessLast: true })).toBe(1);
     expect(setsForToday(2, { lowEnergy: true, heavySorenessLast: true })).toBe(1);
+  });
+});
+
+describe("hand rest", () => {
+  test("areas round-trip for every answer", () => {
+    for (const h of ["none", "left", "right", "both"] as const) expect(handStatusFrom(handAreas(h))).toBe(h);
+  });
+  test("both is one row per hand", () => expect(handAreas("both")).toEqual(["hand_left", "hand_right"]));
+  test("no hurt hand changes nothing", () =>
+    expect(handRest("none", { id: "chest_press", uses_hands: true }, [])).toEqual({ use: "chest_press", skipped: false }));
+  test("a hands-free exercise stays", () => expect(handRest("right", { id: "leg_press" }, [])).toEqual({ use: "leg_press", skipped: false }));
+  test("a gripping exercise takes a hands-free stand-in", () =>
+    expect(handRest("left", { id: "goblet_squat", uses_hands: true }, [{ id: "bodyweight_box_squat" }])).toEqual({
+      use: "bodyweight_box_squat",
+      skipped: false,
+    }));
+  test("no hands-free stand-in: skipped, whichever hand", () => {
+    for (const h of ["left", "right", "both"] as const)
+      expect(handRest(h, { id: "chest_press", uses_hands: true }, [{ id: "incline_pushup", uses_hands: true }]).skipped).toBe(true);
+  });
+  test("handsFree drops gripping options only when a hand hurts", () => {
+    const list = [{ id: "bike" }, { id: "arm_bike", uses_hands: true as const }];
+    expect(handsFree(list, "none")).toHaveLength(2);
+    expect(handsFree(list, "both").map((e) => e.id)).toEqual(["bike"]);
   });
 });

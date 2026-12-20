@@ -45,3 +45,35 @@ export const isHeavySoreness = (soreness: number | null): boolean => soreness !=
 export function setsForToday(base: number, o: { lowEnergy: boolean; heavySorenessLast: boolean }): number {
   return Math.max(MIN_SETS, base - (o.lowEnergy ? 1 : 0) - (o.heavySorenessLast ? 1 : 0));
 }
+
+/** Quick check: which hand hurts today. Saved as one pain row per hand (area hand_left or hand_right). */
+export type HandStatus = "none" | "left" | "right" | "both";
+export const HAND_AREAS = { left: "hand_left", right: "hand_right" } as const;
+
+export const handAreas = (h: HandStatus): string[] =>
+  h === "both" ? [HAND_AREAS.left, HAND_AREAS.right] : h === "none" ? [] : [HAND_AREAS[h]];
+
+export function handStatusFrom(areas: readonly string[]): HandStatus {
+  const left = areas.includes(HAND_AREAS.left);
+  const right = areas.includes(HAND_AREAS.right);
+  return left && right ? "both" : left ? "left" : right ? "right" : "none";
+}
+
+type HandsFlag = { id: string; uses_hands?: true };
+
+/**
+ * Hand rest: while a hand hurts, an exercise that grips or leans on the hands gives way to a hands-free stand-in
+ * for the same slot (approved replacements only), or is skipped. Either hand counts: no one-sided work today.
+ */
+export function handRest(
+  hand: HandStatus,
+  exercise: HandsFlag,
+  standIns: readonly HandsFlag[],
+): { use: string; skipped: boolean } {
+  if (hand === "none" || !exercise.uses_hands) return { use: exercise.id, skipped: false };
+  const free = standIns.find((s) => !s.uses_hands);
+  return free ? { use: free.id, skipped: false } : { use: exercise.id, skipped: true };
+}
+
+export const handsFree = <T extends { uses_hands?: true }>(list: readonly T[], hand: HandStatus): T[] =>
+  hand === "none" ? [...list] : list.filter((e) => !e.uses_hands);

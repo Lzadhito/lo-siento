@@ -1,11 +1,11 @@
 import { createSignal, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Profile } from "../../data/types";
-import { DANGER_SIGNS, hasDangerSign, type KneeCheck } from "../../domain/safety/safety";
+import { DANGER_SIGNS, hasDangerSign, type HandStatus, type KneeCheck } from "../../domain/safety/safety";
 import { saveScreening } from "../session/actions";
 import { notMedicalAdvice, quickCheck as checkCopy, screening } from "./copy";
 
-export type CheckResult = { danger: boolean; knee: KneeCheck; back: boolean; lowEnergy: boolean };
+export type CheckResult = { danger: boolean; knee: KneeCheck; back: boolean; lowEnergy: boolean; hand: HandStatus };
 
 /** A tap-to-pick chip (daisyUI checkbox button). The label is read from aria-label, so tests and screen readers find it. */
 const Chip = (p: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
@@ -31,6 +31,9 @@ export function PreSessionCheck(props: {
   const [unstable, setUnstable] = createSignal(false);
   const [back, setBack] = createSignal(false);
   const [low, setLow] = createSignal(false);
+  /** A hurt hand: the chip opens the side picker; "none" until a side is picked. */
+  const [handOn, setHandOn] = createSignal(false);
+  const [side, setSide] = createSignal<Exclude<HandStatus, "none"> | null>(null);
   const [oldBack, setOldBack] = createSignal(false);
   const [oldKnee, setOldKnee] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
@@ -47,6 +50,8 @@ export function PreSessionCheck(props: {
         knee: { score: score(), sharp: sharp(), swelling: swelling(), unstable: unstable() },
         back: back(),
         lowEnergy: low(),
+        // The chip alone (no side picked yet) still rests both hands: the safe reading.
+        hand: handOn() ? (side() ?? "both") : "none",
       });
     } finally {
       setBusy(false);
@@ -96,6 +101,14 @@ export function PreSessionCheck(props: {
         <div class="mt-2 flex flex-wrap gap-2">
           <Chip label={checkCopy.knee} checked={knee()} onChange={kneeHurts} />
           <Chip label={checkCopy.back} checked={back()} onChange={setBack} />
+          <Chip
+            label={checkCopy.hand}
+            checked={handOn()}
+            onChange={(v) => {
+              setHandOn(v);
+              if (!v) setSide(null);
+            }}
+          />
           <Chip label={checkCopy.low} checked={low()} onChange={setLow} />
         </div>
         <Show when={back()}>
@@ -124,6 +137,25 @@ export function PreSessionCheck(props: {
             <Chip label="Swollen" checked={swelling()} onChange={setSwelling} />
             <Chip label="Feels unstable or locks" checked={unstable()} onChange={setUnstable} />
           </div>
+        </div>
+      </Show>
+
+      <Show when={handOn()}>
+        <div class="rounded-box bg-base-100 p-3">
+          <p class="font-semibold">{checkCopy.handWhich}</p>
+          <div class="join mt-2 flex w-full" role="group" aria-label="Which hand">
+            {(["left", "right", "both"] as const).map((h) => (
+              <button
+                type="button"
+                class={`btn join-item flex-1 ${side() === h ? "btn-primary" : ""}`}
+                aria-pressed={String(side() === h) as "true" | "false"}
+                onClick={() => setSide(h)}
+              >
+                {checkCopy.handSides[h]}
+              </button>
+            ))}
+          </div>
+          <p class="mt-2 text-sm opacity-70">{checkCopy.handNote}</p>
         </div>
       </Show>
 
