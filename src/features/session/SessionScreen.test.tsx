@@ -39,7 +39,7 @@ describe("today's brief (FB-023: its own page)", () => {
 
   test("shows today's session with a why line and a start button", async () => {
     const u = renderAt("/today");
-    expect(await u.findByText("Session A")).toBeTruthy();
+    expect((await u.findByTestId("brief-title")).textContent).toBe("Recommended");
     expect(u.getByText("Leg press")).toBeTruthy();
     expect(u.getByText(/Strong legs for squatting/)).toBeTruthy();
     expect(u.getByRole("button", { name: "Start session" })).toBeTruthy();
@@ -204,7 +204,7 @@ describe("session focus (FB-024)", () => {
 
   test("Recommended is picked by default; picking a focus changes the brief", async () => {
     const u = renderAt("/today");
-    const rec = await u.findByRole("radio", { name: /^Recommended: Session A/ });
+    const rec = await u.findByRole("radio", { name: "Recommended" });
     expect((rec as HTMLInputElement).checked).toBe(true);
     await pick(u, "Chest");
     expect(u.getByTestId("brief-title").textContent).toBe("Chest");

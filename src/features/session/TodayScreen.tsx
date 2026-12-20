@@ -16,7 +16,6 @@ import { focusSessions } from "../../content";
 import { focusForToday } from "../../domain/session/session";
 import { kneeStatus } from "../../domain/safety/safety";
 import { kneeChecks } from "./history";
-import { sessionName } from "../progress/copy";
 import { PageTitle } from "../../app/PageTitle";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
@@ -80,16 +79,6 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   return (
     <Show when={!stopped()} fallback={<DangerStop />}>
       <PageTitle>{isShort() ? "Short session" : "Today's session"}</PageTitle>
-      {/* FB-024: the pick comes first, so the brief below already shows the chosen session. */}
-      <Show when={training() && props.profile.tier && !open() ? training() : undefined}>
-        {(t) => (
-          <SessionPicker
-            recommended={buildToday({ profile: props.profile, training: t(), now: new Date().toISOString(), lowEnergy: false, knee: "none" }).template}
-            picked={picked()}
-            onPick={setPicked}
-          />
-        )}
-      </Show>
       <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
       <Show when={training()}>
         {(t) => {
@@ -106,10 +95,14 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                 </div>
               }
             >
-              <div class="card bg-base-200 p-4">
-                <h2 class="text-xl font-bold" data-testid="brief-title">{sessionName(today())}</h2>
+              {/* FB-024 + feedback 20 Dec: the pick is a tab row inside the brief card; the title is the pick's name. */}
+              <section class="card bg-base-200 p-4" data-testid="session-card" aria-labelledby="brief-title">
+                <Show when={!open()}>
+                  <SessionTabs picked={picked()} onPick={setPicked} />
+                </Show>
+                <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
                 <p class="text-sm opacity-70">
-                  {isShort() ? "About 30 minutes" : "About 50 minutes"}. {today().sets} sets each.
+                  {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : "About 50 minutes"}, {today().sets} sets each.
                 </p>
                 <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
                 <ol class="mt-3 flex list-inside list-decimal flex-col gap-2">
@@ -121,7 +114,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                     </li>
                   ))}
                 </ol>
-              </div>
+              </section>
               <Show when={!openSession(t())}>
                 <PreSessionCheck firstTime={!hasScreening(t())} profile={props.profile} onDone={onChecked} bind={(f) => (submitCheck = f)} />
               </Show>
@@ -139,37 +132,35 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   );
 }
 
+const recommended = { name: "Recommended", why: "Your next full-body session." };
+/** The card's title: the picked focus, or Recommended (the next A or B; the letter stays internal). */
+const pickName = (f: { name: string } | null | undefined) => (f ? f.name : recommended.name);
+const pickWhy = (f: { id: string } | null | undefined) => {
+  const why = f && focusSessions.find((x) => x.id === f.id)?.why;
+  return why ? `${why}.` : recommended.why;
+};
+
 /**
- * FB-024: pick today's session before starting. Recommended (the next A or B) is selected by default; the
- * ready-made focus sessions come from src/content/focus-sessions.ts. Radio rows, big enough for one thumb.
+ * FB-024: pick today's session before starting, as a row of tabs at the top of the brief card. Recommended is
+ * selected by default; the ready-made focus sessions come from src/content/focus-sessions.ts. daisyUI radio tabs
+ * (a radio group: one choice, arrow keys move it); the row scrolls sideways on narrow phones.
  */
-function SessionPicker(props: { recommended: string; picked: string | null; onPick: (id: string | null) => void }) {
-  const choices = () => [
-    { id: null, name: `Recommended: Session ${props.recommended}`, why: "Your next full-body session" },
-    ...focusSessions.map((f) => ({ id: f.id as string | null, name: f.name, why: f.why })),
-  ];
+function SessionTabs(props: { picked: string | null; onPick: (id: string | null) => void }) {
+  const choices = [{ id: null as string | null, name: recommended.name }, ...focusSessions.map((f) => ({ id: f.id as string | null, name: f.name }))];
   return (
-    <fieldset class="card bg-base-200 p-4" data-testid="session-picker">
-      <legend class="sr-only">Pick your session</legend>
-      <h2 class="text-xl font-bold">Pick your session</h2>
-      <p class="text-sm opacity-70">Go with the recommendation, or pick a focus for today.</p>
-      <div class="mt-3 flex flex-col gap-1">
-        {choices().map((c) => (
-          <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-box px-3 py-2 has-[:checked]:bg-primary/15">
-            <input
-              type="radio"
-              name="session-focus"
-              class="radio radio-primary"
-              checked={props.picked === c.id}
-              onChange={() => props.onPick(c.id)}
-            />
-            <span>
-              <strong class="block">{c.name}</strong>
-              <span class="block text-sm opacity-70">{c.why}</span>
-            </span>
-          </label>
+    <div class="-mx-4 mb-3 overflow-x-auto px-4" data-testid="session-picker">
+      <div role="radiogroup" aria-label="Pick your session" class="tabs tabs-box w-max flex-nowrap gap-1">
+        {choices.map((c) => (
+          <input
+            type="radio"
+            name="session-focus"
+            class="tab min-h-11 whitespace-nowrap"
+            aria-label={c.name}
+            checked={props.picked === c.id}
+            onChange={() => props.onPick(c.id)}
+          />
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }

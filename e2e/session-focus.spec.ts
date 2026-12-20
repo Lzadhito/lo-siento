@@ -12,7 +12,7 @@ test("pick a focus session on Today and start it offline (FB-024)", async ({ pag
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/today");
   const picker = page.getByTestId("session-picker");
-  await expect(picker.getByRole("radio", { name: /^Recommended: Session A/ })).toBeChecked();
+  await expect(picker.getByRole("radio", { name: "Recommended" })).toBeChecked();
   if (shots) {
     await page.waitForTimeout(800);
     await picker.scrollIntoViewIfNeeded();
