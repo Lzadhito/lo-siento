@@ -81,7 +81,7 @@ const click = (q: U | Q, name: string | RegExp) => {
 /** FB-014: every section is on one page; the leg press card is the one these tests act in. */
 async function toLegPress(u: U) {
   await u.findByRole("heading", { name: "Quick check first" });
-  click(u, "Continue");
+  click(u, "Start session");
   await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
   const card = within(await u.findByRole("article", { name: "Leg press" }));
   await card.findByRole("button", { name: "Swap" });
@@ -91,7 +91,7 @@ const cardOrder = (u: U) => u.getAllByRole("article").map((a) => a.getAttribute(
 
 describe("swap on the exercise screen", () => {
   test("the card is titled by the muscle, with the exercise name and a swap icon below", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     const c = await toLegPress(u);
     expect(c.getByRole("heading", { name: "Legs" })).toBeTruthy();
     expect(c.getByText("Leg press", { selector: "p" })).toBeTruthy();
@@ -100,7 +100,7 @@ describe("swap on the exercise screen", () => {
   });
 
   test("swap opens a dialog with the options straight away, no reason asked", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     const c = await toLegPress(u);
     click(c, "Swap");
     const d = within(u.getByRole("dialog", { name: "Swap Leg press" }));
@@ -114,7 +114,7 @@ describe("swap on the exercise screen", () => {
   });
 
   test("do another exercise first, from the swap dialog", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     const c = await toLegPress(u);
     expect(cardOrder(u).indexOf("Leg press")).toBeLessThan(cardOrder(u).indexOf("Machine chest press"));
     click(c, "Swap");
@@ -123,7 +123,7 @@ describe("swap on the exercise screen", () => {
   });
 
   test("the exercise shows its moving photo once, not repeated as start and end slides", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     const c = await toLegPress(u);
     const photo = c.getByRole("img", { name: "Leg press, moving from start to end" });
     expect([...photo.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/media/exercises/Leg_Press/0.webp", "/media/exercises/Leg_Press/1.webp"]);
@@ -133,7 +133,7 @@ describe("swap on the exercise screen", () => {
   });
 
   test("+ Set adds a row for today, and the section isn't done until it's logged", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     const c = await toLegPress(u);
     expect(c.getByText("2 sets")).toBeTruthy();
     click(c, "Add a set");
@@ -142,7 +142,7 @@ describe("swap on the exercise screen", () => {
   });
 
   test("easy cardio shows its photo", async () => {
-    const u = renderAt("/session");
+    const u = renderAt("/today");
     await toLegPress(u);
     const cardio = within(u.getByRole("article", { name: "Cardio" }));
     expect(cardio.getByRole("img", { name: "Easy cardio, moving from start to end" })).toBeTruthy();

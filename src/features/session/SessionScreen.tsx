@@ -3,22 +3,18 @@ import { useLocation } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { useProfile } from "../profile/profileStore";
-import { countedSessions, hasScreening, heavySorenessLast, kneeChecks, openSession, readTraining, setsInSession, type Training } from "./history";
+import { countedSessions, heavySorenessLast, kneeChecks, openSession, readTraining, setsInSession, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
-import { dropSession, finishSession, startSession, savePain, type LoadChange } from "./actions";
+import { dropSession, finishSession, type LoadChange } from "./actions";
 import { kneeStatus, type KneeStatus } from "../../domain/safety/safety";
 import { moveLater } from "../../domain/replacement/replacement";
-import { PreSessionCheck, type CheckResult } from "../safety/PreSessionCheck";
-import { DangerStop } from "../safety/DangerStop";
 import { ExerciseStep } from "./ExerciseStep";
 import { WarmupStep, CoreStep, CardioStep } from "./SimpleSteps";
 import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
 import { findExercise } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
-import { supabase } from "../../data/supabase";
-import { syncNow, syncState } from "../../data/syncRunner";
-import { announceStart } from "../notify/push";
+import { Redirect } from "../../app/screens/Redirect";
 
 export function SessionScreen() {
   const { profile } = useProfile();
@@ -27,12 +23,11 @@ export function SessionScreen() {
   return <Show when={profile()}>{(p) => <SessionFlow profile={p()} short={short()} />}</Show>;
 }
 
-type Phase = "auto" | "blocked" | "run" | "done";
+type Phase = "auto" | "run" | "done";
 
 function SessionFlow(props: { profile: Profile; short: boolean }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
   const [phase, setPhase] = createSignal<Phase>("auto");
-  const [fresh, setFresh] = createSignal<{ lowEnergy: boolean; knee: KneeStatus } | null>(null);
   const [chosen, setChosen] = createSignal<Record<string, string>>({});
   const [changes, setChanges] = createSignal<LoadChange[]>([]);
   /** Weighted exercises in any order (FB-010) and "Do another exercise first": slot order for this session only. */
@@ -40,21 +35,26 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const startedAt = new Date().toISOString();
 
   const open = () => (training() ? openSession(training()!) : undefined);
+  /** Today's knee answer, saved with the session by the Today page; compared with the knee check before it. */
   const resumeKnee = (t: Training, sessionId: string): KneeStatus => {
     const mine = t.pains.find((p) => p.session_id === sessionId && p.area === "knee");
-    return mine ? kneeStatus(mine) : "none";
+    if (!mine) return "none";
+    const checks = kneeChecks(t);
+    const at = checks.findIndex((c) => c.id === mine.id);
+    return kneeStatus(mine, at > 0 ? checks[at - 1]!.score : null);
   };
   const mode = () => {
     const t = training();
     if (!t) return null;
     const p = phase();
     if (p !== "auto") return p;
-    return open() ? "run" : "check";
+    // The quick check lives on the Today page; without an open session there is nothing to run here.
+    return open() ? "run" : "today";
   };
-  /** An open session keeps its own variant; a new one follows the link it was started from. */
-  const isShort = () => (open() ? open()!.variant === "short" : props.short);
-  const lowEnergy = () => fresh()?.lowEnergy ?? open()?.low_energy ?? false;
-  const knee = (): KneeStatus => fresh()?.knee ?? (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
+  /** An open session keeps its own variant. */
+  const isShort = () => open()?.variant === "short";
+  const lowEnergy = () => open()?.low_energy ?? false;
+  const knee = (): KneeStatus => (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
 
   const today = createMemo(() =>
     training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id, short: isShort() }) : null,
@@ -126,28 +126,13 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     return list.find((x) => x.kind === "load" && setsInSession(t, s.id, x.item.exercise.id).length < x.item.sets) ?? list.at(-1) ?? null;
   };
 
-  async function onChecked(r: CheckResult) {
-    if (r.danger) return setPhase("blocked");
-    const { profile } = props;
-    const t = training()!;
-    const prev = kneeChecks(t).at(-1)?.score ?? null;
-    const status = kneeStatus(r.knee, prev);
-    // Switch to the session first. The new session row shows up in the live query before the saves below
-    // finish, and the screen must already know today's knee and energy answers when that happens.
-    setFresh({ lowEnergy: r.lowEnergy, knee: status });
-    setPhase("run");
-    const s = await startSession(profile, today()!.template, r.lowEnergy, isShort() ? "short" : "full");
-    await savePain(profile, s.id, "knee", r.knee);
-    if (r.back) await savePain(profile, s.id, "back", { score: 3 });
-    // FB-008: the server needs the session row first; the database decides if anyone is told.
-    if (supabase && syncState().signedIn) void syncNow().then(() => announceStart(supabase!, s.id));
-  }
-
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
 
   async function onFinish(soreness: number) {
     const s = open();
     if (!s) return;
+    // Hold the run screen: once the session is saved as finished there is no open session, which would send this page to /today.
+    setPhase("run");
     const t = training()!;
     const sets = t.sets.filter((x) => x.session_id === s.id);
     const ids = [...new Set(sets.map((x) => x.exercise_id))];
@@ -180,11 +165,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
       <Show when={mode()} fallback={<span class="loading loading-spinner" />}>
         {(m) => (
           <>
-            <Show when={m() === "check"}>
-              <PreSessionCheck firstTime={!hasScreening(training()!)} profile={props.profile} onDone={onChecked} />
-            </Show>
-            <Show when={m() === "blocked"}>
-              <DangerStop />
+            <Show when={m() === "today"}>
+              <Redirect to={props.short ? "/today?short=1" : "/today"} />
             </Show>
             <Show when={m() === "run" && today()}>
               {(t) => <Run today={t()} notes={notes()} />}

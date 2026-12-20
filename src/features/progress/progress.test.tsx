@@ -46,8 +46,8 @@ describe("short version", () => {
   });
 
   test("starting from the link saves a short session", async () => {
-    const u = renderAt("/session?short=1");
-    click(await u.findByRole("button", { name: "Continue" }));
+    const u = renderAt("/today?short=1");
+    click(await u.findByRole("button", { name: "Start session" }));
     expect(await u.findByRole("heading", { name: "Warm-up, 3 minutes" })).toBeTruthy();
     await waitFor(async () => expect((await list("workout_sessions"))[0]?.variant).toBe("short"));
   });
@@ -59,7 +59,7 @@ describe("home consistency card", () => {
     const u = renderAt("/");
     expect(await u.findByText(copy.weekProgress(1, 2))).toBeTruthy();
     expect(u.getByText(copy.totalSessions(1))).toBeTruthy();
-    expect(u.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/session?short=1");
+    expect(u.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/today?short=1");
     expect(u.getAllByRole("listitem", { name: /^Week of/ })).toHaveLength(12);
   });
 
@@ -81,7 +81,7 @@ describe("home consistency card", () => {
 
 describe("progress tab", () => {
   test("writes a private reward; a food reward gets a gentle line", async () => {
-    const u = renderAt("/");
+    const u = renderAt("/achievements");
     const input = await u.findByLabelText("4 complete weeks");
     type(input, "Martabak night");
     expect(u.getByText(copy.foodRewardNote)).toBeTruthy();
@@ -91,7 +91,7 @@ describe("progress tab", () => {
 
   test("saved rewards are slim rows; one Edit button opens the fields", async () => {
     await create("rewards", { profile_id: profile.id, milestone_type: "weeks", milestone_value: 4, text: "New gym shoes", shared: false, claimed_at: null });
-    const u = renderAt("/progress");
+    const u = renderAt("/achievements");
     expect(await u.findByText("New gym shoes")).toBeTruthy();
     expect(u.queryByLabelText("4 complete weeks")).toBeNull();
     click(u.getByRole("button", { name: "Edit rewards" }));
@@ -121,16 +121,16 @@ describe("progress tab", () => {
     for (const label of Object.values(copy.baselineQuestions)) click(u.getByRole("group", { name: label }).querySelectorAll("button")[3] as HTMLElement);
     click(await u.findByRole("button", { name: "Start session" }));
     await waitFor(async () => expect((await list("checkins"))[0]!.answers).toEqual({ child: 4, sleep: 4, back: 4, stairs: 4 }));
-    expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
+    expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
   });
 
-  test("Start session without answering all four skips the quick check", async () => {
+  test("Start session without answering all four skips Everyday strength", async () => {
     const u = renderAt("/today");
     const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
     click(group.querySelectorAll("button")[2] as HTMLElement);
     expect(u.getByText(copy.quickCheckPartial)).toBeTruthy();
     click(await u.findByRole("button", { name: "Start session" }));
-    expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
+    expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
     expect(await list("checkins")).toHaveLength(0);
   });
 
@@ -184,14 +184,15 @@ describe("Today's session page holds the plan, the quick check and the brief (FB
     expect(u.getByRole("button", { name: "Start session" }).parentElement!.className).toContain("fixed");
   });
 
-  test("both cards are on /today and not on Home", async () => {
+  test("Everyday strength and the quick check are on /today; the week plan is on Home", async () => {
     const today = renderAt("/today");
-    expect(await today.findByLabelText("Week plan")).toBeTruthy();
     expect(await today.findByLabelText("Everyday strength")).toBeTruthy();
+    expect(await today.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
+    expect(today.queryByLabelText("Week plan")).toBeNull();
     today.unmount();
     const home = renderAt("/");
     await home.findByRole("link", { name: copy.startToday });
-    expect(home.queryByLabelText("Week plan")).toBeNull();
+    expect(await home.findByLabelText("Week plan")).toBeTruthy();
     expect(home.queryByLabelText("Everyday strength")).toBeNull();
   });
 });

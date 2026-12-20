@@ -27,7 +27,6 @@ export function ProgressCards(props: { profile: Profile }) {
     <Show when={data()}>
       {(d) => (
         <>
-          <Rewards profile={props.profile} rewards={d().rewards} />
           <LoadChart data={d()} />
           <SummaryCard data={d()} extra={extra()} />
         </>
@@ -38,7 +37,8 @@ export function ProgressCards(props: { profile: Profile }) {
 
 const milestoneLabel = (type: string, value: number) => (type === "weeks" ? `${value} complete weeks` : `${value} sessions`);
 
-function Rewards(props: { profile: Profile; rewards: Reward[] }) {
+/** "Your rewards": on the Achievements page, under the count. */
+export function Rewards(props: { profile: Profile; rewards: Reward[] }) {
   const slots = createMemo(() => {
     const defaults = DEFAULT_MILESTONE_WEEKS.map((v) => ({ type: "weeks" as MilestoneType, value: v }));
     const custom = props.rewards
