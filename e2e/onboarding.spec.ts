@@ -33,7 +33,7 @@ test("onboarding fits 360 px at every step, resumes offline, and ends on the fir
   await page.getByLabel("Weight (kg)").fill("62");
   await fits();
   await next.click();
-  await page.getByLabel("Back problems or pain").check();
+  await page.getByLabel("Back problems").check();
   await expect(page.getByText("isn't medical advice")).toBeVisible();
   await fits();
   await next.click();

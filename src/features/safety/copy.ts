@@ -6,7 +6,7 @@ import type { Reason } from "../../domain/progression/progression";
 export const notMedicalAdvice = "This app gives general guidance. It isn't medical advice.";
 
 /** First screening (F09), asked in onboarding or before the first session. */
-export const screening = { question: "Anything we should know about?", back: "Back problems or pain", knee: "Knee problems or pain" };
+export const screening = { question: "Anything we should know about?", back: "Back problems", knee: "Knee problems" };
 
 /** The quick check before each session: one card of tap-to-pick chips. Nothing picked means all good. */
 export const quickCheck = {

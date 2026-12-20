@@ -38,7 +38,7 @@ function walk(u: Utils, opts: { sex?: "Male" | "Female"; remind?: boolean } = {}
   type(u, "Height (cm)", "155");
   type(u, "Weight (kg)", "62");
   click(u, "Next");
-  fireEvent.click(u.getByLabelText("Knee problems or pain"));
+  fireEvent.click(u.getByLabelText("Knee problems"));
   click(u, "Next");
   click(u, "Mon");
   click(u, "Thu");
