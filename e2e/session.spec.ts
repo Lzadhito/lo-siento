@@ -178,7 +178,7 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   await expect(page.getByText("1 of 3 this week")).toBeVisible();
 });
 
-test("Everyday strength sits below the quick check, one question at a time, and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {
+test("Everyday strength is an optional fold inside the quick check, one question at a time, and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/");
   await completeSetup(page);
@@ -191,6 +191,8 @@ test("Everyday strength sits below the quick check, one question at a time, and 
   const [checkBox, briefBox] = [await check.boundingBox(), await page.getByText("Session A", { exact: true }).boundingBox()];
   expect(checkBox!.y).toBeGreaterThan(briefBox!.y);
 
+  // Optional and closed by default, so it never blocks the day. Open it, then each answer moves to the next question.
+  await check.getByText("Everyday strength").click();
   for (const label of ["Carrying a child or groceries", "Sleep", "Back during the day", "Climbing stairs"]) {
     await check.getByRole("group", { name: label }).getByRole("button", { name: "Good" }).click();
   }
@@ -198,9 +200,8 @@ test("Everyday strength sits below the quick check, one question at a time, and 
   await start.click();
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
 
-  // The answers were saved: back on Today, the card now shows the summary instead of questions.
+  // (That the answers are saved is covered in progress.test.tsx; with the session open, Today shows Resume instead.)
   await page.goto("/today");
-  await expect(page.getByLabel("Everyday strength").getByRole("button", { name: "Answer again" })).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });

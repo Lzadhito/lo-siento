@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Profile } from "../../data/types";
 import { DANGER_SIGNS, hasDangerSign, type KneeCheck } from "../../domain/safety/safety";
 import { saveScreening } from "../session/actions";
@@ -20,6 +21,8 @@ export function PreSessionCheck(props: {
   profile: Profile;
   onDone: (r: CheckResult) => void | Promise<void>;
   bind?: (submit: () => Promise<void>) => void;
+  /** Optional extras shown at the bottom of the same card (Everyday strength). */
+  children?: JSX.Element;
 }) {
   const [danger, setDanger] = createSignal<string[]>([]);
   const [score, setScore] = createSignal(0);
@@ -123,6 +126,8 @@ export function PreSessionCheck(props: {
           </div>
         </div>
       </Show>
+
+      {props.children}
 
       <Show when={!props.bind}>
         <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void go()}>
