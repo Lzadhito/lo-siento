@@ -12,6 +12,11 @@ import { useProfile } from "../profile/profileStore";
 import { hasScreening, openSession, readTraining, type Training } from "./history";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
+import { focusSessions } from "../../content";
+import { focusForToday } from "../../domain/session/session";
+import { kneeStatus } from "../../domain/safety/safety";
+import { kneeChecks } from "./history";
+import { sessionName } from "../progress/copy";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
@@ -46,12 +51,19 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   let submitCheck: (() => Promise<void>) | undefined;
   const open = () => (training() ? openSession(training()!) : undefined);
   const isShort = () => (open() ? open()!.variant === "short" : props.short);
+  /** FB-024: the picked focus session; null is the recommended A or B. An open session keeps its own. */
+  const [picked, setPicked] = createSignal<string | null>(null);
+  const focus = () => (open() ? (open()!.focus ?? null) : picked());
 
   /** The quick check's answers: a danger sign stops here; otherwise the session is saved, then opened. */
   const onChecked = async (r: CheckResult) => {
     if (r.danger) return void setStopped(true);
-    const t = buildToday({ profile: props.profile, training: training()!, now: new Date().toISOString(), lowEnergy: r.lowEnergy, knee: "none", short: isShort() });
-    await beginSession(props.profile, t.template, r, isShort());
+    // A knee answer that says stop legs turns a Legs & glutes pick into Upper body for today (RULES.md "Knees").
+    const checks = kneeChecks(training()!);
+    const knee = kneeStatus(r.knee, checks.at(-1)?.score ?? null);
+    const f = focusForToday(picked(), knee);
+    const t = buildToday({ profile: props.profile, training: training()!, now: new Date().toISOString(), lowEnergy: r.lowEnergy, knee: "none", short: isShort(), focus: f });
+    await beginSession(props.profile, t.template, r, isShort(), t.focus?.id ?? null);
     navigate("/session");
   };
 
@@ -70,10 +82,20 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   return (
     <Show when={!stopped()} fallback={<DangerStop />}>
       <h1 class="text-2xl font-bold">{isShort() ? "Short session" : "Today's session"}</h1>
+      {/* FB-024: the pick comes first, so the brief below already shows the chosen session. */}
+      <Show when={training() && props.profile.tier && !open() ? training() : undefined}>
+        {(t) => (
+          <SessionPicker
+            recommended={buildToday({ profile: props.profile, training: t(), now: new Date().toISOString(), lowEnergy: false, knee: "none" }).template}
+            picked={picked()}
+            onPick={setPicked}
+          />
+        )}
+      </Show>
       <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
       <Show when={training()}>
         {(t) => {
-          const today = () => buildToday({ profile: props.profile, training: t(), now: new Date().toISOString(), lowEnergy: false, knee: "none", short: isShort() });
+          const today = () => buildToday({ profile: props.profile, training: t(), now: new Date().toISOString(), lowEnergy: false, knee: "none", short: isShort(), focus: focus() });
           return (
             <Show
               when={props.profile.tier}
@@ -87,7 +109,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
               }
             >
               <div class="card bg-base-200 p-4">
-                <h2 class="text-xl font-bold">Session {today().template}</h2>
+                <h2 class="text-xl font-bold" data-testid="brief-title">{sessionName(today())}</h2>
                 <p class="text-sm opacity-70">
                   {isShort() ? "About 30 minutes" : "About 50 minutes"}. {today().sets} sets each.
                 </p>
@@ -116,5 +138,40 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
         }}
       </Show>
     </Show>
+  );
+}
+
+/**
+ * FB-024: pick today's session before starting. Recommended (the next A or B) is selected by default; the
+ * ready-made focus sessions come from src/content/focus-sessions.ts. Radio rows, big enough for one thumb.
+ */
+function SessionPicker(props: { recommended: string; picked: string | null; onPick: (id: string | null) => void }) {
+  const choices = () => [
+    { id: null, name: `Recommended: Session ${props.recommended}`, why: "Your next full-body session" },
+    ...focusSessions.map((f) => ({ id: f.id as string | null, name: f.name, why: f.why })),
+  ];
+  return (
+    <fieldset class="card bg-base-200 p-4" data-testid="session-picker">
+      <legend class="sr-only">Pick your session</legend>
+      <h2 class="text-xl font-bold">Pick your session</h2>
+      <p class="text-sm opacity-70">Go with the recommendation, or pick a focus for today.</p>
+      <div class="mt-3 flex flex-col gap-1">
+        {choices().map((c) => (
+          <label class="flex min-h-14 cursor-pointer items-center gap-3 rounded-box px-3 py-2 has-[:checked]:bg-primary/15">
+            <input
+              type="radio"
+              name="session-focus"
+              class="radio radio-primary"
+              checked={props.picked === c.id}
+              onChange={() => props.onPick(c.id)}
+            />
+            <span>
+              <strong class="block">{c.name}</strong>
+              <span class="block text-sm opacity-70">{c.why}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

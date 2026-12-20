@@ -48,13 +48,13 @@ export function FinishStep(props: { canFinish: boolean; onFinish: (soreness: num
   );
 }
 
-export type SessionRecap = { template: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean };
+export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes". */ name: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean };
 
 /** F25: screenshot-friendly. Never shows body weight or food. */
 export function DoneScreen(props: { changes: LoadChange[]; recap?: SessionRecap }) {
   const share = async () => {
     const r = props.recap!;
-    const text = shareText(r.template, r.exercises.length, r.sets);
+    const text = shareText(r.name, r.exercises.length, r.sets);
     if (navigator.share) await navigator.share({ text }).catch(() => undefined);
   };
   return (
@@ -63,7 +63,7 @@ export function DoneScreen(props: { changes: LoadChange[]; recap?: SessionRecap 
       <Show when={props.recap} fallback={<p>Session saved. See you next time.</p>}>
         {(r) => (
           <div class="card bg-primary text-primary-content p-5" aria-label="Session recap">
-            <p class="text-sm opacity-80">Session {r().template} done</p>
+            <p class="text-sm opacity-80">{r().name} done</p>
             <p class="text-4xl font-bold">{r().sets} sets</p>
             <ul class="mt-2 text-sm">
               {r().exercises.map((e) => (

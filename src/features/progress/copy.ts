@@ -19,8 +19,11 @@ export const baselineScale = ["Hard", "Not easy", "OK", "Good", "Easy"];
 export const easier = "easier than at the start";
 export const harder = "harder than at the start";
 export const same = "same as at the start";
-export const shareText = (template: string, exercises: number, sets: number) =>
-  `Session ${template} done: ${exercises} exercises, ${sets} sets. Lo Siento`;
+/** "Session A", or a focus session's name (FB-024). */
+export const sessionName = (s: { template: string; focus?: { name: string } | string | null }) =>
+  s.focus ? (typeof s.focus === "string" ? s.focus : s.focus.name) : `Session ${s.template}`;
+export const shareText = (name: string, exercises: number, sets: number) =>
+  `${name} done: ${exercises} exercises, ${sets} sets. Lo Siento`;
 
 // FB-004: consistency over pushing hard. Short, casual, no guilt, no days or streaks.
 export const steadyLines = [

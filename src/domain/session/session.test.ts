@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { restRemaining, glutePick, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
+import { restRemaining, focusForToday, glutePick, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
 
 const opts: WarmupOption[] = [
   { id: "bike_warmup" },
@@ -18,6 +18,15 @@ describe("nextTemplate", () => {
         { template: "A", finished_at: "2026-12-14T00:00:00Z" },
       ]),
     ).toBe("A");
+  });
+  test("a focus session doesn't move the rotation (FB-024)", () => {
+    expect(
+      nextTemplate([
+        { template: "A", finished_at: "2026-12-14T00:00:00Z", focus: null },
+        { template: "B", finished_at: "2026-12-15T00:00:00Z", focus: "legs" },
+      ]),
+    ).toBe("B");
+    expect(nextTemplate([{ template: "A", finished_at: "2026-12-15T00:00:00Z", focus: "core" }])).toBe("A");
   });
   test("a long gap changes nothing", () => {
     expect(nextTemplate([{ template: "B", finished_at: "2026-01-01T00:00:00Z" }])).toBe("A");
@@ -71,3 +80,10 @@ test("short session keeps the first 3 exercises that are on today", () => {
   expect(shortItems(items, 3).map((i) => i.id)).toEqual(["b", "c", "d"]);
 });
 
+
+describe("focusForToday (FB-024)", () => {
+  test("no pick stays the recommendation", () => expect(focusForToday(null, "none")).toBeNull());
+  test("a pick stays as picked", () => expect(focusForToday("chest", "stop_legs")).toBe("chest"));
+  test("legs become upper body when the knee says stop legs", () => expect(focusForToday("legs", "stop_legs")).toBe("upper"));
+  test("legs stay legs in knee-friendly mode", () => expect(focusForToday("legs", "friendly")).toBe("legs"));
+});

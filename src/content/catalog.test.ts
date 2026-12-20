@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { allExercises, focusFor, exercises, foods, homeMenus, wartegPacks, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
+import { allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
@@ -198,4 +198,28 @@ describe("foods and replacements (rules 5 and 7)", () => {
 
 test("every movement pattern has a muscle focus title (FB-014)", () => {
   for (const e of allExercises) if (e.pattern) expect(focusFor(e), e.id).toBeTruthy();
+});
+
+describe("focus sessions (FB-024)", () => {
+  const approved = new Set(allExercises.filter((e) => e.kind === "load").map((e) => e.id));
+  test("one list per focus id", () => expect(focusSessions.map((f) => f.id)).toEqual([...focusIds]));
+  test("every exercise is an approved load exercise (rule 5) and back-friendly", () => {
+    for (const f of focusSessions) {
+      for (const i of f.items) {
+        expect(approved.has(i.exercise), `${f.id}: ${i.exercise}`).toBe(true);
+        const r = replacements.find((x) => x.id === i.exercise);
+        if (r) expect(r.back_friendly, i.exercise).toBe(true);
+      }
+    }
+  });
+  test("no exercise twice in one list", () => {
+    for (const f of focusSessions) expect(new Set(f.items.map((i) => i.exercise)).size, f.id).toBe(f.items.length);
+  });
+  test("carries are timed, the rest are 10-12 reps", () => {
+    for (const f of focusSessions)
+      for (const i of f.items) {
+        const carry = allExercises.find((e) => e.id === i.exercise)!.pattern === "carry";
+        expect(carry ? i.target.seconds : i.target.reps, `${f.id}: ${i.exercise}`).toBeTruthy();
+      }
+  });
 });

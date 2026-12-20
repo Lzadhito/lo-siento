@@ -56,6 +56,10 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Complete when completed sessions >= target (Dito 3, wife 2).
 - Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
 
+## Next session
+- The recommendation is the opposite of the last finished A or B, A when there is none.
+- Focus sessions (FB-024) count for the week but don't move the A/B rotation.
+
 ## Session order
 - The warm-up always comes first.
 - After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**

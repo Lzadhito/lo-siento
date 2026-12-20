@@ -51,6 +51,11 @@ export interface WorkoutSession extends Personal {
   back_note: string | null;
   /** Asked in the pre-session check: low energy or poor sleep removes one set today (RULES.md). */
   low_energy?: boolean;
+  /**
+   * FB-024: the ready-made focus session picked on /today (src/content/focus-sessions.ts). Left out for the
+   * recommended A or B; `template` then says which. Focus sessions don't move the A/B rotation.
+   */
+  focus?: string;
 }
 
 export interface SetLog extends Personal {

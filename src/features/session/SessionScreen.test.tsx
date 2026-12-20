@@ -186,3 +186,47 @@ test("an open session is resumed on the next visit", async () => {
   expect(await again.findByRole("link", { name: "Resume session" })).toBeTruthy();
   expect(finishedSessions(await readTraining((await list("profiles"))[0]!.id))).toHaveLength(0);
 });
+
+describe("session focus (FB-024)", () => {
+  const pick = async (u: U, name: string) => {
+    fireEvent.click(await u.findByRole("radio", { name: new RegExp(`^${name}`) }));
+    flush();
+  };
+
+  test("Recommended is picked by default; picking a focus changes the brief", async () => {
+    const u = renderAt("/today");
+    const rec = await u.findByRole("radio", { name: /^Recommended: Session A/ });
+    expect((rec as HTMLInputElement).checked).toBe(true);
+    await pick(u, "Chest");
+    expect(u.getByTestId("brief-title").textContent).toBe("Chest");
+    expect(u.getByText("Incline push-up on a bench")).toBeTruthy();
+    expect(u.queryByText("Leg press")).toBeNull();
+  });
+
+  test("starting a focus session saves it and opens its list; A/B stays next", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    await pick(u, "Core");
+    click(u, "Start session");
+    expect(await u.findByRole("heading", { name: "Core" })).toBeTruthy();
+    expect(await u.findByRole("article", { name: "Suitcase carry" })).toBeTruthy();
+    expect(u.queryByRole("article", { name: "Leg press" })).toBeNull();
+    const t = await readTraining((await list("profiles"))[0]!.id);
+    expect(t.sessions[0]!.focus).toBe("core");
+  });
+
+  test("a knee that says stop legs turns Legs & glutes into Upper body", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    await pick(u, "Legs & glutes");
+    fireEvent.click(u.getByRole("button", { name: "2", pressed: false }));
+    flush();
+    fireEvent.click(u.getByLabelText("Sharp"));
+    flush();
+    click(u, "Start session");
+    expect(await u.findByRole("heading", { name: "Upper body" })).toBeTruthy();
+    expect(await u.findByText(/needs a rest day/)).toBeTruthy();
+    const t = await readTraining((await list("profiles"))[0]!.id);
+    expect(t.sessions[0]!.focus).toBe("upper");
+  });
+});

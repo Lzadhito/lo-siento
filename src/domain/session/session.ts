@@ -2,8 +2,12 @@ import { BOTTOM_REPS, KNEE_WARMUP_ID, MIN_RIR_FOR_UP, TOP_REPS } from "../consta
 
 export type Template = "A" | "B";
 
-/** Next session is the opposite of the last finished one, A when there is none. No weekdays, no debt. */
-export function nextTemplate(finished: { template: Template; finished_at: string }[]): Template {
+/**
+ * Next session is the opposite of the last finished A or B, A when there is none. No weekdays, no debt.
+ * Focus sessions (FB-024) don't move the rotation.
+ */
+export function nextTemplate(all: { template: Template; finished_at: string; focus?: string | null }[]): Template {
+  const finished = all.filter((s) => !s.focus);
   if (finished.length === 0) return "A";
   const last = [...finished].sort((a, b) => a.finished_at.localeCompare(b.finished_at)).at(-1)!;
   return last.template === "A" ? "B" : "A";
@@ -57,3 +61,12 @@ export function shortItems<T extends { skipped: boolean }>(items: T[], max: numb
   return out;
 }
 
+
+/**
+ * FB-024: the focus to start with today. When the knee check says stop legs, a Legs & glutes pick becomes
+ * Upper body for today (RULES.md "Knees": continue upper body + core). Anything else stays as picked.
+ */
+export function focusForToday<F extends string>(picked: F | null, knee: "none" | "friendly" | "stop_legs" | string): F | "upper" | null {
+  if (picked === "legs" && knee === "stop_legs") return "upper";
+  return picked;
+}

@@ -88,6 +88,19 @@ Details in `RULES.md` "Levels".
 Each exercise card is titled by the muscles its movement pattern mostly works, from `src/content/focus.ts`:
 squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · horizontal push: Chest · vertical push: Shoulders · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core.
 
+## Focus sessions (FB-024)
+Picked on the Today page instead of the recommended A or B (Recommended stays the default). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
+
+| Focus | Load exercises |
+|---|---|
+| Upper body | Chest press, lat pulldown, shoulder press, cable row, farmer carry |
+| Chest **(assumption)** | Chest press, incline push-up, standing cable chest press, lat pulldown, cable row (two pulls keep the balance) |
+| Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, suitcase carry |
+| Core **(assumption)** | Glute bridge, farmer carry, suitcase carry (Big 3 as usual, no extra rounds): a shorter day |
+| Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
+
+When the knee check says stop legs, a Legs & glutes pick becomes Upper body for that day (RULES.md "Knees").
+
 ## Not allowed in the first 4 weeks
 Loaded sit-ups/crunches, Russian twists, deadlifts, back squats, barbell good mornings, loaded back extensions, RDLs.
 

@@ -58,4 +58,54 @@ describe("buildToday", () => {
     const t = buildToday({ ...base, profile: { ...profile, level: "strong" } as Profile, training: emptyTraining, lowEnergy: true });
     expect(t.sets).toBe(2);
   });
+
+  describe("focus sessions (FB-024)", () => {
+    test("a focus list replaces the A/B exercises; the recommendation stays", () => {
+      const t = buildToday({ ...base, training: emptyTraining, focus: "chest" });
+      expect(t.template).toBe("A");
+      expect(t.focus).toEqual({ id: "chest", name: "Chest" });
+      expect(t.items.map((i) => i.exercise.id)).toEqual(["chest_press", "incline_pushup", "cable_chest_press", "lat_pulldown", "cable_row"]);
+      expect(t.sets).toBe(2);
+    });
+
+    test("starting loads: program column for program moves, the replacement's own otherwise", () => {
+      const t = buildToday({ ...base, training: emptyTraining, focus: "chest" });
+      expect(t.items[0]!.load).toBe(20);
+      expect(t.items[1]!.load).toBe("bodyweight");
+      expect(t.items[2]!.load).toBe(10);
+    });
+
+    test("a saved load carries over into the focus list", () => {
+      const training: Training = { ...emptyTraining, settings: [{ ...row, id: "x", exercise_id: "chest_press", current_weight_kg: 25, calibrated: true, seat_note: null, photo_path: null }] };
+      expect(buildToday({ ...base, training, focus: "upper" }).items[0]!.load).toBe(25);
+    });
+
+    test("no focus is the recommended session, unknown ids too", () => {
+      expect(buildToday({ ...base, training: emptyTraining, focus: null }).focus).toBeNull();
+      expect(buildToday({ ...base, training: emptyTraining, focus: "nope" }).items[0]!.exercise.id).toBe("leg_press");
+    });
+
+    test("a finished focus session doesn't move A/B", () => {
+      const sessions = [
+        { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "x", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null },
+        { ...row, id: "s2", template: "B" as const, focus: "legs", variant: "full" as const, started_at: "x", finished_at: "2026-12-15T05:00:00Z", soreness: 2, back_note: null },
+      ];
+      expect(buildToday({ ...base, training: { ...emptyTraining, sessions } }).template).toBe("B");
+    });
+
+    test("short version keeps the first three of the focus list", () => {
+      const t = buildToday({ ...base, training: emptyTraining, focus: "functional", short: true });
+      expect(t.items.map((i) => i.exercise.id)).toEqual(["goblet_squat", "glute_bridge", "cable_row"]);
+    });
+
+    test("a swap onto an exercise already in the list doesn't show it twice", () => {
+      const training: Training = { ...emptyTraining, swaps: [{ ...row, id: "w", from_exercise: "chest_press", to_exercise: "cable_chest_press", permanent: true, reason: "not_found", session_id: null } as never] };
+      const ids = buildToday({ ...base, training, focus: "chest" }).items.map((i) => i.exercise.id);
+      expect(ids.filter((x) => x === "cable_chest_press")).toHaveLength(1);
+    });
+
+    test("Core is a shorter list: bridge and two carries", () => {
+      expect(buildToday({ ...base, training: emptyTraining, focus: "core" }).items.map((i) => i.exercise.id)).toEqual(["glute_bridge", "farmer_carry", "suitcase_carry"]);
+    });
+  });
 });

@@ -5,6 +5,8 @@ import type { Profile } from "../../data/types";
 import { useProfile } from "../profile/profileStore";
 import { countedSessions, heavySorenessLast, kneeChecks, openSession, readTraining, setsInSession, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
+import { findFocus } from "../../content";
+import { sessionName } from "../progress/copy";
 import { dropSession, finishSession, type LoadChange } from "./actions";
 import { kneeStatus, type KneeStatus } from "../../domain/safety/safety";
 import { moveLater } from "../../domain/replacement/replacement";
@@ -57,7 +59,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const knee = (): KneeStatus => (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
 
   const today = createMemo(() =>
-    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id, short: isShort() }) : null,
+    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id, short: isShort(), focus: open()?.focus ?? null }) : null,
   );
 
   const steps = () => {
@@ -140,7 +142,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const after = await readTraining(props.profile.id);
     const thisWeek = weeks(countedSessions(after), props.profile.sessions_per_week, new Date()).at(-1)!;
     setRecap({
-      template: s.template,
+      name: sessionName({ template: s.template, focus: findFocus(s.focus)?.name ?? null }),
       exercises: ids.map((id) => findExercise(id)?.name ?? id),
       sets: sets.length,
       week: { count: thisWeek.count, target: props.profile.sessions_per_week },
@@ -221,7 +223,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     return (
       <>
         <header class="flex items-center justify-between">
-          <h1 class="text-2xl font-bold">Session {p.today.template}</h1>
+          <h1 class="text-2xl font-bold">{sessionName(p.today)}</h1>
           <span class="text-sm opacity-70">
             {doneCount()} of {total()} done
           </span>
