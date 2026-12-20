@@ -30,14 +30,14 @@ Picked for M0 (14-15 Dec 2026) after a Solid 2.0 compatibility spike (router, De
 - Send when online, when the app opens, and when it returns to the foreground. Don't rely on Background Sync (not supported on iOS).
 - Conflicts: the latest `updated_at` wins. Each person only writes their own data, so conflicts are rare.
 - Deletes use `deleted_at` (soft delete).
-- Partner data is fetched separately and **removed from Dexie** as soon as its visibility is turned off.
+- Friend data (F42) is fetched separately and **removed from Dexie** as soon as a friend unfriends or stops sharing: the caches are replaced on every fetch.
 
 Built in cp07: `src/data/sync.ts` (push/pull, tested with a fake API), `src/data/supabase.ts` (the only Supabase code), `src/data/account.ts` (one local database per account, `lo-siento:<user id>`). Setup steps: `docs/SETUP_BACKEND.md`.
 
 ## Privacy
-- Two separate accounts in one `household`. Public sign-up is turned off.
+- Every person has their own account and nobody shares a household (Dito's rule, 19 Dec). Seeing each other works through friends (F42), like Hevy.
 - Default: data can only be read by its owner.
-- The partner may read only if the owner turns on `share_with_partner`.
+- Friends never read raw tables. They see only the safe feed (`friend_feed()`: name, session name, time, exercise and set counts) and only while the owner turns on `share_with_friends`. Cheers and pokes are checked in the database too. The old household partner rules stay in the schema but have no switch in the app.
 - A RLS test is required: account B cannot read A's data while the toggle is off. `pnpm test:rls` runs it on a throwaway Postgres with a small Supabase shim (`supabase/tests/`).
 - Sign-up is an email allowlist (`allowed_emails`), which also places each person in their household.
 - Photo storage: private bucket, signed URLs.
@@ -65,7 +65,7 @@ Built in cp07: `src/data/sync.ts` (push/pull, tested with a fake API), `src/data
 Every service is on a permanent free plan (not a trial). Checked 14 Dec 2026.
 
 - **Supabase Free pauses after ~7 days with no activity.** Supabase emails a warning first; opening the project in the dashboard cancels the pause. The app keeps working offline while paused; sync just waits until someone restores the project. Don't add a keep-alive cron — whether Supabase allows that hasn't been checked.
-- **Supabase Free has no automatic backups.** Each phone's Dexie database is a partial backup. Settings has "Download my data" (FB-005): a JSON file of the person's own live rows, made on the phone (works offline). Never includes the partner caches, the outbox or another profile. Photos are not included (paths only). No restore yet.
+- **Supabase Free has no automatic backups.** Each phone's Dexie database is a partial backup. Settings has "Download my data" (FB-005): a JSON file of the person's own live rows, made on the phone (works offline). Never includes the friend caches, the outbox or another profile. Photos are not included (paths only). No restore yet.
 - **Netlify Free gives 300 credits/month, no overage.** The site pauses for the rest of the month once they run out (an already-installed PWA keeps running from its own cache; new installs and updates stop). Costs: a production deploy is 15 credits, so budget for 10 or fewer a month. Only merges to `main` should trigger a production deploy; branch/preview deploys are free and fine to leave on for testing on a phone.
 - **SPA + privacy, not server-rendered:** Netlify serves static files only, so `_redirects` needs `/* /index.html 200` for client-side routing. `sw.js` and the PWA manifest get `Cache-Control: no-cache`; hashed build assets get long caching.
 - **Public vs secret env vars:** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are safe to set at Netlify build time — they're public by design, and privacy is enforced by RLS, not by hiding them. `MODEL_API_KEY` stays a Supabase secret and is never sent to Netlify (rule 4).

@@ -209,3 +209,123 @@ select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + 
 update week_plans set days = '{}' where user_id = :B;
 select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '1 day')) = 0, 'no reminder on a day not in the plan');
 update notify_prefs set remind_workout = false where user_id = :B;
+
+-- ---------------------------------------------------------------------------
+-- Friends (F42): A and C become friends. C is in another household and never learns anything about B.
+\set D '''dddddddd-0000-0000-0000-000000000005'''
+select pg_temp.as_user(:A);
+insert into set_logs (id, user_id, session_id, exercise_id, set_no, weight_kg, reps, created_at, updated_at) values
+  (gen_random_uuid(), :A, 'a0000000-0000-0000-0000-000000000001', 'leg_press', 1, 40, 10, now(), now()),
+  (gen_random_uuid(), :A, 'a0000000-0000-0000-0000-000000000001', 'leg_press', 2, 40, 10, now(), now()),
+  (gen_random_uuid(), :A, 'a0000000-0000-0000-0000-000000000001', 'chest_press', 1, 20, 10, now(), now());
+select invite_friend('  C@Example.com ');
+select invite_friend('nobody@example.com');
+select pg_temp.check((select count(*) from my_friends()) = 0, 'my outgoing requests are not listed, so an invite does not reveal who has an account');
+select pg_temp.check((select count(*) from friend_invites) = 2, 'A sees the two invites A sent');
+reset role;
+
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_invites) = 0, 'C cannot read A invites');
+select pg_temp.check((select display_name from my_friends() where status = 'pending') = 'Ann', 'C sees the request from A');
+select pg_temp.check((select count(*) from friend_feed()) = 0, 'nothing in the feed while the request is pending');
+do $$ begin
+  insert into friendships (user_a, user_b, requested_by) values ('aaaaaaaa-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'cccccccc-0000-0000-0000-000000000003');
+  raise exception 'FAIL: client wrote a friendship directly';
+exception when insufficient_privilege then null; end $$;
+select respond_friend((select friendship_id from my_friends()), true);
+select pg_temp.check((select status from my_friends()) = 'active', 'C accepted: friends');
+select pg_temp.check((select count(*) from friend_feed()) = 0, 'A shares nothing with friends by default');
+reset role;
+
+select pg_temp.as_user(:A);
+select pg_temp.check((select display_name from my_friends() where status = 'active') = 'Cy', 'A sees C as a friend');
+select pg_temp.check((select count(*) from friend_invites where email = 'c@example.com' and deleted_at is null) = 0, 'accepted invite is closed');
+update profiles set share_with_friends = true where user_id = :A;
+reset role;
+
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_feed()) = 1, 'C sees only A finished session in the feed');
+select pg_temp.check((select exercises from friend_feed()) = 2 and (select sets from friend_feed()) = 3, 'feed counts exercises and sets');
+select pg_temp.check((select count(*) from workout_sessions where user_id = :A) = 0, 'friend cannot read raw sessions');
+select pg_temp.check((select count(*) from set_logs where user_id = :A) = 0, 'friend cannot read set logs (weights)');
+select pg_temp.check((select count(*) from food_logs where user_id = :A) = 0, 'friend cannot read food');
+select pg_temp.check((select count(*) from body_metrics where user_id = :A) = 0, 'friend cannot read body metrics');
+select pg_temp.check((select count(*) from profiles where user_id = :A) = 0, 'friend cannot read the profile row');
+select pg_temp.check((select count(*) from profiles where user_id = :B) = 0, 'friend cannot read the partner profile');
+select pg_temp.check((select count(*) from household_members() where user_id in (:A, :B)) = 0, 'friend does not learn the household');
+select pg_temp.check((select count(*) from friend_feed() where user_id = :B) = 0, 'partner of a friend is never in the feed');
+
+insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+values (gen_random_uuid(), :C, :A, 'a0000000-0000-0000-0000-000000000001', '💪', now(), now());
+select pg_temp.check(true, 'friend can cheer a feed session');
+do $$ begin
+  insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+  values (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', '💪', now(), now());
+  raise exception 'FAIL: cheered a non-friend';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+  values (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', '💪', now(), now());
+  raise exception 'FAIL: cheered an unfinished session';
+exception when insufficient_privilege then null; end $$;
+
+insert into pokes (id, from_user, to_user, line_id, day, created_at, updated_at)
+values ('e0000000-0000-0000-0000-000000000001', :C, :A, 1, (now() at time zone 'Asia/Jakarta')::date, now(), now());
+insert into pokes (id, from_user, to_user, line_id, day, created_at, updated_at)
+values ('e0000000-0000-0000-0000-000000000002', :C, :A, 2, (now() at time zone 'Asia/Jakarta')::date, now(), now());
+select pg_temp.check((select count(*) from pokes) = 1, 'second poke the same day is dropped');
+do $$ begin
+  insert into pokes (id, from_user, to_user, line_id, day, created_at, updated_at)
+  values (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 1, (now() at time zone 'Asia/Jakarta')::date, now(), now());
+  raise exception 'FAIL: poked a non-friend';
+exception when insufficient_privilege then null; end $$;
+insert into push_subscriptions (user_id, endpoint, p256dh, auth) values (:C, 'https://push.example/c', 'kc', 'ac');
+insert into notify_prefs (user_id, hear_friends) values (:C, true) on conflict (user_id) do update set hear_friends = true;
+do $$ begin
+  perform * from friend_push_targets('aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002');
+  raise exception 'FAIL: app called friend_push_targets';
+exception when insufficient_privilege then null; end $$;
+reset role;
+
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from pokes) = 0, 'others cannot read pokes');
+select pg_temp.check((select count(*) from friend_feed()) = 0, 'partner is not a friend, sees no feed');
+reset role;
+
+-- Push: both sides opt in, the sender shares with friends.
+select pg_temp.check((select count(*) from friend_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no friend push until the sender opts in');
+update notify_prefs set tell_friends = true where user_id = :A;
+select pg_temp.check((select count(*) from friend_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 1, 'friend push once both opt in');
+select pg_temp.check((select sender_name from friend_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 'Ann', 'friend push carries only the name');
+select pg_temp.check((select count(*) from poke_push_targets(:C, 'e0000000-0000-0000-0000-000000000001')) = 0, 'no poke push when the receiver has hear_friends off');
+insert into notify_prefs (user_id, hear_friends) values (:A, true) on conflict (user_id) do update set hear_friends = true;
+select pg_temp.check((select count(*) from poke_push_targets(:C, 'e0000000-0000-0000-0000-000000000001')) = 1, 'poke push when the receiver opted in');
+select pg_temp.check((select count(*) from poke_push_targets(:A, 'e0000000-0000-0000-0000-000000000001')) = 0, 'poke push only for the sender of the poke');
+
+-- Someone invited before they have an account gets the request when they join.
+insert into allowed_emails values ('d@example.com', '22222222-0000-0000-0000-000000000002'); -- open sign-up comes with the login change
+insert into auth.users values (:D, 'd@example.com');
+select pg_temp.as_user(:C);
+select invite_friend('d@example.com');
+reset role;
+select pg_temp.as_user(:D);
+insert into profiles (id, user_id, display_name, sex, birth_year, height_cm, weight_kg, activity_factor, sessions_per_week, created_at, updated_at)
+values (gen_random_uuid(), :D, 'Dee', 'F', 1995, 160, 55, 1.375, 3, now(), now());
+select pg_temp.check((select display_name from my_friends()) = 'Cy', 'new user sees the request made before they joined');
+select respond_friend((select friendship_id from my_friends()), false);
+select pg_temp.check((select count(*) from my_friends()) = 0, 'declined request is gone');
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from my_friends()) = 1, 'declining is silent: the inviter still has just A');
+
+-- Unfriend: access ends at once, both ways.
+select unfriend((select friendship_id from my_friends()));
+select pg_temp.check((select count(*) from friend_feed()) = 0, 'after unfriend the feed is empty');
+do $$ begin
+  insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+  values (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', '🔥', now(), now());
+  raise exception 'FAIL: cheered after unfriend';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select pg_temp.check((select count(*) from friend_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no friend push after unfriend');
+select pg_temp.check((select count(*) from poke_push_targets(:C, 'e0000000-0000-0000-0000-000000000001')) = 0, 'no poke push after unfriend');

@@ -4,6 +4,8 @@ import { list, update } from "./repo";
 import { pullShared, pushOutbox } from "./sync";
 import { supabase, supabaseApi, supabaseEstimator } from "./supabase";
 import { estimatePending } from "../features/food/estimate";
+import { announcePoke } from "../features/notify/push";
+import { db } from "./db";
 
 export type SyncState = { signedIn: boolean; email: string | null; userId: string | null; lastSync: string | null; error: string | null; left: number };
 const [state, setState] = createSignal<SyncState>({ signedIn: false, email: null, userId: null, lastSync: null, error: null, left: 0 });
@@ -24,7 +26,11 @@ export async function syncNow(): Promise<void> {
     const api = supabaseApi(supabase);
     const { data: me } = await supabase.from("profiles").select("household_id").eq("user_id", user.id).maybeSingle();
     const ctx = { userId: user.id, householdId: (me?.household_id as string | undefined) ?? null };
+    const pokesWaiting = (await db.outbox.where("table").equals("pokes").toArray()).map((e) => e.row_id);
     const { left } = await pushOutbox(api, ctx);
+    // F42: a poke that just reached the server may also be a push, if the friend turned that on.
+    const stillWaiting = new Set((await db.outbox.where("table").equals("pokes").toArray()).map((e) => e.row_id));
+    for (const id of new Set(pokesWaiting)) if (!stillWaiting.has(id)) void announcePoke(supabase, id);
     // The first push creates the profile; ask again for the household it was placed in.
     if (!ctx.householdId) {
       const again = await supabase.from("profiles").select("household_id").eq("user_id", user.id).maybeSingle();
@@ -66,7 +72,6 @@ export async function signIn(): Promise<void> {
 export async function signOut(force = false): Promise<{ ok: boolean; left: number }> {
   if (!supabase) return { ok: true, left: 0 };
   await syncNow();
-  const { db } = await import("./db");
   const left = await db.outbox.count();
   if (left > 0 && !force) return { ok: false, left };
   await supabase.auth.signOut();

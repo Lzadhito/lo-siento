@@ -1,6 +1,6 @@
 # Backend setup (cp07, one-time, done by a person)
 
-The app works fully offline without any of this. These steps turn on login, sync and partner sharing.
+The app works fully offline without any of this. These steps turn on login, sync and friends.
 
 ## 1. Supabase project (free plan)
 1. Create a project at supabase.com. Note the **Project URL** and the **anon public key** (Project Settings → API).
@@ -32,7 +32,7 @@ The app works fully offline without any of this. These steps turn on login, sync
 4. Fill `supabase/tests/ai-foods.json` with 20 known values (labels or TKPI, with the source), then `MODEL_API_KEY=... pnpm test:ai`. Pass = median difference ≤ 25%.
 
 ## 5. Notifications (FB-007, FB-008), optional
-Everything is off until each person turns it on in Settings → Notifications. Who gets a push is decided in the database (`partner_push_targets`, `due_workout_reminders`), callable only with the service role.
+Everything is off until each person turns it on in Settings → Notifications. Who gets a push is decided in the database (`partner_push_targets`, `friend_push_targets`, `poke_push_targets`, `due_workout_reminders`), callable only with the service role.
 1. Make VAPID keys once: `npx web-push generate-vapid-keys`.
 2. Netlify environment variable: `VITE_VAPID_PUBLIC_KEY` (the public key; public by design).
 3. Supabase secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (e.g. `mailto:you@example.com`), `CRON_SECRET` (any long random string).
@@ -46,13 +46,13 @@ Everything is off until each person turns it on in Settings → Notifications. W
      ) $$);
    ```
 6. iPhone: push works only after Add to Home Screen (iOS 16.4+), opened from the Home Screen icon.
-7. Check: turn on "Tell me when my partner starts" on one phone and "Tell my partner when I start" (with sharing on) on the other, then start a session.
+7. Check: be friends on two phones. Turn on "Friends' starts and pokes" on one and "Tell my friends when I start" (with "Friends can see my sessions" on) on the other, then start a session. Poke from the other phone too.
 
 ## 6. Check on both phones
 - Install from Safari/Chrome → Add to Home Screen.
 - Avatar (top right) → Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
 - After signing in once, turn on airplane mode and reopen the app: it should still open and work.
-- Avatar (top right) → Settings → **Share my progress with my partner** is off by default. Turn it on, then on the other phone open Avatar → Settings → Partner and pull to sync (Sync now).
+- Avatar (top right) → Friends: invite the other phone's Google email, accept on the other phone. **Friends can see my sessions** is off by default; turn it on, finish a session, then on the other phone tap Sync now and see it in the feed.
 
 ## 7. Run the privacy tests yourself
 `pnpm test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.

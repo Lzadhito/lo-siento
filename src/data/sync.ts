@@ -1,5 +1,5 @@
 import { db } from "./db";
-import type { GymMachine, OutboxEntry, PartnerDoubt, PartnerMember, PartnerSession, TableName } from "./types";
+import type { FeedItem, FriendEntry, FriendInvite, GymMachine, OutboxEntry, TableName } from "./types";
 
 /**
  * What sync needs from the server. The real one wraps Supabase (supabaseApi.ts); tests pass a fake.
@@ -7,10 +7,12 @@ import type { GymMachine, OutboxEntry, PartnerDoubt, PartnerMember, PartnerSessi
  */
 export interface SyncApi {
   upsert(table: TableName, rows: Record<string, unknown>[]): Promise<void>;
-  members(): Promise<PartnerMember[]>;
-  partnerSessions(userId: string): Promise<PartnerSession[]>;
   machines(): Promise<(Omit<GymMachine, "household_id"> & { household_id?: string })[]>;
-  partnerDoubts(userId: string): Promise<PartnerDoubt[]>;
+  /** F42: friends and requests to me, the safe feed, my open invites, pokes to and from me. */
+  friends(): Promise<FriendEntry[]>;
+  friendFeed(): Promise<FeedItem[]>;
+  friendInvites(): Promise<FriendInvite[]>;
+  pokes(userId: string): Promise<Record<string, unknown>[]>;
   myDoubtReplies(userId: string): Promise<{ id: string; reply: string | null; replied_at: string | null; updated_at: string }[]>;
   reactionsTo(userId: string): Promise<Record<string, unknown>[]>;
 }
@@ -85,35 +87,29 @@ export async function pushOutbox(api: SyncApi, ctx: SyncContext): Promise<{ sent
 export const newer = (a: { updated_at: string }, b: { updated_at: string } | undefined) => !b || a.updated_at > b.updated_at;
 
 /**
- * Fetches what the household shares. Partner data only while they share; when they stop, it is
- * removed from this phone at once (ARCHITECTURE.md "Partner data ... removed from Dexie").
+ * Fetches what others share with me. Friend data (F42) comes only from the server's safe functions and
+ * replaces the caches each time, so an unfriend or "stop sharing" removes it from this phone at once
+ * (ARCHITECTURE.md "removed from Dexie").
  */
 export async function pullShared(api: SyncApi, ctx: SyncContext): Promise<void> {
-  const members = (await api.members()).filter((m) => m.user_id !== ctx.userId);
-  await db.partner_members.clear();
-  await db.partner_members.bulkPut(members);
+  const friends = await api.friends();
+  const feed = await api.friendFeed();
+  const invites = await api.friendInvites();
+  const active = new Set(friends.filter((f) => f.status === "active").map((f) => f.user_id));
+  await db.transaction("rw", [db.friend_list, db.friend_feed, db.friend_invites], async () => {
+    await db.friend_list.clear();
+    await db.friend_list.bulkPut(friends);
+    await db.friend_feed.clear();
+    await db.friend_feed.bulkPut(feed.filter((i) => active.has(i.user_id)));
+    await db.friend_invites.clear();
+    await db.friend_invites.bulkPut(invites);
+  });
 
-  for (const m of members) {
-    if (m.share_with_partner) {
-      const sessions = await api.partnerSessions(m.user_id);
-      await db.transaction("rw", db.partner_sessions, async () => {
-        await db.partner_sessions.where("user_id").equals(m.user_id).delete();
-        await db.partner_sessions.bulkPut(sessions);
-      });
-    } else {
-      await db.partner_sessions.where("user_id").equals(m.user_id).delete();
-    }
-    // Sending a doubt is a deliberate share, independent of the switch (DATA_MODEL access rules).
-    const doubts = await api.partnerDoubts(m.user_id);
-    await db.transaction("rw", db.partner_doubts, async () => {
-      await db.partner_doubts.where("user_id").equals(m.user_id).delete();
-      await db.partner_doubts.bulkPut(doubts);
-    });
+  // Pokes: mine come back as sent, theirs as received. Not put in the outbox (they came from the server).
+  for (const remote of await api.pokes(ctx.userId)) {
+    const local = await db.pokes.get(remote.id as string);
+    if (!local || newer(remote as { updated_at: string }, local)) await db.pokes.put(remote as never);
   }
-  // Anyone no longer in the household: drop whatever is cached.
-  const ids = new Set(members.map((m) => m.user_id));
-  await db.partner_sessions.filter((s) => !ids.has(s.user_id)).delete();
-  await db.partner_doubts.filter((d) => !ids.has(d.user_id)).delete();
 
   // Shared machines: merge, latest wins. Not put in the outbox (they came from the server).
   for (const remote of await api.machines()) {

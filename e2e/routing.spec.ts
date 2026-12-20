@@ -44,5 +44,5 @@ test("avatar menu opens Profile or Settings", async ({ page }) => {
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Partner" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Friends" })).toBeVisible();
 });

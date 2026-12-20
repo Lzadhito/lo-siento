@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { OutboxEntry, PartnerDoubt, PartnerMember, PartnerSession, Tables } from "./types";
+import type { FeedItem, FriendEntry, FriendInvite, OutboxEntry, Tables } from "./types";
 
 export const TABLE_NAMES = [
   "households",
@@ -18,6 +18,7 @@ export const TABLE_NAMES = [
   "rewards",
   "reactions",
   "week_plans",
+  "pokes",
 ] as const satisfies readonly (keyof Tables)[];
 
 const base = "id, updated_at, deleted_at";
@@ -40,14 +41,16 @@ export class LoSientoDB extends Dexie {
   rewards!: Table<Tables["rewards"], string>;
   reactions!: Table<Tables["reactions"], string>;
   week_plans!: Table<Tables["week_plans"], string>;
+  /** F42: pokes I sent (through the outbox) and pokes sent to me (fetched). */
+  pokes!: Table<Tables["pokes"], string>;
   /** Every write waits here until sync sends it (cp07). */
   outbox!: Table<OutboxEntry, string>;
-  /** cp07: the partner's shared sessions, fetched from the server. Emptied as soon as they stop sharing. */
-  partner_sessions!: Table<PartnerSession, string>;
-  /** cp07: the partner's questions ("I'm unsure") waiting for a reply. */
-  partner_doubts!: Table<PartnerDoubt, string>;
-  /** cp07: who else is in the household (name and sharing switch only). */
-  partner_members!: Table<PartnerMember, string>;
+  /** F42: my friends and requests sent to me. Replaced on every fetch. */
+  friend_list!: Table<FriendEntry, string>;
+  /** F42: friends' finished sessions (safe facts only). Replaced on every fetch, so unfriending or "stop sharing" empties it. */
+  friend_feed!: Table<FeedItem, string>;
+  /** F42: invites I sent that are still open. */
+  friend_invites!: Table<FriendInvite, string>;
 
   constructor(name = "lo-siento") {
     super(name);
@@ -77,6 +80,16 @@ export class LoSientoDB extends Dexie {
     });
     // FB-006: optional weekly plan.
     this.version(3).stores({ week_plans: `${personal}, week` });
+    // F42: friends replace the household partner. Partner caches go; friend caches and pokes come in.
+    this.version(4).stores({
+      partner_sessions: null,
+      partner_doubts: null,
+      partner_members: null,
+      pokes: `${base}, from_user, to_user`,
+      friend_list: "friendship_id, user_id",
+      friend_feed: "session_id, user_id, finished_at",
+      friend_invites: "id",
+    });
   }
 }
 

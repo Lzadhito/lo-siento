@@ -13,12 +13,12 @@ describe("local database", () => {
     db.close();
   });
 
-  test("covers all 15 tables from docs/DATA_MODEL.md", () => {
+  test("covers every synced table from docs/DATA_MODEL.md", () => {
     expect([...TABLE_NAMES].sort()).toEqual(
       [
         "households", "profiles", "workout_sessions", "set_logs", "exercise_settings", "swaps",
         "pain_checks", "gym_machines", "doubts", "food_logs", "my_foods", "body_metrics",
-        "checkins", "rewards", "reactions", "week_plans",
+        "checkins", "rewards", "reactions", "week_plans", "pokes",
       ].sort(),
     );
   });

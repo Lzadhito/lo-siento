@@ -2,13 +2,13 @@ import { Show } from "solid-js";
 import { useProfile } from "./profileStore";
 import { setShareButton } from "../progress/actions";
 import { AccountCard } from "../partner/AccountCard";
-import { ShareToggle } from "../partner/ShareToggle";
+import { ShareToggle } from "../friends/ShareToggle";
 import { DownloadData } from "./DownloadData";
 import { ThemePicker } from "./ThemePicker";
 import { NotifyCard } from "../notify/NotifyCard";
 import type { Profile } from "../../data/types";
 
-/** Account, partner and sharing settings, opened from the avatar menu at the top right. */
+/** Account, friends and sharing settings, opened from the avatar menu at the top right. */
 export function SettingsScreen() {
   const { profile } = useProfile();
   return (
@@ -23,8 +23,8 @@ function SettingsBody(props: { profile: Profile }) {
   return (
     <>
       <AccountCard />
-      <a href="/partner" class="btn btn-outline">
-        Partner
+      <a href="/friends" class="btn btn-outline">
+        Friends
       </a>
       <ShareToggle profile={props.profile} />
       <label class="label flex w-full cursor-pointer justify-between gap-3 whitespace-normal rounded-box border border-base-300 p-3">

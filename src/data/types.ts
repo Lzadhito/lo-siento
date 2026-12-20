@@ -34,6 +34,8 @@ export interface Profile extends BaseRow {
   level?: string;
   is_pregnant_or_breastfeeding: boolean;
   share_with_partner: boolean;
+  /** F42: friends see a short feed of finished sessions. Off unless the person turns it on (enforced in the database). */
+  share_with_friends?: boolean;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */
   share_button?: boolean;
 }
@@ -165,6 +167,14 @@ export interface Reaction extends BaseRow {
   emoji: string;
 }
 
+/** F42: a fixed friendly line (by number) to a friend, at most once per friend per Jakarta day. */
+export interface Poke extends BaseRow {
+  from_user: string;
+  to_user: string;
+  line_id: number;
+  day: string;
+}
+
 export interface OutboxEntry {
   id: string;
   table: TableName;
@@ -191,6 +201,7 @@ export interface Tables {
   rewards: Reward;
   reactions: Reaction;
   week_plans: WeekPlan;
+  pokes: Poke;
 }
 
 export type TableName = keyof Tables;
@@ -198,27 +209,20 @@ export type Row<T extends TableName> = Tables[T];
 /** What a caller provides when creating a row: everything except what the repo sets. */
 export type NewRow<T extends TableName> = Omit<Row<T>, keyof BaseRow>;
 
-/** cp07 partner caches. They only exist while the partner shares, and are cleared when they stop. */
-export interface PartnerMember {
+/** F42 friend caches. Filled from the server's safe functions and replaced on every fetch; never sent back. */
+export interface FriendEntry {
+  friendship_id: string;
   user_id: string;
   display_name: string;
-  share_with_partner: boolean;
+  status: "pending" | "active";
+  since: string;
 }
 
-export interface PartnerSession {
+export interface FriendInvite {
   id: string;
-  user_id: string;
-  template: "A" | "B";
-  variant: "full" | "short";
-  finished_at: string;
-}
-
-export interface PartnerDoubt {
-  id: string;
-  user_id: string;
-  exercise_id: string;
-  question: string;
-  reply: string | null;
-  replied_at: string | null;
+  email: string;
   created_at: string;
+  expires_at: string;
 }
+
+export type { FeedItem } from "../domain/friends/feed";
