@@ -7,11 +7,19 @@ Keep a back-fragile beginner safe: ask early, check before and after each sessio
 ## Requirements
 
 ### Requirement: First screening
-Before the first session the app SHALL ask about back, knee and leg problems, and show a note that the app gives general guidance and is not medical advice. Answers SHALL be saved locally.
+Before the first session the app SHALL ask about back, knee and leg problems, and show a note that the app gives general guidance and is not medical advice. Onboarding SHALL ask this on its Back and knee check step. Answers SHALL be saved locally, and SHALL have the same effect wherever they were given. The first session SHALL ask the screening only if it has not been answered yet.
 
 #### Scenario: New person
-- **WHEN** a person opens their first session
+- **WHEN** a person opens their first session without having answered the screening
 - **THEN** the screening is shown first and saved once answered
+
+#### Scenario: Answered in onboarding
+- **WHEN** a person answered the Back and knee check in onboarding and opens their first session
+- **THEN** the session starts with the normal pre-session check, without the screening questions
+
+#### Scenario: Knee problem in onboarding
+- **WHEN** the person says they have knee problems on the onboarding check
+- **THEN** it counts toward knee mode the same way as when answered before the first session
 
 ### Requirement: Danger signs stop the session
 If the person reports pain spreading down the legs, numbness or weakness, chest pain, dizziness, or unusual shortness of breath, the app SHALL tell them to stop and see a doctor, and SHALL NOT start or continue the session that day.
