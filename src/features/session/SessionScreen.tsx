@@ -265,7 +265,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
           <progress class="progress progress-primary h-1.5" value={doneCount()} max={total()} />
         </nav>
         <Show when={p.notes.length > 0}>
-          <div role="status" class="alert alert-info alert-soft">
+          <div role="status" class="alert alert-info alert-soft text-base-content">
             <ul class="list-inside">{p.notes.map((n) => <li>{n}</li>)}</ul>
           </div>
         </Show>

@@ -38,7 +38,7 @@ export function LowEnergyCard(props: { profile: Profile }) {
   const [hidden, setHidden] = createSignal(false);
   return (
     <Show when={alarm() && !hidden()}>
-      <div class="alert alert-info alert-soft flex flex-col items-start" role="status" aria-label="Energy check">
+      <div class="alert alert-info alert-soft text-base-content flex flex-col items-start" role="status" aria-label="Energy check">
         <p class="font-bold">{copy.title}</p>
         <p>{alarm() === "ask" ? copy.ask : copy.eatOrRest}</p>
         <Show when={alarm() === "eat_or_rest"}>
