@@ -17,6 +17,7 @@ import { focusForToday } from "../../domain/session/session";
 import { kneeStatus } from "../../domain/safety/safety";
 import { kneeChecks } from "./history";
 import { sessionName } from "../progress/copy";
+import { BackHome } from "../../app/BackHome";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
@@ -33,9 +34,7 @@ export function TodayScreen() {
   return (
     // Extra bottom padding keeps the last card clear of the fixed button.
     <section class="flex flex-col gap-4 p-4 pb-28">
-      <a href="/" class="btn btn-ghost btn-sm self-start px-1">
-        ← Home
-      </a>
+      <BackHome />
       <Show when={profile()}>{(p) => <TodayBody profile={p()} short={short()} />}</Show>
     </section>
   );
