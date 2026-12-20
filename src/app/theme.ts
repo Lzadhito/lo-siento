@@ -1,47 +1,26 @@
 /**
- * FB-012 / FB-012b / 19 Dec palette: look of the app on this phone. A device preference (like dark mode), so it
- * lives in localStorage, not in the synced profile. With no choice saved, the playful Arcade look follows the
- * phone's light or dark setting. The older Cartoon look and Calm (cupcake) stay one tap away.
+ * FB-012 / 20 Dec: look of the app on this phone. A device preference, so it lives in localStorage, not in the
+ * synced profile. Two looks only: Light (`arcade`) and Dark (`arcade-dark`). Light is the default, whatever the
+ * phone's own dark mode says. Looks saved by older builds (cartoon, calm, playful) read as Light.
  */
 export const THEMES = [
-  { id: "arcade", label: "Arcade" },
-  { id: "arcade-dark", label: "Arcade dark" },
-  { id: "cartoon", label: "Cartoon" },
-  { id: "cupcake", label: "Calm" },
+  { id: "arcade", label: "Light" },
+  { id: "arcade-dark", label: "Dark" },
 ] as const;
 export type ThemeId = (typeof THEMES)[number]["id"];
 export const THEME_KEY = "lo-siento:theme";
-export const DEFAULT_THEME: ThemeId = "arcade";
-export const DEFAULT_DARK_THEME: ThemeId = "arcade-dark";
-
-/** The default for this phone: Arcade, dark when the phone is in dark mode. */
-export function defaultTheme(prefersDark: boolean = systemPrefersDark()): ThemeId {
-  return prefersDark ? DEFAULT_DARK_THEME : DEFAULT_THEME;
-}
-
-function systemPrefersDark(): boolean {
-  try {
-    return globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-  } catch {
-    return false;
-  }
-}
-
-/** Older builds stored "playful"; it grew into the cartoon look. */
-const LEGACY: Record<string, ThemeId> = { playful: "cartoon" };
+export const LIGHT_THEME: ThemeId = "arcade";
+export const DARK_THEME: ThemeId = "arcade-dark";
+export const DEFAULT_THEME: ThemeId = LIGHT_THEME;
 
 const valid = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v);
 
-export function readTheme(
-  storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage,
-  prefersDark?: boolean,
-): ThemeId {
+export function readTheme(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): ThemeId {
   try {
     const v = storage?.getItem(THEME_KEY);
-    if (valid(v)) return v;
-    return (v && LEGACY[v]) || defaultTheme(prefersDark);
+    return valid(v) ? v : DEFAULT_THEME;
   } catch {
-    return defaultTheme(prefersDark);
+    return DEFAULT_THEME;
   }
 }
 

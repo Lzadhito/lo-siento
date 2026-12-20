@@ -1,32 +1,26 @@
-import { createSignal, For } from "solid-js";
-import { readTheme, saveTheme, THEMES, type ThemeId } from "../../app/theme";
+import { createSignal } from "solid-js";
+import { DARK_THEME, LIGHT_THEME, readTheme, saveTheme } from "../../app/theme";
 
-/** FB-012: the app's look on this phone. */
+/** FB-012 / 20 Dec: light or dark on this phone. One switch, off (light) by default. */
 export function ThemePicker() {
-  const [theme, setTheme] = createSignal<ThemeId>(readTheme());
-  const pick = (id: ThemeId) => {
-    saveTheme(id);
-    setTheme(id);
+  const [dark, setDark] = createSignal(readTheme() === DARK_THEME);
+  const flip = (on: boolean) => {
+    saveTheme(on ? DARK_THEME : LIGHT_THEME);
+    setDark(on);
   };
   return (
-    <div class="flex flex-col gap-2 rounded-box border border-base-300 p-3" role="radiogroup" aria-label="Look">
-      <span class="font-medium">Look</span>
-      <span class="text-sm">Just for this phone.</span>
-      <div class="grid grid-cols-2 gap-2">
-        <For each={THEMES}>
-          {(t) => (
-            <button
-              type="button"
-              role="radio"
-              aria-checked={String(theme() === t.id) as "true" | "false"}
-              class={`btn btn-lg ${theme() === t.id ? "btn-primary" : "btn-outline"}`}
-              onClick={() => pick(t.id)}
-            >
-              {t.label}
-            </button>
-          )}
-        </For>
-      </div>
-    </div>
+    <label class="label flex w-full cursor-pointer justify-between gap-3 whitespace-normal rounded-box border border-base-300 p-3">
+      <span>
+        <span class="block font-medium text-base-content">Dark mode</span>
+        <span class="block text-sm">Just for this phone.</span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        class="toggle shrink-0"
+        checked={dark()}
+        onChange={(e) => flip(e.currentTarget.checked)}
+      />
+    </label>
   );
 }
