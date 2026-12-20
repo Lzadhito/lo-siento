@@ -8,8 +8,9 @@ test("plan the week on Home, offline, and it stays after a reload (FB-006)", asy
   await context.setOffline(true);
   await completeSetup(page);
 
+  // Onboarding already planned Mon, Wed, Fri; change it here.
   const card = page.getByLabel("Week plan");
-  await card.getByRole("button", { name: "Plan your week? (optional)" }).click();
+  await card.getByRole("button", { name: "Change plan" }).click();
   const days = card.getByRole("group", { name: "Days" });
   await days.getByRole("button", { name: "Sat" }).click();
   await days.getByRole("button", { name: "Sun" }).click();

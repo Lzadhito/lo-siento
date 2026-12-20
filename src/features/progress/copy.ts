@@ -52,6 +52,9 @@ export const calendarLegendDone = "Done";
 export const calendarLegendPlanned = "Plan";
 export const startToday = "Start today's session";
 export const resumeToday = "Resume session";
+export const startFirst = "Start your first session";
+export const firstSessionTitle = "Your first session is ready";
+export const firstSessionBody = "Light weights to start. We'll guide you through each exercise.";
 
 // FB-023: the quick check is saved by the Start session button, only when all four are answered.
 export const quickCheckPartial = "Answer all four and they're saved when you start. Or skip it.";

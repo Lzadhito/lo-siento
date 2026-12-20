@@ -1,7 +1,7 @@
 import { createSignal, Show } from "solid-js";
 import type { Profile } from "../../data/types";
-import { LEVELS, levelOf, recommendLevel } from "../../domain/profile/level";
-import { steadyStart } from "../progress/copy";
+import { levelOf, recommendLevel, type LevelId } from "../../domain/profile/level";
+import { LevelPicker } from "./LevelPicker";
 import { makeProfileSchema } from "./profileSchema";
 import { saveProfile } from "./profileStore";
 
@@ -114,24 +114,11 @@ export function ProfileForm(props: Props) {
       {field(
         "level",
         "Level",
-        <div class="flex flex-col gap-2">
-          <p class="text-sm opacity-70">{steadyStart}</p>
-          {LEVELS.map((t) => {
-            const picked = () => (level() || recommended()) === t.id;
-            const isRecommended = () => recommended() === t.id;
-            return (
-              <label class="label cursor-pointer items-start justify-start gap-3 whitespace-normal rounded-box border border-base-300 p-3 text-base-content">
-                <input type="radio" name="level" class="radio mt-0.5 shrink-0" checked={picked()} onChange={() => setLevel(t.id)} />
-                <span>
-                  <strong>{t.label}</strong>
-                  <Show when={isRecommended()}> <span class="badge badge-primary badge-sm">Recommended</span></Show>
-                  <br />
-                  <span class="text-sm opacity-70">{t.why}</span>
-                </span>
-              </label>
-            );
-          })}
-        </div>,
+        <LevelPicker
+          picked={(level() || recommended()) as LevelId | ""}
+          recommended={recommended()}
+          onPick={setLevel}
+        />,
       )}
       <Show when={sex() === "F"}>
         <label class="label cursor-pointer justify-between gap-3 whitespace-normal py-3 text-base-content">

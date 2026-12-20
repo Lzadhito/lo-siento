@@ -105,13 +105,15 @@ describe("with a profile", () => {
 describe("without a profile", () => {
   test.each(["/", "/profile", "/settings"])("%s sends you to setup, with no main tabs", async (path) => {
     const { findByRole, queryByRole } = renderAt(path);
-    expect(await findByRole("heading", { name: "Who is using this phone?" })).toBeTruthy();
+    expect(await findByRole("heading", { name: "Hey, welcome!" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();
     expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });
 
   test("setup asks for a name and offers no fixed people", async () => {
-    const { findByLabelText, queryByRole } = renderAt("/setup");
+    localStorage.clear();
+    const { findByRole, findByLabelText, queryByRole } = renderAt("/setup");
+    fireEvent.click(await findByRole("button", { name: "Let's set you up" }));
     expect(((await findByLabelText("Name")) as HTMLInputElement).value).toBe("");
     expect(queryByRole("button", { name: /dito|wife|not me/i })).toBeNull();
   });

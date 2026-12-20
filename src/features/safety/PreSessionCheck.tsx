@@ -1,8 +1,8 @@
 import { createSignal, Show } from "solid-js";
 import type { Profile } from "../../data/types";
 import { DANGER_SIGNS, hasDangerSign, type KneeCheck } from "../../domain/safety/safety";
-import { savePain } from "../session/actions";
-import { notMedicalAdvice } from "./copy";
+import { saveScreening } from "../session/actions";
+import { notMedicalAdvice, screening } from "./copy";
 
 export type CheckResult = { danger: boolean; knee: KneeCheck; back: boolean; lowEnergy: boolean };
 
@@ -39,9 +39,7 @@ export function PreSessionCheck(props: {
     try {
       if (props.firstTime) {
         // Screening answers are saved with no session. A knee row counts toward knee mode.
-        await savePain(props.profile, null, "screening", {});
-        if (oldBack()) await savePain(props.profile, null, "back", { score: 3 });
-        if (oldKnee()) await savePain(props.profile, null, "knee", { score: 2 });
+        await saveScreening(props.profile, { back: oldBack(), knee: oldKnee() });
       }
       await props.onDone({
         danger: hasDangerSign(danger()),
@@ -64,9 +62,9 @@ export function PreSessionCheck(props: {
       <Show when={props.firstTime}>
         <p class="text-sm opacity-70">{notMedicalAdvice}</p>
         <div class="rounded-box border border-base-300 p-2">
-          <p class="px-1 pt-1 font-semibold">Anything we should know about?</p>
-          <Toggle label="Back problems or pain" checked={oldBack()} onChange={setOldBack} />
-          <Toggle label="Knee problems or pain" checked={oldKnee()} onChange={setOldKnee} />
+          <p class="px-1 pt-1 font-semibold">{screening.question}</p>
+          <Toggle label={screening.back} checked={oldBack()} onChange={setOldBack} />
+          <Toggle label={screening.knee} checked={oldKnee()} onChange={setOldKnee} />
         </div>
       </Show>
 

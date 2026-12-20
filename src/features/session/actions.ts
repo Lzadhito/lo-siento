@@ -39,6 +39,13 @@ export function startSession(
   });
 }
 
+/** First screening (F09): answered once, before the first session or in onboarding. A knee row counts toward knee mode. */
+export async function saveScreening(profile: Profile, old: { back: boolean; knee: boolean }): Promise<void> {
+  await savePain(profile, null, "screening", {});
+  if (old.back) await savePain(profile, null, "back", { score: 3 });
+  if (old.knee) await savePain(profile, null, "knee", { score: 2 });
+}
+
 export function savePain(
   profile: Profile,
   sessionId: string | null,

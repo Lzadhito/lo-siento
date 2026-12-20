@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { celebrate, completeSetup } from "./helpers";
+import { celebrate, completeSetup, startLink } from "./helpers";
 
 /** FB-014: every section is a card on one page. */
 const card = (page: Page, name: string) => page.getByRole("article", { name, exact: true });
@@ -44,14 +44,14 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await completeSetup(page);
   // FB-023: Home shows the calendar with the start button below; the brief is its own page.
   await expect(page.getByLabel("Calendar")).toBeVisible();
-  await page.getByRole("link", { name: "Start today's session" }).click();
+  await page.getByRole("link", { name: startLink }).click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByText("Session A", { exact: true })).toBeVisible();
   await expect(page.getByTestId("steady-line")).not.toBeEmpty();
   expect(page.viewportSize()?.width).toBe(390);
 
-  // The safety quick check sits on the same page; Start session runs it and opens the session.
-  await expect(page.getByRole("heading", { name: "Quick check first" })).toBeVisible();
+  // The safety quick check sits on the same page (onboarding already did the screening); Start session runs it.
+  await expect(page.getByRole("heading", { name: "Quick check", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Start session" }).click();
 
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
@@ -74,7 +74,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.reload();
   // Today is marked done on the calendar, and the next brief is Session B.
   await expect(page.getByTestId("calendar-note")).toHaveText("Session done ✓");
-  await page.getByRole("link", { name: "Start today's session" }).click();
+  await page.getByRole("link", { name: startLink }).click();
   await expect(page.getByText("Session B", { exact: true })).toBeVisible();
 });
 
@@ -182,7 +182,7 @@ test("Everyday strength sits above the brief and one fixed Start session button 
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/");
   await completeSetup(page);
-  await page.getByRole("link", { name: "Start today's session" }).click();
+  await page.getByRole("link", { name: startLink }).click();
 
   const check = page.getByLabel("Everyday strength");
   const start = page.getByRole("button", { name: "Start session" });

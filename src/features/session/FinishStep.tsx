@@ -4,6 +4,7 @@ import { createSignal, Show } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
 import { loadReason, sessionStopped } from "../safety/copy";
 import type { LoadChange } from "./actions";
+import { SaveProgressCard } from "../onboarding/SaveProgressCard";
 
 const SORENESS = [
   { n: 1, label: "Not sore" },
@@ -95,6 +96,7 @@ export function DoneScreen(props: { changes: LoadChange[]; recap?: SessionRecap 
           Share
         </button>
       </Show>
+      <SaveProgressCard />
       <a href="/" class="btn btn-primary btn-lg w-full">
         Back home
       </a>

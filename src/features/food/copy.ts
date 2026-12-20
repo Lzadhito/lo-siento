@@ -1,6 +1,8 @@
 // Calm and plain (CLAUDE.md rule 3). No "cheat", "bad", "over budget" or red.
 
 export const estimateNote = "Estimate, not medical advice.";
+/** Guests: the AI estimate needs an account; saving without numbers still works. */
+export const estimateNeedsAccount = "No numbers? It's saved now. Estimates need an account, so sign in when you like.";
 export const pregnantNote = "No deficit while pregnant or breastfeeding. Check with your doctor what's right for you.";
 /** FB-009: never names the reason as a label or a number (no "underweight"), never a medical claim. */
 export const fuelNote: Record<"low_weight" | "fast_drop", string> = {
