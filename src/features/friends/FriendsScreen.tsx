@@ -10,15 +10,14 @@ import { useProfile } from "../profile/profileStore";
 import { cheer, poke } from "./actions";
 import { ShareToggle } from "./ShareToggle";
 import * as copy from "./copy";
-import { BackHome } from "../../app/BackHome";
+import { PageTitle } from "../../app/PageTitle";
 
 /** F42 friends: a circle like Hevy. Everyone has their own account; this page reads only the phone's caches. */
 export function FriendsScreen() {
   const { profile } = useProfile();
   return (
     <section class="flex flex-col gap-4 p-4">
-      <BackHome />
-      <h1 class="text-2xl font-bold">{copy.title}</h1>
+      <PageTitle>{copy.title}</PageTitle>
       <Show when={supabase} fallback={<p>{copy.notConfigured}</p>}>
         <Show
           when={syncState().signedIn && syncState().userId}
