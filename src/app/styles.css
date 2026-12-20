@@ -46,10 +46,10 @@
 }
 
 /*
- * Arcade (19 Dec): the playful default, light and dark. Same chunky cartoon components, new palette.
- * Complementary scheme: electric blue main, tangerine second, lime pop, sky backdrop. Built as OKLCH tonal
- * steps on one hue family (blue 235-262) with the pops on the opposite side of the wheel. Every text/background
- * pair passes WCAG AA (body text 11:1+), and blue/orange/lime stay apart for protan, deutan and tritan vision.
+ * Arcade (19 Dec, softened 20 Dec): the playful default, light and dark. Same chunky cartoon components.
+ * Pastel take on a complementary scheme: periwinkle main, peach second, pistachio pop, powder-blue backdrop.
+ * OKLCH tonal steps on one hue family (blue 235-262), chroma kept around 0.1 so nothing glares at the gym.
+ * All button text is dark navy; every text/background pair passes WCAG AA (body text 11:1+).
  * Dark keeps near-black outlines (like the light one) so the components read the same.
  */
 @plugin "daisyui/theme" {
@@ -57,25 +57,25 @@
   default: false;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: oklch(98.5% 0.008 235);
-  --color-base-200: oklch(95.5% 0.025 235);
-  --color-base-300: oklch(89% 0.045 235);
-  --color-base-content: oklch(24% 0.08 262);
-  --color-primary: oklch(56% 0.21 260);
-  --color-primary-content: oklch(99% 0.003 260);
-  --color-secondary: oklch(76% 0.164 55);
+  --color-base-100: oklch(98.5% 0.006 235);
+  --color-base-200: oklch(96% 0.018 235);
+  --color-base-300: oklch(91% 0.035 235);
+  --color-base-content: oklch(26% 0.07 262);
+  --color-primary: oklch(76% 0.105 262);
+  --color-primary-content: oklch(22% 0.08 262);
+  --color-secondary: oklch(85% 0.085 55);
   --color-secondary-content: oklch(22% 0.08 262);
-  --color-accent: oklch(88% 0.2 128);
+  --color-accent: oklch(92% 0.1 128);
   --color-accent-content: oklch(22% 0.08 262);
-  --color-neutral: oklch(22% 0.08 262);
-  --color-neutral-content: oklch(98.5% 0.008 235);
-  --color-info: oklch(72% 0.13 220);
+  --color-neutral: oklch(25% 0.07 262);
+  --color-neutral-content: oklch(98.5% 0.006 235);
+  --color-info: oklch(85% 0.07 220);
   --color-info-content: oklch(22% 0.08 262);
-  --color-success: oklch(76% 0.18 150);
+  --color-success: oklch(85% 0.1 155);
   --color-success-content: oklch(22% 0.08 262);
-  --color-warning: oklch(82% 0.16 80);
+  --color-warning: oklch(89% 0.1 85);
   --color-warning-content: oklch(22% 0.08 262);
-  --color-error: oklch(67% 0.2 25);
+  --color-error: oklch(79% 0.11 25);
   --color-error-content: oklch(22% 0.08 262);
   --radius-selector: 1rem;
   --radius-field: 0.9rem;
@@ -91,26 +91,26 @@
   default: false;
   prefersdark: false;
   color-scheme: dark;
-  --color-base-100: oklch(31% 0.07 262);
-  --color-base-200: oklch(26% 0.065 262);
-  --color-base-300: oklch(36% 0.08 262);
-  --color-base-content: oklch(95% 0.02 240);
-  --color-primary: oklch(66% 0.182 258);
-  --color-primary-content: oklch(14% 0.05 262);
-  --color-secondary: oklch(78% 0.148 55);
-  --color-secondary-content: oklch(16% 0.06 262);
-  --color-accent: oklch(88% 0.2 128);
-  --color-accent-content: oklch(16% 0.06 262);
-  --color-neutral: oklch(9% 0.04 262);
-  --color-neutral-content: oklch(95% 0.02 240);
-  --color-info: oklch(76% 0.12 220);
-  --color-info-content: oklch(14% 0.05 262);
-  --color-success: oklch(78% 0.17 150);
-  --color-success-content: oklch(14% 0.05 262);
-  --color-warning: oklch(84% 0.15 80);
-  --color-warning-content: oklch(14% 0.05 262);
-  --color-error: oklch(68% 0.2 25);
-  --color-error-content: oklch(14% 0.05 262);
+  --color-base-100: oklch(30% 0.04 262);
+  --color-base-200: oklch(25% 0.038 262);
+  --color-base-300: oklch(36% 0.045 262);
+  --color-base-content: oklch(95% 0.015 240);
+  --color-primary: oklch(79% 0.095 262);
+  --color-primary-content: oklch(16% 0.05 262);
+  --color-secondary: oklch(85% 0.08 55);
+  --color-secondary-content: oklch(16% 0.05 262);
+  --color-accent: oklch(91% 0.1 128);
+  --color-accent-content: oklch(16% 0.05 262);
+  --color-neutral: oklch(10% 0.03 262);
+  --color-neutral-content: oklch(95% 0.015 240);
+  --color-info: oklch(84% 0.07 220);
+  --color-info-content: oklch(16% 0.05 262);
+  --color-success: oklch(84% 0.1 155);
+  --color-success-content: oklch(16% 0.05 262);
+  --color-warning: oklch(88% 0.1 85);
+  --color-warning-content: oklch(16% 0.05 262);
+  --color-error: oklch(78% 0.11 25);
+  --color-error-content: oklch(16% 0.05 262);
   --radius-selector: 1rem;
   --radius-field: 0.9rem;
   --radius-box: 1.4rem;
@@ -145,16 +145,16 @@
   --stripe: oklch(100% 0 0 / 0.22);
 }
 [data-theme="arcade"] {
-  --ink: oklch(22% 0.08 262);
+  --ink: oklch(25% 0.07 262);
   --title-fill: white;
-  --backdrop: oklch(86% 0.075 235);
+  --backdrop: oklch(90% 0.045 235);
   --stripe: oklch(100% 0 0 / 0.22);
 }
 [data-theme="arcade-dark"] {
-  --ink: oklch(9% 0.04 262);
+  --ink: oklch(10% 0.03 262);
   --title-fill: var(--color-base-content);
-  --backdrop: oklch(16% 0.06 262);
-  --stripe: oklch(31% 0.07 262 / 0.35);
+  --backdrop: oklch(19% 0.035 262);
+  --stripe: oklch(30% 0.04 262 / 0.35);
 }
 
 :is([data-theme="cartoon"], [data-theme="arcade"], [data-theme="arcade-dark"]) {
@@ -301,6 +301,15 @@
     color: var(--color-secondary);
     animation: cartoon-boing 320ms var(--pop);
   }
+}
+/* Pastel colors are too light for a thin icon on the dock, so Arcade shows the active tab as an ink icon on a peach pill. */
+[data-theme^="arcade"] .dock a[aria-current="page"] svg {
+  color: var(--color-secondary-content);
+  background-color: var(--color-secondary);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  box-sizing: content-box;
 }
 /* Happy motion only: pop and boing. Never a shake (rule 3). */
 @keyframes cartoon-pop {
