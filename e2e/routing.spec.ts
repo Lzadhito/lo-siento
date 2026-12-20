@@ -46,3 +46,15 @@ test("avatar menu opens Profile or Settings", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Friends" })).toBeVisible();
 });
+
+test("every avatar menu page has a way back home", async ({ page }) => {
+  await page.goto("/");
+  await completeSetup(page);
+  const avatar = page.getByRole("button", { name: "Profile and settings" });
+  for (const item of ["Profile", "Friends", "Achievements", "Settings"]) {
+    await avatar.click();
+    await page.getByRole("link", { name: item, exact: true }).click();
+    await page.getByRole("link", { name: "Home", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+  }
+});

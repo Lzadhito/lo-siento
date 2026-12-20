@@ -7,13 +7,14 @@ import { DownloadData } from "./DownloadData";
 import { ThemePicker } from "./ThemePicker";
 import { NotifyCard } from "../notify/NotifyCard";
 import type { Profile } from "../../data/types";
+import { PageTitle } from "../../app/PageTitle";
 
 /** Account, friends and sharing settings, opened from the avatar menu at the top right. */
 export function SettingsScreen() {
   const { profile } = useProfile();
   return (
     <section class="flex flex-col gap-4 p-4">
-      <h1 class="text-2xl font-bold">Settings</h1>
+      <PageTitle>Settings</PageTitle>
       <Show when={profile()}>{(p) => <SettingsBody profile={p()} />}</Show>
     </section>
   );

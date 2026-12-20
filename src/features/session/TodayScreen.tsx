@@ -17,6 +17,7 @@ import { focusForToday } from "../../domain/session/session";
 import { kneeStatus } from "../../domain/safety/safety";
 import { kneeChecks } from "./history";
 import { sessionName } from "../progress/copy";
+import { PageTitle } from "../../app/PageTitle";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
@@ -33,9 +34,6 @@ export function TodayScreen() {
   return (
     // Extra bottom padding keeps the last card clear of the fixed button.
     <section class="flex flex-col gap-4 p-4 pb-28">
-      <a href="/" class="btn btn-ghost btn-sm self-start px-1">
-        ← Home
-      </a>
       <Show when={profile()}>{(p) => <TodayBody profile={p()} short={short()} />}</Show>
     </section>
   );
@@ -81,7 +79,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
 
   return (
     <Show when={!stopped()} fallback={<DangerStop />}>
-      <h1 class="text-2xl font-bold">{isShort() ? "Short session" : "Today's session"}</h1>
+      <PageTitle>{isShort() ? "Short session" : "Today's session"}</PageTitle>
       {/* FB-024: the pick comes first, so the brief below already shows the chosen session. */}
       <Show when={training() && props.profile.tier && !open() ? training() : undefined}>
         {(t) => (

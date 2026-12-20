@@ -2,6 +2,7 @@ import { createSignal, Show } from "solid-js";
 import { ProfileForm } from "./ProfileForm";
 import { PermanentSwaps } from "../session/PermanentSwaps";
 import { useProfile } from "./profileStore";
+import { PageTitle } from "../../app/PageTitle";
 
 /** Profile page, opened from the avatar menu at the top right. */
 export function ProfileScreen() {
@@ -10,7 +11,7 @@ export function ProfileScreen() {
 
   return (
     <section class="flex flex-col gap-4 p-4">
-      <h1 class="text-2xl font-bold">Profile</h1>
+      <PageTitle>Profile</PageTitle>
       <Show when={saved()}>
         <div role="status" class="alert alert-success">
           Saved.

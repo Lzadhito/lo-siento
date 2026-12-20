@@ -7,6 +7,7 @@ import * as copy from "./copy";
 import { readAchievements, type AchievementsData } from "./data";
 import { readProgress, type Progress } from "../progress/data";
 import { Rewards } from "../progress/ProgressCards";
+import { PageTitle } from "../../app/PageTitle";
 
 const GROUPS: Group[] = ["training", "weeks", "food"];
 
@@ -20,7 +21,7 @@ function AchievementsBody(props: { profile: Profile }) {
   const progress = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   return (
     <section class="flex flex-col gap-4 p-4">
-      <h1 class="text-2xl font-bold">{copy.title}</h1>
+      <PageTitle>{copy.title}</PageTitle>
       <Show when={data()}>
         {(d) => {
           const got = () => unlocked(d().all).length;
