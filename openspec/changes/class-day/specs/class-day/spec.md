@@ -6,10 +6,10 @@ Let a person log a class (for example Muay Thai) as a day's workout in a few tap
 ## ADDED Requirements
 
 ### Requirement: Log a class
-The today page SHALL offer "Did a class instead?", opening a sheet to pick class type (Muay Thai, Boxing, Yoga, Pilates, Spin, HIIT, Dance, Other with a short name), duration (30, 45, 60, 90 min or a number from 10 to 240), effort (Easy, Solid, Hard) and day (today or yesterday). Saving SHALL work offline and store a `class_logs` row.
+The today page SHALL offer "Did a class instead?", opening a sheet to pick class type (Muay Thai, Boxing, Yoga, Pilates, Spin, HIIT, Dance, Other with a short name), duration (30, 45, 60, 90 min or a number from 10 to 240), effort (Easy, Solid, Hard), body parts worked (Legs, Upper body, Core, Full body; preset by class type) and day (today or yesterday). Saving SHALL work offline and store a `class_logs` row.
 
 #### Scenario: Muay Thai tonight
-- **WHEN** the person picks Muay Thai, 60 min, Hard, Today and taps Save with no signal
+- **WHEN** the person picks Muay Thai, 60 min, Hard, Full body, Today and taps Save with no signal
 - **THEN** the class is saved on the phone, Home shows today as done, and it syncs later
 
 #### Scenario: Last type remembered
@@ -27,16 +27,20 @@ A logged class SHALL count toward the complete week, the session total and compl
 - **WHEN** the last gym session was A and a class was logged after it
 - **THEN** session B is still recommended
 
-### Requirement: Gentle tip after a hard class
-When a Hard class was logged today or yesterday and no gym session was finished since, the today page SHALL show one line that the 30-minute version is fine today. It SHALL NOT change loads, sets, or the selected session, and SHALL use no judgment wording or red color.
+### Requirement: Next session considers the class's body parts
+When a class in the last 2 days (Jakarta) worked some body parts and no gym session was finished since, the today page SHALL suggest a session that rests them: legs → Upper body focus, upper body → Legs & glutes focus (unless the knee check says stop legs), full body or legs plus upper body → the 30-minute version, core only → no suggestion. The suggestion SHALL NOT be preselected and SHALL NOT change loads, sets, or the A/B rotation, with no judgment wording or red color.
 
-#### Scenario: Day after a hard class
-- **WHEN** the person opens /today the day after a Hard Muay Thai class
-- **THEN** the tip shows, and Start session still starts the recommended full session
+#### Scenario: Legs class yesterday
+- **WHEN** the person opens /today the day after a Spin class marked Legs
+- **THEN** a line suggests Upper body, Recommended is still selected, and tapping "Use it" selects Upper body
 
-#### Scenario: Easy class
-- **WHEN** the class was Easy or Solid
-- **THEN** no tip shows
+#### Scenario: Full body Muay Thai
+- **WHEN** the last class was Muay Thai marked Full body, today
+- **THEN** the line suggests the 30-minute version
+
+#### Scenario: Gym since the class
+- **WHEN** a gym session was finished after the class
+- **THEN** no class suggestion shows
 
 ### Requirement: Edit or remove a class
 The Home calendar day sheet SHALL list classes on that day with Edit and Delete. Deleting SHALL soft-delete the row and update the week count.
