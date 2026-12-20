@@ -8,7 +8,7 @@ export const freshStart = "New week. A 30-minute session is a great start.";
 export const rewardReached = "You reached a milestone you set a reward for";
 export const rewardIdeas = "Ideas, if you want them: workout gear, time for yourself, a date night or padel, something you've wanted, a reward to share.";
 export const foodRewardNote = "Enjoy it. Maybe share it, and the next day is a normal day.";
-export const baselineIntro = "Quick check of everyday things. Answer again any time to see the change.";
+export const baselineIntro = "How everyday things feel. Optional, 4 taps. Answer again later to see the change.";
 export const baselineQuestions = {
   child: "Carrying a child or groceries",
   sleep: "Sleep",
@@ -56,5 +56,6 @@ export const startFirst = "Start your first session";
 export const firstSessionTitle = "Your first session is ready";
 export const firstSessionBody = "Light weights to start. We'll guide you through each exercise.";
 
-// FB-023: the quick check is saved by the Start session button, only when all four are answered.
+// FB-023: Everyday strength is saved by the Start session button, only when all four are answered.
+export const baselineDone = "All four in. They're saved when you start.";
 export const quickCheckPartial = "Answer all four and they're saved when you start. Or skip it.";

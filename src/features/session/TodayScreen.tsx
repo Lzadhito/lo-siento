@@ -22,8 +22,8 @@ import { PageTitle } from "../../app/PageTitle";
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
 /**
- * FB-023: today's session on its own page. Top to bottom: Everyday strength, the brief, then the safety quick
- * check (it used to be its own page inside /session). One Start session button is fixed at the bottom: it saves
+ * FB-023: today's session on its own page. Top to bottom: the picker, the brief, the safety quick check, then
+ * the optional Everyday strength. One Start session button is fixed at the bottom: it saves
  * the Everyday strength answers (when all four are in), runs the quick check and opens the session.
  * A danger sign stops here instead. `?short=1` is the short version from Home. Home links here.
  */
@@ -90,7 +90,6 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
           />
         )}
       </Show>
-      <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
       <Show when={training()}>
         {(t) => {
           const today = () => buildToday({ profile: props.profile, training: t(), now: new Date().toISOString(), lowEnergy: false, knee: "none", short: isShort(), focus: focus() });
@@ -125,6 +124,8 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
               <Show when={!openSession(t())}>
                 <PreSessionCheck firstTime={!hasScreening(t())} profile={props.profile} onDone={onChecked} bind={(f) => (submitCheck = f)} />
               </Show>
+              {/* Optional, so it comes after the safety check rather than before it. */}
+              <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
               {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
               <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
                 <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void start()}>

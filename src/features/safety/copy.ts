@@ -8,6 +8,19 @@ export const notMedicalAdvice = "This app gives general guidance. It isn't medic
 /** First screening (F09), asked in onboarding or before the first session. */
 export const screening = { question: "Anything we should know about?", back: "Back problems or pain", knee: "Knee problems or pain" };
 
+/** The quick check before each session: one card of tap-to-pick chips. Nothing picked means all good. */
+export const quickCheck = {
+  intro: "All good? Just start. Otherwise tap what fits.",
+  signs: "Any of these today?",
+  feel: "How's your body?",
+  knee: "Knee hurts",
+  back: "Back hurts",
+  low: "Low energy or poor sleep",
+  backNote: "Go easy. If a move hurts your back, skip it.",
+  kneeScore: "How bad? 1 is a little, 10 is the worst",
+  kneeHow: "Does it feel like this?",
+};
+
 export const dangerStop = {
   title: "Let's stop for today",
   body: "What you described is a sign to rest and get checked by a doctor before you train. That's a good call, and nothing is lost.",

@@ -150,7 +150,7 @@ export function Rewards(props: { profile: Profile; rewards: Reward[] }) {
 export const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
 
 /**
- * FB-023: Everyday strength (the "quick check") lives on the Today's session page, above the brief.
+ * FB-023: Everyday strength lives on the Today's session page, below the safety quick check. One question at a time.
  * It has no save button of its own: the page's Start session button saves the answers (once all four are in).
  * `answers` is owned by the page so that button can read it.
  */
@@ -164,6 +164,16 @@ function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAns
   const first = () => props.data.checkins[0]?.answers as Baseline | undefined;
   const latest = () => (props.data.checkins.length > 1 ? (props.data.checkins.at(-1)!.answers as Baseline) : undefined);
   const asking = () => !first() || editing();
+  const [step, setStep] = createSignal(0);
+  /** The next unanswered question after this one (wrapping around), or past the end when all four are in. */
+  // The just-answered key is passed in: in Solid 2 the answers prop may not show the new value until the next flush.
+  const nextStep = (answered: keyof Baseline) => {
+    const open = QUESTIONS.map((_, i) => (step() + 1 + i) % QUESTIONS.length).find((i) => {
+      const k = QUESTIONS[i]![0];
+      return k !== answered && props.answers[k] === undefined;
+    });
+    return open ?? QUESTIONS.length;
+  };
   const some = () => QUESTIONS.some(([k]) => props.answers[k] !== undefined) && !QUESTIONS.every(([k]) => props.answers[k] !== undefined);
 
   return (
@@ -192,18 +202,25 @@ function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAns
           </>
         }
       >
-        <For each={QUESTIONS}>
-          {([k, label]) => (
-            <div class="mt-3" role="group" aria-label={label}>
-              <p class="text-sm font-medium">{label}</p>
+        {/* One question at a time: tapping an answer moves on. Dots show where you are and go back to a question. */}
+        <Show when={QUESTIONS[step()]} fallback={<p class="mt-3 text-sm">{copy.baselineDone}</p>}>
+          {(q) => (
+            <div class="mt-3" role="group" aria-label={q()[1]}>
+              <p class="text-sm font-medium">
+                <span class="opacity-60">{step() + 1} of {QUESTIONS.length} · </span>
+                {q()[1]}
+              </p>
               <div class="join mt-1 w-full">
                 <For each={copy.baselineScale}>
                   {(word, i) => (
                     <button
                       type="button"
-                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${props.answers[k] === i() + 1 ? "btn-primary" : ""}`}
-                      aria-pressed={String(props.answers[k] === i() + 1) as "true" | "false"}
-                      onClick={() => props.onAnswer(k, i() + 1)}
+                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${props.answers[q()[0]] === i() + 1 ? "btn-primary" : ""}`}
+                      aria-pressed={String(props.answers[q()[0]] === i() + 1) as "true" | "false"}
+                      onClick={() => {
+                        props.onAnswer(q()[0], i() + 1);
+                        setStep(nextStep(q()[0]));
+                      }}
                     >
                       {word}
                     </button>
@@ -212,7 +229,22 @@ function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAns
               </div>
             </div>
           )}
-        </For>
+        </Show>
+        <div class="mt-3 flex gap-1" aria-label="Questions">
+          <For each={QUESTIONS}>
+            {([k, label], i) => (
+              <button
+                type="button"
+                class={`btn btn-xs btn-circle ${i() === step() ? "btn-primary" : props.answers[k] !== undefined ? "btn-soft btn-primary" : ""}`}
+                aria-label={`Question ${i() + 1}: ${label}`}
+                aria-current={i() === step() ? "step" : undefined}
+                onClick={() => setStep(i())}
+              >
+                {props.answers[k] !== undefined ? "✓" : i() + 1}
+              </button>
+            )}
+          </For>
+        </div>
         <Show when={some()}>
           <p class="mt-3 text-sm opacity-70">{copy.quickCheckPartial}</p>
         </Show>

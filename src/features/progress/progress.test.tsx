@@ -118,7 +118,9 @@ describe("progress tab", () => {
     const group = await u.findByRole("group", { name: copy.baselineQuestions.child });
     expect(group).toBeTruthy();
     expect(u.queryByRole("button", { name: "Save answers" })).toBeNull();
-    for (const label of Object.values(copy.baselineQuestions)) click(u.getByRole("group", { name: label }).querySelectorAll("button")[3] as HTMLElement);
+    // One question at a time: each answer moves on to the next.
+    for (const label of Object.values(copy.baselineQuestions)) click((await u.findByRole("group", { name: label })).querySelectorAll("button")[3] as HTMLElement);
+    expect(u.getByText(copy.baselineDone)).toBeTruthy();
     click(await u.findByRole("button", { name: "Start session" }));
     await waitFor(async () => expect((await list("checkins"))[0]!.answers).toEqual({ child: 4, sleep: 4, back: 4, stairs: 4 }));
     expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
@@ -175,11 +177,13 @@ describe("Home calendar (FB-023)", () => {
 });
 
 describe("Today's session page holds the plan, the quick check and the brief (FB-023)", () => {
-  test("order: quick check above the brief, one fixed Start session button", async () => {
+  test("order: the brief, then the safety quick check, then the optional Everyday strength; one fixed Start session button", async () => {
     const u = renderAt("/today");
-    const check = await u.findByLabelText("Everyday strength");
     const brief = await u.findByText("Session A");
-    expect(check.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const check = await u.findByLabelText("Quick check");
+    const everyday = await u.findByLabelText("Everyday strength");
+    expect(brief.compareDocumentPosition(check) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(check.compareDocumentPosition(everyday) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(u.getAllByRole("button", { name: "Start session" })).toHaveLength(1);
     expect(u.getByRole("button", { name: "Start session" }).parentElement!.className).toContain("fixed");
   });

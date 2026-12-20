@@ -178,7 +178,7 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   await expect(page.getByText("1 of 3 this week")).toBeVisible();
 });
 
-test("Everyday strength sits above the brief and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {
+test("Everyday strength sits below the quick check, one question at a time, and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/");
   await completeSetup(page);
@@ -189,7 +189,7 @@ test("Everyday strength sits above the brief and one fixed Start session button 
   // The button is pinned at the bottom, visible without scrolling.
   await expect(start).toBeInViewport({ ratio: 1 });
   const [checkBox, briefBox] = [await check.boundingBox(), await page.getByText("Session A", { exact: true }).boundingBox()];
-  expect(checkBox!.y).toBeLessThan(briefBox!.y);
+  expect(checkBox!.y).toBeGreaterThan(briefBox!.y);
 
   for (const label of ["Carrying a child or groceries", "Sleep", "Back during the day", "Climbing stairs"]) {
     await check.getByRole("group", { name: label }).getByRole("button", { name: "Good" }).click();
