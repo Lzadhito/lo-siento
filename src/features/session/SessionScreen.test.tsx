@@ -90,6 +90,8 @@ describe("pre-session check", () => {
 describe("knee check (RULES.md)", () => {
   async function checkWith(u: U, score: number, toggles: string[] = []) {
     await u.findByRole("heading", { name: "Quick check first" });
+    fireEvent.click(u.getByLabelText("Knee hurts"));
+    flush();
     fireEvent.click(u.getByRole("button", { name: String(score), pressed: false }));
     flush();
     for (const label of toggles) {
@@ -114,6 +116,8 @@ describe("knee check (RULES.md)", () => {
     await savePain(p, null, "knee", { score: 1 });
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check" });
+    fireEvent.click(u.getByLabelText("Knee hurts"));
+    flush();
     fireEvent.click(u.getByRole("button", { name: "2", pressed: false }));
     flush();
     click(u, "Start session");
@@ -241,6 +245,8 @@ describe("session focus (FB-024)", () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
     await pick(u, "Legs & glutes");
+    fireEvent.click(u.getByLabelText("Knee hurts"));
+    flush();
     fireEvent.click(u.getByRole("button", { name: "2", pressed: false }));
     flush();
     fireEvent.click(u.getByLabelText("Sharp"));

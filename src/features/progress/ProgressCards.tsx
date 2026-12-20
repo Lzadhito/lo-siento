@@ -150,26 +150,34 @@ export function Rewards(props: { profile: Profile; rewards: Reward[] }) {
 export const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
 
 /**
- * FB-023: Everyday strength (the "quick check") lives on the Today's session page, above the brief.
+ * FB-023: Everyday strength lives on the Today's session page, below the safety quick check. One question at a time.
  * It has no save button of its own: the page's Start session button saves the answers (once all four are in).
  * `answers` is owned by the page so that button can read it.
  */
-export function EverydayStrengthCard(props: { profile: Profile; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
+export function EverydayStrengthCard(props: { profile: Profile; embedded?: boolean; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
-  return <Show when={data()}>{(d) => <BaselineCard data={d()} answers={props.answers} onAnswer={props.onAnswer} />}</Show>;
+  return <Show when={data()}>{(d) => <BaselineCard data={d()} embedded={props.embedded} answers={props.answers} onAnswer={props.onAnswer} />}</Show>;
 }
 
-function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
+function BaselineCard(props: { data: Progress; embedded?: boolean; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
   const [editing, setEditing] = createSignal(false);
   const first = () => props.data.checkins[0]?.answers as Baseline | undefined;
   const latest = () => (props.data.checkins.length > 1 ? (props.data.checkins.at(-1)!.answers as Baseline) : undefined);
   const asking = () => !first() || editing();
+  const [step, setStep] = createSignal(0);
+  /** The next unanswered question after this one (wrapping around), or past the end when all four are in. */
+  // The just-answered key is passed in: in Solid 2 the answers prop may not show the new value until the next flush.
+  const nextStep = (answered: keyof Baseline) => {
+    const open = QUESTIONS.map((_, i) => (step() + 1 + i) % QUESTIONS.length).find((i) => {
+      const k = QUESTIONS[i]![0];
+      return k !== answered && props.answers[k] === undefined;
+    });
+    return open ?? QUESTIONS.length;
+  };
   const some = () => QUESTIONS.some(([k]) => props.answers[k] !== undefined) && !QUESTIONS.every(([k]) => props.answers[k] !== undefined);
 
-  return (
-    <div class="card bg-base-200 p-4" aria-label="Everyday strength">
-      <h2 class="font-bold">Everyday strength</h2>
-      <p class="text-sm opacity-70">{copy.baselineIntro}</p>
+  const body = (
+    <>
       <Show
         when={asking()}
         fallback={
@@ -192,18 +200,25 @@ function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAns
           </>
         }
       >
-        <For each={QUESTIONS}>
-          {([k, label]) => (
-            <div class="mt-3" role="group" aria-label={label}>
-              <p class="text-sm font-medium">{label}</p>
+        {/* One question at a time: tapping an answer moves on. Dots show where you are and go back to a question. */}
+        <Show when={QUESTIONS[step()]} fallback={<p class="mt-3 text-sm">{copy.baselineDone}</p>}>
+          {(q) => (
+            <div class="mt-3" role="group" aria-label={q()[1]}>
+              <p class="text-sm font-medium">
+                <span class="opacity-60">{step() + 1} of {QUESTIONS.length} · </span>
+                {q()[1]}
+              </p>
               <div class="join mt-1 w-full">
                 <For each={copy.baselineScale}>
                   {(word, i) => (
                     <button
                       type="button"
-                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${props.answers[k] === i() + 1 ? "btn-primary" : ""}`}
-                      aria-pressed={String(props.answers[k] === i() + 1) as "true" | "false"}
-                      onClick={() => props.onAnswer(k, i() + 1)}
+                      class={`btn join-item btn-sm flex-1 whitespace-nowrap px-1 ${props.answers[q()[0]] === i() + 1 ? "btn-primary" : ""}`}
+                      aria-pressed={String(props.answers[q()[0]] === i() + 1) as "true" | "false"}
+                      onClick={() => {
+                        props.onAnswer(q()[0], i() + 1);
+                        setStep(nextStep(q()[0]));
+                      }}
                     >
                       {word}
                     </button>
@@ -212,12 +227,47 @@ function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAns
               </div>
             </div>
           )}
-        </For>
+        </Show>
+        <div class="mt-3 flex gap-1" aria-label="Questions">
+          <For each={QUESTIONS}>
+            {([k, label], i) => (
+              <button
+                type="button"
+                class={`btn btn-xs btn-circle ${i() === step() ? "btn-primary" : props.answers[k] !== undefined ? "btn-soft btn-primary" : ""}`}
+                aria-label={`Question ${i() + 1}: ${label}`}
+                aria-current={i() === step() ? "step" : undefined}
+                onClick={() => setStep(i())}
+              >
+                {props.answers[k] !== undefined ? "✓" : i() + 1}
+              </button>
+            )}
+          </For>
+        </div>
         <Show when={some()}>
           <p class="mt-3 text-sm opacity-70">{copy.quickCheckPartial}</p>
         </Show>
       </Show>
-    </div>
+    </>
+  );
+
+  // Embedded: an optional, closed-by-default section inside the quick check card. Standalone: its own card.
+  return (
+    <Show
+      when={props.embedded}
+      fallback={
+        <div class="card bg-base-200 p-4" aria-label="Everyday strength">
+          <h2 class="font-bold">Everyday strength</h2>
+          {body}
+        </div>
+      }
+    >
+      <div aria-label="Everyday strength" class="border-t border-base-300 pt-4">
+        <p class="font-semibold">
+          How do everyday things feel? <span class="font-normal opacity-60">Optional</span>
+        </p>
+        {body}
+      </div>
+    </Show>
   );
 }
 

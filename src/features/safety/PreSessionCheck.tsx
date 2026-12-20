@@ -1,16 +1,15 @@
 import { createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { Profile } from "../../data/types";
 import { DANGER_SIGNS, hasDangerSign, type KneeCheck } from "../../domain/safety/safety";
 import { saveScreening } from "../session/actions";
-import { notMedicalAdvice, screening } from "./copy";
+import { notMedicalAdvice, quickCheck as checkCopy, screening } from "./copy";
 
 export type CheckResult = { danger: boolean; knee: KneeCheck; back: boolean; lowEnergy: boolean };
 
-const Toggle = (p: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
-  <label class="label flex w-full cursor-pointer justify-between py-3">
-    <span>{p.label}</span>
-    <input type="checkbox" class="toggle" checked={p.checked} onChange={(e) => p.onChange(e.currentTarget.checked)} />
-  </label>
+/** A tap-to-pick chip (daisyUI checkbox button). The label is read from aria-label, so tests and screen readers find it. */
+const Chip = (p: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
+  <input type="checkbox" class="btn btn-sm rounded-full" aria-label={p.label} checked={p.checked} onChange={(e) => p.onChange(e.currentTarget.checked)} />
 );
 
 /**
@@ -22,6 +21,8 @@ export function PreSessionCheck(props: {
   profile: Profile;
   onDone: (r: CheckResult) => void | Promise<void>;
   bind?: (submit: () => Promise<void>) => void;
+  /** Optional extras shown at the bottom of the same card (Everyday strength). */
+  children?: JSX.Element;
 }) {
   const [danger, setDanger] = createSignal<string[]>([]);
   const [score, setScore] = createSignal(0);
@@ -56,48 +57,77 @@ export function PreSessionCheck(props: {
 
   const toggleDanger = (id: string, on: boolean) => setDanger(on ? [...danger(), id] : danger().filter((d) => d !== id));
 
+  const [knee, setKnee] = createSignal(false);
+  /** Off resets the knee answers, so "no knee pain" is always score 0 (a pain-free session for knee mode). */
+  const kneeHurts = (on: boolean) => {
+    setKnee(on);
+    if (!on) [setSharp, setSwelling, setUnstable].forEach((f) => f(false));
+    setScore(on ? Math.max(score(), 1) : 0);
+  };
+
   return (
-    <div class="flex flex-col gap-4">
-      <h2 class="text-xl font-bold">{props.firstTime ? "Quick check first" : "Quick check"}</h2>
+    <div class="card bg-base-200 flex flex-col gap-4 p-4" aria-label="Quick check">
+      <div>
+        <h2 class="text-xl font-bold">{props.firstTime ? "Quick check first" : "Quick check"}</h2>
+        <p class="text-sm opacity-70">{checkCopy.intro}</p>
+      </div>
       <Show when={props.firstTime}>
         <p class="text-sm opacity-70">{notMedicalAdvice}</p>
-        <div class="rounded-box border border-base-300 p-2">
-          <p class="px-1 pt-1 font-semibold">{screening.question}</p>
-          <Toggle label={screening.back} checked={oldBack()} onChange={setOldBack} />
-          <Toggle label={screening.knee} checked={oldKnee()} onChange={setOldKnee} />
+        <div>
+          <p class="font-semibold">{screening.question}</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <Chip label={screening.back} checked={oldBack()} onChange={setOldBack} />
+            <Chip label={screening.knee} checked={oldKnee()} onChange={setOldKnee} />
+          </div>
         </div>
       </Show>
 
-      <div class="rounded-box border border-base-300 p-2">
-        <p class="px-1 pt-1 font-semibold">Today, do you have any of these?</p>
-        {DANGER_SIGNS.map((d) => (
-          <Toggle label={d.label} checked={danger().includes(d.id)} onChange={(v) => toggleDanger(d.id, v)} />
-        ))}
-      </div>
-
-      <div class="rounded-box border border-base-300 p-3">
-        <p class="font-semibold">Knee pain right now (0 = none, 10 = worst)</p>
-        <div class="mt-2 grid grid-cols-6 gap-2" role="group" aria-label="Knee pain">
-          {Array.from({ length: 11 }, (_, n) => (
-            <button type="button" class={`btn ${score() === n ? "btn-primary" : "btn-outline"}`} aria-pressed={String(score() === n) as "true" | "false"} onClick={() => setScore(n)}>
-              {n}
-            </button>
+      <div>
+        <p class="font-semibold">{checkCopy.signs}</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {DANGER_SIGNS.map((d) => (
+            <Chip label={d.label} checked={danger().includes(d.id)} onChange={(v) => toggleDanger(d.id, v)} />
           ))}
         </div>
-        <Show when={score() > 0}>
-          <Toggle label="Sharp" checked={sharp()} onChange={setSharp} />
-          <Toggle label="Swollen" checked={swelling()} onChange={setSwelling} />
-          <Toggle label="Feels unstable or locks" checked={unstable()} onChange={setUnstable} />
+      </div>
+
+      <div>
+        <p class="font-semibold">{checkCopy.feel}</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <Chip label={checkCopy.knee} checked={knee()} onChange={kneeHurts} />
+          <Chip label={checkCopy.back} checked={back()} onChange={setBack} />
+          <Chip label={checkCopy.low} checked={low()} onChange={setLow} />
+        </div>
+        <Show when={back()}>
+          <p class="mt-2 text-sm opacity-70">{checkCopy.backNote}</p>
         </Show>
       </div>
 
-      <div class="rounded-box border border-base-300 p-2">
-        <Toggle label="My back hurts today" checked={back()} onChange={setBack} />
-        <Show when={back()}>
-          <p class="px-1 pb-2 text-sm opacity-70">Go easy. If a move hurts your back, skip it.</p>
-        </Show>
-        <Toggle label="Low energy or poor sleep" checked={low()} onChange={setLow} />
-      </div>
+      <Show when={knee()}>
+        <div class="rounded-box bg-base-100 p-3">
+          <p class="font-semibold">{checkCopy.kneeScore}</p>
+          <div class="join mt-2 flex w-full" role="group" aria-label="Knee pain">
+            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+              <button
+                type="button"
+                class={`btn join-item btn-sm flex-1 px-0 ${score() === n ? "btn-primary" : ""}`}
+                aria-pressed={String(score() === n) as "true" | "false"}
+                onClick={() => setScore(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          <p class="mt-3 text-sm font-medium">{checkCopy.kneeHow}</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <Chip label="Sharp" checked={sharp()} onChange={setSharp} />
+            <Chip label="Swollen" checked={swelling()} onChange={setSwelling} />
+            <Chip label="Feels unstable or locks" checked={unstable()} onChange={setUnstable} />
+          </div>
+        </div>
+      </Show>
+
+      {props.children}
 
       <Show when={!props.bind}>
         <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void go()}>

@@ -22,8 +22,8 @@ import { SessionCarousel } from "./SessionCarousel";
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
 /**
- * FB-023: today's session on its own page. Top to bottom: Everyday strength, the brief, then the safety quick
- * check (it used to be its own page inside /session). One Start session button is fixed at the bottom: it saves
+ * FB-023: today's session on its own page. Top to bottom: the picker, the brief, then one quick check card
+ * (safety chips, with the optional Everyday strength folded inside). One Start session button is fixed at the bottom: it saves
  * the Everyday strength answers (when all four are in), runs the quick check and opens the session.
  * A danger sign stops here instead. `?short=1` is the short version from Home. Home links here.
  */
@@ -80,7 +80,6 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   return (
     <Show when={!stopped()} fallback={<DangerStop />}>
       <PageTitle>{isShort() ? "Short session" : "Today's session"}</PageTitle>
-      <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
       <Show when={training()}>
         {(t) => {
           const today = () => buildToday({ profile: props.profile, training: t(), now: new Date().toISOString(), lowEnergy: false, knee: "none", short: isShort(), focus: focus() });
@@ -112,7 +111,10 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                 </div>
               </section>
               <Show when={!openSession(t())}>
-                <PreSessionCheck firstTime={!hasScreening(t())} profile={props.profile} onDone={onChecked} bind={(f) => (submitCheck = f)} />
+                {/* One card: the safety check, with the optional Everyday strength folded inside. */}
+                <PreSessionCheck firstTime={!hasScreening(t())} profile={props.profile} onDone={onChecked} bind={(f) => (submitCheck = f)}>
+                  <EverydayStrengthCard embedded profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
+                </PreSessionCheck>
               </Show>
               {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
               <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
