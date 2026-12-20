@@ -37,7 +37,7 @@ export function CalendarCard(props: { profile: Profile }) {
   };
 
   return (
-    <div class="card bg-base-200 p-3" aria-label="Calendar">
+    <div class="card bg-base-200 tint-blue p-3" aria-label="Calendar">
       <calendar-date
         ref={(e: HTMLElement) => {
           el = e as CallyDateElement;

@@ -13,7 +13,7 @@ export function AchievementsCard(props: { profile: Profile }) {
       {(d) => {
         const got = () => unlocked(d().all).sort((a, b) => b.unlockedAt!.localeCompare(a.unlockedAt!));
         return (
-          <a href="/achievements" class="card bg-base-200 p-4" aria-label="Achievements">
+          <a href="/achievements" class="card bg-base-200 tint-peach p-4" aria-label="Achievements">
             <div class="flex items-baseline justify-between">
               <h2 class="text-xl font-bold">{copy.homeCard}</h2>
               <span class="text-sm opacity-70">{copy.count(got().length, d().all.length)}</span>

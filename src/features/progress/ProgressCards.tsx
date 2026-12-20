@@ -55,7 +55,7 @@ function Rewards(props: { profile: Profile; rewards: Reward[] }) {
   const saved = () => slots().flatMap((slot) => props.rewards.filter((r) => r.milestone_type === slot.type && r.milestone_value === slot.value));
 
   return (
-    <div class="card bg-base-200 p-4" aria-label="Rewards">
+    <div class="card bg-base-200 tint-blue p-4" aria-label="Rewards">
       <div class="flex items-center justify-between">
         <h2 class="font-bold">Your rewards</h2>
         <Show when={props.rewards.length > 0}>
@@ -167,7 +167,7 @@ function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAns
   const some = () => QUESTIONS.some(([k]) => props.answers[k] !== undefined) && !QUESTIONS.every(([k]) => props.answers[k] !== undefined);
 
   return (
-    <div class="card bg-base-200 p-4" aria-label="Everyday strength">
+    <div class="card bg-base-200 tint-lime p-4" aria-label="Everyday strength">
       <h2 class="font-bold">Everyday strength</h2>
       <p class="text-sm opacity-70">{copy.baselineIntro}</p>
       <Show
@@ -245,7 +245,7 @@ function LoadChart(props: { data: Progress }) {
     return p.map((v, i) => `${p.length === 1 ? W / 2 : (i / (p.length - 1)) * W},${H - 10 - ((v - min) / span) * (H - 20)}`).join(" ");
   };
   return (
-    <div class="card bg-base-200 p-4" aria-label="Load over time">
+    <div class="card bg-base-200 tint-peach p-4" aria-label="Load over time">
       <h2 class="font-bold">Load over time</h2>
       <Show when={ids().length > 0} fallback={<p class="text-sm opacity-70">Finish a session to see your loads here.</p>}>
         <select class="select mt-2 w-full" aria-label="Exercise" value={chosen() ?? ""} onChange={(e) => setPick(e.currentTarget.value)}>
@@ -290,7 +290,7 @@ function SummaryCard(props: { data: Progress; extra: Extra }) {
     ["Very sore after a session", String(s().heavySoreness)],
   ];
   return (
-    <div class="card bg-base-200 p-4" aria-label="Summary">
+    <div class="card bg-base-200 tint-blue p-4" aria-label="Summary">
       <h2 class="font-bold">Summary</h2>
       <p class="text-xs opacity-60">Only you see this.</p>
       <table class="table table-sm mt-2">

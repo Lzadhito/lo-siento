@@ -31,7 +31,7 @@ export function ConsistencyCard(props: { profile: Profile }) {
                 </div>
               )}
             </For>
-            <div class="card bg-base-200 p-4" aria-label="Consistency">
+            <div class="card bg-base-200 tint-lime p-4" aria-label="Consistency">
               <div class="flex items-baseline justify-between">
                 <p class="text-xl font-bold">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</p>
                 <p class="text-sm opacity-70">{copy.totalSessions(d().sessions)}</p>
@@ -42,7 +42,7 @@ export function ConsistencyCard(props: { profile: Profile }) {
                     <div
                       role="listitem"
                       aria-label={`Week of ${weekLabel(w.week)}: ${w.count} sessions${w.complete ? ", complete" : ""}`}
-                      class={`h-6 rounded ${w.complete ? "bg-primary" : w.count > 0 ? "bg-primary/30" : "bg-base-300"}`}
+                      class={`week-chip h-6 rounded ${w.complete ? "week-chip-full bg-primary" : w.count > 0 ? "week-chip-part bg-primary/30" : "bg-base-300"}`}
                     />
                   )}
                 </For>
@@ -51,7 +51,7 @@ export function ConsistencyCard(props: { profile: Profile }) {
               <Show when={fresh()}>
                 <p class="mt-2">{copy.freshStart}</p>
               </Show>
-              <a href="/session?short=1" class={`btn mt-3 w-full ${fresh() ? "btn-primary btn-lg" : "btn-outline"}`}>
+              <a href="/session?short=1" class={`btn home-short mt-3 w-full ${fresh() ? "btn-primary btn-lg" : "btn-outline"}`}>
                 {copy.shortOffer}
               </a>
             </div>
