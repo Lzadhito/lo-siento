@@ -26,7 +26,7 @@ export function TodayScreen() {
   const location = useLocation();
   const short = () => new URLSearchParams(location.search).get("short") === "1";
   return (
-    // Extra bottom padding keeps the last card clear of the fixed button and the dock.
+    // Extra bottom padding keeps the last card clear of the fixed button.
     <section class="flex flex-col gap-4 p-4 pb-28">
       <a href="/" class="btn btn-ghost btn-sm self-start px-1">
         ← Home
@@ -105,8 +105,8 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
               <Show when={!openSession(t())}>
                 <PreSessionCheck firstTime={!hasScreening(t())} profile={props.profile} onDone={onChecked} bind={(f) => (submitCheck = f)} />
               </Show>
-              {/* Fixed just above the dock (dock-lg is 4.5rem plus the safe area). */}
-              <div class="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
+              {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
+              <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
                 <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void start()}>
                   {openSession(t()) ? resumeToday : "Start session"}
                 </button>

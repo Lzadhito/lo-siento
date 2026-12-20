@@ -168,8 +168,8 @@
   background-attachment: fixed;
   min-height: 100dvh;
 
-  /* Display type: headings, buttons, tabs, badges, dock labels. */
-  :is(h1, h2, h3, legend, .fieldset-legend, .btn, .tab, .badge, .dock-label, .stat-value, .text-3xl, .text-4xl, .text-5xl) {
+  /* Display type: headings, buttons, tabs, badges. */
+  :is(h1, h2, h3, legend, .fieldset-legend, .btn, .tab, .badge, .stat-value, .text-3xl, .text-4xl, .text-5xl) {
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: 0;
@@ -292,12 +292,8 @@
     box-shadow: 0 4px 0 var(--ink);
   }
 
-  /* Bottom bar: white plank with a thick top edge; the active tab bounces in. */
-  .dock {
-    border-top: 3px solid var(--ink);
-    background-color: var(--color-base-200);
-  }
-  .dock a[aria-current="page"] svg {
+  /* Main tabs: the active tab's icon bounces in. */
+  .main-tabs .tab-active svg {
     color: var(--color-secondary);
     animation: cartoon-boing 320ms var(--pop);
   }
@@ -322,13 +318,8 @@
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-theme="cartoon"], [data-theme^="arcade"]) :is(.card, .toggle, .checkbox, .dock svg) { animation: none; }
+  :is([data-theme="cartoon"], [data-theme^="arcade"]) :is(.card, .toggle, .checkbox, .main-tabs svg) { animation: none; }
   :is([data-theme="cartoon"], [data-theme^="arcade"]) .btn { transition: none; }
-}
-
-/* Router sets aria-current="page" on the active link; show it as the active dock item. */
-.dock a[aria-current="page"] {
-  @apply dock-active;
 }
 
 /* F02: start and end photos cross-fade like a GIF. Reduced motion shows the start photo only. */

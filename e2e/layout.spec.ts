@@ -9,7 +9,7 @@ for (const width of [360, 390, 430]) {
     await completeSetup(page);
     for (const path of ["/", "/food", "/today", "/profile", "/settings"]) {
       await page.goto(path);
-      await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth, `${path} scrolls sideways`).toBeLessThanOrEqual(width);
     }
@@ -29,18 +29,43 @@ for (const width of [360, 390, 430]) {
     await completeSetup(page);
     for (const path of ["/", "/food", "/food/browse", "/food/warteg", "/food/home-menu", "/today", "/partner", "/profile", "/settings"]) {
       await page.goto(path);
-      await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const wrapped = await page.evaluate(() =>
         [...document.querySelectorAll(".btn, .tab, .badge")]
           .filter((el) => {
-            const range = document.createRange();
-            range.selectNodeContents(el);
-            const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+            // Text only: an icon next to the label (main tabs) sits at its own height.
+            const texts: Text[] = [];
+            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) texts.push(walk.currentNode as Text);
+            const rects = texts.flatMap((t) => {
+              const range = document.createRange();
+              range.selectNodeContents(t);
+              return [...range.getClientRects()];
+            });
+            const lines = new Set(rects.filter((r) => r.width > 0).map((r) => Math.round(r.top)));
             return lines.size > 1 || el.scrollWidth > el.clientWidth + 1;
           })
           .map((el) => el.textContent?.trim()),
       );
       expect(wrapped, `${path} has wrapped labels`).toEqual([]);
+    }
+  });
+}
+
+// Netlify's free plan pins a "Powered by Netlify" badge to the bottom right of every page.
+// The main tabs sit right under the title of Home and Food, so the badge never covers a tab.
+for (const width of [360, 390, 430]) {
+  test(`main tabs sit under the title, clear of the Netlify badge, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await completeSetup(page);
+    for (const path of ["/", "/food"]) {
+      await page.goto(path);
+      const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+      const box = await page.getByRole("navigation", { name: "Main" }).boundingBox();
+      expect(box!.y, `${path} tabs sit below the title`).toBeGreaterThanOrEqual(title!.y + title!.height);
+      expect(box!.y).toBeLessThan(200);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
     }
   });
 }

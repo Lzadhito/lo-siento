@@ -5,11 +5,6 @@ import { useProfile } from "../features/profile/profileStore";
 import { AvatarMenu } from "./AvatarMenu";
 import { RewardMoment } from "../features/achievements/RewardMoment";
 
-const items = [
-  { href: "/", label: "Home", icon: "M3 11l9-8 9 8v10h-6v-6H9v6H3z" },
-  { href: "/food", label: "Food", icon: "M6 3v8a3 3 0 006 0V3M9 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8" },
-];
-
 export function Layout(props: { children?: JSX.Element }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -27,14 +22,14 @@ export function Layout(props: { children?: JSX.Element }) {
   );
 
   const ready = () => !loading() && (!!profile() || onSetup());
-  const showDock = () => ready() && !onSetup();
+  const showNav = () => ready() && !onSetup();
   // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
-  const showAvatar = () => showDock() && !location.pathname.startsWith("/session");
-
+  const showAvatar = () => showNav() && !location.pathname.startsWith("/session");
+  // The avatar sits in the title row of each screen, so it takes no extra height.
+  // The Home and Food tabs live under those two screens' titles (MainTabs).
   return (
-    <div class="relative min-h-dvh pb-24">
+    <div class="relative min-h-dvh pb-16">
       <Show when={showAvatar()}>
-        {/* Sits in the title row of each screen, so it takes no extra height. */}
         <header class="absolute top-2.5 right-4 z-10">
           <AvatarMenu name={profile()?.display_name} />
         </header>
@@ -42,19 +37,7 @@ export function Layout(props: { children?: JSX.Element }) {
       <main>
         <Show when={ready()}>{props.children}</Show>
       </main>
-      <Show when={showDock() ? profile() : undefined}>{(p) => <RewardMoment profile={p()} />}</Show>
-      <Show when={showDock()}>
-        <nav class="dock dock-lg" aria-label="Main">
-          {items.map((item) => (
-            <a href={item.href}>
-              <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d={item.icon} />
-              </svg>
-              <span class="dock-label">{item.label}</span>
-            </a>
-          ))}
-        </nav>
-      </Show>
+      <Show when={showNav() ? profile() : undefined}>{(p) => <RewardMoment profile={p()} />}</Show>
     </div>
   );
 }

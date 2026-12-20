@@ -48,12 +48,12 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("dock has two tabs (Progress lives on Home) and marks the current one", async () => {
+  test("main tabs: Home and Food (Progress lives on Home), current one marked", async () => {
     const { findByRole } = renderAt("/food");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
     expect(links).toEqual(["/", "/food"]);
-    expect(nav.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/food");
+    expect(nav.querySelector("a.tab-active")?.getAttribute("href")).toBe("/food");
   });
 
   test("the avatar shows the first letter and opens a menu with Profile and Settings", async () => {
@@ -86,7 +86,6 @@ describe("with a profile", () => {
     const p = (await list("profiles"))[0]!;
     await startSession(p, "A", false);
     const { findByRole, queryByRole } = renderAt("/session");
-    await findByRole("navigation", { name: "Main" });
     await findByRole("heading", { name: "Warm-up, 5 minutes" });
     expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });
@@ -104,7 +103,7 @@ describe("with a profile", () => {
 });
 
 describe("without a profile", () => {
-  test.each(["/", "/profile", "/settings"])("%s sends you to setup, with no dock", async (path) => {
+  test.each(["/", "/profile", "/settings"])("%s sends you to setup, with no main tabs", async (path) => {
     const { findByRole, queryByRole } = renderAt(path);
     expect(await findByRole("heading", { name: "Who is using this phone?" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();
