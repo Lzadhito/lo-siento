@@ -54,8 +54,8 @@ Move finished rows here to keep the Inbox short. Keep the ID. Audit of 18 Dec: e
 | FB-004 | plan to highlight consistencies: remind that consistencies > pushing hard,  on workout level selection, etc (need explore) | done | PR #17 |
 | FB-005 | Download my data | done (prompt text from another session) | PR #17 |
 | FB-006 | select day to workout (optional), people often do not know their schedule, but they prone to inconsistent with different schedule per week | done | PR #17 |
-| FB-007 | notification to workout (very low prior) | done in code; needs VAPID keys, functions, cron (SETUP_BACKEND step 5) | PR #17 |
-| FB-008 | friend is working out notif (very low) | done in code; needs the same push setup as FB-007 | PR #17 |
+| FB-007 | notification to workout (very low prior) | done in code; postponed: not set up for launch (needs VAPID keys, functions, cron, SETUP_BACKEND step 5) | PR #17 |
+| FB-008 | friend is working out notif (very low) | done in code; postponed with FB-007 (same push setup) | PR #17 |
 | FB-009 | Next day adjustment for today weight / underweight | reopened: Dito does not understand what was built (18 Dec). Built: a "fuel check" that pauses the calorie deficit when BMI is low or weight drops fast. It never changes training load. Needs a plain explanation, then Dito decides to keep, change or drop it. Safety numbers and copy still need his sign-off in LAUNCH.md | PR #17 |
 | FB-010 | Usually workout plan are chunked by sections such as core, leg, chest, etc. Often the user wants to finish the section not in the suggested order (often because the machine is occupied). Make it flexible for the user to jumble accross section | done: section tabs, jump to any section | PR #17 (reshaped by FB-014, PR #27) |
 | FB-011 | Profile and Settings behind a top-right avatar, three-tab dock | done (prompt text from another session) | PR #14 |
