@@ -6,15 +6,19 @@ A per-person profile on each phone, with the fields later calorie and load rules
 ## Requirements
 
 ### Requirement: First-run "Who is using this phone?"
-On first launch with no profile, the app SHALL ask who is using the phone by asking for a name, and take the user through profile setup before showing any other screen. It SHALL NOT offer fixed people to pick from or prefill a name.
+On first launch with no profile, the app SHALL take the person through onboarding (see the `onboarding` capability), which asks for a name on its own step and collects the other profile fields one step at a time, before showing any other screen. It SHALL NOT offer fixed people to pick from or prefill a name. The one-page profile form SHALL only be used to edit an existing profile.
 
 #### Scenario: First launch
 - **WHEN** the app opens and no profile exists
-- **THEN** the "Who is using this phone?" screen is shown with an empty name field and the other screens are not reachable
+- **THEN** onboarding starts, its Name step has an empty name field, and the other screens are not reachable
 
 #### Scenario: Later launches
 - **WHEN** the app opens and a profile exists
 - **THEN** it opens straight into the app and does not ask again
+
+#### Scenario: Edit uses the form
+- **WHEN** the person opens Profile
+- **THEN** the one-page form shows their saved answers
 
 ### Requirement: Required profile fields
 The profile SHALL collect sex, birth year, height, weight and sessions per week, and SHALL NOT be saved until all of them are valid. Display name and activity factor are also stored, with activity factor defaulting to 1.375.
