@@ -8,7 +8,7 @@ Some days Dito trains by joining a class (for example Muay Thai) instead of a gy
 - Class types are a fixed list with "Other" plus a short name: Muay Thai, Boxing, Yoga, Pilates, Spin, HIIT, Dance, Other. The last type used is preselected.
 - A logged class **counts toward the complete week** and session achievements like a gym session **(pending Dito's card 1, recommended)**, and marks its day as done on the Home calendar with a small class icon.
 - Effort is one tap: Easy, Solid, Hard **(Dito chose this, 20 Dec)**.
-- The next gym session considers the class's body parts (Dito, 21 Dec): when a class in the last 2 days worked legs, /today suggests the Upper body focus; upper body suggests Legs & glutes; full body or legs + upper suggests the 30-minute version. A suggestion only: nothing is preselected and loads, sets and progression stay the same **(pending card 4, recommended)**.
+- The next gym session considers the class's body parts (Dito, 21 Dec): when a class in the last 2 days worked legs, /today suggests the Upper body focus; upper body suggests Legs & glutes; full body or legs + upper suggests the 30-minute version. A suggestion only: nothing is preselected and loads, sets and progression stay the same **(Dito chose this, 21 Dec)**.
 - A class never moves the A/B rotation, never changes calorie targets, and is private by default like every session.
 - A class can be edited or deleted from its day on the calendar.
 

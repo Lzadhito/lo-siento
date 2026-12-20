@@ -31,7 +31,7 @@ Easy, Solid, Hard (Dito chose type, duration, effort, 20 Dec). Neutral colors on
   - upper → suggest **Legs & glutes** focus (not when the knee check says stop legs; then no focus suggestion)
   - full, or legs + upper → suggest the **30-minute version**
   - core only → nothing (Big 3 is daily-safe low-load core work)
-- /today shows one line above the picker, e.g. "Muay Thai worked your legs yesterday. Upper body is a good pick today." with a "Use it" link that selects it. Recommended stays selected until tapped. Loads, sets and the A/B rotation never change. **(pending card 4: suggest / one set less / skip parts / only after Hard)**
+- /today shows one line above the picker, e.g. "Muay Thai worked your legs yesterday. Upper body is a good pick today." with a "Use it" link that selects it. Recommended stays selected until tapped. Loads, sets and the A/B rotation never change. (Dito chose suggest-only, 21 Dec)
 - The 2-day window is an assumption (typical 24-72 h recovery for beginners); goes in LAUNCH.md.
 - Soreness and back pain are still asked by the existing quick check before the gym session, so the class sheet does not repeat them.
 
