@@ -45,6 +45,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-025 | 2026-12-20 | idea | Add hurt hand (left, right, both, wordsmith needed). Use case: I have swollen right hand now | session | P1 | in progress | openspec hand-rest | Quick check chip "Hand or wrist hurts" + Which hand? Left / Right / Both. Drops gripping moves on both sides (assumption, RULES.md "Hands"). |
 | FB-026 | 2026-12-20 | idea | Option to log joining a class (e.g. Muay Thai) as the day's workout; can't record a class set by set. What can the app offer on class days? | session | P2 | planned | class-day (OpenSpec) | Plan in PR. Counts for the week, type + duration + effort, body parts worked; next session suggests resting them. |
 | FB-027 | 2026-12-20 | tweak | Make the theme only arcade and arcade dark which is called light/dark theme. Use switcher instead of selector, and default to light, not system | other | P1 | done | this PR | Cartoon and Calm looks removed; old saved choices read as Light. Settings shows one "Dark mode" switch. |
+| FB-028 | 2026-12-21 | idea | Choosing food from search should be able to adjust the grams before it recorded | food | P2 | in progress | claude/project-thread-ok44qz | Tap a search result to open an amount step (grams, prefilled with the usual portion), then log. |
 
 ## Done / Dropped (archive)
 
