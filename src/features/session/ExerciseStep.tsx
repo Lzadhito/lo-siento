@@ -133,7 +133,7 @@ export function ExerciseStep(props: Props) {
       </details>
 
       <Show when={props.item.offerThrust}>
-        <div class="alert alert-info alert-soft">
+        <div class="alert alert-info alert-soft text-base-content">
           <span>The bridge feels easy now. Ready for the hip thrust?</span>
           <button type="button" class="btn btn-sm" onClick={() => props.onChoose("glute", "hip_thrust")}>
             Try the hip thrust

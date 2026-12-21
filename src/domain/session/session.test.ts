@@ -86,4 +86,10 @@ describe("focusForToday (FB-024)", () => {
   test("a pick stays as picked", () => expect(focusForToday("chest", "stop_legs")).toBe("chest"));
   test("legs become upper body when the knee says stop legs", () => expect(focusForToday("legs", "stop_legs")).toBe("upper"));
   test("legs stay legs in knee-friendly mode", () => expect(focusForToday("legs", "friendly")).toBe("legs"));
+  test("upper or chest become legs with a hurt hand", () => {
+    expect(focusForToday("upper", "none", true)).toBe("legs");
+    expect(focusForToday("chest", "friendly", true)).toBe("legs");
+  });
+  test("a hurt hand and a stop-legs knee keep the pick", () => expect(focusForToday("upper", "stop_legs", true)).toBe("upper"));
+  test("other picks stay with a hurt hand", () => expect(focusForToday("functional", "none", true)).toBe("functional"));
 });

@@ -91,7 +91,7 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
   return (
     <div class="flex flex-col gap-4">
       <Show when={!(props.profile.share_with_friends ?? false)}>
-        <div role="alert" class="alert alert-info alert-soft">
+        <div role="alert" class="alert alert-info alert-soft text-base-content">
           <span>{copy.privateNote}</span>
         </div>
       </Show>

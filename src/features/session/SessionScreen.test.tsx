@@ -258,3 +258,37 @@ describe("session focus (FB-024)", () => {
     expect(t.sessions[0]!.focus).toBe("upper");
   });
 });
+
+describe("hurt hand (quick check)", () => {
+  const pick = async (u: U, name: string) => {
+    fireEvent.click(await u.findByRole("radio", { name: new RegExp(`^${name}`) }));
+    flush();
+  };
+
+  test("right hand: the side is saved, gripping moves sit out, legs stay", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    fireEvent.click(u.getByLabelText("Hand or wrist hurts"));
+    flush();
+    fireEvent.click(u.getByRole("button", { name: "Right", pressed: false }));
+    flush();
+    click(u, "Start session");
+    await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
+    expect(await u.findByText(/Resting your right hand today/)).toBeTruthy();
+    expect(await u.findByRole("article", { name: "Leg press" })).toBeTruthy();
+    expect(u.queryByRole("article", { name: "Machine chest press" })).toBeNull();
+    const t = await readTraining((await list("profiles"))[0]!.id);
+    expect(t.pains.filter((p) => p.session_id).map((p) => p.area)).toContain("hand_right");
+  });
+
+  test("an Upper body pick becomes Legs & glutes", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    await pick(u, "Upper body");
+    fireEvent.click(u.getByLabelText("Hand or wrist hurts"));
+    flush();
+    click(u, "Start session");
+    expect(await u.findByRole("heading", { name: "Legs & glutes" })).toBeTruthy();
+    expect(await u.findByText(/Resting your hands today/)).toBeTruthy();
+  });
+});

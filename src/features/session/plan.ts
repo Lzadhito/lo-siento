@@ -1,7 +1,7 @@
 import { findExercise, findFocus, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
-import { setsForToday, isLegExercise, type KneeStatus } from "../../domain/safety/safety";
+import { handRest, handsFree, setsForToday, isLegExercise, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
 import { glutePick, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
 import { SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
@@ -27,7 +27,7 @@ export type PlanItem = {
   kind: EquipmentKind;
   /** The glute slot: the hip thrust is on offer. */
   offerThrust: boolean;
-  /** Leg exercise skipped today because of knee pain. */
+  /** Skipped today: a leg exercise with knee pain, or a gripping one with a hurt hand. */
   skipped: boolean;
   /** The program exercise this slot belongs to (swaps are stored against it). */
   slot: string;
@@ -47,6 +47,8 @@ export type Today = {
   warmupMinutes: number;
   sets: number;
   kneeMode: boolean;
+  /** Quick check: a hurt hand. Gripping exercises give way to a hands-free stand-in or are skipped. */
+  hand: HandStatus;
   warmup: { recommended: string; options: { id: string; name: string }[] };
   core: { exercises: Exercise[]; rounds: number; holdSeconds: number };
   items: PlanItem[];
@@ -88,6 +90,8 @@ export type TodayInput = {
   short?: boolean;
   /** FB-024: a ready-made focus session id (src/content/focus-sessions.ts); none means the recommended A or B. */
   focus?: string | null;
+  /** Today's hurt hand from the quick check. */
+  hand?: HandStatus;
 };
 
 /** Starting load of any exercise for a tier: a program item's, or a replacement's own. */
@@ -103,7 +107,7 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
   return "bodyweight";
 }
 
-export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null }: TodayInput): Today {
+export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none" }: TodayInput): Today {
   const finished = finishedSessions(training);
   const template = nextTemplate(
     finished.map((s) => ({ template: s.template, finished_at: s.finished_at!, focus: s.focus ?? null })),
@@ -129,20 +133,23 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const slotKey = glute ? "glute" : rec;
     const programId = glute ? (chosen[slotKey] ?? glute.recommended) : rec;
     const swap = swapFor(training, rec, sessionId);
-    const id = swap?.to_exercise ?? programId;
+    // A hurt hand: a hands-free stand-in for this slot (bench squat for the goblet squat), otherwise skip it today.
+    const rest = handRest(hand, exercise(swap?.to_exercise ?? programId), replacements.filter((x) => x.replaces.includes(rec)));
+    const id = rest.use;
     const e = exercise(id);
+    const standIn = id !== (swap?.to_exercise ?? programId);
     const saved = loadFromKg(settingFor(training, id)?.current_weight_kg ?? null);
     return {
       exercise: e,
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
       target: item.target,
       sets,
-      load: saved ?? (swap || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load })),
+      load: saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load })),
       kind: equipmentKind(e),
-      offerThrust: !swap && (glute?.offerThrust ?? false),
-      skipped: knee === "stop_legs" && isLegExercise(e.pattern),
+      offerThrust: !swap && !standIn && (glute?.offerThrust ?? false),
+      skipped: (knee === "stop_legs" && isLegExercise(e.pattern)) || rest.skipped,
       slot: rec,
-      swappedFrom: swap ? rec : null,
+      swappedFrom: swap || standIn ? rec : null,
       retryMachine: e.machine_id !== null && machineStatus(training, e.machine_id) === "not_found_yet",
     };
   });
@@ -153,8 +160,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const items = short ? shortItems(all, SHORT_LOAD_EXERCISES) : all;
 
   const wu = warmupChoices(
-    sessionOrder.warmup.options.map((id) => {
-      const e = exercise(id);
+    handsFree(sessionOrder.warmup.options.map(exercise), hand).map((e) => {
+      const id = e.id;
       return { id, ...(e.knee_heavy ? { knee_heavy: true as const } : {}), ...(e.experienced_only ? { experienced_only: true as const } : {}) };
     }),
     sessionOrder.warmup.recommended,
@@ -169,9 +176,10 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     warmupMinutes: short ? SHORT_WARMUP_MINUTES : sessionOrder.warmup_minutes,
     sets,
     kneeMode,
+    hand,
     warmup: { recommended: wu.recommended, options: wu.options.map((id) => ({ id, name: exercise(id).name })) },
     core: {
-      exercises: sessionOrder.core.exercise_ids.map(exercise),
+      exercises: handsFree(sessionOrder.core.exercise_ids.map(exercise), hand),
       rounds: sessionOrder.core.rounds,
       holdSeconds: sessionOrder.core.hold_seconds,
     },

@@ -40,6 +40,19 @@ describe("buildToday", () => {
     expect(t.warmup.recommended).toBe("recumbent_bike");
   });
 
+  test("a hurt hand: gripping moves skip, the goblet squat turns hands-free, no bird dog or arm bike", () => {
+    const a = buildToday({ ...base, training: emptyTraining, hand: "right" });
+    expect(a.hand).toBe("right");
+    expect(a.items.filter((i) => !i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press", "glute_bridge"]);
+    expect(a.core.exercises.map((e) => e.id)).toEqual(["curl_up", "side_plank"]);
+    expect(a.warmup.options.map((o) => o.id)).not.toContain("arm_bike");
+    const b = buildToday({ ...base, training: emptyTraining, hand: "both", focus: "legs" });
+    const squat = b.items.find((i) => i.slot === "goblet_squat")!;
+    expect(squat).toMatchObject({ skipped: false, swappedFrom: "goblet_squat", load: "bodyweight" });
+    expect(squat.exercise.id).toBe("bodyweight_box_squat");
+    expect(b.items.find((i) => i.slot === "suitcase_carry")!.skipped).toBe(true);
+  });
+
   test("levels (FB-003): same exercises; level picks the load column, first-week sets and rowing", () => {
     const at = (level: string, tier?: string) => buildToday({ ...base, profile: { ...profile, tier, level } as Profile, training: emptyTraining });
     const starting = at("starting", "tier_2");

@@ -8,14 +8,14 @@ import { buildToday, type PlanItem } from "./plan";
 import { findFocus } from "../../content";
 import { sessionName } from "../progress/copy";
 import { dropSession, finishSession, type LoadChange } from "./actions";
-import { kneeStatus, type KneeStatus } from "../../domain/safety/safety";
+import { handStatusFrom, kneeStatus, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
 import { moveLater } from "../../domain/replacement/replacement";
 import { ExerciseStep } from "./ExerciseStep";
 import { WarmupStep, CoreStep, CardioStep } from "./SimpleSteps";
 import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
 import { findExercise } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
-import { heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
+import { handRest, heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
 import { Redirect } from "../../app/screens/Redirect";
 
 export function SessionScreen() {
@@ -57,9 +57,12 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const isShort = () => open()?.variant === "short";
   const lowEnergy = () => open()?.low_energy ?? false;
   const knee = (): KneeStatus => (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
+  /** Today's hurt hand, saved with the session as hand_left / hand_right pain rows. */
+  const hand = (): HandStatus =>
+    open() && training() ? handStatusFrom(training()!.pains.filter((p) => p.session_id === open()!.id).map((p) => p.area)) : "none";
 
   const today = createMemo(() =>
-    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id, short: isShort(), focus: open()?.focus ?? null }) : null,
+    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id, short: isShort(), focus: open()?.focus ?? null, hand: hand() }) : null,
   );
 
   const steps = () => {
@@ -157,6 +160,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     if (!t) return list;
     if (knee() === "stop_legs") list.push(kneeStop);
     else if (t.kneeMode) list.push(kneeFriendly);
+    if (t.hand !== "none") list.push(handRest(t.hand));
     if (lowEnergy()) list.push(lowEnergyNote);
     if (training() && heavySorenessLast(training()!)) list.push(heavySorenessNote);
     return list;
@@ -261,7 +265,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
           <progress class="progress progress-primary h-1.5" value={doneCount()} max={total()} />
         </nav>
         <Show when={p.notes.length > 0}>
-          <div role="status" class="alert alert-info alert-soft">
+          <div role="status" class="alert alert-info alert-soft text-base-content">
             <ul class="list-inside">{p.notes.map((n) => <li>{n}</li>)}</ul>
           </div>
         </Show>

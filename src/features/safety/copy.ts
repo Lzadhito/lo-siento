@@ -15,10 +15,14 @@ export const quickCheck = {
   feel: "How's your body?",
   knee: "Knee hurts",
   back: "Back hurts",
+  hand: "Hand or wrist hurts",
   low: "Low energy or poor sleep",
   backNote: "Go easy. If a move hurts your back, skip it.",
   kneeScore: "How bad? 1 is a little, 10 is the worst",
   kneeHow: "Does it feel like this?",
+  handWhich: "Which hand?",
+  handSides: { left: "Left", right: "Right", both: "Both" },
+  handNote: "We'll skip anything you grip or lean on. Legs, core and cardio are still on.",
 };
 
 export const dangerStop = {
@@ -28,6 +32,9 @@ export const dangerStop = {
 
 export const kneeStop = "Your knee needs a rest day. Skipping the leg exercises today. Upper body and core are still on, and it's worth asking a doctor about it.";
 export const kneeFriendly = "Knee mode is on: gentler warm-up, and we'll take it easy on the legs. Two pain-free sessions and it switches off.";
+/** Session note for a hurt hand: no gripping, no leaning on the hands. A swollen hand is worth a check-up. */
+export const handRest = (side: "left" | "right" | "both") =>
+  `Resting your ${side === "both" ? "hands" : `${side} hand`} today. No gripping or leaning on your hands, so presses, pulls and carries sit this one out. If it's swollen or getting worse, it's worth getting it checked.`;
 export const lowEnergyNote = "Low energy today. Same weights, one set fewer.";
 export const heavySorenessNote = "You were pretty sore last time, so one set fewer today.";
 export const sessionStopped = "No problem. Nothing is saved for today. Come back whenever you're ready.";

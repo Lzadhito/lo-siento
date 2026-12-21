@@ -56,10 +56,11 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   /** The quick check's answers: a danger sign stops here; otherwise the session is saved, then opened. */
   const onChecked = async (r: CheckResult) => {
     if (r.danger) return void setStopped(true);
-    // A knee answer that says stop legs turns a Legs & glutes pick into Upper body for today (RULES.md "Knees").
+    // A knee answer that says stop legs turns a Legs & glutes pick into Upper body for today (RULES.md "Knees");
+    // a hurt hand turns Upper body or Chest into Legs & glutes.
     const checks = kneeChecks(training()!);
     const knee = kneeStatus(r.knee, checks.at(-1)?.score ?? null);
-    const f = focusForToday(picked(), knee);
+    const f = focusForToday(picked(), knee, r.hand !== "none");
     const t = buildToday({ profile: props.profile, training: training()!, now: new Date().toISOString(), lowEnergy: r.lowEnergy, knee: "none", short: isShort(), focus: f });
     await beginSession(props.profile, t.template, r, isShort(), t.focus?.id ?? null);
     navigate("/session");

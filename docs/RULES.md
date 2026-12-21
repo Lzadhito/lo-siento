@@ -43,6 +43,15 @@ Recommended level by sex keeps the old tier recommendation (male: Getting steady
 
 Knee mode ends after 2 sessions without pain; return gradually.
 
+## Hands **(assumption, needs Dito's safety sign-off)**
+The quick check asks "Hand or wrist hurts", then which: left, right or both. The chip alone counts as both.
+| Condition | Action |
+|---|---|
+| Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
+| Upper body or Chest pick | Becomes Legs & glutes for today, unless the knee also says stop legs |
+
+Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only lasts for that session; there is no hand mode.
+
 ## Danger signs (the app tells the user to stop and see a doctor)
 Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusual shortness of breath.
 
