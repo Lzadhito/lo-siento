@@ -16,7 +16,7 @@ Netlify serves the built static files (HTML/JS/CSS/media) only.
 | Part | Choice | Reason |
 |---|---|---|
 | UI | Solid 2.0 (`@solidjs/web`, `@solidjs/router`) | Fine-grained signals; chosen for this project |
-| UI kit | Tailwind CSS 4 + daisyUI 5, custom `arcade` + `arcade-dark` themes (default, follow the phone's dark mode, fonts bundled); the older `cartoon` look and `cupcake` (calm) stay in Settings → Look (FB-012) | CSS-only components, no JS to debug |
+| UI kit | Tailwind CSS 4 + daisyUI 5, custom `arcade` (Light, default) + `arcade-dark` (Dark) themes, the only two; Settings has a Dark mode switch; fonts bundled (FB-012, FB-027) | CSS-only components, no JS to debug |
 | Local | Dexie (IndexedDB) | The gym works without signal |
 | Backend | Supabase | Auth, Postgres, RLS for privacy, functions to keep keys safe |
 | PWA | vite-plugin-pwa | Install to home screen, cache media. Updates use `prompt` mode: a "New version ready" toast, reload only on tap (no reload mid-session). Persistent storage is requested once at start; a refusal changes nothing. |

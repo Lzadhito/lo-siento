@@ -7,36 +7,33 @@ const mem = () => {
 };
 
 describe("theme (FB-012)", () => {
-  test("defaults to Arcade, dark when the phone is dark, ignores unknown values", () => {
+  test("defaults to Light and ignores unknown values", () => {
     const s = mem();
-    expect(readTheme(s, false)).toBe("arcade");
-    expect(readTheme(s, true)).toBe("arcade-dark");
+    expect(readTheme(s)).toBe("arcade");
     s.setItem(THEME_KEY, "neon");
-    expect(readTheme(s, false)).toBe("arcade");
+    expect(readTheme(s)).toBe("arcade");
   });
-  test("a saved choice wins over the phone's dark mode; cartoon stays selectable", () => {
+  test("a saved Dark choice is kept", () => {
     const s = mem();
-    s.setItem(THEME_KEY, "arcade");
-    expect(readTheme(s, true)).toBe("arcade");
-    s.setItem(THEME_KEY, "cartoon");
-    expect(readTheme(s, true)).toBe("cartoon");
+    s.setItem(THEME_KEY, "arcade-dark");
+    expect(readTheme(s)).toBe("arcade-dark");
   });
-  test("an old 'playful' choice becomes cartoon; calm stays calm", () => {
+  test("looks from older builds (cartoon, calm, playful) read as Light", () => {
     const s = mem();
-    s.setItem(THEME_KEY, "playful");
-    expect(readTheme(s)).toBe("cartoon");
-    s.setItem(THEME_KEY, "cupcake");
-    expect(readTheme(s)).toBe("cupcake");
+    for (const old of ["cartoon", "cupcake", "playful"]) {
+      s.setItem(THEME_KEY, old);
+      expect(readTheme(s)).toBe("arcade");
+    }
   });
   test("save stores it and sets data-theme on the page", () => {
     const s = mem();
-    saveTheme("cupcake", s);
-    expect(readTheme(s)).toBe("cupcake");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("cupcake");
-    applyTheme("cartoon");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("cartoon");
+    saveTheme("arcade-dark", s);
+    expect(readTheme(s)).toBe("arcade-dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("arcade-dark");
+    applyTheme("arcade");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("arcade");
   });
-  test("a storage that throws falls back to the default", () => {
-    expect(readTheme({ getItem: () => { throw new Error("blocked"); } }, false)).toBe("arcade");
+  test("a storage that throws falls back to Light", () => {
+    expect(readTheme({ getItem: () => { throw new Error("blocked"); } })).toBe("arcade");
   });
 });

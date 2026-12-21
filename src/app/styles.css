@@ -1,52 +1,10 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: cupcake --default;
+  themes: false;
 }
 
 /*
- * FB-012b: "Cartoon", the default look. A bold, game-like style in the spirit of mobile brawler games,
- * with an original palette: soft mint backdrop, green main buttons, red and sky-blue accents, chunky navy outlines,
- * a display font for headings and buttons. Built on daisyUI components (rule 8). Red is a decorative
- * accent only (avatar, active tab, secondary buttons). It never marks a missed session or an error
- * (rule 3): the error color is a warm orange. Calm (cupcake) stays one tap away in Settings.
- */
-@plugin "daisyui/theme" {
-  name: "cartoon";
-  default: false;
-  prefersdark: false;
-  color-scheme: light;
-  --color-base-100: oklch(96.5% 0.01 165);
-  --color-base-200: oklch(94.5% 0.018 165);
-  --color-base-300: oklch(88% 0.035 165);
-  --color-base-content: oklch(24% 0.08 268);
-  --color-primary: oklch(76% 0.2 146);
-  --color-primary-content: oklch(22% 0.08 268);
-  --color-secondary: oklch(62% 0.23 27);
-  --color-secondary-content: oklch(99% 0.01 27);
-  --color-accent: oklch(72% 0.15 235);
-  --color-accent-content: oklch(99% 0.01 235);
-  --color-neutral: oklch(24% 0.08 268);
-  --color-neutral-content: oklch(97% 0.01 165);
-  --color-info: oklch(76% 0.13 225);
-  --color-info-content: oklch(24% 0.08 268);
-  --color-success: oklch(80% 0.19 150);
-  --color-success-content: oklch(24% 0.08 268);
-  --color-warning: oklch(76% 0.16 55);
-  --color-warning-content: oklch(24% 0.08 268);
-  --color-error: oklch(72% 0.17 55);
-  --color-error-content: oklch(24% 0.08 268);
-  --radius-selector: 1rem;
-  --radius-field: 0.9rem;
-  --radius-box: 1.4rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 3px;
-  --depth: 1;
-  --noise: 0;
-}
-
-/*
- * Arcade (19 Dec, softened 20 Dec): the playful default, light and dark. Same chunky cartoon components.
+ * Arcade (19 Dec, softened 20 Dec): the app's only look, Light (`arcade`, the default) and Dark (`arcade-dark`). Same chunky cartoon components.
  * Pastel take on a complementary scheme: periwinkle main, peach second, pistachio pop, powder-blue backdrop.
  * OKLCH tonal steps on one hue family (blue 235-262), chroma kept around 0.1 so nothing glares at the gym.
  * All button text is dark navy; every text/background pair passes WCAG AA (body text 11:1+).
@@ -54,7 +12,7 @@
  */
 @plugin "daisyui/theme" {
   name: "arcade";
-  default: false;
+  default: true;
   prefersdark: false;
   color-scheme: light;
   --color-base-100: oklch(98.5% 0.006 235);
@@ -137,13 +95,7 @@
   src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2") format("woff2-variations");
 }
 
-/* Per-theme backdrop and outline ink. The component styles below are shared by every cartoon-style theme. */
-[data-theme="cartoon"] {
-  --ink: var(--color-base-content);
-  --title-fill: white;
-  --backdrop: oklch(90% 0.05 160);
-  --stripe: oklch(100% 0 0 / 0.22);
-}
+/* Per-theme backdrop and outline ink. The component styles below are shared by both. */
 [data-theme="arcade"] {
   --ink: oklch(25% 0.07 262);
   --title-fill: white;
@@ -157,7 +109,7 @@
   --stripe: oklch(30% 0.04 262 / 0.35);
 }
 
-:is([data-theme="cartoon"], [data-theme="arcade"], [data-theme="arcade-dark"]) {
+[data-theme^="arcade"] {
   --font-display: "Lilita One", "Nunito Variable", system-ui, sans-serif;
   --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: "Nunito Variable", system-ui, sans-serif;
@@ -318,8 +270,8 @@
   100% { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-theme="cartoon"], [data-theme^="arcade"]) :is(.card, .toggle, .checkbox, .main-tabs svg) { animation: none; }
-  :is([data-theme="cartoon"], [data-theme^="arcade"]) .btn { transition: none; }
+  [data-theme^="arcade"] :is(.card, .toggle, .checkbox, .main-tabs svg) { animation: none; }
+  [data-theme^="arcade"] .btn { transition: none; }
 }
 
 /* F02: start and end photos cross-fade like a GIF. Reduced motion shows the start photo only. */
@@ -365,7 +317,7 @@
 
 /*
  * 20 Dec: Arcade keeps cards (nearly) white and puts the color on the pieces: done weeks are pistachio, today on
- * the calendar is a peach dot, the short-session button is peach. Other themes keep their own cards.
+ * the calendar is a peach dot, the short-session button is peach.
  */
 [data-theme^="arcade"] {
   /* Cards stay (nearly) white so the colored pieces on them stand out. */
@@ -426,11 +378,11 @@
 .reward-moment {
   animation: cartoon-pop 420ms var(--pop, ease-out) both;
 }
-:is([data-theme="cartoon"], [data-theme^="arcade"]) .reward-moment {
+[data-theme^="arcade"] .reward-moment {
   border: 3px solid var(--ink);
   box-shadow: 0 6px 0 var(--ink);
 }
-:is([data-theme="cartoon"], [data-theme^="arcade"]) .reward-burst {
+[data-theme^="arcade"] .reward-burst {
   border: 3px solid var(--ink);
 }
 @keyframes reward-spin {
