@@ -37,3 +37,7 @@ export const lowEnergy = {
 };
 export const aiBadge = "AI estimate";
 export const aiCorrectedBadge = "fixed by you";
+/** FB-028 amount step after picking a searched food. */
+export const usualAmount = (portion: string | null, usual: number, unit: "g" | "servings") =>
+  unit === "g" ? `Usual: ${portion ? `${portion}, ` : ""}${usual} g` : "Usual: 1 serving, as you saved it";
+export const amountHint = (max: number, unit: "g" | "servings") => (unit === "g" ? `Type grams, up to ${max}.` : `Type servings, up to ${max}.`);
