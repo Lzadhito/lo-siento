@@ -1,20 +1,10 @@
+# Kept until the move to Cloudflare is confirmed (docs/SETUP_BACKEND.md). Headers are in public/_headers.
 [build]
   command = "pnpm build"
   publish = "dist"
 
-# The service worker and manifest must always be revalidated so updates reach installed apps.
-[[headers]]
-  for = "/sw.js"
-  [headers.values]
-    Cache-Control = "no-cache"
-
-[[headers]]
-  for = "/manifest.webmanifest"
-  [headers.values]
-    Cache-Control = "no-cache"
-
-# Hashed build files never change, so cache them for a year.
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+# Not a public/_redirects file: Cloudflare reads that too and rejects this rule as a loop.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
