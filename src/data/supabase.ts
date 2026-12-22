@@ -1,3 +1,4 @@
+import "./authReturn"; // first: reads the sign-in answer from the URL before Supabase cleans it
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { SyncApi } from "./sync";
 
@@ -12,6 +13,8 @@ function check<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(r.error.message);
   return r.data as T;
 }
+
+const PAGE = 500;
 
 export function supabaseApi(client: SupabaseClient): SyncApi {
   return {
@@ -37,8 +40,20 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
     async myDoubtReplies(userId) {
       return check(await client.from("doubts").select("id, reply, replied_at, updated_at").eq("user_id", userId).not("reply", "is", null));
     },
-    async reactionsTo(userId) {
-      return check(await client.from("reactions").select("*").eq("to_user", userId).is("deleted_at", null));
+    async reactions(userId) {
+      return check(await client.from("reactions").select("*").or(`from_user.eq.${userId},to_user.eq.${userId}`));
+    },
+    async ownRows(table, userId, since) {
+      // Supabase returns at most 1000 rows per request, so ask page by page. `user_id` is spelled out because
+      // the access rules alone may also return rows someone else shares.
+      const rows: Record<string, unknown>[] = [];
+      for (;;) {
+        let q = client.from(table).select("*").eq("user_id", userId);
+        if (since) q = q.gte("updated_at", since);
+        const page: Record<string, unknown>[] = check(await q.order("updated_at").order("id").range(rows.length, rows.length + PAGE - 1));
+        rows.push(...page);
+        if (page.length < PAGE) return rows;
+      }
     },
   };
 }
@@ -71,4 +86,10 @@ export function supabaseEstimator(client: SupabaseClient) {
     const { data, error } = await client.functions.invoke("estimate-food", { body: req });
     return error ? null : data;
   };
+}
+
+/** "Delete my account": the server removes photos, rows and the login. False when it couldn't be done. */
+export async function deleteAccountOnServer(client: SupabaseClient): Promise<boolean> {
+  const { data, error } = await client.functions.invoke("delete-account", { method: "POST" });
+  return !error && data?.deleted === true;
 }

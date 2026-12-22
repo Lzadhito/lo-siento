@@ -32,6 +32,12 @@ Picked for M0 (14-15 Dec 2026) after a Solid 2.0 compatibility spike (router, De
 - Deletes use `deleted_at` (soft delete).
 - Friend data (F42) is fetched separately and **removed from Dexie** as soon as a friend unfriends or stops sharing: the caches are replaced on every fetch.
 
+### Restore on sign-in
+- Every sync first asks for the account's own profile. If the server has one, it replaces a profile made on this phone, and logs made here move under it.
+- Then it sends the outbox, then pulls the person's own rows: everything the first time, later only changes (with a 7-day look-back for changes another phone sent late). Rows with an unsent change are never overwritten.
+- Known limit: with two phones, a change one phone kept offline for more than 7 days may not reach the other until it is edited again. The server always has it.
+- A phone with an account but no data yet opens `/login` ("Getting your stuff"), never setup (`src/app/gate.ts`).
+
 Built in cp07: `src/data/sync.ts` (push/pull, tested with a fake API), `src/data/supabase.ts` (the only Supabase code), `src/data/account.ts` (one local database per account, `lo-siento:<user id>`). Setup steps: `docs/SETUP_BACKEND.md`.
 
 ## Privacy
@@ -39,14 +45,15 @@ Built in cp07: `src/data/sync.ts` (push/pull, tested with a fake API), `src/data
 - Default: data can only be read by its owner.
 - Friends never read raw tables. They see only the safe feed (`friend_feed()`: name, session name, time, exercise and set counts) and only while the owner turns on `share_with_friends`. Cheers and pokes are checked in the database too. The old household partner rules stay in the schema but have no switch in the app.
 - A RLS test is required: account B cannot read A's data while the toggle is off. `pnpm test:rls` runs it on a throwaway Postgres with a small Supabase shim (`supabase/tests/`).
-- Sign-up is an email allowlist (`allowed_emails`), which also places each person in their household.
+- Sign-up is open: any Google account. The server puts each new account alone in its own household (`set_household`), and a unique index refuses two accounts in one. `allowed_emails` is unused.
+- "Delete my account" (Settings) calls the `delete-account` Edge Function: photos, all rows, then the login. The phone's database goes after the server confirms.
 - Photo storage: private bucket, signed URLs.
 - **Limit to understand:** RLS does not restrict the owner of the Supabase project. Anyone with access to the dashboard or the service key can read all data. The wife needs to know this. If she wants full privacy from Dito, on-device encryption is needed (not in the plan yet).
 
 ## AI calorie estimate
 - Model: `muse-ember-1.1` (Meta Model API, `https://api.meta.ai/v1`). Store the model name in env.
 - Called **only** from the Edge Function; `MODEL_API_KEY` is stored as a secret.
-- The function must check login and limit the number of calls per day.
+- The function must check login and limit the number of calls per day, per person and for the whole app. Only the function (service role) can count a call.
 - Send: food text + the local reference list. No names, weight, or user id.
 - Set reasoning effort as low as possible while still accurate, for cost and speed.
 - Ask for JSON output with a schema, then **re-validate with Zod**:

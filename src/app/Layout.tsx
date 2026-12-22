@@ -3,26 +3,34 @@ import type { JSX } from "@solidjs/web";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useProfile } from "../features/profile/profileStore";
 import { AvatarMenu } from "./AvatarMenu";
+import { cameBackFromGoogle, signInProblem } from "../data/authReturn";
+import { awaitingRestore, syncState } from "../data/syncRunner";
+import { gate } from "./gate";
 import { RewardMoment } from "../features/achievements/RewardMoment";
 
 export function Layout(props: { children?: JSX.Element }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { loading, profile } = useProfile();
-  const onSetup = () => location.pathname.startsWith("/setup");
+  const view = () =>
+    gate({
+      loading: loading(),
+      hasProfile: !!profile(),
+      path: location.pathname,
+      signingIn: cameBackFromGoogle && !syncState().ready,
+      loginFirst: awaitingRestore() || signInProblem() !== null,
+    });
 
-  // No profile yet: only the setup screen is reachable. With a profile, setup is not needed.
   createEffect(
-    () => ({ loading: loading(), hasProfile: !!profile(), onSetup: onSetup() }),
-    ({ loading, hasProfile, onSetup }) => {
-      if (loading) return;
-      if (!hasProfile && !onSetup) navigate("/setup", { replace: true });
-      if (hasProfile && onSetup) navigate("/", { replace: true });
+    () => view().to,
+    (to) => {
+      if (to) navigate(to, { replace: true });
     },
   );
 
-  const ready = () => !loading() && (!!profile() || onSetup());
-  const showNav = () => ready() && !onSetup();
+  const ready = () => view().show;
+  const fullScreen = () => location.pathname.startsWith("/setup") || location.pathname.startsWith("/login");
+  const showNav = () => ready() && !fullScreen();
   // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
   const showAvatar = () => showNav() && !location.pathname.startsWith("/session");
   // The avatar sits in the title row of each screen, so it takes no extra height.

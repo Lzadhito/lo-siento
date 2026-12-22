@@ -3,6 +3,7 @@ import { useProfile } from "./profileStore";
 import { setShareButton } from "../progress/actions";
 import { AccountCard } from "../partner/AccountCard";
 import { ShareToggle } from "../friends/ShareToggle";
+import { DeleteAccount } from "../login/DeleteAccount";
 import { DownloadData } from "./DownloadData";
 import { ThemePicker } from "./ThemePicker";
 import { NotifyCard } from "../notify/NotifyCard";
@@ -43,6 +44,7 @@ function SettingsBody(props: { profile: Profile }) {
       <NotifyCard profile={props.profile} />
       <ThemePicker />
       <DownloadData profile={props.profile} />
+      <DeleteAccount />
     </>
   );
 }

@@ -25,6 +25,16 @@ See proposal.md for why. Today:
 6. **Account delete is an Edge Function.** `delete-account` checks the caller's login, then with the service role deletes their storage objects, rows, household and auth user. The key never leaves the server. The client then runs `forgetAccount()`.
 7. **AI caps.** Per person: `AI_DAILY_LIMIT` default goes from 40 to 10. App-wide: a new `ai_calls_total(day, count)` table and `use_ai_call` checks both counters in one statement, with `AI_GLOBAL_DAILY_LIMIT` as an env var. Both numbers go into `docs/LAUNCH.md` as assumed numbers for Dito's sign-off.
 
+## Changes made while building
+
+- Decision 1: a unique index on `profiles.household_id` also makes the database refuse a shared household. Any profiles that already share one are split by the migration.
+- Decision 3: each pull looks back 7 days, because `updated_at` is set by a phone that may have been offline. A duplicate saved load per exercise or week plan is cleaned up after a restore.
+- Decision 4: the "server profile wins" step runs at the start of every sync, not in `adoptAccount()`. That also repairs phones where someone already went through setup a second time, which would otherwise block sending.
+- Decision 5: Layout sends a phone with an account but no data to `/login` instead of `/setup`, so the loop can't come back.
+- Decision 6: rows are deleted by a SQL function (`delete_account_rows`, service role only) in one transaction.
+- Decision 7: only the Edge Function can count an AI call. If the app could, one person could use up everyone's day. App-wide default: 200.
+- The restore needs only the client. Open sign-up, account delete and the AI caps need the migration.
+
 ## Risks / Trade-offs
 
 - [Partner features go quiet for new accounts] → Expected and private. Friends will replace them. Dito and his wife sign up as separate accounts.

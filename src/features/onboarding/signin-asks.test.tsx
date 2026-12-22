@@ -8,7 +8,9 @@ vi.mock("../../data/supabase", () => ({ supabase: {}, supabaseApi: vi.fn(), supa
 vi.mock("../../data/syncRunner", () => ({
   signIn: auth.signIn,
   syncNow: vi.fn(),
-  syncState: () => ({ signedIn: auth.signedIn, userId: auth.signedIn ? "u1" : null, email: null, lastSync: null, error: null, left: 0 }),
+  awaitingRestore: () => false,
+  deleteAccount: vi.fn(),
+  syncState: () => ({ ready: true, restored: auth.signedIn, signedIn: auth.signedIn, userId: auth.signedIn ? "u1" : null, email: null, lastSync: null, error: null, left: 0 }),
 }));
 vi.mock("../notify/push", async (orig) => ({
   ...(await orig<typeof import("../notify/push")>()),

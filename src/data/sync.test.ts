@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db, SideQuestDB } from "./db";
 import { create, update } from "./repo";
-import { collapse, pullShared, pushOutbox, toServer, type SyncApi } from "./sync";
+import { collapse, fromServer, pullOwn, pullProfile, pullShared, pushOutbox, toServer, wasRestored, type SyncApi } from "./sync";
 import { moveLocalData } from "./account";
-import type { FeedItem, FriendEntry } from "./types";
+import type { FeedItem, FriendEntry, TableName } from "./types";
 
 const profile = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 167, weight_kg: 76,
@@ -21,7 +21,8 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     friendInvites: async () => [],
     pokes: async () => [],
     myDoubtReplies: async () => [],
-    reactionsTo: async () => [],
+    reactions: async () => [],
+    ownRows: async () => [],
     ...over,
   };
   return { api, sent };
@@ -43,6 +44,109 @@ describe("mapping", () => {
     const e = (id: string, row: string, at: string, v: number) => ({ id, table: "food_logs" as const, row_id: row, op: "upsert" as const, payload: { id: row, v }, created_at: at });
     const groups = collapse([e("1", "r", "a", 1), e("2", "r", "b", 2), e("3", "s", "c", 3)]);
     expect(groups.get("food_logs")).toEqual({ ids: ["1", "2", "3"], rows: [{ id: "r", v: 2 }, { id: "s", v: 3 }] });
+  });
+});
+
+describe("restore", () => {
+  const at = "2026-12-10T05:00:00+00:00";
+  const stamps = { created_at: at, updated_at: at, deleted_at: null };
+  const serverProfile = { ...profile, ...stamps, id: "server-p", user_id: "user-a", household_id: "home", level: null, who: null };
+  const session = { ...stamps, id: "s1", user_id: "user-a", template: "A", variant: "full", started_at: at, finished_at: "2026-12-10T06:00:00.5+00:00", soreness: null, back_note: null, low_energy: null, focus: null };
+  const setting = (id: string, over: object = {}) => ({ ...stamps, id, user_id: "user-a", exercise_id: "leg_press", current_weight_kg: 40, calibrated: true, seat_note: null, photo_path: null, ...over });
+
+  /** A tiny server: rows per table, asked for by owner and time. */
+  function server(tables: Partial<Record<TableName, Record<string, unknown>[]>>) {
+    const asked: { table: TableName; since: string | null }[] = [];
+    const f = fakeApi({
+      ownRows: async (table, userId, since) => {
+        asked.push({ table, since });
+        return (tables[table] ?? []).filter((r) => r.user_id === userId && (!since || Date.parse(r.updated_at as string) >= Date.parse(since)));
+      },
+    });
+    return { ...f, asked, tables };
+  }
+
+  test("server rows become local rows: same time format, no server-only columns, unset stays unset", () => {
+    const row = fromServer("workout_sessions", session, "p");
+    expect(row).toMatchObject({ id: "s1", profile_id: "p", started_at: "2026-12-10T05:00:00.000Z", finished_at: "2026-12-10T06:00:00.500Z", deleted_at: null });
+    expect(row).not.toHaveProperty("user_id");
+    expect(row).not.toHaveProperty("focus");
+    expect(row).not.toHaveProperty("low_energy");
+  });
+
+  test("an empty phone gets the profile and history, and has nothing to send back", async () => {
+    const s = server({ profiles: [serverProfile], workout_sessions: [session], exercise_settings: [setting("x1")] });
+    expect(await wasRestored()).toBe(false);
+    expect(await pullProfile(s.api, "user-a")).toEqual({ householdId: "home" });
+    await pullOwn(s.api, "user-a");
+    expect(await db.profiles.get("server-p")).toMatchObject({ display_name: "Sam", user_id: "user-a" });
+    expect(await db.workout_sessions.get("s1")).toMatchObject({ profile_id: "server-p" });
+    expect(await db.exercise_settings.count()).toBe(1);
+    expect(await db.outbox.count()).toBe(0);
+    expect(await wasRestored()).toBe(true);
+  });
+
+  test("the next pull asks only for recent changes", async () => {
+    const s = server({ profiles: [serverProfile], workout_sessions: [session] });
+    await pullProfile(s.api, "user-a");
+    await pullOwn(s.api, "user-a");
+    s.asked.length = 0;
+    await pullOwn(s.api, "user-a");
+    expect(s.asked.find((a) => a.table === "workout_sessions")!.since).toBe("2026-12-03T05:00:00.000Z");
+    expect(s.asked.find((a) => a.table === "food_logs")!.since).toBeNull();
+  });
+
+  test("setup done again on a new phone: the account's profile stays, the new logs move to it", async () => {
+    const guest = await create("profiles", { ...profile, display_name: "Guest" });
+    const log = await create("food_logs", { profile_id: guest.id, eaten_at: "2026-12-14T05:00:00Z", text: "x", items: [], kcal: 1, protein_g: 1, source: "manual", status: "ok", corrected: false });
+    const s = server({ profiles: [serverProfile] });
+    await pullProfile(s.api, "user-a");
+    expect((await db.profiles.toArray()).map((p) => p.id)).toEqual(["server-p"]);
+    expect((await db.food_logs.get(log.id))!.profile_id).toBe("server-p");
+    expect(await pushOutbox(s.api, ctx)).toEqual({ sent: 1, left: 0 });
+    expect(s.sent.map((x) => x.table)).toEqual(["food_logs"]);
+  });
+
+  test("a brand new account keeps the profile made on this phone", async () => {
+    const p = await create("profiles", profile);
+    const s = server({});
+    expect(await pullProfile(s.api, "user-a")).toEqual({ householdId: null });
+    expect(await db.profiles.get(p.id)).toBeTruthy();
+  });
+
+  test("a change waiting to be sent is not overwritten; a delete from another phone arrives", async () => {
+    const s = server({ profiles: [serverProfile], workout_sessions: [session, { ...session, id: "s2" }] });
+    await pullProfile(s.api, "user-a");
+    await pullOwn(s.api, "user-a");
+    await update("workout_sessions", "s1", { back_note: "mine" });
+    const later = "2999-01-01T00:00:00+00:00";
+    s.tables.workout_sessions = [{ ...session, back_note: "theirs", updated_at: later }, { ...session, id: "s2", deleted_at: later, updated_at: later }];
+    await pullOwn(s.api, "user-a");
+    expect((await db.workout_sessions.get("s1"))!.back_note).toBe("mine");
+    expect((await db.workout_sessions.get("s2"))!.deleted_at).not.toBeNull();
+  });
+
+  test("guest and account both saved a load for one machine: the calibrated one stays, the other is deleted everywhere", async () => {
+    const guest = await create("profiles", profile);
+    const mine = await create("exercise_settings", { profile_id: guest.id, exercise_id: "leg_press", current_weight_kg: 20, calibrated: false, seat_note: null, photo_path: null });
+    const s = server({ profiles: [serverProfile], exercise_settings: [setting("x1")] });
+    await pullProfile(s.api, "user-a");
+    await pullOwn(s.api, "user-a");
+    expect((await db.exercise_settings.toArray()).filter((r) => !r.deleted_at).map((r) => r.id)).toEqual(["x1"]);
+    expect((await db.outbox.toArray()).some((o) => o.row_id === mine.id && o.op === "delete")).toBe(true);
+  });
+
+  test("a restore that breaks halfway isn't marked done and picks up again", async () => {
+    const s = server({ profiles: [serverProfile], workout_sessions: [session] });
+    await pullProfile(s.api, "user-a");
+    const own = s.api.ownRows;
+    s.api.ownRows = async (t, u, since) => (t === "food_logs" ? Promise.reject(new Error("offline")) : own(t, u, since));
+    await expect(pullOwn(s.api, "user-a")).rejects.toThrow("offline");
+    expect(await wasRestored()).toBe(false);
+    s.api.ownRows = own;
+    await pullOwn(s.api, "user-a");
+    expect(await wasRestored()).toBe(true);
+    expect(await db.workout_sessions.count()).toBe(1);
   });
 });
 

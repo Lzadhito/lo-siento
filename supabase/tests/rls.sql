@@ -1,21 +1,13 @@
 -- RLS tests (cp07). Run by scripts/test-rls.sh against a throwaway Postgres.
--- A = 'aaaaaaaa-...', B = 'bbbbbbbb-...' share a household; C is in another one.
+-- Every account gets its own household. A = 'aaaaaaaa-...' and B = 'bbbbbbbb-...' are then put in one by force,
+-- to keep testing the old partner rules that are still in the schema. C is on their own.
 \set ON_ERROR_STOP on
 \set A '''aaaaaaaa-0000-0000-0000-000000000001'''
 \set B '''bbbbbbbb-0000-0000-0000-000000000002'''
 \set C '''cccccccc-0000-0000-0000-000000000003'''
 
-insert into households (id, name) values ('11111111-0000-0000-0000-000000000001', 'home'), ('22222222-0000-0000-0000-000000000002', 'other');
-insert into allowed_emails values ('a@example.com', '11111111-0000-0000-0000-000000000001'), ('b@example.com', '11111111-0000-0000-0000-000000000001'), ('c@example.com', '22222222-0000-0000-0000-000000000002');
+-- Open sign-up: nobody is on a list, anyone may join.
 insert into auth.users values (:A, 'a@example.com'), (:B, 'B@example.com'), (:C, 'c@example.com');
-
--- Sign-up allowlist.
-do $$ begin
-  insert into auth.users values ('dddddddd-0000-0000-0000-000000000004', 'stranger@example.com');
-  raise exception 'FAIL: stranger signed up';
-exception when others then
-  if sqlerrm like 'FAIL%' then raise; end if;
-end $$;
 
 create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $$
 begin
@@ -28,11 +20,12 @@ begin
   raise notice 'ok: %', what;
 end $$;
 
--- Each person creates their own profile; the household comes from the allowlist, not the client.
+-- Each person creates their own profile; the household is made by the server, not the client.
+insert into households (id, name) values ('22222222-0000-0000-0000-000000000002', 'other');
 select pg_temp.as_user(:A);
 insert into profiles (id, user_id, household_id, display_name, sex, birth_year, height_cm, weight_kg, activity_factor, sessions_per_week, created_at, updated_at)
 values (gen_random_uuid(), :A, '22222222-0000-0000-0000-000000000002', 'Ann', 'F', 1993, 153, 65, 1.375, 2, now(), now());
-select pg_temp.check((select household_id from profiles where user_id = :A) = '11111111-0000-0000-0000-000000000001', 'household set from allowlist, not from the client');
+select pg_temp.check((select household_id from profiles where user_id = :A) <> '22222222-0000-0000-0000-000000000002', 'a household sent by the client is ignored');
 insert into workout_sessions (id, user_id, template, variant, started_at, finished_at, created_at, updated_at)
 values ('a0000000-0000-0000-0000-000000000001', :A, 'A', 'full', now(), now(), now(), now());
 insert into food_logs (id, user_id, eaten_at, text, kcal, source, status, corrected, created_at, updated_at)
@@ -46,6 +39,31 @@ reset role;
 select pg_temp.as_user(:B);
 insert into profiles (id, user_id, display_name, sex, birth_year, height_cm, weight_kg, activity_factor, sessions_per_week, created_at, updated_at)
 values (gen_random_uuid(), :B, 'Bo', 'M', 1990, 167, 76, 1.375, 3, now(), now());
+reset role;
+select pg_temp.check((select count(distinct household_id) from profiles) = 2, 'two new accounts get two households');
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from household_members()) = 1 and (select count(*) from households) = 1, 'a new account is alone in its household');
+-- The app upserts the profile on every change. That must not make a new household each time.
+insert into profiles (id, user_id, display_name, sex, birth_year, height_cm, weight_kg, activity_factor, sessions_per_week, created_at, updated_at)
+select id, user_id, 'Bo', sex, birth_year, height_cm, weight_kg, activity_factor, sessions_per_week, created_at, now() from profiles where user_id = :B
+on conflict (id) do update set display_name = excluded.display_name, updated_at = excluded.updated_at, household_id = excluded.household_id;
+reset role;
+select pg_temp.check((select count(*) from households) = 3, 'an upsert keeps the same household and makes no new one');
+do $$ begin
+  alter table profiles disable trigger set_household;
+  update profiles set household_id = (select household_id from profiles where user_id = 'aaaaaaaa-0000-0000-0000-000000000001')
+  where user_id = 'bbbbbbbb-0000-0000-0000-000000000002';
+  raise exception 'FAIL: two accounts in one household';
+exception when unique_violation then null; end $$;
+select pg_temp.check(true, 'the database refuses two accounts in one household');
+
+-- From here on, A and B share a household by force: the old partner rules must still hold.
+drop index profiles_one_per_household;
+insert into households (id, name) values ('11111111-0000-0000-0000-000000000001', 'home');
+alter table profiles disable trigger set_household;
+update profiles set household_id = '11111111-0000-0000-0000-000000000001' where user_id in (:A, :B);
+alter table profiles enable trigger set_household;
+select pg_temp.as_user(:B);
 insert into workout_sessions (id, user_id, template, variant, started_at, finished_at, created_at, updated_at)
 values ('b0000000-0000-0000-0000-000000000001', :B, 'A', 'full', now(), now(), now(), now());
 
@@ -148,12 +166,25 @@ exception when insufficient_privilege then null; end $$;
 reset role;
 select pg_temp.check(true, 'anon has no access');
 
--- cp08: daily AI call limit, per person.
+-- AI call limits: per person and for the whole app, counted only by the server.
 select pg_temp.as_user(:A);
-select pg_temp.check(use_ai_call(2) and use_ai_call(2) and not use_ai_call(2), 'AI calls stop at the daily limit');
+do $$ begin
+  perform use_ai_call('aaaaaaaa-0000-0000-0000-000000000001', 1000, 1000);
+  raise exception 'FAIL: app called use_ai_call';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform count(*) from ai_calls_total;
+  raise exception 'FAIL: app read the app-wide counter';
+exception when insufficient_privilege then null; end $$;
 reset role;
+select pg_temp.check(use_ai_call(:A, 2, 3), 'first AI call');
+select pg_temp.check(use_ai_call(:A, 2, 3), 'second AI call');
+select pg_temp.check(not use_ai_call(:A, 2, 3), 'AI calls stop at the daily limit per person');
+select pg_temp.check((select count from ai_calls_total) = 2, 'a refused call does not use up the app-wide limit');
+select pg_temp.check(use_ai_call(:B, 2, 3), 'the first limit is per person');
+select pg_temp.check(not use_ai_call(:B, 2, 3), 'AI calls stop for everyone at the app-wide limit');
+select pg_temp.check((select count from ai_calls where user_id = :B) = 1, 'an app-wide refusal does not use up the personal limit');
 select pg_temp.as_user(:B);
-select pg_temp.check(use_ai_call(2), 'the limit is per person');
 select pg_temp.check((select count(*) from ai_calls where user_id = :A) = 0, 'B cannot read A AI usage');
 reset role;
 
@@ -303,7 +334,6 @@ select pg_temp.check((select count(*) from poke_push_targets(:C, 'e0000000-0000-
 select pg_temp.check((select count(*) from poke_push_targets(:A, 'e0000000-0000-0000-0000-000000000001')) = 0, 'poke push only for the sender of the poke');
 
 -- Someone invited before they have an account gets the request when they join.
-insert into allowed_emails values ('d@example.com', '22222222-0000-0000-0000-000000000002'); -- open sign-up comes with the login change
 insert into auth.users values (:D, 'd@example.com');
 select pg_temp.as_user(:C);
 select invite_friend('d@example.com');
@@ -329,3 +359,24 @@ exception when insufficient_privilege then null; end $$;
 reset role;
 select pg_temp.check((select count(*) from friend_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no friend push after unfriend');
 select pg_temp.check((select count(*) from poke_push_targets(:C, 'e0000000-0000-0000-0000-000000000001')) = 0, 'no poke push after unfriend');
+
+-- Delete my account: C goes completely, everyone else's rows are untouched.
+select pg_temp.as_user(:C);
+do $$ begin
+  perform delete_account_rows('aaaaaaaa-0000-0000-0000-000000000001');
+  raise exception 'FAIL: app called delete_account_rows';
+exception when insufficient_privilege then null; end $$;
+insert into gym_machines (id, household_id, machine_id, status, created_at, updated_at) values (gen_random_uuid(), my_household(), 'leg_press_machine', 'found', now(), now());
+insert into food_logs (id, user_id, eaten_at, text, source, status, corrected, created_at, updated_at)
+values (gen_random_uuid(), :C, now(), 'tempe', 'manual', 'ok', false, now(), now());
+reset role;
+create temp table before_delete as
+  select (select count(*) from workout_sessions where user_id <> :C) as sessions, (select count(*) from set_logs where user_id <> :C) as sets,
+    (select count(*) from food_logs where user_id <> :C) as foods, (select count(*) from profiles where user_id <> :C) as profiles,
+    (select count(*) from gym_machines) - 1 as machines, (select count(*) from households) - 1 as households;
+select delete_account_rows(:C);
+delete from auth.users where id = :C; -- fails if any row still points at C
+select pg_temp.check(true, 'nothing is left that points at a deleted account');
+select pg_temp.check((select (sessions, sets, foods, profiles, machines, households) from before_delete) =
+  ((select count(*) from workout_sessions), (select count(*) from set_logs), (select count(*) from food_logs),
+   (select count(*) from profiles), (select count(*) from gym_machines), (select count(*) from households)), 'other accounts keep every row');

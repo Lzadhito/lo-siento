@@ -5,36 +5,31 @@ The app works fully offline without any of this. These steps turn on login, sync
 ## 1. Supabase project (free plan)
 1. Create a project at supabase.com. Note the **Project URL** and the **anon public key** (Project Settings → API).
 2. Open **SQL Editor** and run, in order, the files in `supabase/migrations/` (or use the Supabase CLI: `supabase link` then `supabase db push`).
-3. Add your household and the two Google emails (SQL Editor):
-   ```sql
-   insert into households (name) values ('home') returning id;
-   insert into allowed_emails (email, household_id) values
-     ('first.person@gmail.com', '<id from above>'),
-     ('second.person@gmail.com', '<id from above>');
-   ```
-   Only these emails can sign up. Anyone else is refused.
+3. Sign-up is open to any Google account; there is no list to fill in. Each account gets its own private household by itself.
+4. Deploy the account delete function: `supabase functions deploy delete-account`. It needs no secrets of its own.
 
 ## 2. Google login
 1. In Google Cloud Console, create an OAuth client (Web application). Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
 2. In Supabase → Authentication → Sign In / Providers → Google: paste the client id and secret, enable it.
-3. In Supabase → Authentication → URL Configuration: set **Site URL** to the app URL and add it (plus `http://localhost:5173` for dev) to **Redirect URLs**.
+3. In Supabase → Authentication → URL Configuration: set **Site URL** to the app URL and add it (plus `http://localhost:5173` for dev) to **Redirect URLs**, each with `/**` (sign-in comes back to `/login`).
+4. While the Google consent screen is in **Testing**, only its listed test users can sign in. Publish it (needs a privacy page address) to let everyone in.
 
 ## 3. Cloudflare (hosting)
 Workers static assets; `wrangler.jsonc` sets what is served, `public/_headers` sets caching.
 1. Cloudflare dashboard → Workers & Pages → Create → import the GitHub repo. Project name: `side-quest` (same as `wrangler.jsonc`).
 2. Build command `pnpm build`, deploy command `npx wrangler@4.176.2 deploy`, production branch `master`.
 3. Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (and `VITE_VAPID_PUBLIC_KEY` for push). All public by design; privacy is enforced by RLS. Never put `MODEL_API_KEY` or the service role key in Cloudflare.
-4. Previews: turn on builds for other branches with `npx wrangler@4.176.2 versions upload`. Each gets its own `workers.dev` address. Google sign-in comes back to a preview only if `<preview address>/settings` is in Supabase Redirect URLs.
+4. Previews: turn on builds for other branches with `npx wrangler@4.176.2 versions upload`. Each gets its own `workers.dev` address. Google sign-in comes back to a preview only if `<preview address>/login` is in Supabase Redirect URLs.
 5. Custom domain: Worker → Settings → Domains & Routes → Add → Custom Domain → `sidequest.lzadhito.com`. Needs `lzadhito.com` as a zone on Cloudflare, and no existing `sidequest` CNAME record.
 
 ### Moving from Netlify
-Phone data and the installed app belong to one address. On `sidequest.lzadhito.com` they carry over. On a `netlify.app` address they don't, and signing in on the new address doesn't bring history back yet: use Settings → Download my data first.
+Phone data and the installed app belong to one address. On `sidequest.lzadhito.com` they carry over. On a `netlify.app` address they don't: sign in on the old address first so everything is sent, then sign in on the new one to get it back.
 
 After the move is confirmed: delete `netlify.toml`, the Netlify site, and the badge notes in code and docs.
 
 ## 4. AI food estimate (cp08)
 1. Read Meta's official Model API docs, pricing and data-use terms (couldn't be loaded from the build environment; the request format follows third-party docs and must be checked).
-2. Secrets (Supabase → Edge Functions → Secrets, or `supabase secrets set`): `MODEL_API_KEY` (required), `MODEL_NAME` (default `muse-ember-1.1`), `MODEL_BASE_URL` (default `https://api.meta.ai/v1`), `MODEL_REASONING_EFFORT` (default `low`), `AI_DAILY_LIMIT` (default 40 per person per day).
+2. Secrets (Supabase → Edge Functions → Secrets, or `supabase secrets set`): `MODEL_API_KEY` (required), `MODEL_NAME` (default `muse-ember-1.1`), `MODEL_BASE_URL` (default `https://api.meta.ai/v1`), `MODEL_REASONING_EFFORT` (default `low`), `AI_DAILY_LIMIT` (default 10 per person per day), `AI_GLOBAL_DAILY_LIMIT` (default 200 per day for the whole app).
 3. Deploy: `supabase functions deploy estimate-food`.
 4. Fill `supabase/tests/ai-foods.json` with 20 known values (labels or TKPI, with the source), then `MODEL_API_KEY=... pnpm test:ai`. Pass = median difference ≤ 25%.
 
