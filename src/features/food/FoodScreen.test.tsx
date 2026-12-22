@@ -56,17 +56,71 @@ describe("food screen", () => {
     expect(u.queryByRole("status", { name: "Fuel check" })).toBeNull();
   });
 
-  test("search and tap logs a catalog food, labelled as an estimate", async () => {
+  test("search, pick, then log a catalog food at its usual portion, labelled as an estimate", async () => {
     await create("profiles", profile);
     const u = renderAt("/food");
     type(await u.findByLabelText("Search food"), "tem");
-    const result = u.getByRole("button", { name: "Log Tempe goreng" });
+    const result = u.getByRole("button", { name: "Pick Tempe goreng" });
     expect(result.textContent).toContain(copy.unverifiedBadge);
     fireEvent.click(result);
+    flush();
+    expect((u.getByLabelText("Grams") as HTMLInputElement).value).toBe("40");
+    expect(await list("food_logs")).toHaveLength(0);
+    fireEvent.click(u.getByRole("button", { name: "Log it" }));
     flush();
     await waitFor(async () => expect(await list("food_logs")).toHaveLength(1));
     expect((await list("food_logs"))[0]).toMatchObject({ source: "catalog", text: "Tempe goreng" });
     expect(await u.findByLabelText("Remove Tempe goreng")).toBeTruthy();
+  });
+
+  test("FB-028: grams can change before logging; the numbers follow", async () => {
+    await create("profiles", profile);
+    const u = renderAt("/food");
+    type(await u.findByLabelText("Search food"), "tem");
+    fireEvent.click(u.getByRole("button", { name: "Pick Tempe goreng" }));
+    flush();
+    type(u.getByLabelText("Grams"), "100");
+    expect(u.getByRole("status", { name: "Amount numbers" }).textContent).toContain("325 kcal · 20 g protein");
+    fireEvent.click(u.getByRole("button", { name: "More grams" }));
+    flush();
+    expect((u.getByLabelText("Grams") as HTMLInputElement).value).toBe("110");
+    fireEvent.click(u.getByRole("button", { name: "Less grams" }));
+    flush();
+    type(u.getByLabelText("Grams"), "");
+    expect((u.getByRole("button", { name: "Log it" }) as HTMLButtonElement).disabled).toBe(true);
+    type(u.getByLabelText("Grams"), "100");
+    fireEvent.click(u.getByRole("button", { name: "Log it" }));
+    flush();
+    await waitFor(async () => expect(await list("food_logs")).toHaveLength(1));
+    expect((await list("food_logs"))[0]).toMatchObject({ text: "Tempe goreng, 100 g", kcal: 325, protein_g: 20 });
+  });
+
+  test("FB-028: cancel goes back without logging", async () => {
+    await create("profiles", profile);
+    const u = renderAt("/food");
+    type(await u.findByLabelText("Search food"), "tem");
+    fireEvent.click(u.getByRole("button", { name: "Pick Tempe goreng" }));
+    flush();
+    fireEvent.click(u.getByRole("button", { name: "Cancel" }));
+    flush();
+    expect(u.queryByLabelText("Grams")).toBeNull();
+    expect(u.getByRole("button", { name: "Pick Tempe goreng" })).toBeTruthy();
+    expect(await list("food_logs")).toHaveLength(0);
+  });
+
+  test("FB-028: a saved food found by search asks for servings", async () => {
+    const p = await create("profiles", profile);
+    await create("my_foods", { profile_id: p.id, name: "Oatmeal", kcal: 150, protein_g: 5, use_count: 1 });
+    const u = renderAt("/food");
+    await u.findByRole("button", { name: "Log Oatmeal" });
+    type(u.getByLabelText("Search food"), "oat");
+    fireEvent.click(u.getByRole("button", { name: "Pick Oatmeal" }));
+    flush();
+    type(u.getByLabelText("Servings"), "2");
+    fireEvent.click(u.getByRole("button", { name: "Log it" }));
+    flush();
+    await waitFor(async () => expect(await list("food_logs")).toHaveLength(1));
+    expect((await list("food_logs"))[0]).toMatchObject({ text: "Oatmeal, 2 servings", kcal: 300, protein_g: 10 });
   });
 
   test("free text without numbers waits for an estimate", async () => {

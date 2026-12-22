@@ -11,10 +11,12 @@ test("food logging and weight work offline at 390 px", async ({ page, context })
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Food" }).click();
   await expect(page.getByText("Left today")).toBeVisible();
 
-  // Known food: type three letters, tap. Well under 15 seconds.
+  // Known food: type three letters, pick, confirm the amount. Well under 15 seconds.
   const started = Date.now();
   await page.getByLabel("Search food").fill("tem");
-  await page.getByRole("button", { name: "Log Tempe goreng" }).click();
+  await page.getByRole("button", { name: "Pick Tempe goreng" }).click();
+  await expect(page.getByLabel("Grams", { exact: true })).toHaveValue("40");
+  await page.getByRole("button", { name: "Log it" }).click();
   await expect(page.getByRole("button", { name: "Remove Tempe goreng" })).toBeVisible();
   expect(Date.now() - started).toBeLessThan(15_000);
   await celebrate(page, "First meal logged");

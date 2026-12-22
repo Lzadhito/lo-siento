@@ -1,6 +1,7 @@
 import { create, softDelete, update } from "../../data/repo";
 import type { BodyMetric, FoodLog, MyFood, Profile } from "../../data/types";
 import type { Food } from "../../content/schemas";
+import { forGrams, scaleAmount } from "../../domain/nutrition/portion";
 
 /** One logged thing. `ref` is a catalog id or a my-food row id; null for typed entries. */
 export type LoggedItem = { ref: string | null; name: string; portion: string | null; kcal: number | null; protein_g: number | null };
@@ -9,28 +10,36 @@ const now = () => new Date().toISOString();
 
 export const itemsOf = (log: FoodLog): LoggedItem[] => (Array.isArray(log.items) ? (log.items as LoggedItem[]) : []);
 
-export function logCatalogFood(profile: Profile, food: Food, eatenAt = now()): Promise<FoodLog> {
+/** A catalog food, by default its usual portion. Other grams scale kcal and protein and show in the name. */
+export function logCatalogFood(profile: Profile, food: Food, eatenAt = now(), grams = food.grams): Promise<FoodLog> {
+  const usual = grams === food.grams;
+  const { kcal, protein_g } = usual ? food : forGrams(food, food.grams, grams);
+  const name = usual ? food.name : `${food.name}, ${grams} g`;
   return create("food_logs", {
     profile_id: profile.id,
     eaten_at: eatenAt,
-    text: food.name,
-    items: [{ ref: food.id, name: food.name, portion: food.portion, kcal: food.kcal, protein_g: food.protein_g }],
-    kcal: food.kcal,
-    protein_g: food.protein_g,
+    text: name,
+    items: [{ ref: food.id, name: food.name, portion: usual ? food.portion : `${grams} g`, kcal, protein_g }],
+    kcal,
+    protein_g,
     source: "catalog",
     status: "ok",
     corrected: false,
   });
 }
 
-export async function logMyFood(profile: Profile, mine: MyFood, eatenAt = now()): Promise<FoodLog> {
+/** A saved food, by default one serving. Other servings scale kcal and protein and show in the name. */
+export async function logMyFood(profile: Profile, mine: MyFood, eatenAt = now(), servings = 1): Promise<FoodLog> {
+  const one = servings === 1;
+  const { kcal, protein_g } = one ? mine : scaleAmount(mine, servings);
+  const name = one ? mine.name : `${mine.name}, ${servings} servings`;
   const log = await create("food_logs", {
     profile_id: profile.id,
     eaten_at: eatenAt,
-    text: mine.name,
-    items: [{ ref: mine.id, name: mine.name, portion: null, kcal: mine.kcal, protein_g: mine.protein_g }],
-    kcal: mine.kcal,
-    protein_g: mine.protein_g,
+    text: name,
+    items: [{ ref: mine.id, name: mine.name, portion: one ? null : `${servings} servings`, kcal, protein_g }],
+    kcal,
+    protein_g,
     source: "saved",
     status: "ok",
     corrected: false,

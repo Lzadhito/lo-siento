@@ -36,6 +36,16 @@ describe("food actions", () => {
     expect((await db.outbox.toArray()).filter((o) => o.table === "food_logs")).toHaveLength(4);
   });
 
+  test("FB-028: other grams or servings scale the numbers and show in the name", async () => {
+    const p = await create("profiles", base);
+    const tempe = foods.find((f) => f.id === "tempe_goreng")!;
+    const byGrams = await logCatalogFood(p, tempe, undefined, tempe.grams * 2);
+    expect(byGrams).toMatchObject({ text: `Tempe goreng, ${tempe.grams * 2} g`, kcal: tempe.kcal * 2, protein_g: tempe.protein_g * 2 });
+    expect(byGrams.items).toEqual([{ ref: tempe.id, name: "Tempe goreng", portion: `${tempe.grams * 2} g`, kcal: tempe.kcal * 2, protein_g: tempe.protein_g * 2 }]);
+    const mine = await create("my_foods", { profile_id: p.id, name: "Oatmeal", kcal: 150, protein_g: 5, use_count: 1 });
+    expect(await logMyFood(p, mine, undefined, 1.5)).toMatchObject({ text: "Oatmeal, 1.5 servings", kcal: 225, protein_g: 7.5 });
+  });
+
   test("saving the same name twice keeps one my-food item", async () => {
     const p = await create("profiles", base);
     const log = await logText(p, "Oatmeal", 150, 5);

@@ -14,6 +14,7 @@ import { supabase } from "../../data/supabase";
 import { correctLog } from "./estimate";
 import { itemsOf } from "./actions";
 import { allowanceFor, readFood, type FoodData } from "./data";
+import { AmountPicker, type AmountBase } from "./AmountPicker";
 
 export function FoodScreen() {
   const { profile } = useProfile();
@@ -32,6 +33,8 @@ function FoodFlow(props: { profile: Profile }) {
   const [kcal, setKcal] = createSignal("");
   const [protein, setProtein] = createSignal("");
   const [note, setNote] = createSignal("");
+  /** FB-028: the searched food waiting for its amount. */
+  const [picked, setPicked] = createSignal<(AmountBase & { key: string; pick: Pick }) | null>(null);
 
   const allowance = createMemo(() => (data() ? allowanceFor(props.profile, data()!.metrics, new Date().getFullYear()) : null));
   const today = createMemo(() => (data() ? onDay(data()!.logs, new Date()) : []));
@@ -45,14 +48,26 @@ function FoodFlow(props: { profile: Profile }) {
   const results = createMemo(() => search(pool(), query()));
   const todaysIdeas = createMemo(() => (left() ? ideas(pool(), left()!) : null));
 
-  async function logPick(pick: Pick, name: string) {
+  async function logPick(pick: Pick, name: string, amount?: number) {
     setQuery("");
+    setPicked(null);
     setNote(`Logged ${name}.`);
-    if (pick.kind === "catalog") await logCatalogFood(props.profile, pick.food);
+    if (pick.kind === "catalog") await logCatalogFood(props.profile, pick.food, undefined, amount);
     else {
       const mine = data()?.myFoods.find((m) => m.id === pick.id);
-      if (mine) await logMyFood(props.profile, mine);
+      if (mine) await logMyFood(props.profile, mine, undefined, amount);
     }
+  }
+
+  function choose(r: Option & { pick: Pick; verified: boolean }) {
+    const p = r.pick;
+    const base = { name: r.name, kcal: r.kcal, protein_g: r.protein_g, verified: r.verified };
+    setNote("");
+    setPicked(
+      p.kind === "catalog"
+        ? { ...base, key: p.food.id, pick: p, unit: "g", usual: p.food.grams, portion: p.food.portion }
+        : { ...base, key: p.id, pick: p, unit: "servings", usual: 1, portion: null },
+    );
   }
 
   async function submitText(event: SubmitEvent) {
@@ -136,14 +151,17 @@ function FoodFlow(props: { profile: Profile }) {
 
       <label class="input input-lg w-full">
         <span class="label">Search</span>
-        <input type="search" aria-label="Search food" placeholder="tempe, nasi, telur..." value={query()} onInput={(e) => setQuery(e.currentTarget.value)} />
+        <input type="search" aria-label="Search food" placeholder="tempe, nasi, telur..." value={query()} onInput={(e) => { setPicked(null); setQuery(e.currentTarget.value); }} />
       </label>
-      <Show when={query().trim() !== ""}>
+      <Show when={picked()} keyed>
+        {(b) => <AmountPicker base={b} onLog={(amount) => void logPick(b.pick, b.name, amount)} onCancel={() => setPicked(null)} />}
+      </Show>
+      <Show when={!picked() && query().trim() !== ""}>
         <ul class="list rounded-box bg-base-200" aria-label="Search results">
           <For each={results()} fallback={<li class="list-row opacity-70">Nothing found. Type it below instead.</li>}>
             {(r) => (
               <li>
-                <button type="button" class="list-row w-full items-center text-left" aria-label={`Log ${r.name}`} onClick={() => logPick(r.pick, r.name)}>
+                <button type="button" class="list-row w-full items-center text-left" aria-label={`Pick ${r.name}`} onClick={() => choose(r)}>
                   <div class="list-col-grow min-w-0">
                     <div class="font-medium">{r.name}</div>
                     <div class="text-sm whitespace-nowrap opacity-70">
