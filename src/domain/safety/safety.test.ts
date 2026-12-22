@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { handAreas, handRest, handStatusFrom, handsFree, hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeModeOn, kneeStatus, setsForToday } from "./safety";
+import { handAreas, handRest, handStatusFrom, handsFree, hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeFromChip, kneeModeOn, kneeStatus, setsForToday } from "./safety";
 
 const ok = { score: 0, sharp: false, swelling: false, unstable: false };
 
@@ -20,6 +20,10 @@ describe("kneeStatus (RULES.md table)", () => {
   });
   test("worse than last time stops legs", () => expect(kneeStatus({ ...ok, score: 3 }, 1)).toBe("stop_legs"));
   test("4+ stops legs (assumption)", () => expect(kneeStatus({ ...ok, score: 4 })).toBe("stop_legs"));
+  test("the one-tap knee chip stops legs whatever came before; untapped is a clean check", () => {
+    for (const prev of [null, 1, 4, 9]) expect(kneeStatus(kneeFromChip(true), prev)).toBe("stop_legs");
+    expect(isKneeClean(kneeFromChip(false))).toBe(true);
+  });
   test("no pain is none", () => expect(kneeStatus(ok)).toBe("none"));
 });
 

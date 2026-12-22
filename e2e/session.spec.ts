@@ -180,7 +180,7 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   await expect(page.getByText("1 of 3 this week")).toBeVisible();
 });
 
-test("Everyday strength is an optional part of the quick check, one question at a time, and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {
+test("Everyday strength is an optional card below the workout, one question at a time, and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/");
   await completeSetup(page);
@@ -193,7 +193,7 @@ test("Everyday strength is an optional part of the quick check, one question at 
   const [checkBox, briefBox] = [await check.boundingBox(), await page.getByTestId("brief-title").boundingBox()];
   expect(checkBox!.y).toBeGreaterThan(briefBox!.y);
 
-  // Optional and part of the quick check card, not a card of its own. Each answer moves to the next question.
+  // Optional, in its own card below the workout. Each answer moves to the next question.
   for (const label of ["Carrying a child or groceries", "Sleep", "Back during the day", "Climbing stairs"]) {
     await check.getByRole("group", { name: label }).getByRole("button", { name: "Good" }).click();
   }

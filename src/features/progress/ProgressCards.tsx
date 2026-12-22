@@ -150,16 +150,16 @@ export function Rewards(props: { profile: Profile; rewards: Reward[] }) {
 export const QUESTIONS = Object.entries(copy.baselineQuestions) as [keyof Baseline, string][];
 
 /**
- * FB-023: Everyday strength lives on the Today's session page, below the safety quick check. One question at a time.
+ * FB-023: Everyday strength lives on the Today's session page, below the workout. One question at a time.
  * It has no save button of its own: the page's Start session button saves the answers (once all four are in).
  * `answers` is owned by the page so that button can read it.
  */
-export function EverydayStrengthCard(props: { profile: Profile; embedded?: boolean; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
+export function EverydayStrengthCard(props: { profile: Profile; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
-  return <Show when={data()}>{(d) => <BaselineCard data={d()} embedded={props.embedded} answers={props.answers} onAnswer={props.onAnswer} />}</Show>;
+  return <Show when={data()}>{(d) => <BaselineCard data={d()} answers={props.answers} onAnswer={props.onAnswer} />}</Show>;
 }
 
-function BaselineCard(props: { data: Progress; embedded?: boolean; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
+function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAnswer: (key: keyof Baseline, value: number) => void }) {
   const [editing, setEditing] = createSignal(false);
   const first = () => props.data.checkins[0]?.answers as Baseline | undefined;
   const latest = () => (props.data.checkins.length > 1 ? (props.data.checkins.at(-1)!.answers as Baseline) : undefined);
@@ -176,8 +176,11 @@ function BaselineCard(props: { data: Progress; embedded?: boolean; answers: Part
   };
   const some = () => QUESTIONS.some(([k]) => props.answers[k] !== undefined) && !QUESTIONS.every(([k]) => props.answers[k] !== undefined);
 
-  const body = (
-    <>
+  return (
+    <div class="card bg-base-200 p-4" aria-label="Everyday strength">
+      <h2 class="font-semibold">
+        How do everyday things feel? <span class="font-normal opacity-60">Optional</span>
+      </h2>
       <Show
         when={asking()}
         fallback={
@@ -247,27 +250,7 @@ function BaselineCard(props: { data: Progress; embedded?: boolean; answers: Part
           <p class="mt-3 text-sm opacity-70">{copy.quickCheckPartial}</p>
         </Show>
       </Show>
-    </>
-  );
-
-  // Embedded: an optional, closed-by-default section inside the quick check card. Standalone: its own card.
-  return (
-    <Show
-      when={props.embedded}
-      fallback={
-        <div class="card bg-base-200 p-4" aria-label="Everyday strength">
-          <h2 class="font-bold">Everyday strength</h2>
-          {body}
-        </div>
-      }
-    >
-      <div aria-label="Everyday strength" class="border-t border-base-300 pt-4">
-        <p class="font-semibold">
-          How do everyday things feel? <span class="font-normal opacity-60">Optional</span>
-        </p>
-        {body}
-      </div>
-    </Show>
+    </div>
   );
 }
 

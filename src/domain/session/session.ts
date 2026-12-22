@@ -64,16 +64,18 @@ export function shortItems<T extends { skipped: boolean }>(items: T[], max: numb
 
 /**
  * FB-024: the focus to start with today. When the knee check says stop legs, a Legs & glutes pick becomes
- * Upper body for today (RULES.md "Knees": continue upper body + core).
+ * Upper body for today (RULES.md "Knees": continue upper body + core). A hurt hand does the opposite.
+ * With both, only the bridge and the core section are left, so every pick becomes Core.
+ * A pick that comes back unchanged fits today; the Today page switches the other tabs off.
  */
 export function focusForToday<F extends string>(
   picked: F | null,
   knee: "none" | "friendly" | "stop_legs" | string,
   handHurts = false,
-): F | "upper" | "legs" | null {
+): F | "upper" | "legs" | "core" | null {
+  if (handHurts && knee === "stop_legs") return "core";
   if (picked === "legs" && knee === "stop_legs") return "upper";
-  // A hurt hand skips every press, pull and carry, so an Upper body or Chest pick becomes Legs & glutes,
-  // unless the knee also says stop legs (then the pick stays; its gripping moves are skipped).
-  if (handHurts && knee !== "stop_legs" && (picked === "upper" || picked === "chest")) return "legs";
+  // A hurt hand skips every press, pull and carry, so an Upper body or Chest pick becomes Legs & glutes.
+  if (handHurts && (picked === "upper" || picked === "chest")) return "legs";
   return picked;
 }

@@ -20,6 +20,11 @@ const click = (u: U, name: string | RegExp) => {
   fireEvent.click(u.getByRole("button", { name }));
   flush();
 };
+/** Taps a quick check chip. */
+const tap = (u: U, label: string) => {
+  fireEvent.click(u.getByLabelText(label));
+  flush();
+};
 
 beforeEach(async () => {
   await Promise.all([...db.tables].map((t) => t.clear()));
@@ -68,14 +73,16 @@ describe("pre-session check", () => {
     expect(u.getByText(/isn't medical advice/)).toBeTruthy();
   });
 
-  test("a danger sign stops the session and no session is created", async () => {
+  test("a danger sign takes the workout's place, so nothing can start; untapping brings it back", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    fireEvent.click(u.getByLabelText("Numbness or weakness"));
-    flush();
-    click(u, "Start session");
+    tap(u, "Numbness or weakness");
     expect(await u.findByRole("heading", { name: "Let's stop for today" })).toBeTruthy();
+    expect(u.queryByRole("button", { name: "Start session" })).toBeNull();
+    expect(u.queryByTestId("session-card")).toBeNull();
     expect((await readTraining((await list("profiles"))[0]!.id)).sessions).toHaveLength(0);
+    tap(u, "Numbness or weakness");
+    expect(await u.findByRole("button", { name: "Start session" })).toBeTruthy();
   });
 
   test("a clean check starts the session at the warm-up", async () => {
@@ -87,57 +94,86 @@ describe("pre-session check", () => {
   });
 });
 
-describe("knee check (RULES.md)", () => {
-  async function checkWith(u: U, score: number, toggles: string[] = []) {
+describe("the quick check changes the workout as you tap (FB-029)", () => {
+  const slides = (u: U) => within(u.getByTestId("session-carousel")).getAllByRole("group").map((g) => g.getAttribute("aria-label")!.replace(/^.*: /, ""));
+  const tab = (u: U, name: string) => u.getByRole("radio", { name }) as HTMLInputElement;
+
+  test("one tap each: no follow-up questions", async () => {
+    const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    fireEvent.click(u.getByLabelText("Knee hurts"));
+    tap(u, "Knee hurts");
+    tap(u, "Hand or wrist hurts");
+    for (const gone of ["Knee pain", "Which hand"]) expect(u.queryByRole("group", { name: gone })).toBeNull();
+    expect(u.queryByLabelText("Swollen")).toBeNull();
+  });
+
+  test("knee: leg exercises leave the workout and Legs & glutes is switched off; untapping undoes it", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    expect(slides(u)).toContain("Leg press");
+    tap(u, "Knee hurts");
+    expect(slides(u)).toEqual(["Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]);
+    expect(tab(u, "Legs & glutes").disabled).toBe(true);
+    expect(u.getByTestId("check-notes").textContent).toMatch(/needs a rest day/);
+    tap(u, "Knee hurts");
+    expect(slides(u)).toContain("Leg press");
+    expect(tab(u, "Legs & glutes").disabled).toBe(false);
+    expect(u.queryByTestId("check-notes")).toBeNull();
+  });
+
+  test("a hurt hand moves an Upper body pick to Legs & glutes, and back when untapped", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    fireEvent.click(tab(u, "Upper body"));
     flush();
-    fireEvent.click(u.getByRole("button", { name: String(score), pressed: false }));
-    flush();
-    for (const label of toggles) {
-      fireEvent.click(u.getByLabelText(label));
-      flush();
-    }
+    tap(u, "Hand or wrist hurts");
+    expect(u.getByTestId("brief-title").textContent).toBe("Legs & glutes");
+    expect(tab(u, "Legs & glutes").checked).toBe(true);
+    expect(tab(u, "Upper body").disabled).toBe(true);
+    expect(tab(u, "Chest").disabled).toBe(true);
+    expect(slides(u)).toEqual(["Leg press", "Bodyweight squat to bench", "Glute bridge", "Seated leg curl"]);
+    tap(u, "Hand or wrist hurts");
+    expect(u.getByTestId("brief-title").textContent).toBe("Upper body");
+  });
+
+  test("knee and hand together leave a short core day that can start", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    tap(u, "Knee hurts");
+    tap(u, "Hand or wrist hurts");
+    expect(tab(u, "Core").checked).toBe(true);
+    expect(tab(u, "Recommended").disabled).toBe(true);
+    expect(slides(u)).toEqual(["Glute bridge"]);
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
-  }
+    expect(await u.findByRole("article", { name: "Glute bridge" })).toBeTruthy();
+    expect((await readTraining((await list("profiles"))[0]!.id)).sessions[0]!.focus).toBe("core");
+  });
 
-  test("sharp pain stops the leg exercises, upper body stays", async () => {
+  test("low energy takes one set off; a sore back shows its note", async () => {
     const u = renderAt("/today");
-    await checkWith(u, 2, ["Sharp"]);
+    await u.findByRole("heading", { name: "Quick check first" });
+    expect(u.getByTestId("session-card").textContent).toMatch(/2 sets each/);
+    tap(u, "Low energy or poor sleep");
+    expect(u.getByTestId("session-card").textContent).toMatch(/1 set each/);
+    tap(u, "Back hurts");
+    expect(u.getByTestId("check-notes").textContent).toMatch(/If a move hurts your back, skip it/);
+  });
+
+  test("the session opens with what Today showed, and Today keeps showing it while the session is open", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    tap(u, "Knee hurts");
+    click(u, "Start session");
+    await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     expect(await u.findByText(/needs a rest day/)).toBeTruthy();
     expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
     expect(u.queryByRole("article", { name: "Leg press" })).toBeNull();
-  });
-
-  test("knee pain higher than last check stops the leg exercises (kept when the session opens from /today)", async () => {
-    const p = (await list("profiles"))[0]!;
-    await savePain(p, null, "screening");
-    await savePain(p, null, "knee", { score: 1 });
-    const u = renderAt("/today");
-    await u.findByRole("heading", { name: "Quick check" });
-    fireEvent.click(u.getByLabelText("Knee hurts"));
-    flush();
-    fireEvent.click(u.getByRole("button", { name: "2", pressed: false }));
-    flush();
-    click(u, "Start session");
-    await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
-    expect(await u.findByText(/needs a rest day/)).toBeTruthy();
-  });
-
-  test("pain 4+ stops the leg exercises too", async () => {
-    const u = renderAt("/today");
-    await checkWith(u, 4);
-    expect(await u.findByRole("article", { name: "Machine chest press" })).toBeTruthy();
-  });
-
-  test("pain 1-3 turns on knee mode: stair climber hidden, recumbent bike recommended", async () => {
-    const u = renderAt("/today");
-    await checkWith(u, 2);
-    expect(await u.findByText(/Knee mode is on/)).toBeTruthy();
     expect(u.queryByText("Stair climber")).toBeNull();
-    expect(u.getByText("Recumbent bike").parentElement?.textContent).toMatch(/Recommended/);
-    expect(await u.findByRole("article", { name: "Leg press" })).toBeTruthy();
+    u.unmount();
+    const again = renderAt("/today");
+    await again.findByRole("button", { name: "Resume session" });
+    expect(slides(again)).toEqual(["Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]);
   });
 });
 
@@ -245,13 +281,9 @@ describe("session focus (FB-024)", () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
     await pick(u, "Legs & glutes");
-    fireEvent.click(u.getByLabelText("Knee hurts"));
-    flush();
-    fireEvent.click(u.getByRole("button", { name: "2", pressed: false }));
-    flush();
-    fireEvent.click(u.getByLabelText("Sharp"));
-    flush();
+    tap(u, "Knee hurts");
     click(u, "Start session");
+    await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     expect(await u.findByRole("heading", { name: "Upper body" })).toBeTruthy();
     expect(await u.findByText(/needs a rest day/)).toBeTruthy();
     const t = await readTraining((await list("profiles"))[0]!.id);
@@ -265,20 +297,17 @@ describe("hurt hand (quick check)", () => {
     flush();
   };
 
-  test("right hand: the side is saved, gripping moves sit out, legs stay", async () => {
+  test("both hands are saved, gripping moves sit out, legs stay", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    fireEvent.click(u.getByLabelText("Hand or wrist hurts"));
-    flush();
-    fireEvent.click(u.getByRole("button", { name: "Right", pressed: false }));
-    flush();
+    tap(u, "Hand or wrist hurts");
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
-    expect(await u.findByText(/Resting your right hand today/)).toBeTruthy();
+    expect(await u.findByText(/Resting your hands today/)).toBeTruthy();
     expect(await u.findByRole("article", { name: "Leg press" })).toBeTruthy();
     expect(u.queryByRole("article", { name: "Machine chest press" })).toBeNull();
     const t = await readTraining((await list("profiles"))[0]!.id);
-    expect(t.pains.filter((p) => p.session_id).map((p) => p.area)).toContain("hand_right");
+    expect(t.pains.filter((p) => p.session_id).map((p) => p.area)).toEqual(expect.arrayContaining(["hand_left", "hand_right"]));
   });
 
   test("an Upper body pick becomes Legs & glutes", async () => {
@@ -288,6 +317,7 @@ describe("hurt hand (quick check)", () => {
     fireEvent.click(u.getByLabelText("Hand or wrist hurts"));
     flush();
     click(u, "Start session");
+    await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     expect(await u.findByRole("heading", { name: "Legs & glutes" })).toBeTruthy();
     expect(await u.findByText(/Resting your hands today/)).toBeTruthy();
   });

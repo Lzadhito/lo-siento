@@ -30,6 +30,12 @@ export function kneeStatus(check: KneeCheck, previousScore: number | null = null
   return "friendly";
 }
 
+/**
+ * The quick check's one-tap "Knee hurts" (FB-029). It doesn't ask how bad, so it takes the cautious reading:
+ * saved at the score that stops leg training today (assumption, RULES.md "Knees").
+ */
+export const kneeFromChip = (hurts: boolean): KneeCheck => ({ score: hurts ? KNEE_STOP_SCORE : 0, sharp: false, swelling: false, unstable: false });
+
 /** Knee mode is on when any of the last 2 knee checks (oldest first) had pain. Two clean ones end it. */
 export function kneeModeOn(checksOldestFirst: KneeCheck[]): boolean {
   return checksOldestFirst.slice(-KNEE_CLEAN_SESSIONS).some((c) => !isKneeClean(c));

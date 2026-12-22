@@ -46,6 +46,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-026 | 2026-12-20 | idea | Option to log joining a class (e.g. Muay Thai) as the day's workout; can't record a class set by set. What can the app offer on class days? | session | P2 | planned | class-day (OpenSpec) | Plan in PR. Counts for the week, type + duration + effort, body parts worked; next session suggests resting them. |
 | FB-027 | 2026-12-20 | tweak | Make the theme only arcade and arcade dark which is called light/dark theme. Use switcher instead of selector, and default to light, not system | other | P1 | done | this PR | Cartoon and Calm looks removed; old saved choices read as Light. Settings shows one "Dark mode" switch. |
 | FB-028 | 2026-12-21 | idea | Choosing food from search should be able to adjust the grams before it recorded | food | P2 | done | PR 53 | Tap a search result to open an amount step (grams, prefilled with the usual portion), then log. |
+| FB-029 | 2026-12-22 | tweak | In today session, quick check selection should affect the workout choice. No additional checks (which hand, how bad, etc). Order: quick check, workout, how do everyday things feel | session | P1 | in progress | openspec quick-check-first | Each tap changes the workout card live: exercises, sets, and which session tabs fit. Knee tap always rests the legs (assumption). |
 
 ## Done / Dropped (archive)
 

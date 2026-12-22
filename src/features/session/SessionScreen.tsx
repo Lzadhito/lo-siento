@@ -3,19 +3,18 @@ import { useLocation } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { useProfile } from "../profile/profileStore";
-import { countedSessions, heavySorenessLast, kneeChecks, openSession, readTraining, setsInSession, type Training } from "./history";
+import { countedSessions, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
 import { findFocus } from "../../content";
 import { sessionName } from "../progress/copy";
 import { dropSession, finishSession, type LoadChange } from "./actions";
-import { handStatusFrom, kneeStatus, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
 import { moveLater } from "../../domain/replacement/replacement";
 import { ExerciseStep } from "./ExerciseStep";
 import { WarmupStep, CoreStep, CardioStep } from "./SimpleSteps";
 import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
 import { findExercise } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
-import { handRest, heavySorenessNote, kneeFriendly, kneeStop, lowEnergyNote } from "../safety/copy";
+import { checkNotes, heavySorenessNote } from "../safety/copy";
 import { Redirect } from "../../app/screens/Redirect";
 
 export function SessionScreen() {
@@ -37,14 +36,6 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const startedAt = new Date().toISOString();
 
   const open = () => (training() ? openSession(training()!) : undefined);
-  /** Today's knee answer, saved with the session by the Today page; compared with the knee check before it. */
-  const resumeKnee = (t: Training, sessionId: string): KneeStatus => {
-    const mine = t.pains.find((p) => p.session_id === sessionId && p.area === "knee");
-    if (!mine) return "none";
-    const checks = kneeChecks(t);
-    const at = checks.findIndex((c) => c.id === mine.id);
-    return kneeStatus(mine, at > 0 ? checks[at - 1]!.score : null);
-  };
   const mode = () => {
     const t = training();
     if (!t) return null;
@@ -55,14 +46,11 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   };
   /** An open session keeps its own variant. */
   const isShort = () => open()?.variant === "short";
-  const lowEnergy = () => open()?.low_energy ?? false;
-  const knee = (): KneeStatus => (open() && training() ? resumeKnee(training()!, open()!.id) : "none");
-  /** Today's hurt hand, saved with the session as hand_left / hand_right pain rows. */
-  const hand = (): HandStatus =>
-    open() && training() ? handStatusFrom(training()!.pains.filter((p) => p.session_id === open()!.id).map((p) => p.area)) : "none";
+  /** The quick check's answers, saved with the session by the Today page. */
+  const check = () => (open() ? sessionCheck(training()!, open()!) : { knee: "none" as const, hand: "none" as const, lowEnergy: false });
 
   const today = createMemo(() =>
-    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, lowEnergy: lowEnergy(), knee: knee(), chosen: chosen(), sessionId: open()?.id, short: isShort(), focus: open()?.focus ?? null, hand: hand() }) : null,
+    training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, ...check(), chosen: chosen(), sessionId: open()?.id, short: isShort(), focus: open()?.focus ?? null }) : null,
   );
 
   const steps = () => {
@@ -156,12 +144,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   const notes = () => {
     const t = today();
-    const list: string[] = [];
-    if (!t) return list;
-    if (knee() === "stop_legs") list.push(kneeStop);
-    else if (t.kneeMode) list.push(kneeFriendly);
-    if (t.hand !== "none") list.push(handRest(t.hand));
-    if (lowEnergy()) list.push(lowEnergyNote);
+    if (!t) return [];
+    const list = checkNotes({ ...check(), kneeMode: t.kneeMode });
     if (training() && heavySorenessLast(training()!)) list.push(heavySorenessNote);
     return list;
   };

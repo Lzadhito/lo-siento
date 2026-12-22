@@ -1,6 +1,6 @@
 import { list } from "../../data/repo";
 import type { ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, WorkoutSession } from "../../data/types";
-import { isHeavySoreness, kneeModeOn, type KneeCheck } from "../../domain/safety/safety";
+import { handStatusFrom, isHeavySoreness, kneeModeOn, kneeStatus, type HandStatus, type KneeCheck, type KneeStatus } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { findExercise } from "../../content";
 import type { Load } from "../../domain/progression/progression";
@@ -81,6 +81,18 @@ export const kneeChecks = (t: Training): (KneeCheck & { id: string })[] =>
     .map((p) => ({ id: p.id, score: p.score, sharp: p.sharp, swelling: p.swelling, unstable: p.unstable }));
 
 export const kneeModeNow = (t: Training) => kneeModeOn(kneeChecks(t));
+
+/** The quick check saved with a session. The knee is compared with the knee check before it. */
+export function sessionCheck(t: Training, s: WorkoutSession): { knee: KneeStatus; hand: HandStatus; lowEnergy: boolean } {
+  const mine = t.pains.filter((p) => p.session_id === s.id);
+  const checks = kneeChecks(t);
+  const at = checks.findIndex((c) => mine.some((p) => p.id === c.id));
+  return {
+    knee: at < 0 ? "none" : kneeStatus(checks[at]!, checks[at - 1]?.score ?? null),
+    hand: handStatusFrom(mine.map((p) => p.area)),
+    lowEnergy: s.low_energy ?? false,
+  };
+}
 
 export const heavySorenessLast = (t: Training) => isHeavySoreness(finishedSessions(t).at(-1)?.soreness ?? null);
 

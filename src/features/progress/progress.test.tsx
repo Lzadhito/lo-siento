@@ -177,13 +177,13 @@ describe("Home calendar (FB-023)", () => {
 });
 
 describe("Today's session page holds the plan, the quick check and the brief (FB-023)", () => {
-  test("order: the brief, then the safety quick check, then the optional Everyday strength; one fixed Start session button", async () => {
+  test("order: the safety quick check, then the brief, then the optional Everyday strength; one fixed Start session button", async () => {
     const u = renderAt("/today");
     const brief = await u.findByTestId("brief-title");
     const check = await u.findByLabelText("Quick check");
     const everyday = await u.findByLabelText("Everyday strength");
-    expect(brief.compareDocumentPosition(check) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(check.compareDocumentPosition(everyday) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(check.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(brief.compareDocumentPosition(everyday) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(u.getAllByRole("button", { name: "Start session" })).toHaveLength(1);
     expect(u.getByRole("button", { name: "Start session" }).parentElement!.className).toContain("fixed");
   });
