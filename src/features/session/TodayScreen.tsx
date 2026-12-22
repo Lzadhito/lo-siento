@@ -147,7 +147,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                 <Show when={!openSession(t())}>
                   <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
                 </Show>
-                {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
+                {/* Fixed near the bottom so it's always in thumb reach. */}
                 <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
                   <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void start()}>
                     {openSession(t()) ? resumeToday : "Start session"}

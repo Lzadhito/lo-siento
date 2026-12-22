@@ -52,10 +52,9 @@ for (const width of [360, 390, 430]) {
   });
 }
 
-// Netlify's free plan pins a "Powered by Netlify" badge to the bottom right of every page.
-// The main tabs sit right under the title of Home and Food, so the badge never covers a tab.
+// The main tabs sit right under the title of Home and Food.
 for (const width of [360, 390, 430]) {
-  test(`main tabs sit under the title, clear of the Netlify badge, at ${width} px`, async ({ page }) => {
+  test(`main tabs sit under the title, inside the screen, at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);

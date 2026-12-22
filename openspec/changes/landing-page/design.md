@@ -2,7 +2,7 @@
 
 ## Context
 
-`Layout.tsx` sends every visitor with no profile to `/setup` and hides the dock and avatar there. The manifest `start_url` and `scope` are `/`. The service worker precaches the app's own files, and Netlify serves the SPA for every path. Sign-in lives in Settings today; the `open-signup-login` change adds `/login`.
+`Layout.tsx` sends every visitor with no profile to `/setup` and hides the dock and avatar there. The manifest `start_url` and `scope` are `/`. The service worker precaches the app's own files, and Cloudflare serves the SPA for every path. Sign-in lives in Settings today; the `open-signup-login` change adds `/login`.
 
 ## Goals / Non-Goals
 

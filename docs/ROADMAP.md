@@ -39,7 +39,7 @@ Open for Dito: XP or levels, or achievements only? Which achievements matter mos
 | cp04 gym adaptation | 23-24 Dec | All Swap reasons work |
 | cp05 food catalog | 25-26 Dec | ~30 foods available |
 | cp06 consistency | 27-28 Dec | Consistency map works |
-| cp07 backend, sync and privacy | 29-31 Dec | Privacy toggle and RLS tests pass; installed on 2 phones via Netlify |
+| cp07 backend, sync and privacy | 29-31 Dec | Privacy toggle and RLS tests pass; installed on 2 phones via the hosted site |
 | cp08 AI food estimate | 1 Jan | 20-food test runs |
 | cp09 exercise media | 2 Jan | Media shows for every exercise |
 | cp10 launch readiness | 3-4 Jan | Full feature set; wife completes 1 session without help. Checklist: `docs/LAUNCH.md` |

@@ -8,7 +8,6 @@ const items = [
 
 /**
  * Main nav: Home and Food tabs, shown right under the title of those two screens.
- * Netlify's free plan pins a "Powered by Netlify" badge to the bottom right, so nothing tappable lives down there.
  */
 export function MainTabs() {
   const location = useLocation();

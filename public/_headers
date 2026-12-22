@@ -1,4 +1,3 @@
-# Read by both Cloudflare and Netlify.
 # The service worker and manifest must always be revalidated so updates reach installed apps.
 /sw.js
   Cache-Control: no-cache

@@ -17,7 +17,7 @@ The app works fully offline without any of this. These steps turn on login, sync
 ## 2. Google login
 1. In Google Cloud Console, create an OAuth client (Web application). Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
 2. In Supabase → Authentication → Sign In / Providers → Google: paste the client id and secret, enable it.
-3. In Supabase → Authentication → URL Configuration: set **Site URL** to the app URL and add it (plus `http://localhost:5173` for dev) to **Redirect URLs**.
+3. In Supabase → Authentication → URL Configuration: set **Site URL** to `https://sidequest.lzadhito.com` and add `https://sidequest.lzadhito.com/settings` (plus `http://localhost:5173/settings` for dev) to **Redirect URLs**.
 
 ## 3. Cloudflare (hosting)
 Workers static assets; `wrangler.jsonc` sets what is served, `public/_headers` sets caching.
@@ -26,11 +26,6 @@ Workers static assets; `wrangler.jsonc` sets what is served, `public/_headers` s
 3. Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (and `VITE_VAPID_PUBLIC_KEY` for push). All public by design; privacy is enforced by RLS. Never put `MODEL_API_KEY` or the service role key in Cloudflare.
 4. Previews: turn on builds for other branches with `npx wrangler@4.176.2 versions upload`. Each gets its own `workers.dev` address. Google sign-in comes back to a preview only if `<preview address>/settings` is in Supabase Redirect URLs.
 5. Custom domain: Worker → Settings → Domains & Routes → Add → Custom Domain → `sidequest.lzadhito.com`. Needs `lzadhito.com` as a zone on Cloudflare, and no existing `sidequest` CNAME record.
-
-### Moving from Netlify
-Phone data and the installed app belong to one address. On `sidequest.lzadhito.com` they carry over. On a `netlify.app` address they don't, and signing in on the new address doesn't bring history back yet: use Settings → Download my data first.
-
-After the move is confirmed: delete `netlify.toml`, the Netlify site, and the badge notes in code and docs.
 
 ## 4. AI food estimate (cp08)
 1. Read Meta's official Model API docs, pricing and data-use terms (couldn't be loaded from the build environment; the request format follows third-party docs and must be checked).

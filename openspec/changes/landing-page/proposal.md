@@ -26,4 +26,4 @@ Out of scope here (owned by other changes): the login screen, open sign-up, AI l
 - Code: `src/app/Layout.tsx` (first-open redirect), `src/app/router.tsx` (two routes), new `src/features/landing/` (LandingScreen, PrivacyScreen), a small display-mode helper, Settings gets a privacy link.
 - Assets: a few existing app screenshots, optimized, under `public/media/landing/`.
 - No database, sync, or server change. No new dependencies.
-- Netlify `_redirects` already serves the SPA for any path, so `/welcome` and `/privacy` need no hosting change.
+- The host (`wrangler.jsonc`) already serves the SPA for any path, so `/welcome` and `/privacy` need no hosting change.
