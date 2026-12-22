@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers static hosting: serves dist/ only, no server code.
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard, or its builds fail.
+  "name": "side-quest",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    // App routes such as /food have no file, so they get index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -53,7 +53,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 
 ## 4. Deploy and install
 - [ ] Supabase project set up as in `docs/SETUP_BACKEND.md` (migrations, allowlist, Edge Function, `MODEL_API_KEY` as a function secret only).
-- [ ] Netlify site from the repo (`netlify.toml` sets build and publish), with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set.
+- [ ] Cloudflare Worker from the repo (`docs/SETUP_BACKEND.md` step 3), with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set.
 - [ ] `pnpm check:all` passes on the commit that is deployed.
 - [ ] Installed to the home screen on both phones; each opened once online, then once in airplane mode.
 - [ ] Each person signs in; sharing stays off until they turn it on.

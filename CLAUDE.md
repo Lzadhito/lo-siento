@@ -24,7 +24,7 @@ Use `/openspec-propose "idea"` to plan a change, `/openspec-apply-change` to imp
 The proposal is the plan Dito approves before coding. CLI: `npx -y @fission-ai/openspec@latest <cmd>`.
 
 ## Stack
-Vite, Solid 2.0 (`@solidjs/web`, `@solidjs/router`), TypeScript (strict), Tailwind CSS 4 + daisyUI 5 (custom `arcade` theme only: Light (`arcade`, default) and Dark (`arcade-dark`)), Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright. Hosted on Netlify (static build).
+Vite, Solid 2.0 (`@solidjs/web`, `@solidjs/router`), TypeScript (strict), Tailwind CSS 4 + daisyUI 5 (custom `arcade` theme only: Light (`arcade`, default) and Dark (`arcade-dark`)), Dexie, Supabase, vite-plugin-pwa, Zod, Vitest, Playwright. Hosted on Cloudflare (static build).
 Use the latest stable versions when scaffolding, then pin them in the lockfile. Exception: `vite-plugin-solid` and `@solidjs/testing-library` are pinned to a prerelease (see `docs/ARCHITECTURE.md`) because their stable releases don't yet support Solid 2.0 — move both to stable once published.
 
 ## Rules that must not be broken

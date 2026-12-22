@@ -73,7 +73,7 @@ Start using cp02 at the gym as soon as it's ready. Early feedback is worth more.
 
 ## What you need to prepare
 - [ ] Supabase account
-- [ ] Netlify account
+- [ ] Cloudflare account
 - [ ] Meta Model API key
 - [ ] Birth year for you and your wife (entered in the app)
 - [ ] Answer: do you have knee or back pain right now?
