@@ -48,6 +48,9 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-028 | 2026-12-21 | idea | Choosing food from search should be able to adjust the grams before it recorded | food | P2 | done | PR 53 | Tap a search result to open an amount step (grams, prefilled with the usual portion), then log. |
 | FB-029 | 2026-12-22 | tweak | In today session, quick check selection should affect the workout choice. No additional checks (which hand, how bad, etc). Order: quick check, workout, how do everyday things feel | session | P1 | done | PR 54 | Each tap changes the workout card live: exercises, sets, and which session tabs fit. Knee tap always rests the legs (assumption). |
 | FB-030 | 2026-12-22 | tweak | When back hurts, choose what to change (as a gym trainer, you know better) | session | P1 | done | quick-check-first | Carries, overhead press and unsupported loading sit out; supported stand-ins; weights held (RULES.md "Back"). |
+| FB-031 | 2026-12-22 | bug | Broken swap modal in mobile | session | P1 | new | | Not looked at yet. |
+| FB-032 | 2026-12-22 | tweak | Too small swap icon | session | P1 | new | | Not looked at yet. Big buttons, one-handed (CLAUDE.md). |
+| FB-033 | 2026-12-22 | tweak | Dont force to choose reps left before it can be checked | session | P1 | new | | Not looked at yet. Related to FB-014 (pick reps-left, then tap check). |
 
 ## Done / Dropped (archive)
 
