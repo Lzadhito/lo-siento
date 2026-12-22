@@ -1,5 +1,7 @@
 import { db } from "./db";
-import type { FeedItem, FriendEntry, FriendInvite, GymMachine, OutboxEntry, TableName } from "./types";
+import { list, softDelete } from "./repo";
+import { extraRows, pulledUpTo, pullSince, rowsToWrite } from "../domain/sync/merge";
+import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, FriendInvite, GymMachine, OutboxEntry, Profile, TableName, WeekPlan } from "./types";
 
 /**
  * What sync needs from the server. The real one wraps Supabase (supabaseApi.ts); tests pass a fake.
@@ -14,15 +16,19 @@ export interface SyncApi {
   friendInvites(): Promise<FriendInvite[]>;
   pokes(userId: string): Promise<Record<string, unknown>[]>;
   myDoubtReplies(userId: string): Promise<{ id: string; reply: string | null; replied_at: string | null; updated_at: string }[]>;
-  reactionsTo(userId: string): Promise<Record<string, unknown>[]>;
+  /** Cheers I sent and cheers sent to me. */
+  reactions(userId: string): Promise<Record<string, unknown>[]>;
+  /** My own rows of one table, soft-deleted ones included, changed at or after `since` (null: all of them). */
+  ownRows(table: TableName, userId: string, since: string | null): Promise<Record<string, unknown>[]>;
 }
 
 export type SyncContext = { userId: string; householdId: string | null };
 
-const PERSONAL = new Set<TableName>([
+const PERSONAL_TABLES = [
   "workout_sessions", "set_logs", "exercise_settings", "swaps", "pain_checks", "doubts",
   "food_logs", "my_foods", "body_metrics", "checkins", "rewards", "week_plans",
-]);
+] as const satisfies readonly TableName[];
+const PERSONAL = new Set<TableName>(PERSONAL_TABLES);
 
 /** Local row → server row. Local personal rows say `profile_id`; on the server they say `user_id`. */
 export function toServer(table: TableName, row: Record<string, unknown>, ctx: SyncContext): Record<string, unknown> | null {
@@ -39,6 +45,23 @@ export function toServer(table: TableName, row: Record<string, unknown>, ctx: Sy
   }
   if (table === "households") return null; // made by hand on the server
   return out;
+}
+
+/** Postgres writes times as "...+00:00" and trims zeros; the phone compares and sorts ISO "...Z" strings. */
+const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "eaten_at", "claimed_at", "replied_at"];
+/** Columns the phone leaves out when unset (`?` in types.ts). On the server they are null. */
+const OPTIONAL_COLUMNS = ["who", "tier", "level", "low_energy", "focus", "permanent", "kcal_min", "kcal_max"];
+
+/** Server row → local row: the reverse of `toServer`. Personal rows get the local profile's id back. */
+export function fromServer(table: TableName, row: Record<string, unknown>, profileId: string): BaseRow & Record<string, unknown> {
+  const out: Record<string, unknown> = { ...row };
+  for (const c of TIME_COLUMNS) if (typeof out[c] === "string") out[c] = new Date(out[c]).toISOString();
+  for (const c of OPTIONAL_COLUMNS) if (out[c] === null) delete out[c];
+  if (PERSONAL.has(table)) {
+    delete out.user_id;
+    out.profile_id = profileId;
+  }
+  return out as BaseRow & Record<string, unknown>;
 }
 
 /** Keeps the last change per row, in outbox order (oldest first). */
@@ -127,7 +150,68 @@ export async function pullShared(api: SyncApi, ctx: SyncContext): Promise<void> 
     if (local && newer(r, local)) await db.doubts.put({ ...local, reply: r.reply, replied_at: r.replied_at, updated_at: r.updated_at });
   }
 
-  // Cheers sent to me.
-  const reactions = await api.reactionsTo(ctx.userId);
-  if (reactions.length) await db.reactions.bulkPut(reactions as never);
+  await writePulled("reactions", (await api.reactions(ctx.userId)).map((r) => fromServer("reactions", r, "")));
+}
+
+/** Saves pulled rows by the merge rules. Not put in the outbox: they came from the server. Returns how many changed. */
+async function writePulled(table: TableName, remote: (BaseRow & Record<string, unknown>)[]): Promise<number> {
+  if (remote.length === 0) return 0;
+  return db.transaction("rw", db.table(table), db.outbox, async () => {
+    const waiting = new Set((await db.outbox.where("table").equals(table).toArray()).map((e) => e.row_id));
+    const local = new Map<string, BaseRow>();
+    for (const r of (await db.table(table).bulkGet(remote.map((x) => x.id))) as (BaseRow | undefined)[]) if (r) local.set(r.id, r);
+    const rows = rowsToWrite(remote, local, waiting);
+    await db.table(table).bulkPut(rows);
+    return rows.length;
+  });
+}
+
+/**
+ * The account's profile, before anything is sent. When the server already has one, it wins: a profile made on
+ * this phone as a guest (or by going through setup again) is dropped and everything logged under it moves to
+ * the account's profile. The server allows one profile per account, so sending the second one would block sync.
+ * Returns the household, or null for a brand new account.
+ */
+export async function pullProfile(api: SyncApi, userId: string): Promise<{ householdId: string | null }> {
+  const [row] = await api.ownRows("profiles", userId, null);
+  if (!row) return { householdId: null };
+  const remote = fromServer("profiles", row, "") as unknown as Profile;
+  await db.transaction("rw", [db.profiles, db.outbox, ...PERSONAL_TABLES.map((t) => db.table(t))], async () => {
+    const others = (await db.profiles.toArray()).filter((p) => p.id !== remote.id).map((p) => p.id);
+    if (others.length) {
+      await db.profiles.bulkDelete(others);
+      await db.outbox.filter((e) => e.table === "profiles" && others.includes(e.row_id)).delete();
+    }
+    for (const t of PERSONAL_TABLES) await db.table(t).where("profile_id").notEqual(remote.id).modify({ profile_id: remote.id });
+  });
+  await writePulled("profiles", [remote as never]);
+  return { householdId: remote.household_id };
+}
+
+const RESTORED = "restored";
+/** Whether this account's rows were fetched at least once on this phone. */
+export const wasRestored = async () => !!(await db.sync_meta.get(RESTORED));
+
+/**
+ * Brings my own rows to this phone: everything the first time, then only what changed. The mark for a table moves
+ * only after its rows are saved, so an interrupted restore picks up again where it stopped.
+ */
+export async function pullOwn(api: SyncApi, userId: string, now = new Date()): Promise<void> {
+  const profile = (await db.profiles.toArray()).find((p) => p.user_id === userId);
+  if (profile) {
+    await Promise.all(
+      PERSONAL_TABLES.map(async (table) => {
+        const mark = (await db.sync_meta.get(table))?.value ?? null;
+        const rows = (await api.ownRows(table, userId, pullSince(mark, now))).map((r) => fromServer(table, r, profile.id));
+        await writePulled(table, rows);
+        const next = pulledUpTo(mark, rows);
+        if (next && next !== mark) await db.sync_meta.put({ key: table, value: next });
+      }),
+    );
+    // One saved load per exercise and one plan per week, also after guest use or two phones.
+    const settings = extraRows(await list("exercise_settings"), (r: ExerciseSetting) => r.exercise_id, (r) => Number(r.calibrated));
+    for (const id of settings) await softDelete("exercise_settings", id);
+    for (const id of extraRows(await list("week_plans"), (r: WeekPlan) => r.week)) await softDelete("week_plans", id);
+  }
+  await db.sync_meta.put({ key: RESTORED, value: now.toISOString() });
 }

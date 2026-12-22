@@ -11,6 +11,7 @@ import { CatalogScreen } from "../features/food/CatalogScreen";
 import { WartegScreen } from "../features/food/WartegScreen";
 import { HomeMenuScreen } from "../features/food/HomeMenuScreen";
 import { TodayScreen } from "../features/session/TodayScreen";
+import { LoginScreen } from "../features/login/LoginScreen";
 import { Redirect } from "./screens/Redirect";
 import { FriendsScreen } from "../features/friends/FriendsScreen";
 import { AchievementsScreen } from "../features/achievements/AchievementsScreen";
@@ -35,6 +36,7 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: SettingsScreen },
       { path: "/setup", component: SetupScreen },
+      { path: "/login", component: LoginScreen },
       { path: "*404", component: NotFound },
     ],
     history,

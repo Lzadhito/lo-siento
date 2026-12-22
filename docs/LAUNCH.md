@@ -38,7 +38,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 
 ### AI estimate
 - [ ] Pass threshold: median difference of 25% or less on the 20-food test (CONTENT.md).
-- [ ] Daily AI call limit per person: 40 (function secret `AI_DAILY_LIMIT`).
+- [ ] Daily AI call limit per person: 10 (function secret `AI_DAILY_LIMIT`).
+- [ ] Daily AI call limit for the whole app: 200 (function secret `AI_GLOBAL_DAILY_LIMIT`). An assumed number: about 20 people using all of theirs.
 
 ### Still open from cp02
 - [ ] Back-pain handling and the safety copy (`src/features/safety/copy.ts`).
@@ -52,11 +53,12 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] 7 exercises still show "Photo coming soon" (CONTENT.md "Media").
 
 ## 4. Deploy and install
-- [ ] Supabase project set up as in `docs/SETUP_BACKEND.md` (migrations, allowlist, Edge Function, `MODEL_API_KEY` as a function secret only).
+- [ ] Supabase project set up as in `docs/SETUP_BACKEND.md` (migrations, Edge Functions, `MODEL_API_KEY` as a function secret only).
 - [ ] Cloudflare Worker from the repo (`docs/SETUP_BACKEND.md` step 3), with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set.
 - [ ] `pnpm check:all` passes on the commit that is deployed.
 - [ ] Installed to the home screen on both phones; each opened once online, then once in airplane mode.
 - [ ] Each person signs in; sharing stays off until they turn it on.
+- [ ] Open sign-up: apply `supabase/migrations/20270105000000_open_signup.sql`, deploy `delete-account`, and publish the Google consent screen (needs the `/privacy` page). Then check that a Google account that isn't a test user can sign in, that a second phone gets the history back, and that "Delete my account" works on a throwaway account.
 - [ ] Friends (F42): apply `supabase/migrations/20270104000000_friends.sql` and redeploy `notify-partner`. Check on two accounts: invite, accept, share on, feed shows the session, cheer, poke, unfriend.
 - [ ] Postponed (after launch), notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.
 

@@ -51,6 +51,8 @@ export class SideQuestDB extends Dexie {
   friend_feed!: Table<FeedItem, string>;
   /** F42: invites I sent that are still open. */
   friend_invites!: Table<FriendInvite, string>;
+  /** Restore bookkeeping for this account on this phone: "pulled up to" per table, and whether it was ever restored. */
+  sync_meta!: Table<{ key: string; value: string }, string>;
 
   constructor(name = "lo-siento") {
     super(name);
@@ -90,6 +92,8 @@ export class SideQuestDB extends Dexie {
       friend_feed: "session_id, user_id, finished_at",
       friend_invites: "id",
     });
+    // Sign-in restores your own rows: where each table's pull got to.
+    this.version(5).stores({ sync_meta: "key" });
   }
 }
 

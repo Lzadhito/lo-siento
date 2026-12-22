@@ -8,8 +8,13 @@ Personal data has `user_id`.
 ## Accounts
 | Table | Key columns |
 |---|---|
-| households | name |
+| households | name. One per account, made by the server; no two accounts share one (unique index) |
 | profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (default false, F42), share_button (default false, cp06) |
+
+| ai_calls | user_id, day (Asia/Jakarta), count. Owner reads. Server only writes |
+| ai_calls_total | day (Asia/Jakarta), count. AI calls by everyone together. Server only |
+
+On the phone, `sync_meta` (Dexie only) remembers how far each table was restored.
 
 ## Training
 | Table | Key columns |

@@ -1,8 +1,10 @@
 // Edge Function: calorie/protein estimate from free text (cp08). The model key never leaves the server (CLAUDE.md rule 4).
 // Env (Supabase secrets): MODEL_API_KEY, MODEL_NAME (default muse-ember-1.1), MODEL_BASE_URL (default https://api.meta.ai/v1),
-// MODEL_REASONING_EFFORT (default "low"), AI_DAILY_LIMIT (default 40). SUPABASE_URL and SUPABASE_ANON_KEY are provided by Supabase.
+// MODEL_REASONING_EFFORT (default "low"), AI_DAILY_LIMIT (per person, default 10),
+// AI_GLOBAL_DAILY_LIMIT (whole app, default 200). SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 import { createClient } from "@supabase/supabase-js";
 import { buildMessages, estimateJsonSchema, parseEstimate, RequestSchema } from "../_shared/estimate.ts";
+import { aiLimits } from "../_shared/limits.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -27,8 +29,9 @@ Deno.serve(async (req) => {
   const parsed = RequestSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return json(400, { error: "input" });
 
-  // 3. Daily limit per person (counted in the database, RLS-protected).
-  const { data: allowed, error: limitError } = await client.rpc("use_ai_call", { daily_limit: Number(env("AI_DAILY_LIMIT", "40")) });
+  // 3. Daily limits, per person and for the whole app. Counted with the service role: the app itself can't call this.
+  const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: allowed, error: limitError } = await admin.rpc("use_ai_call", { person: user.user.id, ...aiLimits((k) => env(k)) });
   if (limitError) return json(500, { error: "limit" });
   if (!allowed) return json(429, { error: "daily_limit" });
 
