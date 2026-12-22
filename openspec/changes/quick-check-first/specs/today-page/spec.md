@@ -30,3 +30,10 @@ Each quick check answer SHALL update the workout card before the session starts:
 #### Scenario: Low energy
 - **WHEN** the person taps "Low energy or poor sleep"
 - **THEN** the workout shows one set fewer
+
+### Requirement: A sore back takes load off the spine
+When "Back hurts" is selected, the session SHALL leave out every exercise flagged `loads_back`, using an approved stand-in for the same slot when one exists, SHALL NOT offer such an exercise as a swap, and SHALL NOT raise any weight after that session.
+
+#### Scenario: Cable row
+- **WHEN** the back hurts and the plan has the seated cable row
+- **THEN** it becomes the chest-supported dumbbell row

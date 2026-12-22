@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { handAreas, handRest, handStatusFrom, handsFree, hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeFromChip, kneeModeOn, kneeStatus, setsForToday } from "./safety";
+import { handAreas, allowedToday, handStatusFrom, restFor, hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeFromChip, kneeModeOn, kneeStatus, setsForToday } from "./safety";
 
 const ok = { score: 0, sharp: false, swelling: false, unstable: false };
 
@@ -55,20 +55,27 @@ describe("hand rest", () => {
   });
   test("both is one row per hand", () => expect(handAreas("both")).toEqual(["hand_left", "hand_right"]));
   test("no hurt hand changes nothing", () =>
-    expect(handRest("none", { id: "chest_press", uses_hands: true }, [])).toEqual({ use: "chest_press", skipped: false }));
-  test("a hands-free exercise stays", () => expect(handRest("right", { id: "leg_press" }, [])).toEqual({ use: "leg_press", skipped: false }));
+    expect(restFor({ hand: "none", back: false }, { id: "chest_press", uses_hands: true }, [])).toEqual({ use: "chest_press", skipped: false }));
+  test("a hands-free exercise stays", () => expect(restFor({ hand: "right", back: false }, { id: "leg_press" }, [])).toEqual({ use: "leg_press", skipped: false }));
   test("a gripping exercise takes a hands-free stand-in", () =>
-    expect(handRest("left", { id: "goblet_squat", uses_hands: true }, [{ id: "bodyweight_box_squat" }])).toEqual({
+    expect(restFor({ hand: "left", back: false }, { id: "goblet_squat", uses_hands: true }, [{ id: "bodyweight_box_squat" }])).toEqual({
       use: "bodyweight_box_squat",
       skipped: false,
     }));
   test("no hands-free stand-in: skipped, whichever hand", () => {
     for (const h of ["left", "right", "both"] as const)
-      expect(handRest(h, { id: "chest_press", uses_hands: true }, [{ id: "incline_pushup", uses_hands: true }]).skipped).toBe(true);
+      expect(restFor({ hand: h, back: false }, { id: "chest_press", uses_hands: true }, [{ id: "incline_pushup", uses_hands: true }]).skipped).toBe(true);
   });
   test("handsFree drops gripping options only when a hand hurts", () => {
     const list = [{ id: "bike" }, { id: "arm_bike", uses_hands: true as const }];
-    expect(handsFree(list, "none")).toHaveLength(2);
-    expect(handsFree(list, "both").map((e) => e.id)).toEqual(["bike"]);
+    expect(allowedToday(list, { hand: "none", back: false })).toHaveLength(2);
+    expect(allowedToday(list, { hand: "both", back: false }).map((e) => e.id)).toEqual(["bike"]);
   });
+});
+
+test("a sore back rules out spine-loading moves and takes the supported stand-in", () => {
+  const back = { hand: "none" as const, back: true };
+  expect(restFor(back, { id: "cable_row", loads_back: true }, [{ id: "db_row" }])).toEqual({ use: "db_row", skipped: false });
+  expect(restFor(back, { id: "farmer_carry", loads_back: true }, [])).toEqual({ use: "farmer_carry", skipped: true });
+  expect(restFor(back, { id: "leg_press" }, [])).toEqual({ use: "leg_press", skipped: false });
 });

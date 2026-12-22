@@ -15,6 +15,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 out of 5 counts as heavy.
 - [ ] `KNEE_STOP_SCORE` 4: knee pain this high stops leg training.
 - [ ] One-tap quick check (FB-029, RULES.md "Knees" and "Hands"): "Knee hurts" alone always rests the legs today; knee and hand together become a short Core day.
+- [ ] Sore back (RULES.md "Back"): which exercises count as `loads_back`, leg press staying in, no weight increase that day, and the note wording.
 - [ ] `RECOMMENDED_TIER` men tier 1, women tier 2 at setup.
 - [ ] `LEG_PATTERNS`: the glute bridge (hinge) stays on in knee mode.
 - [ ] Start loads per tier for the 12 replacements (`src/content/replacements.ts`).

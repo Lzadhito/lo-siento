@@ -11,6 +11,7 @@ import { sessionsDoneOn, setsInSession, type Training } from "./history";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
 import { focusFor } from "../../content";
+import type { Avoid } from "../../domain/safety/safety";
 
 type Props = {
   profile: Profile;
@@ -20,6 +21,7 @@ type Props = {
   onNext: () => void;
   onChoose: (slot: string, exerciseId: string) => void;
   kneeMode?: boolean;
+  avoid?: Avoid;
   /** There is another exercise after this one to do first. */
   canMoveLater?: boolean;
   onMoveLater?: () => void;
@@ -121,6 +123,7 @@ export function ExerciseStep(props: Props) {
           item={props.item}
           training={props.training}
           kneeMode={props.kneeMode ?? false}
+          avoid={props.avoid}
           canMoveLater={props.canMoveLater ?? false}
           onMoveLater={() => props.onMoveLater?.()}
           onClose={() => setSwapping(false)}

@@ -47,7 +47,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   /** An open session keeps its own variant. */
   const isShort = () => open()?.variant === "short";
   /** The quick check's answers, saved with the session by the Today page. */
-  const check = () => (open() ? sessionCheck(training()!, open()!) : { knee: "none" as const, hand: "none" as const, lowEnergy: false });
+  const check = () => (open() ? sessionCheck(training()!, open()!) : { knee: "none" as const, hand: "none" as const, back: false, lowEnergy: false });
 
   const today = createMemo(() =>
     training() ? buildToday({ profile: props.profile, training: training()!, now: startedAt, ...check(), chosen: chosen(), sessionId: open()?.id, short: isShort(), focus: open()?.focus ?? null }) : null,
@@ -305,6 +305,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         }}
                         onChoose={(slot, exerciseId) => setChosen({ ...chosen(), [slot]: exerciseId })}
                         kneeMode={p.today.kneeMode}
+                        avoid={{ hand: p.today.hand, back: p.today.back }}
                         canMoveLater={(() => {
                           const loads = steps().filter((s) => s.kind === "load");
                           return loads.findIndex((s) => s.kind === "load" && s.item.exercise.id === exId) < loads.length - 1;

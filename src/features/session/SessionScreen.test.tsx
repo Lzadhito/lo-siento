@@ -150,14 +150,27 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     expect((await readTraining((await list("profiles"))[0]!.id)).sessions[0]!.focus).toBe("core");
   });
 
-  test("low energy takes one set off; a sore back shows its note", async () => {
+  test("a sore back drops carries, swaps the cable row for a supported row and holds the weights", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    fireEvent.click(tab(u, "Functional"));
+    flush();
+    tap(u, "Back hurts");
+    expect(slides(u)).toEqual(["Bodyweight squat to bench", "Glute bridge", "Chest-supported dumbbell row"]);
+    expect(u.getByTestId("check-notes").textContent).toMatch(/no carries/);
+    click(u, "Start session");
+    await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
+    expect(await u.findByRole("article", { name: "Chest-supported dumbbell row" })).toBeTruthy();
+    expect(u.queryByRole("article", { name: "Farmer carry" })).toBeNull();
+    expect(u.queryByRole("article", { name: "Suitcase carry" })).toBeNull();
+  });
+
+  test("low energy takes one set off", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
     expect(u.getByTestId("session-card").textContent).toMatch(/2 sets each/);
     tap(u, "Low energy or poor sleep");
     expect(u.getByTestId("session-card").textContent).toMatch(/1 set each/);
-    tap(u, "Back hurts");
-    expect(u.getByTestId("check-notes").textContent).toMatch(/If a move hurts your back, skip it/);
   });
 
   test("the session opens with what Today showed, and Today keeps showing it while the session is open", async () => {

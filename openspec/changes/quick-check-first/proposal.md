@@ -24,4 +24,4 @@ On the Today page the quick check sits under the workout and changes nothing unt
 - Domain: `kneeFromChip`, `focusForToday` (knee and hand together).
 - Data: no migration. A knee tap is saved with score 4, a hand tap as `hand_left` and `hand_right`.
 - Replaces the "Which hand?" step from `hand-rest`.
-- Not changed: "Back hurts" still only shows a note. Which exercises it should drop is Dito's call.
+- "Back hurts" drops carries, overhead press and unsupported loading, takes supported stand-ins and holds the weights (assumption, RULES.md "Back"; Dito left the choice to Claude).
