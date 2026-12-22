@@ -51,6 +51,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-031 | 2026-12-22 | bug | Broken swap modal in mobile | session | P1 | new | | Not looked at yet. |
 | FB-032 | 2026-12-22 | tweak | Too small swap icon | session | P1 | new | | Not looked at yet. Big buttons, one-handed (CLAUDE.md). |
 | FB-033 | 2026-12-22 | tweak | Dont force to choose reps left before it can be checked | session | P1 | new | | Not looked at yet. Related to FB-014 (pick reps-left, then tap check). |
+| FB-034 | 2026-12-22 | idea | Remove set | session | P1 | new | | Not looked at yet. Meaning guessed: remove a set from an exercise (the round-3 screens had an add-set button). Confirm with Dito. |
 
 ## Done / Dropped (archive)
 
