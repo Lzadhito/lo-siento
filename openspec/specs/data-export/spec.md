@@ -11,7 +11,7 @@ Settings SHALL offer "Download my data", which saves a JSON file of the person's
 
 #### Scenario: Download offline
 - **WHEN** the person taps "Download my data" with no network
-- **THEN** a file named `lo-siento-YYYY-MM-DD.json` is saved with their profile and their data
+- **THEN** a file named `side-quest-YYYY-MM-DD.json` is saved with their profile and their data
 
 ### Requirement: Only my data
 The file SHALL NOT include the partner caches, the outbox, deleted rows or any other profile's rows.

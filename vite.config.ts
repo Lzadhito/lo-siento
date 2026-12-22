@@ -13,8 +13,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ["icons/icon.svg"],
       manifest: {
-        name: "Lo Siento",
-        short_name: "Lo Siento",
+        name: "Side Quest",
+        short_name: "Side Quest",
         description: "Pocket coach for gym, food and consistency.",
         start_url: "/",
         scope: "/",

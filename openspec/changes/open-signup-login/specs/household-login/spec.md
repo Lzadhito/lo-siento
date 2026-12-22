@@ -1,7 +1,7 @@
 ## REMOVED Requirements
 
 ### Requirement: Google login, allowlist only
-**Reason**: Lo Siento is public now; Dito chose open sign-up on 19 Dec 2026.
+**Reason**: Side Quest is public now; Dito chose open sign-up on 19 Dec 2026.
 **Migration**: Replaced by "Google login, open sign-up" and "Private space per account". The `allowed_emails` table stays unused and can be dropped later.
 
 ## ADDED Requirements

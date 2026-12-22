@@ -2,7 +2,7 @@
 
 ## Why
 
-Lo Siento is going public: strangers find it through the landing page, and Dito chose open sign-up (19 Dec). Today only allowlisted emails can sign up, sign-in hides in Settings, a stranger's failed sign-in shows nothing, and signing in on a new phone brings nothing back because sync only sends data up.
+Side Quest is going public: strangers find it through the landing page, and Dito chose open sign-up (19 Dec). Today only allowlisted emails can sign up, sign-in hides in Settings, a stranger's failed sign-in shows nothing, and signing in on a new phone brings nothing back because sync only sends data up.
 
 ## What Changes
 

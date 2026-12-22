@@ -25,7 +25,7 @@ export async function completeSetup(page: Page) {
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("button", { name: "Let's go" }).click();
-  await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Side Quest" })).toBeVisible();
 }
 
 /** cp11: something new unlocked. Checks the reward moment names it, then closes it. */

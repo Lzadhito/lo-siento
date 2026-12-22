@@ -24,7 +24,7 @@ describe("download my data (FB-005)", () => {
     await db.friend_feed.put({ session_id: "x", user_id: "u", display_name: "Friend", template: "A", variant: "full", finished_at: "2026-12-15T00:00:00Z", exercises: 1, sets: 1 });
 
     const out = await readExport(me, "2026-12-15T10:00:00Z");
-    expect(out).toMatchObject({ app: "lo-siento", format: 1, profile_id: me.id, exported_at: "2026-12-15T10:00:00Z" });
+    expect(out).toMatchObject({ app: "side-quest", format: 1, profile_id: me.id, exported_at: "2026-12-15T10:00:00Z" });
     expect(out.tables.profiles?.map((r) => r.id)).toEqual([me.id]);
     expect(out.tables.body_metrics?.map((r) => r.weight_kg)).toEqual([76]);
     expect(Object.keys(out.tables)).not.toContain("outbox");
@@ -49,5 +49,5 @@ describe("download my data (FB-005)", () => {
     expect(buildExport(rows, { id: "x", user_id: "me" }, "t").tables.pokes?.map((r) => r.id)).toEqual(["1"]);
   });
 
-  test("file name has the date", () => expect(exportFileName("2026-12-15T10:00:00Z")).toBe("lo-siento-2026-12-15.json"));
+  test("file name has the date", () => expect(exportFileName("2026-12-15T10:00:00Z")).toBe("side-quest-2026-12-15.json"));
 });

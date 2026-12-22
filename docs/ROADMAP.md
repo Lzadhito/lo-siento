@@ -1,6 +1,6 @@
 # Roadmap 14 Dec 2026 - 4 Jan 2027
 
-> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+> **Mobile only, for now.** Side Quest is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
 
 **Launch: Sunday 20 Dec 2026.** Launch means one full training session works offline at the gym. Everything else follows after launch, in the same order. Work is tracked as OpenSpec changes in `openspec/changes/`.
 

@@ -28,7 +28,7 @@ test("profile setup works offline and survives a reload", async ({ page, context
   await completeSetup(page);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Lo Siento" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Side Quest" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
 
   await page.getByRole("button", { name: "Profile and settings" }).click();

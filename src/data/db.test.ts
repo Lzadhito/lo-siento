@@ -1,10 +1,10 @@
 import "fake-indexeddb/auto";
 import { describe, expect, test } from "vitest";
-import { LoSientoDB, TABLE_NAMES } from "./db";
+import { SideQuestDB, TABLE_NAMES } from "./db";
 
 describe("local database", () => {
   test("every data-model table exists, can be read, and starts empty", async () => {
-    const db = new LoSientoDB("test-db-tables");
+    const db = new SideQuestDB("test-db-tables");
     await db.open();
     for (const name of TABLE_NAMES) {
       expect(await db.table(name).count(), name).toBe(0);

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { db, LoSientoDB } from "./db";
+import { db, SideQuestDB } from "./db";
 import { create, update } from "./repo";
 import { collapse, pullShared, pushOutbox, toServer, type SyncApi } from "./sync";
 import { moveLocalData } from "./account";
@@ -128,7 +128,7 @@ describe("pullShared", () => {
 
 describe("first login", () => {
   test("moves pre-login data into the account database and links the profile", async () => {
-    const before = new LoSientoDB("move-from");
+    const before = new SideQuestDB("move-from");
     await before.open();
     await before.profiles.add({ ...profile, id: "p1", created_at: "x", updated_at: "x", deleted_at: null });
     await before.food_logs.add({ id: "f1", profile_id: "p1", eaten_at: "x", text: "x", items: [], kcal: 1, protein_g: 1, source: "manual", status: "ok", corrected: false, created_at: "x", updated_at: "x", deleted_at: null });
@@ -136,12 +136,12 @@ describe("first login", () => {
 
     await moveLocalData("move-from", "move-to", "user-a");
 
-    const after = new LoSientoDB("move-to");
+    const after = new SideQuestDB("move-to");
     await after.open();
     expect((await after.profiles.get("p1"))!.user_id).toBe("user-a");
     expect(await after.food_logs.count()).toBe(1);
     expect((await after.outbox.toArray()).some((o) => o.table === "profiles")).toBe(true);
     after.close();
-    expect(await LoSientoDB.exists("move-from")).toBe(false);
+    expect(await SideQuestDB.exists("move-from")).toBe(false);
   });
 });

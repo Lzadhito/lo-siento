@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Lo Siento**, a pocket coach PWA for two beginners: Dito and his wife. Gym training, eating, and consistency.
+**Side Quest**, a pocket coach PWA for two beginners: Dito and his wife. Gym training, eating, and consistency.
 **Built for two, designed for many:** no person names in shared code or content; people are users with profiles, loads are tiers.
 Target launch: **Sunday, 20 Dec 2026** (training session at the gym). Everything after it is in `docs/ROADMAP.md`.
 

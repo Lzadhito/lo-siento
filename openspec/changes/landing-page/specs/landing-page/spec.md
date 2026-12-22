@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Landing page for new visitors
-The app SHALL show a public landing page at `/welcome` that explains, in short casual English, what Lo Siento is (a pocket coach for gym beginners), its main parts (guided training sessions, food logging, consistency without judgment, a friends circle), and SHALL offer two buttons: "Get started", which opens onboarding, and "Sign in", which opens the login screen at `/login`. The page SHALL NOT use judgment wording (no "failed", debt, or streak language) and SHALL NOT name real people.
+The app SHALL show a public landing page at `/welcome` that explains, in short casual English, what Side Quest is (a pocket coach for gym beginners), its main parts (guided training sessions, food logging, consistency without judgment, a friends circle), and SHALL offer two buttons: "Get started", which opens onboarding, and "Sign in", which opens the login screen at `/login`. The page SHALL NOT use judgment wording (no "failed", debt, or streak language) and SHALL NOT name real people.
 
 #### Scenario: Visitor reads the pitch
 - **WHEN** a visitor opens `/welcome`

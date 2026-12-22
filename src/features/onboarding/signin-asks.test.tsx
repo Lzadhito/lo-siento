@@ -93,7 +93,7 @@ describe("reminder picked as a guest", () => {
     savePendingReminder(19);
     const u = render(() => <PendingReminderCard />);
     fireEvent.click(u.getByRole("button", { name: "Turn on reminders" }));
-    expect(await u.findByText(/blocked for Lo Siento/)).toBeTruthy();
+    expect(await u.findByText(/blocked for Side Quest/)).toBeTruthy();
     expect(auth.savePrefs).not.toHaveBeenCalled();
     expect(readPendingReminder()).toBeNull();
   });

@@ -23,7 +23,7 @@ export const same = "same as at the start";
 export const sessionName = (s: { template: string; focus?: { name: string } | string | null }) =>
   s.focus ? (typeof s.focus === "string" ? s.focus : s.focus.name) : `Session ${s.template}`;
 export const shareText = (name: string, exercises: number, sets: number) =>
-  `${name} done: ${exercises} exercises, ${sets} sets. Lo Siento`;
+  `${name} done: ${exercises} exercises, ${sets} sets. Side Quest`;
 
 // FB-004: consistency over pushing hard. Short, casual, no guilt, no days or streaks.
 export const steadyLines = [
