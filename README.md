@@ -1,4 +1,4 @@
-# Lo Siento docs package
+# Side Quest docs package
 
 ## How to use
 1. Create a new repo folder and copy `CLAUDE.md` and the `docs/` folder into it.

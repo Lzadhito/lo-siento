@@ -2,7 +2,7 @@
 
 ## Why
 
-Dito chose to open Lo Siento to the public: anyone who finds the link can sign up and join a Hevy-like friends circle. Today the link has no front door. A visitor with no profile is dropped straight into setup with no idea what the app is, how to install it, or what happens to their data. Strangers need a short pitch, a way to install, a privacy page, and two clear ways in.
+Dito chose to open Side Quest to the public: anyone who finds the link can sign up and join a Hevy-like friends circle. Today the link has no front door. A visitor with no profile is dropped straight into setup with no idea what the app is, how to install it, or what happens to their data. Strangers need a short pitch, a way to install, a privacy page, and two clear ways in.
 
 ## What Changes
 

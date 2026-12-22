@@ -1,6 +1,6 @@
 # Logic rules
 
-> **Mobile only, for now.** Lo Siento is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
+> **Mobile only, for now.** Side Quest is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
 
 All of these become pure functions in `src/domain/` with unit tests.
 Items marked **(assumption)** have not yet been decided by Dito.

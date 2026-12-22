@@ -1,4 +1,4 @@
-import { ACTIVE_ACCOUNT_KEY, BASE_DB_NAME, LoSientoDB, TABLE_NAMES, db, dbNameFor } from "./db";
+import { ACTIVE_ACCOUNT_KEY, BASE_DB_NAME, SideQuestDB, TABLE_NAMES, db, dbNameFor } from "./db";
 
 export const activeAccount = () => localStorage.getItem(ACTIVE_ACCOUNT_KEY);
 
@@ -7,8 +7,8 @@ export const activeAccount = () => localStorage.getItem(ACTIVE_ACCOUNT_KEY);
  * link the profile to the account, then delete the old database. No data is lost (cp07 proposal).
  */
 export async function moveLocalData(fromName: string, toName: string, userId: string): Promise<void> {
-  const from = new LoSientoDB(fromName);
-  const to = new LoSientoDB(toName);
+  const from = new SideQuestDB(fromName);
+  const to = new SideQuestDB(toName);
   await Promise.all([from.open(), to.open()]);
   for (const name of [...TABLE_NAMES, "outbox"] as const) {
     const rows = await from.table(name).toArray();
@@ -24,7 +24,7 @@ export async function moveLocalData(fromName: string, toName: string, userId: st
   }
   from.close();
   to.close();
-  await LoSientoDB.delete(fromName);
+  await SideQuestDB.delete(fromName);
 }
 
 /**
@@ -37,7 +37,7 @@ export async function adoptAccount(userId: string): Promise<boolean> {
   const target = dbNameFor(userId);
   if (current === null) {
     db.close(); // the app's own connection would block deleting the old database
-    const base = new LoSientoDB(BASE_DB_NAME);
+    const base = new SideQuestDB(BASE_DB_NAME);
     await base.open();
     const owned = (await base.profiles.toArray()).some((p) => !p.user_id || p.user_id === userId);
     base.close();
@@ -52,5 +52,5 @@ export async function forgetAccount(): Promise<void> {
   const current = activeAccount();
   localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
   db.close();
-  if (current) await LoSientoDB.delete(dbNameFor(current));
+  if (current) await SideQuestDB.delete(dbNameFor(current));
 }

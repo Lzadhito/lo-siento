@@ -69,7 +69,7 @@ describe("reward moment", () => {
     await create("food_logs", { profile_id: profile.id, eaten_at: daysAgo(0), text: "rice", items: [], kcal: 200, protein_g: 4, source: "manual", status: "ok", corrected: false });
     await finished(daysAgo(0), { open: true });
     const u = renderAt("/");
-    expect(await u.findByRole("heading", { name: "Lo Siento" })).toBeTruthy();
+    expect(await u.findByRole("heading", { name: "Side Quest" })).toBeTruthy();
     await new Promise((r) => setTimeout(r, 50));
     expect(u.queryByRole("dialog", { name: "Reward moment" })).toBeNull();
   });

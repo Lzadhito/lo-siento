@@ -15,9 +15,9 @@ test("download my data works offline and has my profile (FB-005)", async ({ page
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download my data" }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^lo-siento-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(file.suggestedFilename()).toMatch(/^side-quest-\d{4}-\d{2}-\d{2}\.json$/);
   const data = JSON.parse(await readFile((await file.path())!, "utf8"));
-  expect(data.app).toBe("lo-siento");
+  expect(data.app).toBe("side-quest");
   expect(data.tables.profiles).toHaveLength(1);
   await expect(page.getByRole("status").filter({ hasText: "Saved to your downloads." })).toBeVisible();
 });

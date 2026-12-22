@@ -17,7 +17,7 @@ export function Home() {
   const { profile } = useProfile();
   return (
     <section class="flex flex-col gap-4 p-4">
-      <h1 class="text-2xl font-bold">Lo Siento</h1>
+      <h1 class="text-2xl font-bold">Side Quest</h1>
       <MainTabs />
       <Show when={profile()}>
         {(p) => (

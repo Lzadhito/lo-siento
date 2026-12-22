@@ -24,7 +24,7 @@ export const TABLE_NAMES = [
 const base = "id, updated_at, deleted_at";
 const personal = `${base}, profile_id`;
 
-export class LoSientoDB extends Dexie {
+export class SideQuestDB extends Dexie {
   households!: Table<Tables["households"], string>;
   profiles!: Table<Tables["profiles"], string>;
   workout_sessions!: Table<Tables["workout_sessions"], string>;
@@ -93,6 +93,8 @@ export class LoSientoDB extends Dexie {
   }
 }
 
+// The app was called Lo Siento before Side Quest. Every "lo-siento" storage name (this database and the localStorage
+// keys) stays as it is: renaming one would leave the data already on people's phones behind.
 /** Which account's database this phone opens. Each account gets its own (cp07); before login it's the plain one. */
 export const ACTIVE_ACCOUNT_KEY = "lo-siento:account";
 export const BASE_DB_NAME = "lo-siento";
@@ -107,4 +109,4 @@ function activeAccount(): string | null {
 }
 
 /** Opened once at start. Switching accounts reloads the app, so the whole app reads one database. */
-export const db = new LoSientoDB(dbNameFor(activeAccount()));
+export const db = new SideQuestDB(dbNameFor(activeAccount()));

@@ -23,7 +23,7 @@ export const reminders = {
   title: "Want a reminder?",
   why: "A nudge on the days you picked, only if you haven't started yet.",
   toggle: "Remind me on my days",
-  needsAccount: "Reminders turn on once you sign in, so we can reach your phone. On iPhone, add Lo Siento to your Home Screen too.",
+  needsAccount: "Reminders turn on once you sign in, so we can reach your phone. On iPhone, add Side Quest to your Home Screen too.",
 };
 export const done = {
   title: (n: string) => `You're all set, ${n}!`,

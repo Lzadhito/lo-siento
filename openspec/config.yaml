@@ -2,7 +2,7 @@ schema: spec-driven
 skillsScope: project
 
 context: |
-  Lo Siento: offline-first pocket coach PWA for two gym beginners. UI language English, casual, short.
+  Side Quest: offline-first pocket coach PWA for two gym beginners. UI language English, casual, short.
   Source of truth for features and rules lives in docs/ (PRD.md, RULES.md, CONTENT.md, DATA_MODEL.md); reference them, don't copy them.
   Hard constraints every proposal must respect:
   - Wife's privacy is enforced in the database (RLS), default hidden.

@@ -37,9 +37,9 @@ describe("with a profile", () => {
   });
 
   test.each([
-    ["/", "Lo Siento"],
+    ["/", "Side Quest"],
     ["/today", "Today's session"],
-    ["/progress", "Lo Siento"],
+    ["/progress", "Side Quest"],
     ["/profile", "Profile"],
     ["/settings", "Settings"],
     ["/nope/nothing", "Nothing here"],
@@ -98,7 +98,7 @@ describe("with a profile", () => {
 
   test("setup is skipped when a profile exists", async () => {
     const { findByRole } = renderAt("/setup");
-    expect(await findByRole("heading", { name: "Lo Siento" })).toBeTruthy();
+    expect(await findByRole("heading", { name: "Side Quest" })).toBeTruthy();
   });
 });
 

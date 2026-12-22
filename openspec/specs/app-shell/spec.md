@@ -1,7 +1,7 @@
 # app-shell Specification
 
 ## Purpose
-The installable, offline-capable shell that every Lo Siento screen lives in: it opens without signal, installs to the home screen, and is comfortable to use one-handed on a phone.
+The installable, offline-capable shell that every Side Quest screen lives in: it opens without signal, installs to the home screen, and is comfortable to use one-handed on a phone.
 
 ## Requirements
 
@@ -10,7 +10,7 @@ The app SHALL be installable to a phone's home screen with a name, icon and stan
 
 #### Scenario: Install metadata present
 - **WHEN** the app is opened in a browser that supports installing web apps
-- **THEN** it offers installation and, once installed, opens in standalone mode with the Lo Siento name and icon
+- **THEN** it offers installation and, once installed, opens in standalone mode with the Side Quest name and icon
 
 ### Requirement: Offline after first visit
 After one successful online visit, the app shell and all static content SHALL load with no network connection.

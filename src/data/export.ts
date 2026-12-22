@@ -5,7 +5,7 @@ import type { Profile, TableName } from "./types";
 export const EXPORT_FORMAT = 1;
 
 export type DataExport = {
-  app: "lo-siento";
+  app: "side-quest";
   format: number;
   exported_at: string;
   profile_id: string;
@@ -35,7 +35,7 @@ export function buildExport(
     const live = (rows[t] ?? []).filter((r) => !r.deleted_at && me(r, t));
     if (live.length > 0) tables[t] = live;
   }
-  return { app: "lo-siento", format: EXPORT_FORMAT, exported_at: now, profile_id: profile.id, tables };
+  return { app: "side-quest", format: EXPORT_FORMAT, exported_at: now, profile_id: profile.id, tables };
 }
 
 export async function readExport(profile: Pick<Profile, "id" | "user_id">, now = new Date().toISOString()): Promise<DataExport> {
@@ -44,4 +44,4 @@ export async function readExport(profile: Pick<Profile, "id" | "user_id">, now =
   return buildExport(rows, profile, now);
 }
 
-export const exportFileName = (now: string) => `lo-siento-${now.slice(0, 10)}.json`;
+export const exportFileName = (now: string) => `side-quest-${now.slice(0, 10)}.json`;
