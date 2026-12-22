@@ -143,11 +143,13 @@ function FoodFlow(props: { profile: Profile }) {
           <For each={results()} fallback={<li class="list-row opacity-70">Nothing found. Type it below instead.</li>}>
             {(r) => (
               <li>
-                <button type="button" class="list-row w-full text-left" aria-label={`Log ${r.name}`} onClick={() => logPick(r.pick, r.name)}>
-                  <span class="font-medium">{r.name}</span>
-                  <span class="text-sm opacity-70">
-                    {r.kcal} kcal · {r.protein_g} g
-                  </span>
+                <button type="button" class="list-row w-full items-center text-left" aria-label={`Log ${r.name}`} onClick={() => logPick(r.pick, r.name)}>
+                  <div class="list-col-grow min-w-0">
+                    <div class="font-medium">{r.name}</div>
+                    <div class="text-sm whitespace-nowrap opacity-70">
+                      {r.kcal} kcal · {r.protein_g} g
+                    </div>
+                  </div>
                   <Show when={!r.verified}>
                     <span class="badge badge-ghost badge-sm">{copy.unverifiedBadge}</span>
                   </Show>
@@ -233,24 +235,54 @@ function LogRow(props: { log: FoodLog; profile: Profile; data: FoodData }) {
     return `${ai() && !l.corrected ? "about " : ""}${l.kcal} kcal${range} · ${l.protein_g ?? 0} g`;
   };
   return (
-    <li class="list-row items-center">
-      <span class="text-sm opacity-60">{time(props.log.eaten_at)}</span>
-      <div>
+    <li class="list-row">
+      <div class="list-col-grow min-w-0">
         <div class="font-medium">
           {props.log.text}
           <Show when={ai()}>
             <span class="badge badge-ghost badge-sm ml-1">{props.log.corrected ? copy.aiCorrectedBadge : copy.aiBadge}</span>
           </Show>
         </div>
-        <div class="text-sm opacity-70">{detail()}</div>
+        <div class="text-sm opacity-70">
+          <span class="whitespace-nowrap">{time(props.log.eaten_at)} · </span>
+          <span>{detail()}</span>
+        </div>
         <Show when={ai() && itemsOf(props.log).length > 1}>
           <ul class="text-xs opacity-70">
             <For each={itemsOf(props.log)}>{(i) => <li>{i.name}, {i.portion}: {i.kcal} kcal</li>}</For>
           </ul>
         </Show>
-        <Show when={fixing()}>
+        <Show
+          when={fixing()}
+          fallback={
+            <div class="-ml-3 mt-1 flex flex-wrap gap-1">
+              <Show when={props.log.kcal !== null}>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-ghost"
+                  aria-label={`Fix ${props.log.text}`}
+                  onClick={() => {
+                    setKcal(String(props.log.kcal ?? ""));
+                    setProtein(String(props.log.protein_g ?? ""));
+                    setFixing(true);
+                  }}
+                >
+                  Fix
+                </button>
+              </Show>
+              <Show when={props.log.kcal !== null && props.log.source !== "saved" && !saved()}>
+                <button type="button" class="btn btn-sm btn-ghost" aria-label={`Save ${props.log.text} as my food`} onClick={() => saveAsMyFood(props.profile, props.log, props.data.myFoods)}>
+                  Save
+                </button>
+              </Show>
+              <button type="button" class="btn btn-sm btn-ghost" aria-label={`Remove ${props.log.text}`} onClick={() => removeLog(props.log)}>
+                Remove
+              </button>
+            </div>
+          }
+        >
           <form
-            class="mt-1 flex gap-1"
+            class="mt-2 flex flex-col gap-2"
             onSubmit={async (e) => {
               e.preventDefault();
               const k = num(kcal());
@@ -259,37 +291,26 @@ function LogRow(props: { log: FoodLog; profile: Profile; data: FoodData }) {
               await correctLog(props.log, k, num(protein()) ?? props.log.protein_g ?? 0);
             }}
           >
-            <input class="input input-sm w-20" inputmode="numeric" aria-label={`kcal for ${props.log.text}`} value={kcal()} onInput={(e) => setKcal(e.currentTarget.value)} />
-            <input class="input input-sm w-20" inputmode="numeric" aria-label={`Protein for ${props.log.text}`} value={protein()} onInput={(e) => setProtein(e.currentTarget.value)} />
-            <button type="submit" class="btn btn-sm">
-              OK
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="input w-full">
+                <input inputmode="numeric" aria-label={`kcal for ${props.log.text}`} value={kcal()} onInput={(e) => setKcal(e.currentTarget.value)} />
+                <span class="label">kcal</span>
+              </label>
+              <label class="input w-full">
+                <input inputmode="numeric" aria-label={`Protein for ${props.log.text}`} value={protein()} onInput={(e) => setProtein(e.currentTarget.value)} />
+                <span class="label">g protein</span>
+              </label>
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="btn btn-primary flex-1">
+                OK
+              </button>
+              <button type="button" class="btn btn-ghost flex-1" onClick={() => setFixing(false)}>
+                Cancel
+              </button>
+            </div>
           </form>
         </Show>
-      </div>
-      <div class="flex flex-col gap-1">
-        <Show when={props.log.kcal !== null && !fixing()}>
-          <button
-            type="button"
-            class="btn btn-xs btn-ghost"
-            aria-label={`Fix ${props.log.text}`}
-            onClick={() => {
-              setKcal(String(props.log.kcal ?? ""));
-              setProtein(String(props.log.protein_g ?? ""));
-              setFixing(true);
-            }}
-          >
-            Fix
-          </button>
-        </Show>
-        <Show when={props.log.kcal !== null && props.log.source !== "saved" && !saved()}>
-          <button type="button" class="btn btn-xs btn-ghost" aria-label={`Save ${props.log.text} as my food`} onClick={() => saveAsMyFood(props.profile, props.log, props.data.myFoods)}>
-            Save
-          </button>
-        </Show>
-        <button type="button" class="btn btn-xs btn-ghost" aria-label={`Remove ${props.log.text}`} onClick={() => removeLog(props.log)}>
-          Remove
-        </button>
       </div>
     </li>
   );
