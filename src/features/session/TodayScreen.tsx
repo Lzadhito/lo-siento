@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -6,26 +6,28 @@ import { lineOfTheDay } from "../../domain/consistency/consistency";
 import { saveCheckin, type Baseline } from "../progress/actions";
 import { baselineQuestions, resumeToday, steadyLines } from "../progress/copy";
 import { EverydayStrengthCard } from "../progress/ProgressCards";
-import { PreSessionCheck, type CheckResult } from "../safety/PreSessionCheck";
+import { allGood, PreSessionCheck, type CheckAnswers } from "../safety/PreSessionCheck";
 import { DangerStop } from "../safety/DangerStop";
+import { checkNotes, quickCheck } from "../safety/copy";
 import { useProfile } from "../profile/profileStore";
-import { hasScreening, openSession, readTraining, type Training } from "./history";
+import { hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
+import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
 import { focusSessions } from "../../content";
 import { focusForToday } from "../../domain/session/session";
-import { kneeStatus } from "../../domain/safety/safety";
-import { kneeChecks } from "./history";
+import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/safety";
 import { PageTitle } from "../../app/PageTitle";
 import { SessionCarousel } from "./SessionCarousel";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
 /**
- * FB-023: today's session on its own page. Top to bottom: the picker, the brief, then one quick check card
- * (safety chips, with the optional Everyday strength folded inside). One Start session button is fixed at the bottom: it saves
- * the Everyday strength answers (when all four are in), runs the quick check and opens the session.
- * A danger sign stops here instead. `?short=1` is the short version from Home. Home links here.
+ * FB-023, FB-029: today's session on its own page. Top to bottom: the quick check, the workout (picker and brief),
+ * then the optional Everyday strength. Each quick check tap changes the workout right away: which picks fit, which
+ * exercises are on and how many sets. A danger sign takes the workout's place. One Start session button is fixed at
+ * the bottom: it saves the Everyday strength answers (when all four are in) and the check, then opens the session.
+ * `?short=1` is the short version from Home. Home links here.
  */
 export function TodayScreen() {
   const { profile } = useProfile();
@@ -44,46 +46,68 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   const navigate = useNavigate();
   const [answers, setAnswers] = createSignal<Partial<Baseline>>({});
   const complete = () => keys.every((k) => answers()[k] !== undefined);
-  const [stopped, setStopped] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
-  let submitCheck: (() => Promise<void>) | undefined;
+  const [checked, setChecked] = createSignal<CheckAnswers>(allGood);
   const open = () => (training() ? openSession(training()!) : undefined);
   const isShort = () => (open() ? open()!.variant === "short" : props.short);
   /** FB-024: the picked focus session; null is the recommended A or B. An open session keeps its own. */
   const [picked, setPicked] = createSignal<string | null>(null);
-  const focus = () => (open() ? (open()!.focus ?? null) : picked());
-
-  /** The quick check's answers: a danger sign stops here; otherwise the session is saved, then opened. */
-  const onChecked = async (r: CheckResult) => {
-    if (r.danger) return void setStopped(true);
-    // A knee answer that says stop legs turns a Legs & glutes pick into Upper body for today (RULES.md "Knees");
-    // a hurt hand turns Upper body or Chest into Legs & glutes.
-    const checks = kneeChecks(training()!);
-    const knee = kneeStatus(r.knee, checks.at(-1)?.score ?? null);
-    const f = focusForToday(picked(), knee, r.hand !== "none");
-    const t = buildToday({ profile: props.profile, training: training()!, now: new Date().toISOString(), lowEnergy: r.lowEnergy, knee: "none", short: isShort(), focus: f });
-    await beginSession(props.profile, t.template, r, isShort(), t.focus?.id ?? null);
-    navigate("/session");
+  /** The quick check as the plan reads it: an open session's saved answers, otherwise the chips tapped so far. */
+  const check = (t: Training) => {
+    const s = openSession(t);
+    if (s) return sessionCheck(t, s);
+    const c = checked();
+    return {
+      knee: kneeStatus(kneeFromChip(c.knee), kneeChecks(t).at(-1)?.score ?? null),
+      hand: c.hand ? ("both" as const) : ("none" as const),
+      lowEnergy: c.lowEnergy,
+    };
   };
+  const danger = () => !open() && hasDangerSign(checked().danger);
+  /** What a pick turns into with today's check (RULES.md "Knees" and "Hands"). The person's own pick is kept underneath. */
+  const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none");
+  const plan = (t: Training) =>
+    buildToday({
+      profile: props.profile,
+      training: t,
+      now: new Date().toISOString(),
+      ...check(t),
+      sessionId: open()?.id,
+      short: isShort(),
+      focus: open() ? (open()!.focus ?? null) : fitted(t, picked()),
+    });
 
   // One button for all: Everyday strength is saved only when all four answers are in; otherwise it is skipped.
   const start = async () => {
+    const t = training();
+    if (!t || danger()) return;
     setBusy(true);
     try {
       if (complete()) await saveCheckin(props.profile, answers() as Baseline);
-      if (open() || !submitCheck) return navigate("/session");
-      await submitCheck();
+      if (!open()) {
+        const c = checked();
+        const today = plan(t);
+        const shortNow = isShort();
+        // Screening answers are saved with no session. A knee row counts toward knee mode.
+        if (!hasScreening(t)) await saveScreening(props.profile, { back: c.oldBack, knee: c.oldKnee });
+        await beginSession(props.profile, today.template, c, shortNow, today.focus?.id ?? null);
+      }
+      navigate("/session");
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Show when={!stopped()} fallback={<DangerStop />}>
+    <>
       <PageTitle>{isShort() ? "Short session" : "Today's session"}</PageTitle>
       <Show when={training()}>
         {(t) => {
-          const today = () => buildToday({ profile: props.profile, training: t(), now: new Date().toISOString(), lowEnergy: false, knee: "none", short: isShort(), focus: focus() });
+          const today = () => plan(t());
+          const notes = () => [
+            ...checkNotes({ ...check(t()), kneeMode: today().kneeMode || checked().oldKnee }),
+            ...(!open() && checked().back ? [quickCheck.backNote] : []),
+          ];
           return (
             <Show
               when={props.profile.tier}
@@ -96,38 +120,47 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                 </div>
               }
             >
-              {/* FB-024 + feedback 20 Dec: the pick is a tab row inside the brief card; the title is the pick's name. */}
-              <section class="card bg-base-200 p-4" data-testid="session-card" aria-labelledby="brief-title">
-                <Show when={!open()}>
-                  <SessionTabs picked={picked()} onPick={setPicked} />
-                </Show>
-                <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
-                <p class="text-sm opacity-70">
-                  {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : "About 50 minutes"}, {today().sets} sets each.
-                </p>
-                <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
-                {/* Carousel: one slide per exercise, each with its moving photo. */}
-                <div class="mt-3">
-                  <SessionCarousel items={today().items} />
-                </div>
-              </section>
               <Show when={!openSession(t())}>
-                {/* One card: the safety check, with the optional Everyday strength folded inside. */}
-                <PreSessionCheck firstTime={!hasScreening(t())} profile={props.profile} onDone={onChecked} bind={(f) => (submitCheck = f)}>
-                  <EverydayStrengthCard embedded profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
-                </PreSessionCheck>
+                <PreSessionCheck firstTime={!hasScreening(t())} answers={checked()} onChange={(p) => setChecked((c) => ({ ...c, ...p }))} />
               </Show>
-              {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
-              <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
-                <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void start()}>
-                  {openSession(t()) ? resumeToday : "Start session"}
-                </button>
-              </div>
+              <Show when={!danger()} fallback={<DangerStop />}>
+                {/* FB-024 + feedback 20 Dec: the pick is a tab row inside the brief card; the title is the pick's name. */}
+                <section class="card bg-base-200 p-4" data-testid="session-card" aria-labelledby="brief-title">
+                  <Show when={!open()}>
+                    <SessionTabs picked={fitted(t(), picked())} fits={(id) => fitted(t(), id) === id} onPick={setPicked} />
+                  </Show>
+                  <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
+                  <p class="text-sm opacity-70">
+                    {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
+                  </p>
+                  <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
+                  <Show when={notes().length > 0}>
+                    <div role="status" class="alert alert-info alert-soft text-base-content mt-3" data-testid="check-notes">
+                      <ul class="flex flex-col gap-1">
+                        <For each={notes()}>{(n) => <li>{n}</li>}</For>
+                      </ul>
+                    </div>
+                  </Show>
+                  {/* Carousel: one slide per exercise that is on today, each with its moving photo. */}
+                  <div class="mt-3">
+                    <SessionCarousel items={today().items.filter((i) => !i.skipped)} />
+                  </div>
+                </section>
+                <Show when={!openSession(t())}>
+                  <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
+                </Show>
+                {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
+                <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
+                  <button type="button" class="btn btn-primary btn-lg w-full" disabled={busy()} onClick={() => void start()}>
+                    {openSession(t()) ? resumeToday : "Start session"}
+                  </button>
+                </div>
+              </Show>
             </Show>
           );
         }}
       </Show>
-    </Show>
+    </>
   );
 }
 
@@ -141,13 +174,22 @@ const pickWhy = (f: { id: string } | null | undefined) => {
 
 /**
  * FB-024: pick today's session before starting, as a row of tabs at the top of the brief card. Recommended is
- * selected by default; the ready-made focus sessions come from src/content/focus-sessions.ts. daisyUI radio tabs
+ * selected by default, and a pick that doesn't fit today's quick check is switched off; the ready-made focus sessions come from src/content/focus-sessions.ts. daisyUI radio tabs
  * (a radio group: one choice, arrow keys move it); the row scrolls sideways on narrow phones.
  */
-function SessionTabs(props: { picked: string | null; onPick: (id: string | null) => void }) {
+function SessionTabs(props: { picked: string | null; fits: (id: string | null) => boolean; onPick: (id: string | null) => void }) {
   const choices = [{ id: null as string | null, name: recommended.name }, ...focusSessions.map((f) => ({ id: f.id as string | null, name: f.name }))];
+  let row: HTMLDivElement | undefined;
+  // The quick check can move the pick to a tab that is off screen: bring it into view, sideways only.
+  createEffect(
+    () => props.picked,
+    (id) => {
+      const tab = row?.querySelectorAll<HTMLElement>("input")[choices.findIndex((c) => c.id === id)];
+      if (row && tab) row.scrollTo?.({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
+    },
+  );
   return (
-    <div class="-mx-4 mb-3 overflow-x-auto px-4" data-testid="session-picker">
+    <div ref={row} class="relative -mx-4 mb-3 overflow-x-auto px-4" data-testid="session-picker">
       <div role="radiogroup" aria-label="Pick your session" class="tabs tabs-box w-max flex-nowrap gap-1">
         {choices.map((c) => (
           <input
@@ -156,6 +198,7 @@ function SessionTabs(props: { picked: string | null; onPick: (id: string | null)
             class="tab min-h-11 whitespace-nowrap"
             aria-label={c.name}
             checked={props.picked === c.id}
+            disabled={!props.fits(c.id)}
             onChange={() => props.onPick(c.id)}
           />
         ))}

@@ -1,4 +1,5 @@
 import type { Reason } from "../../domain/progression/progression";
+import type { HandStatus, KneeStatus } from "../../domain/safety/safety";
 
 // Calm and plain. No "failed", "debt", "streak" or "missed", and no red for a shortened or stopped session (CLAUDE.md rule 3).
 // Safety wording is general guidance, not medical advice. Dito reads all of this before the dry run.
@@ -18,11 +19,6 @@ export const quickCheck = {
   hand: "Hand or wrist hurts",
   low: "Low energy or poor sleep",
   backNote: "Go easy. If a move hurts your back, skip it.",
-  kneeScore: "How bad? 1 is a little, 10 is the worst",
-  kneeHow: "Does it feel like this?",
-  handWhich: "Which hand?",
-  handSides: { left: "Left", right: "Right", both: "Both" },
-  handNote: "We'll skip anything you grip or lean on. Legs, core and cardio are still on.",
 };
 
 export const dangerStop = {
@@ -35,7 +31,22 @@ export const kneeFriendly = "Knee mode is on: gentler warm-up, and we'll take it
 /** Session note for a hurt hand: no gripping, no leaning on the hands. A swollen hand is worth a check-up. */
 export const handRest = (side: "left" | "right" | "both") =>
   `Resting your ${side === "both" ? "hands" : `${side} hand`} today. No gripping or leaning on your hands, so presses, pulls and carries sit this one out. If it's swollen or getting worse, it's worth getting it checked.`;
+/** Knee and hand together: only the bridge, core and cardio fit, so the single notes above would contradict each other. */
+export const kneeAndHandStop =
+  "Resting your knee and your hands today, so it's a short core day: no leg exercises, no gripping. If either is swollen or getting worse, it's worth getting it checked.";
 export const lowEnergyNote = "Low energy today. Same weights, one set fewer.";
+/** Why today's workout looks the way it does. Shown on the Today page as chips are tapped, and in the session. */
+export function checkNotes(c: { knee: KneeStatus; kneeMode: boolean; hand: HandStatus; lowEnergy: boolean }): string[] {
+  const list: string[] = [];
+  if (c.knee === "stop_legs" && c.hand !== "none") list.push(kneeAndHandStop);
+  else {
+    if (c.knee === "stop_legs") list.push(kneeStop);
+    else if (c.kneeMode) list.push(kneeFriendly);
+    if (c.hand !== "none") list.push(handRest(c.hand));
+  }
+  if (c.lowEnergy) list.push(lowEnergyNote);
+  return list;
+}
 export const heavySorenessNote = "You were pretty sore last time, so one set fewer today.";
 export const sessionStopped = "No problem. Nothing is saved for today. Come back whenever you're ready.";
 
