@@ -17,10 +17,11 @@ The app works fully offline without any of this. These steps turn on login, sync
 ## 2. Google login
 1. In Google Cloud Console, create an OAuth client (Web application). Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
 2. In Supabase → Authentication → Sign In / Providers → Google: paste the client id and secret, enable it.
-3. In Supabase → Authentication → URL Configuration: set **Site URL** to the Netlify URL and add it (plus `http://localhost:5173` for dev) to **Redirect URLs**.
+3. In Supabase → Authentication → URL Configuration: set **Site URL** to `https://sidequest.lzadhito.com` and add `https://sidequest.lzadhito.com/settings` (plus `http://localhost:5173/settings` for dev) to **Redirect URLs**.
 
 ## 3. Netlify
 1. Create a site from the GitHub repo. Build command and publish folder come from `netlify.toml`.
+   Then add `sidequest.lzadhito.com` under Domain management and point a `sidequest` CNAME at `<site>.netlify.app`. Local data and the installed app belong to one address, so sign in and sync on the old one before moving.
 2. Site configuration → Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Both are public by design; privacy is enforced by RLS.
 3. Never put `MODEL_API_KEY` or the service role key in Netlify.
 4. Budget: production deploys cost credits on the free plan. Deploy from `master` only (see ARCHITECTURE.md).
