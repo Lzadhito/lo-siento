@@ -6,6 +6,8 @@
   "compatibility_date": "2026-12-16",
   "workers_dev": true,
   "preview_urls": true,
+  // Branch builds run `wrangler preview`, which refuses to start without this block. Empty is enough.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // App routes such as /food have no file, so they get index.html.
