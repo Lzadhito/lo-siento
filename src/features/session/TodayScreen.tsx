@@ -8,7 +8,7 @@ import { baselineQuestions, resumeToday, steadyLines } from "../progress/copy";
 import { EverydayStrengthCard } from "../progress/ProgressCards";
 import { allGood, PreSessionCheck, type CheckAnswers } from "../safety/PreSessionCheck";
 import { DangerStop } from "../safety/DangerStop";
-import { checkNotes, quickCheck } from "../safety/copy";
+import { checkNotes } from "../safety/copy";
 import { useProfile } from "../profile/profileStore";
 import { hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
 import { saveScreening } from "./actions";
@@ -60,6 +60,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
     return {
       knee: kneeStatus(kneeFromChip(c.knee), kneeChecks(t).at(-1)?.score ?? null),
       hand: c.hand ? ("both" as const) : ("none" as const),
+      back: c.back,
       lowEnergy: c.lowEnergy,
     };
   };
@@ -104,10 +105,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
       <Show when={training()}>
         {(t) => {
           const today = () => plan(t());
-          const notes = () => [
-            ...checkNotes({ ...check(t()), kneeMode: today().kneeMode || checked().oldKnee }),
-            ...(!open() && checked().back ? [quickCheck.backNote] : []),
-          ];
+          const notes = () => checkNotes({ ...check(t()), kneeMode: today().kneeMode || checked().oldKnee });
           return (
             <Show
               when={props.profile.tier}

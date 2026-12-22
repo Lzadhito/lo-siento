@@ -44,6 +44,14 @@ Recommended level by sex keeps the old tier recommendation (male: Getting steady
 The quick check has one "Knee hurts" chip and doesn't ask how bad or what kind (FB-029), so a tap takes the cautious row: stop leg training today. It is saved as score 4 **(assumption)**. The other rows still apply to knee checks saved before and to the first-time screening.
 Knee mode ends after 2 sessions without pain; return gradually.
 
+## Back **(assumption, needs Dito's safety sign-off)**
+"Back hurts" in the quick check, chosen by Claude on Dito's ask (22 Dec). General caution, not medical advice.
+| Condition | Action |
+|---|---|
+| Back hurts | No carries, no overhead press, no standing or unsupported loading. Exercises flagged `loads_back` give way to a supported stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, cable row a chest-supported row), otherwise they are skipped. Leg press, chest press, lat pulldown, leg curl, glute bridge, core and cardio stay. No hip thrust offer. Recumbent bike recommended, rowing hidden. Weights don't go up that session |
+
+It only lasts for that session. Pain spreading down a leg, numbness or weakness are danger signs (below).
+
 ## Hands **(assumption, needs Dito's safety sign-off)**
 The quick check has one "Hand or wrist hurts" chip and doesn't ask which hand (FB-029). It counts as both, and the rule below was already the same for either hand.
 | Condition | Action |

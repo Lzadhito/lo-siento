@@ -23,6 +23,8 @@ export const ExerciseSchema = z
     experienced_only: z.literal(true).optional(),
     /** Grips a handle or weight, or leans on the hands: left out while a hand hurts (quick check). */
     uses_hands: z.literal(true).optional(),
+    /** Loads the spine standing, unsupported or overhead: left out while the back hurts (quick check). */
+    loads_back: z.literal(true).optional(),
   })
   .refine((e) => e.kind !== "load" || (e.cues.length > 0 && e.why !== null), {
     message: "a load exercise needs cues and a why line",
@@ -125,6 +127,8 @@ export const ReplacementSchema = z.strictObject({
   knee_friendly: z.boolean(),
   /** Grips a handle or weight, or leans on the hands: left out while a hand hurts (quick check). */
   uses_hands: z.literal(true).optional(),
+  /** Loads the spine standing, unsupported or overhead: left out while the back hurts (quick check). */
+  loads_back: z.literal(true).optional(),
   cues: z.array(text).min(1),
   /** Starting load per tier, calibrated like any new exercise (RULES.md). */
   start_load: z.record(z.string().regex(/^tier_\d+$/), z.union([z.number().nonnegative(), z.literal("bodyweight")])),

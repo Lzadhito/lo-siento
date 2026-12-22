@@ -18,7 +18,6 @@ export const quickCheck = {
   back: "Back hurts",
   hand: "Hand or wrist hurts",
   low: "Low energy or poor sleep",
-  backNote: "Go easy. If a move hurts your back, skip it.",
 };
 
 export const dangerStop = {
@@ -34,9 +33,11 @@ export const handRest = (side: "left" | "right" | "both") =>
 /** Knee and hand together: only the bridge, core and cardio fit, so the single notes above would contradict each other. */
 export const kneeAndHandStop =
   "Resting your knee and your hands today, so it's a short core day: no leg exercises, no gripping. If either is swollen or getting worse, it's worth getting it checked.";
+export const backRest =
+  "Your back's sore, so no carries, no overhead pressing and no standing weights today. Weights don't go up. Skip anything that hurts, and if it isn't better in a few weeks, see a doctor or physio.";
 export const lowEnergyNote = "Low energy today. Same weights, one set fewer.";
 /** Why today's workout looks the way it does. Shown on the Today page as chips are tapped, and in the session. */
-export function checkNotes(c: { knee: KneeStatus; kneeMode: boolean; hand: HandStatus; lowEnergy: boolean }): string[] {
+export function checkNotes(c: { knee: KneeStatus; kneeMode: boolean; hand: HandStatus; back: boolean; lowEnergy: boolean }): string[] {
   const list: string[] = [];
   if (c.knee === "stop_legs" && c.hand !== "none") list.push(kneeAndHandStop);
   else {
@@ -44,6 +45,7 @@ export function checkNotes(c: { knee: KneeStatus; kneeMode: boolean; hand: HandS
     else if (c.kneeMode) list.push(kneeFriendly);
     if (c.hand !== "none") list.push(handRest(c.hand));
   }
+  if (c.back) list.push(backRest);
   if (c.lowEnergy) list.push(lowEnergyNote);
   return list;
 }

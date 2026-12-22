@@ -5,6 +5,7 @@ import type { PlanItem } from "./plan";
 import { offersFor, swapToday } from "./swap";
 import { swapCopy } from "../safety/copy";
 import type { Training } from "./history";
+import type { Avoid } from "../../domain/safety/safety";
 
 type Props = {
   profile: Profile;
@@ -12,6 +13,7 @@ type Props = {
   item: PlanItem;
   training: Training;
   kneeMode: boolean;
+  avoid?: Avoid;
   canMoveLater: boolean;
   onMoveLater: () => void;
   onClose: () => void;
@@ -23,7 +25,7 @@ type Props = {
  * the plain "want something different" reason, since no reason is asked.
  */
 export function SwapDialog(props: Props) {
-  const offers = () => offersFor(props.training, props.item.slot, props.item.exercise.id, props.kneeMode);
+  const offers = () => offersFor(props.training, props.item.slot, props.item.exercise.id, props.kneeMode, props.avoid);
   const [at, setAt] = createSignal(0);
   let track: HTMLDivElement | undefined;
 

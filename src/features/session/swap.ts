@@ -1,7 +1,7 @@
 import { create, softDelete, update } from "../../data/repo";
 import type { GymMachine, Profile, Swap } from "../../data/types";
 import { allExercises, findExercise, machines, programSwaps, replacements } from "../../content";
-import { isLegExercise } from "../../domain/safety/safety";
+import { isLegExercise, isRuledOut, type Avoid } from "../../domain/safety/safety";
 import {
   afterFound,
   afterMiss,
@@ -27,8 +27,11 @@ export function candidatesFor(slot: string): Candidate[] {
 }
 
 /** 2-3 offers for a slot, given what's showing now. */
-export const offersFor = (t: Training, slot: string, currentId: string, kneeMode: boolean) =>
-  swapOffers(candidatesFor(slot), (m) => machineStatus(t, m), { kneeMode, exclude: [currentId] }).map((c) => findExercise(c.id)!);
+export const offersFor = (t: Training, slot: string, currentId: string, kneeMode: boolean, avoid: Avoid = { hand: "none", back: false }) => {
+  // Never offer what today's quick check rules out.
+  const fits = candidatesFor(slot).filter((c) => !isRuledOut(findExercise(c.id)!, avoid));
+  return swapOffers(fits, (m) => machineStatus(t, m), { kneeMode, exclude: [currentId] }).map((c) => findExercise(c.id)!);
+};
 
 /** "I see a different machine": same body group, an exercise with the same pattern, not absent, not this one. */
 export function otherMachines(t: Training, slot: string, currentMachineId: string | null) {

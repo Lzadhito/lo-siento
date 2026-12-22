@@ -83,13 +83,14 @@ export const kneeChecks = (t: Training): (KneeCheck & { id: string })[] =>
 export const kneeModeNow = (t: Training) => kneeModeOn(kneeChecks(t));
 
 /** The quick check saved with a session. The knee is compared with the knee check before it. */
-export function sessionCheck(t: Training, s: WorkoutSession): { knee: KneeStatus; hand: HandStatus; lowEnergy: boolean } {
+export function sessionCheck(t: Training, s: WorkoutSession): { knee: KneeStatus; hand: HandStatus; back: boolean; lowEnergy: boolean } {
   const mine = t.pains.filter((p) => p.session_id === s.id);
   const checks = kneeChecks(t);
   const at = checks.findIndex((c) => mine.some((p) => p.id === c.id));
   return {
     knee: at < 0 ? "none" : kneeStatus(checks[at]!, checks[at - 1]?.score ?? null),
     hand: handStatusFrom(mine.map((p) => p.area)),
+    back: mine.some((p) => p.area === "back"),
     lowEnergy: s.low_energy ?? false,
   };
 }

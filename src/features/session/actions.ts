@@ -132,6 +132,8 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
   const session = t.sessions.find((s) => s.id === sessionId);
   const changes: LoadChange[] = [];
   const done = [...new Set(t.sets.filter((s) => s.session_id === sessionId).map((s) => s.exercise_id))];
+  // A sore-back day is not a day to add weight (RULES.md "Back").
+  const soreBack = t.pains.some((p) => p.session_id === sessionId && p.area === "back");
 
   for (const id of done) {
     const ex = findExercise(id);
@@ -142,7 +144,7 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
     const doneAfter = sessionsDoneOn(t, id) + 1;
     let to: Load = used;
     let reason: Reason = "keep";
-    if (!calibrating && !isBodyweightOnly(id) && !isTimed(ex) && !session?.low_energy) {
+    if (!calibrating && !isBodyweightOnly(id) && !isTimed(ex) && !session?.low_energy && !soreBack) {
       const r = nextLoad({
         current: used,
         kind: equipmentKind(ex),

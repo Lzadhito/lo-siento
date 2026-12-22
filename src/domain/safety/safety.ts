@@ -65,21 +65,23 @@ export function handStatusFrom(areas: readonly string[]): HandStatus {
   return left && right ? "both" : left ? "left" : right ? "right" : "none";
 }
 
-type HandsFlag = { id: string; uses_hands?: true };
+/** What today's quick check rules out: gripping with a hurt hand, loading a sore back. */
+export type Avoid = { hand: HandStatus; back: boolean };
+
+type RestFlags = { id: string; uses_hands?: true; loads_back?: true };
+
+export const isRuledOut = (e: Omit<RestFlags, "id">, a: Avoid): boolean =>
+  (a.hand !== "none" && e.uses_hands === true) || (a.back && e.loads_back === true);
 
 /**
- * Hand rest: while a hand hurts, an exercise that grips or leans on the hands gives way to a hands-free stand-in
- * for the same slot (approved replacements only), or is skipped. Either hand counts: no one-sided work today.
+ * Rest rule: an exercise that is ruled out today gives way to a stand-in for the same slot (approved replacements
+ * only), or is skipped. For hands, either one counts: no one-sided work today.
  */
-export function handRest(
-  hand: HandStatus,
-  exercise: HandsFlag,
-  standIns: readonly HandsFlag[],
-): { use: string; skipped: boolean } {
-  if (hand === "none" || !exercise.uses_hands) return { use: exercise.id, skipped: false };
-  const free = standIns.find((s) => !s.uses_hands);
+export function restFor(avoid: Avoid, exercise: RestFlags, standIns: readonly RestFlags[]): { use: string; skipped: boolean } {
+  if (!isRuledOut(exercise, avoid)) return { use: exercise.id, skipped: false };
+  const free = standIns.find((s) => !isRuledOut(s, avoid));
   return free ? { use: free.id, skipped: false } : { use: exercise.id, skipped: true };
 }
 
-export const handsFree = <T extends { uses_hands?: true }>(list: readonly T[], hand: HandStatus): T[] =>
-  hand === "none" ? [...list] : list.filter((e) => !e.uses_hands);
+export const allowedToday = <T extends { uses_hands?: true; loads_back?: true }>(list: readonly T[], avoid: Avoid): T[] =>
+  list.filter((e) => !isRuledOut(e, avoid));
