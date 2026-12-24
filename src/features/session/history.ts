@@ -3,7 +3,9 @@ import type { ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, WorkoutSessi
 import { handStatusFrom, isHeavySoreness, kneeModeOn, kneeStatus, type HandStatus, type KneeCheck, type KneeStatus } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { findExercise } from "../../content";
-import type { Load } from "../../domain/progression/progression";
+import { weakNow } from "../../domain/session/weak";
+import type { EquipmentKind, Load } from "../../domain/progression/progression";
+import { easedAfterBreak, type LastSet } from "../../domain/progression/guide";
 
 export type Training = {
   sessions: WorkoutSession[];
@@ -60,6 +62,34 @@ export const isCalibratingNow = (t: Training, exerciseId: string) => sessionsDon
 export function lastSetsFor(t: Training, exerciseId: string): SetLog[] | null {
   const last = sessionsWith(t, exerciseId).at(-1);
   return last ? setsInSession(t, last.id, exerciseId) : null;
+}
+
+/** Last time's sets in the shape the prefill and the guide read. */
+export function lastTimeFor(t: Training, exerciseId: string): LastSet[] | null {
+  return lastSetsFor(t, exerciseId)?.map((s) => ({ reps: s.reps, reps_in_reserve: s.reps_in_reserve, load: s.weight_kg === null || s.weight_kg === 0 ? "bodyweight" : s.weight_kg })) ?? null;
+}
+
+export const equipmentKindOf = (exerciseId: string): EquipmentKind => (findExercise(exerciseId)?.machine_id ? "machine" : "dumbbell");
+
+/** FB-015: the muscles (movement patterns) still marked as weak. */
+export function weakMusclesNow(t: Training): string[] {
+  return weakNow(
+    finishedSessions(t).map((s) => ({
+      trained: [...new Set(t.sets.filter((x) => x.session_id === s.id && x.pattern !== null).map((x) => x.pattern!))],
+      weak: s.weak_muscles ?? [],
+    })),
+  );
+}
+
+/** Saved loads that the break rule eases, with their new value in kg. */
+export function easedSettings(t: Training, now: string): { id: string; exerciseId: string; kg: number }[] {
+  const days = daysSinceLastSession(t, now);
+  return t.settings.flatMap((s) => {
+    const load = loadFromKg(s.current_weight_kg);
+    if (load === null) return [];
+    const to = easedAfterBreak(load, equipmentKindOf(s.exercise_id), { daysSinceLastSession: days, savedAt: s.updated_at, now });
+    return to === load ? [] : [{ id: s.id, exerciseId: s.exercise_id, kg: kgFromLoad(to) }];
+  });
 }
 
 /** Best reps of each finished session for this exercise, newest first. */

@@ -149,6 +149,7 @@ describe("SessionOrderSchema", () => {
     warmup: { recommended: "bike_warmup", options: ["bike_warmup", "flat_walk"], why: "Any of these" },
     core: { exercise_ids: ["curl_up"], rounds: 3, hold_seconds: 10 },
     cardio: { exercise_id: "zone2_cardio", minutes: { min: 10, max: 15 } },
+    cooldown: { exercise_ids: ["easy_walk"] },
   };
 
   test("accepts a warm-up choice", () => {

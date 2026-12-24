@@ -31,6 +31,11 @@ export const exerciseMedia: Record<string, string | null> = {
   stair_climber: "Stairmaster",
   rowing_warmup: "Rowing_Stationary",
   zone2_cardio: "Walking_Treadmill",
+  // Cooldown: no photo checked yet.
+  easy_walk: null,
+  calf_stretch: null,
+  hamstring_stretch: null,
+  glute_stretch: null,
   // Replacements
   bodyweight_box_squat: "Bodyweight_Squat",
   incline_pushup: "Incline_Push-Up",

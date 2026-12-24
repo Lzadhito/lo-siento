@@ -122,3 +122,30 @@ describe("buildToday", () => {
     });
   });
 });
+
+describe("last time (FB-016, FB-017)", () => {
+  const session = { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "x", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null };
+  const set = (n: number, reps: number, id = "leg_press") => ({ ...row, id: `${id}${n}`, session_id: "s1", exercise_id: id, pattern: "squat", set_no: n, weight_kg: 40, reps, reps_in_reserve: 2 });
+  const training: Training = {
+    ...emptyTraining,
+    sessions: [session],
+    sets: [set(1, 12), set(2, 11), set(3, 10), set(4, 10)],
+    settings: [{ ...row, id: "x", exercise_id: "leg_press", current_weight_kg: 40, calibrated: true, seat_note: null, photo_path: null, updated_at: "2026-12-14T05:00:00Z" }],
+  };
+  const leg = (o: Partial<Parameters<typeof buildToday>[0]> = {}) => buildToday({ ...base, training, focus: "legs", ...o }).items[0]!;
+
+  test("reps and an added set start from last time", () => {
+    expect(leg()).toMatchObject({ sets: 4, startReps: [12, 11, 10, 10], guide: "calibrating", load: 40 });
+  });
+  test("low energy uses the planned count", () => {
+    expect(leg({ lowEnergy: true }).sets).toBe(1);
+  });
+  test("over 2 weeks off eases the saved load and starts at 10", () => {
+    expect(leg({ now: "2027-01-05T05:00:00Z" })).toMatchObject({ load: 35, guide: "eased", startReps: [10, 10, 10, 10] });
+  });
+  test("a swapped-in exercise has its own history", () => {
+    const swapped = { ...training, swaps: [{ ...row, id: "w", session_id: "o", from_exercise: "leg_press", to_exercise: "goblet_squat", reason: "busy" as const }] };
+    const item = buildToday({ ...base, training: swapped, sessionId: "o" }).items.find((i) => i.slot === "leg_press");
+    expect(item?.last ?? null).toBeNull();
+  });
+});

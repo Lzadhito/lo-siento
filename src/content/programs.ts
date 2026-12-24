@@ -68,4 +68,5 @@ export const sessionOrder: SessionOrder = {
   },
   core: { exercise_ids: ["curl_up", "side_plank", "bird_dog"], rounds: 3, hold_seconds: 10 },
   cardio: { exercise_id: "zone2_cardio", minutes: { min: 10, max: 15 } },
+  cooldown: { exercise_ids: ["easy_walk", "calf_stretch", "hamstring_stretch", "glute_stretch"] },
 };

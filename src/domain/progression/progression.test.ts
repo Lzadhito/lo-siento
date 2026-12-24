@@ -41,7 +41,6 @@ const base: NextLoadInput = {
   sets: [12, 12, 12].map((reps) => ({ reps, reps_in_reserve: 2 })),
   recentBestReps: [12, 12],
   painStopped: false,
-  daysSincePrevious: 3,
 };
 
 describe("nextLoad", () => {
@@ -57,11 +56,5 @@ describe("nextLoad", () => {
   test("one weak session is not enough", () => {
     expect(nextLoad({ ...base, sets: [{ reps: 8, reps_in_reserve: 0 }], recentBestReps: [8, 11] }).reason).toBe("keep");
   });
-  test("over 2 weeks off: down 10%", () => {
-    expect(nextLoad({ ...base, daysSincePrevious: 15 })).toEqual({ load: 35, reason: "break" });
-    expect(nextLoad({ ...base, daysSincePrevious: 14 }).reason).toBe("up");
-  });
-  test("pain wins over everything", () => {
-    expect(nextLoad({ ...base, painStopped: true, daysSincePrevious: 30 }).reason).toBe("pain");
-  });
+  test("pain wins over going up", () => expect(nextLoad({ ...base, painStopped: true }).reason).toBe("pain"));
 });

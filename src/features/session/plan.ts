@@ -5,14 +5,18 @@ import { allowedToday, restFor, setsForToday, isLegExercise, type Avoid, type Ha
 import { glutePick, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
 import { KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
-import type { EquipmentKind, Load } from "../../domain/progression/progression";
+import { isCalibrating, type EquipmentKind, type Load } from "../../domain/progression/progression";
+import { loadGuide, prefill, type GuideReason, type LastSet } from "../../domain/progression/guide";
 import {
   finishedSessions,
+  easedSettings,
   heavySorenessLast,
   kneeModeNow,
   lastSetsFor,
+  lastTimeFor,
   loadFromKg,
   machineStatus,
+  sessionsDoneOn,
   settingFor,
   swapFor,
   type Training,
@@ -23,6 +27,11 @@ export type PlanItem = {
   machineName: string | null;
   target: Target;
   sets: number;
+  /** FB-016: the reps (seconds for a carry) each set starts at. */
+  startReps: number[];
+  /** FB-017: last time's sets and why today's load is what it is. */
+  last: LastSet[] | null;
+  guide: GuideReason;
   load: Load;
   kind: EquipmentKind;
   /** The glute slot: the hip thrust is on offer. */
@@ -129,6 +138,9 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
 
   // A focus list reuses the same slot logic: its items have no per-tier column, so a new exercise starts from
   // its own starting load (program column or replacement), like a swap. Saved loads always win.
+  const eased = new Map(easedSettings(training, now).map((e) => [e.exerciseId, e.kg]));
+  const reduced = lowEnergy || heavySorenessLast(training);
+
   const source: { exercise: string | { recommended: string }; target: Target; start_load?: Record<string, unknown> }[] =
     focusSession ? focusSession.items : program.items;
 
@@ -143,13 +155,26 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const id = rest.use;
     const e = exercise(id);
     const standIn = id !== (swap?.to_exercise ?? programId);
-    const saved = loadFromKg(settingFor(training, id)?.current_weight_kg ?? null);
+    const saved = loadFromKg(eased.get(id) ?? settingFor(training, id)?.current_weight_kg ?? null);
+    const load = saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load }));
+    const last = lastTimeFor(training, id);
+    const bottom = isTimed(e) ? (item.target.seconds ?? 30) : (item.target.reps?.min ?? 10);
+    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced });
     return {
       exercise: e,
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
       target: item.target,
-      sets,
-      load: saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load })),
+      sets: start.sets,
+      startReps: start.reps,
+      last,
+      guide: loadGuide({
+        lastSets: last,
+        load,
+        calibrating: isCalibrating(sessionsDoneOn(training, id)),
+        automatic: !isTimed(e) && !isBodyweightOnly(id),
+        soreBack: back,
+      }),
+      load,
       kind: equipmentKind(e),
       offerThrust: !back && !swap && !standIn && (glute?.offerThrust ?? false),
       skipped: (knee === "stop_legs" && isLegExercise(e.pattern)) || rest.skipped,

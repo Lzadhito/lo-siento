@@ -56,7 +56,6 @@ export const loadReason: Record<Reason, string> = {
   up: "Felt strong, so the weight goes up a little next time.",
   pain: "Easing the weight so it feels good. Swap options come later.",
   weak: "Easing the weight so the form stays good.",
-  break: "Easing back in after a break.",
   keep: "Same weight next time.",
 };
 

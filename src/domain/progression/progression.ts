@@ -1,10 +1,8 @@
 import {
-  BREAK_DAYS,
   CALIBRATION_KEEP_MAX_RIR,
   CALIBRATION_MIN_REPS,
   CALIBRATION_SESSIONS,
   CALIBRATION_UP_RIR,
-  DROP_AFTER_BREAK,
   DROP_AFTER_PAIN,
   DROP_AFTER_WEAK_SESSIONS,
   BOTTOM_REPS,
@@ -53,7 +51,7 @@ export function dropBy(load: Load, fraction: number, kind: EquipmentKind): Load 
   return rounded <= 0 ? (kind === "dumbbell" ? "bodyweight" : step) : rounded;
 }
 
-export type Reason = "up" | "pain" | "weak" | "break" | "keep";
+export type Reason = "up" | "pain" | "weak" | "keep";
 
 export type NextLoadInput = {
   current: Load;
@@ -63,15 +61,11 @@ export type NextLoadInput = {
   /** Best reps of each of the previous sessions, newest first, including the one just finished. */
   recentBestReps: number[];
   painStopped: boolean;
-  /** Days since the session before this one, null when there was none. */
-  daysSincePrevious: number | null;
 };
 
-/** The load for next session (RULES.md "Up" and "Down"). Pain beats break beats weak beats up. */
+/** The load for next session (RULES.md "Up" and "Down"). Pain beats weak beats up; the break ease is in guide.ts. */
 export function nextLoad(i: NextLoadInput): { load: Load; reason: Reason } {
   if (i.painStopped) return { load: dropBy(i.current, DROP_AFTER_PAIN, i.kind), reason: "pain" };
-  if (i.daysSincePrevious !== null && i.daysSincePrevious > BREAK_DAYS)
-    return { load: dropBy(i.current, DROP_AFTER_BREAK, i.kind), reason: "break" };
   const lastTwo = i.recentBestReps.slice(0, 2);
   if (lastTwo.length === 2 && lastTwo.every((r) => r < BOTTOM_REPS))
     return { load: dropBy(i.current, DROP_AFTER_WEAK_SESSIONS, i.kind), reason: "weak" };
