@@ -8,6 +8,8 @@ import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
 import { finishedSessions, readTraining } from "./history";
 import { savePain, saveScreening } from "./actions";
+import { DANGER_SIGNS } from "../../domain/safety/safety";
+import { BODY_CHECKS } from "../safety/copy";
 
 const profile = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
@@ -71,6 +73,24 @@ describe("pre-session check", () => {
     const u = renderAt("/today");
     expect(await u.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
     expect(u.getByText(/isn't medical advice/)).toBeTruthy();
+  });
+
+  test("the icons are named once picked, and the ? explains them without changing the answers (FB-038)", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    expect(u.getByTestId("check-picked").textContent).toMatch(/All good\? Just start/);
+    tap(u, "Knee hurts");
+    tap(u, "Low energy or poor sleep");
+    expect(u.getByTestId("check-picked").textContent).toBe("Picked: Knee hurts, Low energy or poor sleep");
+
+    click(u, "What the icons mean");
+    // The sheet opens in a Portal, outside the app container.
+    const legend = within(document.body).getByRole("dialog", { name: "What the icons mean" });
+    for (const { label } of [...DANGER_SIGNS, ...BODY_CHECKS]) expect(within(legend).getByText(label)).toBeTruthy();
+    fireEvent.click(within(legend).getByRole("button", { name: "Close" }));
+    flush();
+    expect(within(document.body).queryByRole("dialog")).toBeNull();
+    expect((u.getByLabelText("Knee hurts") as HTMLInputElement).checked).toBe(true);
   });
 
   test("a danger sign takes the workout's place, so nothing can start; untapping brings it back", async () => {

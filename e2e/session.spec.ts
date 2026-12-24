@@ -206,3 +206,31 @@ test("Everyday strength is an optional card below the workout, one question at a
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
 });
+
+test("the quick check is icons that fit a 360 px phone, and the ? sheet explains them over the whole screen (FB-038)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/");
+  await completeSetup(page);
+  await page.getByRole("link", { name: startLink }).click();
+
+  // A real tap on the icon, not on the hidden checkbox. It also waits until the card has stopped moving.
+  await page.getByRole("group", { name: "How's your body?" }).locator("label").first().click();
+  await expect(page.getByTestId("check-picked")).toHaveText("Picked: Knee hurts");
+
+  const signs = page.getByRole("group", { name: "Any of these today?" }).locator("label");
+  const boxes = await signs.evaluateAll((all) => all.map((l) => l.getBoundingClientRect().toJSON() as DOMRect));
+  expect(boxes).toHaveLength(5);
+  for (const b of boxes) {
+    expect(b.y).toBe(boxes[0]!.y);
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.getByRole("button", { name: "What the icons mean" }).click();
+  const legend = page.getByRole("dialog", { name: "What the icons mean" });
+  await expect(legend.getByText("Leg exercises sit out.")).toBeVisible();
+  expect(await legend.boundingBox()).toMatchObject({ x: 0, y: 0, width: 360, height: 700 });
+  await page.keyboard.press("Escape");
+  await expect(legend).toBeHidden();
+  await expect(page.getByLabel("Knee hurts")).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
