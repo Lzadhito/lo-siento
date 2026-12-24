@@ -38,7 +38,7 @@ describe("weak muscles on Today (FB-015)", () => {
   test("the offer hides when that session doesn't fit today", async () => {
     const screen = open();
     await waitFor(() => screen.getByRole("button", { name: "Try Upper body" }));
-    fireEvent.click(screen.getByText("Hand or wrist hurts"));
+    fireEvent.click(screen.getByLabelText("Hand or wrist hurts"));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Try Upper body" })).toBeNull());
   });
 });
