@@ -55,7 +55,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-035 | 2026-12-22 | idea | Arbitrary kg | session | P1 | new | | Not looked at yet. Meaning guessed: let the user type any kg for a set instead of only the suggested loads. Confirm with Dito. |
 | FB-036 | 2026-12-22 | idea | Swap to different section of muscle, but defaulted to to the same | session | P1 | new | | Not looked at yet. Meaning guessed: in the swap panel the user can pick a stand-in from a different muscle section, with the same section pre-selected. Confirm with Dito. |
 | FB-037 | 2026-12-22 | tweak | Remove how sore are you, or make it optional and make it a horizontal 0 - 5 | session | P1 | new | | Not looked at yet. Dito offered two options (remove, or optional and a horizontal 0-5 scale); pick one with him. |
-| FB-038 | 2026-12-24 | tweak | Quick check as horizontal wrapped icons so it is more concise, with a "?" beside the title that opens a modal explaining the legends | session | P2 | in progress | quick-check-icons | Nine icon buttons, still one tap each (FB-029). The picked answers are named under the title. The "?" became a "What's this?" text button (Dito, 24 Dec). |
+| FB-038 | 2026-12-24 | tweak | Quick check as horizontal wrapped icons so it is more concise, with a "?" beside the title that opens a modal explaining the legends | session | P2 | in progress | quick-check-icons | Nine icon buttons, still one tap each (FB-029). The picked answers are named under the title. The "?" became a "What's this?" text button; knee icon for "Knee hurts" and lower back pain icon for "Back hurts" (Dito, 24 Dec). |
 
 ## Done / Dropped (archive)
 
