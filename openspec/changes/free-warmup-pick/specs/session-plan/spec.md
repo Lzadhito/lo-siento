@@ -15,14 +15,14 @@ The warm-up SHALL be a free pick: every option valid today is shown, none is pre
 - **WHEN** the person taps "Done, next" with nothing selected
 - **THEN** the warm-up is done and the session moves on
 
+#### Scenario: Knee mode
+- **WHEN** knee mode is on
+- **THEN** the stair climber is not shown and the recumbent bike is labelled Recommended
+
 ## ADDED Requirements
 
 ### Requirement: Warm-ups on a sore day
 On a day when something hurts, options that strain that part SHALL be hidden: the stair climber in knee mode, options that use the hands with a hurt hand, and options that load the back with a sore back. In knee mode or with a sore back the recumbent bike SHALL be the recommended one.
-
-#### Scenario: Knee mode
-- **WHEN** knee mode is on
-- **THEN** the stair climber is not shown and the recumbent bike is labelled Recommended
 
 #### Scenario: Sore back
 - **WHEN** the quick check says the back hurts
