@@ -14,12 +14,12 @@ function rank(c: Candidate, statusOf: (machineId: string) => MachineStatus): num
 
 /**
  * RULES.md "Swapping exercises": same pattern (the candidates), back-friendly (content rule),
- * prefer found machines. Never an absent machine; knee-friendly only in knee mode. Max 3.
+ * prefer found machines. Never an absent machine; knee-friendly only in knee mode. Max 3 unless `max` says otherwise.
  */
 export function swapOffers(
   candidates: Candidate[],
   statusOf: (machineId: string) => MachineStatus,
-  o: { kneeMode: boolean; exclude?: string[] },
+  o: { kneeMode: boolean; exclude?: string[]; max?: number },
 ): Candidate[] {
   return candidates
     .filter((c) => !(o.exclude ?? []).includes(c.id))
@@ -27,7 +27,7 @@ export function swapOffers(
     .filter((c) => !o.kneeMode || c.knee_friendly)
     .map((c, i) => ({ c, i, r: rank(c, statusOf) }))
     .sort((a, b) => a.r - b.r || a.i - b.i)
-    .slice(0, SWAP_OFFERS_MAX)
+    .slice(0, o.max ?? SWAP_OFFERS_MAX)
     .map((x) => x.c);
 }
 

@@ -12,7 +12,9 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] `STEP_KG` machine 2.5 kg, dumbbell 2 kg (RULES.md allows machine 2.5-5, dumbbell 1-2).
 - [ ] `FIRST_DUMBBELL_KG` 4 kg: first dumbbell after bodyweight.
 - [ ] `DROP_AFTER_BREAK` 10% after more than 14 days off (RULES.md allows 10-20%).
-- [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 out of 5 counts as heavy.
+- [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 on the optional 0-5 scale counts as heavy (FB-037).
+- [ ] `LOAD_MAX_KG` 500: the heaviest weight that can be typed, a guard against typos (FB-035).
+- [ ] Swapping to another muscle group (FB-036, RULES.md "Swapping exercises"): the hip thrust is never offered there, and no leg group is offered while the knees rest.
 - [ ] `KNEE_STOP_SCORE` 4: knee pain this high stops leg training.
 - [ ] One-tap quick check (FB-029, RULES.md "Knees" and "Hands"): "Knee hurts" alone always rests the legs today; knee and hand together become a short Core day.
 - [ ] Sore back (RULES.md "Back"): which exercises count as `loads_back`, leg press staying in, no weight increase that day, and the note wording.

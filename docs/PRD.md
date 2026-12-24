@@ -33,12 +33,12 @@
 | F05 | Set guide | Log reps, "how many more could you do?", rest timer, target for the next set |
 | F06 | Auto load | Calibration, increase, decrease according to `RULES.md` |
 | F07 | Machine recognition | Found / not found / "I see a different machine" buttons; status saved |
-| F08 | Swap button | 4 reasons: not found, in use, pain, bored. Offers 2-3 replacements |
+| F08 | Swap button | No reason asked (FB-014). Offers up to 3 for the same muscle group, or another group (FB-036) |
 
 ### Safety
 | ID | Feature | Done when |
 |---|---|---|
-| F09 | Safety brake | Back/knee/leg screening at the start, check before a session, check for soreness afterward |
+| F09 | Safety brake | Back/knee/leg screening at the start, check before a session, optional soreness check afterward |
 | F10 | Knee mode | 0-10 pain scale changes the session according to `RULES.md` |
 | F11 | "I'm unsure" | Wife flags an exercise; Dito replies with a text note (video comes later) |
 

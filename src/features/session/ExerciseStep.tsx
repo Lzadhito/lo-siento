@@ -2,12 +2,13 @@ import { createSignal, For, onCleanup, Show } from "solid-js";
 import type { Profile } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
-import { isCalibrating, stepDown, stepUp, type Load } from "../../domain/progression/progression";
+import { isCalibrating, parseLoad, stepDown, stepUp, type Load } from "../../domain/progression/progression";
 import { calibrationMove } from "../safety/copy";
 import { calibrateAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
 import { sessionsDoneOn, setsInSession, type Training } from "./history";
+import { ScaleRow } from "./ScaleRow";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
 import { focusFor } from "../../content";
@@ -21,13 +22,16 @@ type Props = {
   onNext: () => void;
   onChoose: (slot: string, exerciseId: string) => void;
   kneeMode?: boolean;
+  restLegs?: boolean;
   avoid?: Avoid;
+  /** The other exercises in today's session, so a swap doesn't offer them twice. */
+  taken?: readonly string[];
   /** There is another exercise after this one to do first. */
   canMoveLater?: boolean;
   onMoveLater?: () => void;
   /** Stopped for pain: the section counts as done. */
   onStopped?: () => void;
-  /** The set count for today changed ("+ Add set"), so the section isn't done yet. */
+  /** The set count for today changed ("+ Set" or "− Set"), so the section may be done, or not any more. */
   onSetsChange?: (sets: number) => void;
 };
 
@@ -48,9 +52,19 @@ export function ExerciseStep(props: Props) {
   const [message, setMessage] = createSignal<string | null>(null);
   const [stopped, setStopped] = createSignal(false);
   const [swapping, setSwapping] = createSignal(false);
-  /** FB-014: "+ Add set" adds sets for today only. */
+  /** FB-014, FB-034: "+ Set" and "− Set" change today only. Below zero means fewer sets than planned. */
   const [extra, setExtra] = createSignal(0);
   const total = () => props.item.sets + extra();
+  /**
+   * The weight for the next set. A change is held here right away and saved behind it: the saved value only comes
+   * back a moment later, and typing a weight then tapping ✓ straight away must log the new one (FB-035).
+   */
+  const [held, setHeld] = createSignal<Load | null>(null);
+  const load = () => held() ?? props.item.load;
+  const [loadHint, setLoadHint] = createSignal<string | null>(null);
+  let saving: Promise<unknown> = Promise.resolve();
+  /** The last set number sent to be saved, so a double tap on ✓ can't log the same set twice. */
+  let sent = 0;
 
   // The timer stores an end time, so it stays right even if the screen sleeps.
   const tick = setInterval(() => setNow(Date.now()), 250);
@@ -65,21 +79,57 @@ export function ExerciseStep(props: Props) {
   const canSwap = () => !!props.sessionId && logged().length === 0 && !stopped();
 
 
+  /** FB-033: reps left is optional. Not answered is saved as null, which never raises the weight (RULES.md). */
   async function log(rir: number | null) {
     const n = setNo();
+    if (n <= sent) return;
+    sent = n;
     const reps = count();
-    await logSet(props.profile, props.sessionId, ex().id, ex().pattern, n, props.item.load, reps, rir);
+    const used = load();
+    const calibrate = n === 1 && calibrating();
+    try {
+      await logSet(props.profile, props.sessionId, ex().id, ex().pattern, n, used, reps, rir);
+    } catch (e) {
+      sent = n - 1;
+      throw e;
+    }
     setMessage(null);
-    if (n === 1 && calibrating()) {
-      const next = await calibrateAfterSet1(props.profile, ex().id, props.item.load, props.item.kind, { reps, rir, formBroke: formBroke() });
-      setMessage(next === props.item.load ? calibrationMove.keep : next === "bodyweight" || (typeof next === "number" && typeof props.item.load === "number" && next > props.item.load) ? calibrationMove.up : calibrationMove.down);
+    if (calibrate) {
+      await saving;
+      const next = await calibrateAfterSet1(props.profile, ex().id, used, props.item.kind, { reps, rir, formBroke: formBroke() });
+      if (next !== used) setHeld(next);
+      setMessage(next === used ? calibrationMove.keep : next === "bodyweight" || (typeof next === "number" && typeof used === "number" && next > used) ? calibrationMove.up : calibrationMove.down);
     }
     setFormBroke(false);
     setRir(null);
     if (n < total()) setRestEnds(Date.now() + REST_MIN_S * 1000);
   }
 
-  const changeLoad = async (to: Load) => saveLoad(props.profile, ex().id, to, false);
+  const changeLoad = (to: Load) => {
+    setLoadHint(null);
+    if (to === load()) return;
+    setHeld(to);
+    // One save at a time: two at once could each create the exercise's settings row.
+    const id = ex().id;
+    saving = saving.then(() => saveLoad(props.profile, id, to, false));
+  };
+  const kgText = () => (load() === "bodyweight" ? "" : String(load()));
+  const typeLoad = (input: HTMLInputElement) => {
+    const to = input.value.trim() === "" ? load() : parseLoad(input.value, props.item.kind);
+    if (to !== null) changeLoad(to);
+    else setLoadHint(`Try a number like 7.5. Still at ${loadLabel(load())}.`);
+    // Show the weight as it's kept: "7,50" becomes 7.5, and something unusable goes back.
+    const shown = to ?? load();
+    input.value = shown === "bodyweight" ? "" : String(shown);
+  };
+
+  const changeSets = (by: 1 | -1) => {
+    const next = total() + by;
+    setExtra(extra() + by);
+    props.onSetsChange?.(next);
+  };
+  /** Logged sets are never taken away, and one set always stays. */
+  const canRemoveSet = () => total() > Math.max(1, logged().length);
 
   async function stop() {
     await stopExerciseForPain(props.profile, props.sessionId, ex().id);
@@ -91,7 +141,7 @@ export function ExerciseStep(props: Props) {
   const unit = () => (timed() ? "sec" : "reps");
   const setNos = () => Array.from({ length: Math.max(total(), logged().length) }, (_, i) => i + 1);
   // Sets are saved against the open session, so wait until it has loaded.
-  const canLog = () => !!props.sessionId && (timed() || rir() !== null);
+  const canLog = () => !!props.sessionId;
 
   return (
     <div class="flex flex-col gap-3">
@@ -101,10 +151,11 @@ export function ExerciseStep(props: Props) {
         <div class="flex items-center gap-1">
           <p class="font-semibold">{ex().name}</p>
           <Show when={canSwap()}>
-            <button type="button" class="btn btn-ghost btn-sm btn-circle" aria-label="Swap" onClick={() => setSwapping(true)}>
-              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button type="button" class="btn ml-auto h-11 shrink-0" onClick={() => setSwapping(true)}>
+              <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
               </svg>
+              Swap
             </button>
           </Show>
         </div>
@@ -123,7 +174,9 @@ export function ExerciseStep(props: Props) {
           item={props.item}
           training={props.training}
           kneeMode={props.kneeMode ?? false}
+          restLegs={props.restLegs}
           avoid={props.avoid}
+          taken={props.taken}
           canMoveLater={props.canMoveLater ?? false}
           onMoveLater={() => props.onMoveLater?.()}
           onClose={() => setSwapping(false)}
@@ -152,26 +205,44 @@ export function ExerciseStep(props: Props) {
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
       <div class="flex items-center justify-between gap-2">
         <p class="text-sm">
-          <span class="font-semibold">{total()} sets</span>
+          <span class="font-semibold">{total()} {total() === 1 ? "set" : "sets"}</span>
           <span class="opacity-70"> · aim for {aim()}</span>
         </p>
         <Show when={!isBodyweightOnly(ex().id)}>
           <div class="flex items-center gap-1">
             <span class="sr-only">Load{timed() && target().per ? ` (per ${target().per})` : ""}</span>
             <div class="join">
-              <button type="button" class="btn join-item btn-sm btn-square" aria-label="Lighter" onClick={() => void changeLoad(stepDown(props.item.load, props.item.kind))}>
+              <button type="button" class="btn join-item btn-sm btn-square" aria-label="Lighter" onClick={() => changeLoad(stepDown(load(), props.item.kind))}>
                 −
               </button>
-              <span class="join-item flex items-center border border-base-300 px-2 text-sm font-bold whitespace-nowrap" aria-live="polite">
-                {loadLabel(props.item.load)}
-              </span>
-              <button type="button" class="btn join-item btn-sm btn-square" aria-label="Heavier" onClick={() => void changeLoad(stepUp(props.item.load, props.item.kind))}>
+              {/* FB-035: tap to type any weight. 16 px text, so iOS doesn't zoom the page in. */}
+              <label class="input input-sm join-item w-24 gap-1 px-2">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  class="w-full min-w-0 text-right text-base font-bold"
+                  aria-label="Weight in kg"
+                  placeholder="Body"
+                  value={kgText()}
+                  onFocus={(e) => e.currentTarget.select()}
+                  onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                  onChange={(e) => typeLoad(e.currentTarget)}
+                />
+                <span class="text-sm">kg</span>
+              </label>
+              <button type="button" class="btn join-item btn-sm btn-square" aria-label="Heavier" onClick={() => changeLoad(stepUp(load(), props.item.kind))}>
                 +
               </button>
             </div>
           </div>
         </Show>
       </div>
+      <Show when={loadHint()}>
+        <p class="-mt-2 text-right text-sm" role="status">
+          {loadHint()}
+        </p>
+      </Show>
       <Show when={timed() && target().per}>
         <p class="-mt-2 text-xs opacity-70">Load is per {target().per}.</p>
       </Show>
@@ -182,9 +253,9 @@ export function ExerciseStep(props: Props) {
             const row = () => logged().find((x) => x.set_no === n);
             const active = () => !done() && !row() && n === setNo();
             return (
-              <li class={`grid grid-cols-[3.25rem_1fr_auto_2.75rem] items-center gap-2 rounded-box px-2 py-1 ${active() ? "bg-base-200" : ""}`}>
+              <li class={`grid grid-cols-[2.75rem_1fr_auto_2.25rem] items-center gap-1.5 rounded-box px-2 py-1 ${active() ? "bg-base-200" : ""}`}>
                 <span class="text-sm font-semibold">Set {n}</span>
-                <span class="truncate text-sm opacity-70">{row() ? loadLabel(row()!.weight_kg ?? "bodyweight") : loadLabel(props.item.load)}</span>
+                <span class="truncate text-sm opacity-70">{row() ? loadLabel(row()!.weight_kg ?? "bodyweight") : loadLabel(load())}</span>
                 <Show
                   when={active()}
                   fallback={
@@ -233,41 +304,25 @@ export function ExerciseStep(props: Props) {
         </For>
       </ul>
       <Show when={!stopped()}>
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm self-end"
-          aria-label="Add a set"
-          onClick={() => {
-            setExtra(extra() + 1);
-            props.onSetsChange?.(total());
-          }}
-        >
-          + Set
-        </button>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn btn-ghost" aria-label="Remove a set" disabled={!canRemoveSet()} onClick={() => changeSets(-1)}>
+            − Set
+          </button>
+          <button type="button" class="btn btn-ghost" aria-label="Add a set" onClick={() => changeSets(1)}>
+            + Set
+          </button>
+        </div>
       </Show>
 
       <Show when={!done()}>
         <Show when={!timed()}>
-          {/* FB-014: one compact segmented row instead of six big buttons. Pick, then tap the check. */}
+          {/* FB-014: one compact segmented row instead of six big buttons. Optional since FB-033. */}
           <div class="flex flex-col gap-1">
             <p class="text-sm">
               <span class="font-semibold">Reps left in the tank</span>
-              <Show when={rir() === null}>
-                <span class="opacity-70"> · pick, then tap ✓</span>
-              </Show>
+              <span class="opacity-70"> · optional, helps set your next weight</span>
             </p>
-            <div class="join w-full" role="group" aria-label="Reps left">
-              {RIR.map((n) => (
-                <button
-                  type="button"
-                  class={`btn join-item btn-sm flex-1 ${rir() === n ? "btn-primary" : ""}`}
-                  aria-pressed={String(rir() === n) as "true" | "false"}
-                  onClick={() => setRir(n)}
-                >
-                  {n === 5 ? "5+" : n}
-                </button>
-              ))}
-            </div>
+            <ScaleRow label="Reps left" numbers={RIR} value={rir()} onPick={setRir} text={(n) => (n === 5 ? "5+" : String(n))} />
           </div>
           <Show when={calibrating() && setNo() === 1}>
             <label class="label flex w-full cursor-pointer justify-between text-sm">
@@ -283,7 +338,7 @@ export function ExerciseStep(props: Props) {
                 <span class="opacity-70">Rest</span> <strong class="text-lg">{restLeft()} s</strong>
               </p>
               <p class="opacity-70">
-                Next: set {setNo()} at {loadLabel(props.item.load)}
+                Next: set {setNo()} at {loadLabel(load())}
               </p>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onClick={() => setRestEnds(null)}>

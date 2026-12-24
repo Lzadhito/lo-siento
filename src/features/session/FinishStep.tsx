@@ -4,19 +4,15 @@ import { createSignal, Show } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
 import { loadReason, sessionStopped } from "../safety/copy";
 import type { LoadChange } from "./actions";
+import { ScaleRow } from "./ScaleRow";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
 
-const SORENESS = [
-  { n: 1, label: "Not sore" },
-  { n: 2, label: "A little" },
-  { n: 3, label: "Some" },
-  { n: 4, label: "Quite sore" },
-  { n: 5, label: "Very sore" },
-];
+/** FB-037: 0 is not sore, 5 is very sore. */
+const SORENESS = [0, 1, 2, 3, 4, 5];
 
 export const loadLabel = (l: Load) => (l === "bodyweight" ? "Bodyweight" : `${l} kg`);
 
-export function FinishStep(props: { canFinish: boolean; onFinish: (soreness: number) => void; onStop: () => void }) {
+export function FinishStep(props: { canFinish: boolean; onFinish: (soreness: number | null) => void; onStop: () => void }) {
   const [soreness, setSoreness] = createSignal<number | null>(null);
   return (
     <div class="flex flex-col gap-3">
@@ -32,16 +28,19 @@ export function FinishStep(props: { canFinish: boolean; onFinish: (soreness: num
           </>
         }
       >
-        <h2 class="text-xl font-bold">How sore are you?</h2>
-        <p class="opacity-70">This helps plan the next session. Pick what feels closest.</p>
-        <div class="grid grid-cols-1 gap-2" role="group" aria-label="Soreness">
-          {SORENESS.map((s) => (
-            <button type="button" class={`btn btn-lg ${soreness() === s.n ? "btn-primary" : "btn-outline"}`} aria-pressed={String(soreness() === s.n) as "true" | "false"} onClick={() => setSoreness(s.n)}>
-              {s.label}
-            </button>
-          ))}
+        <h2 class="text-xl font-bold">Wrap up</h2>
+        <div class="flex flex-col gap-1">
+          <p>
+            <span class="font-semibold">How sore are you?</span>
+            <span class="text-sm opacity-70"> · optional, helps plan the next session</span>
+          </p>
+          <ScaleRow label="Soreness" numbers={SORENESS} value={soreness()} onPick={setSoreness} />
+          <div class="flex justify-between text-sm opacity-70">
+            <span>Not sore</span>
+            <span>Very sore</span>
+          </div>
         </div>
-        <button type="button" class="btn btn-primary btn-lg w-full" disabled={soreness() === null} onClick={() => props.onFinish(soreness()!)}>
+        <button type="button" class="btn btn-primary btn-lg w-full" onClick={() => props.onFinish(soreness())}>
           Finish session
         </button>
       </Show>
