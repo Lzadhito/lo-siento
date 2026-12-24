@@ -305,11 +305,11 @@ export function ExerciseStep(props: Props) {
       </ul>
       <Show when={!stopped()}>
         <div class="flex justify-end gap-2">
-          <button type="button" class="btn btn-ghost" aria-label="Remove a set" disabled={!canRemoveSet()} onClick={() => changeSets(-1)}>
-            − Set
+          <button type="button" class="btn btn-square" aria-label="Remove a set" disabled={!canRemoveSet()} onClick={() => changeSets(-1)}>
+            −
           </button>
-          <button type="button" class="btn btn-ghost" aria-label="Add a set" onClick={() => changeSets(1)}>
-            + Set
+          <button type="button" class="btn btn-square" aria-label="Add a set" onClick={() => changeSets(1)}>
+            +
           </button>
         </div>
       </Show>

@@ -51,7 +51,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-031 | 2026-12-22 | bug | Broken swap modal in mobile | session | P1 | done | PR 63 (p1-workout-screen) | The sheet was stuck inside the exercise card (the card's pop animation leaves a transform). It now sits at the bottom of the screen. |
 | FB-032 | 2026-12-22 | tweak | Too small swap icon | session | P1 | done | PR 63 (p1-workout-screen) | Full-size "Swap" button with the icon and the word. |
 | FB-033 | 2026-12-22 | tweak | Dont force to choose reps left before it can be checked | session | P1 | done | PR 63 (p1-workout-screen) | Reps left is optional. Not answered is saved as such and never raises the next weight (RULES.md "Up"). |
-| FB-034 | 2026-12-22 | idea | Remove set | session | P1 | done | PR 63 (p1-workout-screen) | "− Set" next to "+ Set", for today only. Logged sets stay, and at least one set stays. |
+| FB-034 | 2026-12-22 | idea | Remove set | session | P1 | done | PR 63 (p1-workout-screen) | A "−" button next to the "+" under the sets, for today only. Logged sets stay, and at least one set stays. |
 | FB-035 | 2026-12-22 | idea | Arbitrary kg | session | P1 | done | PR 63 (p1-workout-screen) | Tap the kg to type any weight, comma or dot. Applies to the sets still to log. |
 | FB-036 | 2026-12-22 | idea | Swap to different section of muscle, but defaulted to to the same | session | P1 | done | PR 63 (p1-workout-screen) | "Muscle group" picker in the swap sheet, set to the same group. Existing exercises only (rule 5), same safety filters. |
 | FB-037 | 2026-12-22 | tweak | Remove how sore are you, or make it optional and make it a horizontal 0 - 5 | session | P1 | done | PR 63 (p1-workout-screen) | Optional, one row from 0 to 5. |
