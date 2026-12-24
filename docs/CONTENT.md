@@ -16,11 +16,11 @@ Starting loads are per **tier**, not per person: Tier 1 is the heavier column, T
 A person picks a level in their profile (FB-003); the level picks the tier. Exercises are the same at every level.
 - **Just starting**: Tier 2, 2 sets in the first week.
 - **Getting steady**: Tier 1, 2 sets in the first week.
-- **Going strong**: Tier 1, 3 sets from the first week, rowing warm-up shown.
+- **Going strong**: Tier 1, 3 sets from the first week.
 Details in `RULES.md` "Levels".
 
 ## Warm-up options
-5 minutes, easy pace (you can still talk). Pick whatever machine is free.
+5 minutes, easy pace (you can still talk). A free pick (FB-002): nothing is pre-selected, and every option shows at every level. On a day when something hurts, the ones that strain that part are hidden (`RULES.md`).
 
 | Option | Notes |
 |---|---|
@@ -31,7 +31,7 @@ Details in `RULES.md` "Levels".
 | Flat walk (treadmill) | |
 | Arm bike | |
 | Stair climber | Hard on the knees: hidden while knee mode is on (`RULES.md`) |
-| Rowing machine | Needs technique (rounded lower back risk): shown only at level "Going strong" |
+| Rowing machine | Needs technique (rounded lower back risk), so it shows a form tip; hidden while the back hurts |
 
 ## Session A
 | Exercise | Pattern | Tier 1 start | Tier 2 start |

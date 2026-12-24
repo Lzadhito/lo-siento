@@ -90,7 +90,16 @@ describe("pre-session check", () => {
     await u.findByRole("heading", { name: "Quick check first" });
     click(u, "Start session");
     expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
-    expect(u.queryByText("Rowing machine")).toBeNull();
+    // FB-002: a free pick. All eight, none selected, and any can be chosen.
+    const warmups = within(u.getByRole("article", { name: "Warm-up" })).getAllByRole("radio") as HTMLInputElement[];
+    expect(warmups).toHaveLength(8);
+    expect(warmups.filter((r) => r.checked)).toHaveLength(0);
+    const rowing = u.getByRole("radio", { name: /Rowing machine/ }) as HTMLInputElement;
+    fireEvent.click(rowing);
+    flush();
+    expect(rowing.checked).toBe(true);
+    expect(warmups.filter((r) => r.checked)).toHaveLength(1);
+    expect(u.getByText(/keep your back tall/)).toBeTruthy();
   });
 });
 

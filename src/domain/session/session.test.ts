@@ -5,7 +5,7 @@ const opts: WarmupOption[] = [
   { id: "bike_warmup" },
   { id: "recumbent_bike" },
   { id: "stair_climber", knee_heavy: true },
-  { id: "rowing_warmup", experienced_only: true },
+  { id: "rowing_warmup" },
 ];
 
 describe("nextTemplate", () => {
@@ -34,15 +34,14 @@ describe("nextTemplate", () => {
 });
 
 describe("warmupChoices", () => {
-  test("rowing is always hidden, easy bike recommended", () => {
+  test("every option is there, easy bike recommended (FB-002)", () => {
     const r = warmupChoices(opts, "bike_warmup", false);
-    expect(r.options).not.toContain("rowing_warmup");
-    expect(r.options).toContain("stair_climber");
+    expect(r.options).toEqual(opts.map((o) => o.id));
     expect(r.recommended).toBe("bike_warmup");
   });
   test("knee mode hides the stair climber and recommends the recumbent bike", () => {
     const r = warmupChoices(opts, "bike_warmup", true);
-    expect(r.options).not.toContain("stair_climber");
+    expect(r.options).toEqual(["bike_warmup", "recumbent_bike", "rowing_warmup"]);
     expect(r.recommended).toBe("recumbent_bike");
   });
 });

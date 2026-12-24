@@ -55,6 +55,16 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.getByRole("button", { name: "Start session" }).click();
 
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
+  // FB-002: nothing is pre-selected, and any warm-up can be picked.
+  const warmups = page.getByRole("article", { name: "Warm-up" }).getByRole("radio");
+  await expect(warmups).toHaveCount(8);
+  for (const r of await warmups.all()) await expect(r).not.toBeChecked();
+  await page.getByRole("radio", { name: /Rowing machine/ }).check();
+  // The form tip wraps inside its row on a narrow phone.
+  await page.setViewportSize({ width: 360, height: 780 });
+  const row = page.locator("label", { hasText: "Rowing machine" });
+  expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
   await done(page, "Warm-up");
   await done(page, "Core");
 

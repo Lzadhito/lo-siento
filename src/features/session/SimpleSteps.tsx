@@ -12,17 +12,18 @@ const Next = (p: { onNext: () => void; label?: string; done?: boolean }) => (
 );
 
 export function WarmupStep(props: { today: Today; onNext: () => void; done?: boolean }) {
+  // FB-002: a free pick. Nothing is selected for the person, and going on without a pick is fine.
   const [pick, setPick] = createSignal<string | null>(null);
-  const chosen = () => pick() ?? props.today.warmup.recommended;
   return (
     <div class="flex flex-col gap-3">
       <h2 class="text-xl font-bold">Warm-up, {props.today.warmupMinutes} minutes</h2>
-      <p class="opacity-70">Easy pace, you can still talk. Pick whatever is free.</p>
+      <p class="opacity-70">Easy pace, you can still talk. Pick any you like.</p>
       {props.today.warmup.options.map((o) => (
-        <label class="label cursor-pointer justify-start gap-3 rounded-box border border-base-300 px-3 py-2">
-          <input type="radio" name="warmup" class="radio" checked={chosen() === o.id} onChange={() => setPick(o.id)} />
+        <label class="label cursor-pointer justify-start gap-3 whitespace-normal rounded-box border border-base-300 px-3 py-2">
+          <input type="radio" name="warmup" class="radio" checked={pick() === o.id} onChange={() => setPick(o.id)} />
           <span>
             {o.name} {o.id === props.today.warmup.recommended && <span class="badge badge-primary badge-sm">Recommended</span>}
+            {o.tip && <span class="block text-sm">{o.tip}</span>}
           </span>
         </label>
       ))}
