@@ -7,7 +7,7 @@ Seven P1 notes from using the workout screen on a phone (FB-031 to FB-037). The 
 - **FB-031** The swap sheet is pinned to the bottom of the screen. It was stuck inside the exercise card: the card's pop animation leaves a CSS transform behind, and a transformed parent traps `position: fixed`.
 - **FB-032** The small round icon becomes a full-size "Swap" button.
 - **FB-033** A set can be checked off without picking reps left. It is saved as "not answered", never as a guessed number.
-- **FB-034** "− Set" next to "+ Set" takes one set off for today. Logged sets are never removed, and at least one set stays.
+- **FB-034** A "−" button next to the "+" under the sets takes one set off for today. Logged sets are never removed, and at least one set stays.
 - **FB-035** Tap the kg between − and + to type any weight. It applies to the sets still to log.
 - **FB-036** The swap sheet has a "Muscle group" picker, set to the current exercise's group. Another group shows that group's exercises.
 - **FB-037** "How sore are you?" is optional: one row, 0 to 5.
