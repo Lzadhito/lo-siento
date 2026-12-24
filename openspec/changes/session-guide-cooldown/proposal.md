@@ -10,7 +10,7 @@ Four feedback items ask for the same thing: let the session remember last time a
 - **Cooldown (FB-018).** An optional card after cardio. It never counts toward "done" and is never asked about.
 - **Weak muscles (FB-015).** Optional chips on the finish screen for the muscles trained that day. Today then suggests a matching focus session. It never changes the workout by itself.
 
-Pending Dito's pick: the cooldown moves and how weak muscles are learned. This plan is written for the recommended options.
+Dito chose (25 Dec, Jakarta): an easy walk plus three gentle stretches for the cooldown, and marking weak muscles by hand at the finish.
 
 ## Capabilities
 
@@ -26,7 +26,7 @@ Pending Dito's pick: the cooldown moves and how weak muscles are learned. This p
 ## Impact
 - Domain: new pure functions for prefill, guide and weak muscles; the break rule moves from finish to plan.
 - UI: `ExerciseStep`, `FinishStep`, `SessionScreen`, `TodayScreen`.
-- Content: 3 new cooldown moves in `docs/CONTENT.md` (rule 5, needs Dito's approval).
+- Content: 3 new cooldown moves in `docs/CONTENT.md` (rule 5, approved by Dito).
 - Data: one nullable column on `workout_sessions`. No new table and no change to who can read what.
 - Order: built on top of the P1 workout-screen fixes (FB-031 to FB-037), which touch the same files.
 - Out of scope: free kg entry, removing sets, optional reps-left (FB-033 to FB-035), new load numbers.
