@@ -20,7 +20,7 @@ A pure `loadGuide({ lastSets, today, reduced, ... })` compares last time's load 
 - Carries and the bodyweight bridge have no automatic load, so they show "Last time" and no up or down advice.
 
 ### Break rule moves to the plan
-Today `finishSession` passes `daysSincePrevious` to `nextLoad`, so the first session back uses the full old load and the second is eased. The ease moves to `buildToday`, for loads not saved since the open session started; `finishSession` stops applying it. The number (`DROP_AFTER_BREAK`, 10%) doesn't change.
+Today `finishSession` passes `daysSincePrevious` to `nextLoad`, so the first session back uses the full old load and the second is eased. The ease moves to the start of a session: `buildToday` previews it and `beginSession` saves it for every saved load older than 14 days, so it happens once and also covers exercises done later (session B). `finishSession` stops applying it. The number (`DROP_AFTER_BREAK`, 10%) doesn't change.
 
 ### Cooldown is outside the section count
 It is its own step kind, left out of `countable()` and `firstOpen()`. Content lives in `sessionOrder.cooldown`. The moves get the kind `cooldown`, so swaps, focus lists and achievements never pick them up.

@@ -126,7 +126,7 @@ export type LoadChange = { exerciseId: string; name: string; from: Load; to: Loa
  * Finishes the session: next loads from what was logged, then marks it finished.
  * Calibration sessions keep the load that set 1 settled on.
  */
-export async function finishSession(profile: Profile, sessionId: string, soreness: number, weakMuscles: string[] = []): Promise<LoadChange[]> {
+export async function finishSession(profile: Profile, sessionId: string, soreness: number | null, weakMuscles: string[] = []): Promise<LoadChange[]> {
   const now = new Date().toISOString();
   const t = await readTraining(profile.id);
   const session = t.sessions.find((s) => s.id === sessionId);

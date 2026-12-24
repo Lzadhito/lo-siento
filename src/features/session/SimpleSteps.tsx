@@ -62,3 +62,21 @@ export function CardioStep(props: { today: Today; onNext: () => void; done?: boo
     </div>
   );
 }
+
+/** FB-018: optional. It has no button and never counts toward "done". */
+export function CooldownStep(props: { today: Today }) {
+  return (
+    <div class="flex flex-col gap-3">
+      <div>
+        <h2 class="text-xl font-bold">Cooldown</h2>
+        <p class="opacity-70">Optional, a few easy minutes to wind down.</p>
+      </div>
+      {props.today.cooldown.map((e) => (
+        <div class="rounded-box border border-base-300 px-3 py-2">
+          <p class="font-semibold">{e.name}</p>
+          <ul class="list-inside list-disc text-sm opacity-80">{e.cues.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  );
+}

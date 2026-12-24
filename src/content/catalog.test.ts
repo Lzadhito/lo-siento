@@ -160,6 +160,13 @@ describe("foods and replacements (rules 5 and 7)", () => {
     expect(homeMenus).toHaveLength(3);
   });
 
+  test("a replacement keeps its safety flags as an exercise", () => {
+    for (const r of replacements) {
+      const e = allExercises.find((x) => x.id === r.id)!;
+      expect([e.uses_hands, e.loads_back], r.id).toEqual([r.uses_hands, r.loads_back]);
+    }
+  });
+
   test("every replacement is back-friendly", () => {
     for (const r of replacements) expect(r.back_friendly).toBe(true);
   });

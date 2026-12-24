@@ -33,7 +33,7 @@ The finish screen SHALL list the next load for every weighted exercise done, inc
 - **THEN** "Next time" still lists each exercise with its load and what would move it up
 
 ### Requirement: Ease on the first session back
-After more than 14 days without a finished session, saved loads SHALL be eased by the break rule in the first session back, once, and SHALL NOT be eased again when it finishes.
+After more than 14 days without a finished session, every saved load SHALL be eased by the break rule when the first session back starts, once, and SHALL NOT be eased again when it finishes.
 
 #### Scenario: Three weeks off
 - **WHEN** the person returns after 21 days with a saved load of 40 kg on a machine

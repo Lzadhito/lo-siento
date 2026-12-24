@@ -7,6 +7,7 @@ import {
   DROP_AFTER_WEAK_SESSIONS,
   BOTTOM_REPS,
   FIRST_DUMBBELL_KG,
+  LOAD_MAX_KG,
   STEP_KG,
 } from "../constants";
 import { readyToStepUp, type SetResult } from "../session/session";
@@ -31,14 +32,30 @@ export function calibrate(set1: CalibrationInput): Move {
   return "keep";
 }
 
+/** Two decimals, so steps from a typed weight don't show float noise. */
+const roundKg = (kg: number) => Math.round(kg * 100) / 100;
+
+/**
+ * A weight typed by hand (FB-035), with a comma or a dot. Null when it isn't usable, so the old weight stays.
+ * 0 means bodyweight, except on a machine, which has no bodyweight setting.
+ */
+export function parseLoad(text: string, kind: EquipmentKind): Load | null {
+  const t = text.trim().replace(",", ".");
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return null;
+  const kg = roundKg(Number(t));
+  if (kg > LOAD_MAX_KG) return null;
+  if (kg === 0) return kind === "dumbbell" ? "bodyweight" : null;
+  return kg;
+}
+
 export function stepUp(load: Load, kind: EquipmentKind): Load {
   if (load === "bodyweight") return kind === "dumbbell" ? FIRST_DUMBBELL_KG : "bodyweight";
-  return load + STEP_KG[kind];
+  return roundKg(load + STEP_KG[kind]);
 }
 
 export function stepDown(load: Load, kind: EquipmentKind): Load {
   if (load === "bodyweight") return "bodyweight";
-  const next = load - STEP_KG[kind];
+  const next = roundKg(load - STEP_KG[kind]);
   return next <= 0 ? (kind === "dumbbell" ? "bodyweight" : load) : next;
 }
 

@@ -19,7 +19,7 @@ On the phone, `sync_meta` (Dexie only) remembers how far each table was restored
 ## Training
 | Table | Key columns |
 |---|---|
-| workout_sessions | user_id, template (A/B), variant (full/short), focus (FB-024 focus session id, null for A/B), started_at, finished_at, soreness (1-5), back_note, low_energy, weak_muscles (FB-015 pattern ids, null when none) |
+| workout_sessions | user_id, template (A/B), variant (full/short), focus (FB-024 focus session id, null for A/B), started_at, finished_at, soreness (0-5, null when not answered), back_note, low_energy, weak_muscles (FB-015 pattern ids, null when none) |
 | set_logs | session_id, user_id, exercise_id, pattern, set_no, weight_kg, reps, reps_in_reserve |
 | exercise_settings | user_id, exercise_id, current_weight_kg, calibrated, seat_note, photo_path |
 | swaps | session_id, user_id, from_exercise, to_exercise, reason (not_found/busy/pain/bored), permanent (swap for good, undo = soft delete) |

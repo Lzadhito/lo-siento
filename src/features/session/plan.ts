@@ -56,6 +56,8 @@ export type Today = {
   warmupMinutes: number;
   sets: number;
   kneeMode: boolean;
+  /** The knee check rests the legs today: no squat or leg curl, not even through a swap. */
+  restLegs: boolean;
   /** Quick check: a hurt hand. Gripping exercises give way to a hands-free stand-in or are skipped. */
   hand: HandStatus;
   /** Quick check: a sore back. Exercises that load the spine give way to a supported stand-in or are skipped. */
@@ -64,6 +66,7 @@ export type Today = {
   core: { exercises: Exercise[]; rounds: number; holdSeconds: number };
   items: PlanItem[];
   cardio: { exercise: Exercise; minutes: { min: number; max: number } };
+  cooldown: Exercise[];
 };
 
 const exercise = (id: string) => {
@@ -120,6 +123,13 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
   return "bodyweight";
 }
 
+/** An exercise's own reps or seconds. A replacement takes them from the program exercise it stands in for. */
+export function targetFor(exerciseId: string): Target | null {
+  const id = replacements.find((r) => r.id === exerciseId)?.replaces[0] ?? exerciseId;
+  const items = programs.flatMap((p) => p.items);
+  return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target ?? null;
+}
+
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
   const avoid: Avoid = { hand, back };
   const finished = finishedSessions(training);
@@ -158,12 +168,14 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const saved = loadFromKg(eased.get(id) ?? settingFor(training, id)?.current_weight_kg ?? null);
     const load = saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load }));
     const last = lastTimeFor(training, id);
-    const bottom = isTimed(e) ? (item.target.seconds ?? 30) : (item.target.reps?.min ?? 10);
+    // A swap can cross muscle groups (FB-036): a carry counts seconds, the rest reps.
+    const target = (swap ? targetFor(id) : null) ?? item.target;
+    const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
     const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced });
     return {
       exercise: e,
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
-      target: item.target,
+      target,
       sets: start.sets,
       startReps: start.reps,
       last,
@@ -179,7 +191,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       offerThrust: !back && !swap && !standIn && (glute?.offerThrust ?? false),
       skipped: (knee === "stop_legs" && isLegExercise(e.pattern)) || rest.skipped,
       slot: rec,
-      swappedFrom: swap || standIn ? rec : null,
+      swappedFrom: (swap || standIn) && id !== rec ? rec : null,
       retryMachine: e.machine_id !== null && machineStatus(training, e.machine_id) === "not_found_yet",
     };
   });
@@ -206,6 +218,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     warmupMinutes: short ? SHORT_WARMUP_MINUTES : sessionOrder.warmup_minutes,
     sets,
     kneeMode,
+    restLegs: knee === "stop_legs",
     hand,
     back,
     // A sore back: the recumbent bike is the gentlest (CONTENT.md).
@@ -217,5 +230,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     },
     items,
     cardio: { exercise: exercise(sessionOrder.cardio.exercise_id), minutes: sessionOrder.cardio.minutes },
+    // FB-018: on a sore day only the walk (the first move) stays.
+    cooldown: (knee !== "none" || hand !== "none" || back ? sessionOrder.cooldown.exercise_ids.slice(0, 1) : sessionOrder.cooldown.exercise_ids).map(exercise),
   };
 }
