@@ -10,7 +10,11 @@ import { allGood, PreSessionCheck, type CheckAnswers } from "../safety/PreSessio
 import { DangerStop } from "../safety/DangerStop";
 import { checkNotes } from "../safety/copy";
 import { useProfile } from "../profile/profileStore";
-import { hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
+import { classSuggestion, daysAgo } from "../../domain/classes/classes";
+import { ClassSheet } from "../classes/ClassSheet";
+import { showClassToast } from "../classes/ClassToast";
+import * as classCopy from "../classes/copy";
+import { finishedSessions, hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
@@ -27,6 +31,7 @@ const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
  * then the optional Everyday strength. Each quick check tap changes the workout right away: which picks fit, which
  * exercises are on and how many sets. A danger sign takes the workout's place. One Start session button is fixed at
  * the bottom: it saves the Everyday strength answers (when all four are in) and the check, then opens the session.
+ * "Did a class instead?" at the end logs a class for the day (FB-026).
  * `?short=1` is the short version from Home. Home links here.
  */
 export function TodayScreen() {
@@ -78,6 +83,19 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
       focus: open() ? (open()!.focus ?? null) : fitted(t, picked()),
     });
 
+  const [logging, setLogging] = createSignal(false);
+  /** FB-026: what rests the body after a recent class. Left out when today's quick check rules that pick out. */
+  const afterClass = (t: Training) => {
+    const now = new Date();
+    const s = classSuggestion(t.classes, finishedSessions(t).at(-1)?.finished_at ?? null, now, check(t).knee === "stop_legs");
+    if (!s || (s.pick !== "short" && fitted(t, s.pick) !== s.pick)) return null;
+    return {
+      text: classCopy.suggestion(s, daysAgo(s.classes[0]!.done_on, now)),
+      used: s.pick === "short" ? isShort() : fitted(t, picked()) === s.pick,
+      use: () => (s.pick === "short" ? navigate("/today?short=1", { replace: true, scroll: false }) : setPicked(s.pick)),
+    };
+  };
+
   // One button for all: Everyday strength is saved only when all four answers are in; otherwise it is skipped.
   const start = async () => {
     const t = training();
@@ -124,6 +142,18 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
               <Show when={!danger()} fallback={<DangerStop />}>
                 {/* FB-024 + feedback 20 Dec: the pick is a tab row inside the brief card; the title is the pick's name. */}
                 <section class="card bg-base-200 p-4" data-testid="session-card" aria-labelledby="brief-title">
+                  <Show when={!open() && afterClass(t())}>
+                    {(tip) => (
+                      <div class="mb-3 flex items-center gap-2 text-sm" data-testid="class-tip">
+                        <p class="min-w-0 flex-1">{tip().text}</p>
+                        <Show when={!tip().used}>
+                          <button type="button" class="btn btn-primary" onClick={() => tip().use()}>
+                            Use it
+                          </button>
+                        </Show>
+                      </div>
+                    )}
+                  </Show>
                   <Show when={!open()}>
                     <SessionTabs picked={fitted(t(), picked())} fits={(id) => fitted(t(), id) === id} onPick={setPicked} />
                   </Show>
@@ -146,6 +176,9 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                 </section>
                 <Show when={!openSession(t())}>
                   <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
+                  <button type="button" class="btn btn-outline btn-lg w-full" onClick={() => setLogging(true)}>
+                    {classCopy.didClass}
+                  </button>
                 </Show>
                 {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
                 <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
@@ -153,6 +186,17 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                     {openSession(t()) ? resumeToday : "Start session"}
                   </button>
                 </div>
+              </Show>
+              <Show when={logging()}>
+                <ClassSheet
+                  profile={props.profile}
+                  classes={t().classes}
+                  onSaved={() => {
+                    showClassToast(classCopy.logged);
+                    navigate("/");
+                  }}
+                  onClose={() => setLogging(false)}
+                />
               </Show>
             </Show>
           );
