@@ -10,12 +10,11 @@ import { allGood, PreSessionCheck, type CheckAnswers } from "../safety/PreSessio
 import { DangerStop } from "../safety/DangerStop";
 import { checkNotes } from "../safety/copy";
 import { useProfile } from "../profile/profileStore";
-import { hasScreening, kneeChecks, openSession, readTraining, sessionCheck, weakMusclesNow, type Training } from "./history";
+import { hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
 import { focusSessions, patternFocus } from "../../content";
-import { suggestFocus } from "../../domain/session/weak";
 import { focusForToday } from "../../domain/session/session";
 import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/safety";
 import { PageTitle } from "../../app/PageTitle";
@@ -68,7 +67,6 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   const danger = () => !open() && hasDangerSign(checked().danger);
   /** What a pick turns into with today's check (RULES.md "Knees" and "Hands"). The person's own pick is kept underneath. */
   const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none");
-  const weakOffer = (t: Training) => suggestFocus(weakMusclesNow(t), (id) => fitted(t, id) === id);
   const plan = (t: Training) =>
     buildToday({
       profile: props.profile,
@@ -134,18 +132,11 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                     {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
                   </p>
                   <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
-                  {/* FB-015: an offer, never a switch. Recommended stays picked until the person taps. */}
-                  <Show when={!open() && weakOffer(t())}>
-                    {(offer) => (
-                      <Show when={today().focus?.id !== offer().focus}>
-                        <div class="mt-2 flex items-center justify-between gap-2 rounded-box bg-base-100 px-3 py-2">
-                          <p class="text-sm">{patternFocus[offer().pattern]} still feels weak.</p>
-                          <button type="button" class="btn btn-outline btn-sm" onClick={() => setPicked(offer().focus)}>
-                            Try {focusSessions.find((f) => f.id === offer().focus)!.name}
-                          </button>
-                        </div>
-                      </Show>
-                    )}
+                  {/* FB-015: weak muscles get more of today's workout. */}
+                  <Show when={pushedNames(today()).length > 0}>
+                    <p class="mt-2 text-sm" data-testid="weak-note">
+                      Extra work today for what still feels weak: {pushedNames(today()).join(", ")}.
+                    </p>
                   </Show>
                   <Show when={notes().length > 0}>
                     <div role="status" class="alert alert-info alert-soft text-base-content mt-3" data-testid="check-notes">
@@ -176,6 +167,11 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
     </>
   );
 }
+
+/** The muscles that get an extra set in this plan, by their plain names. */
+const pushedNames = (plan: { items: { pushed: boolean; skipped: boolean; exercise: { pattern: string | null } }[] }) => [
+  ...new Set(plan.items.filter((i) => i.pushed && !i.skipped).map((i) => patternFocus[i.exercise.pattern!]!)),
+];
 
 const recommended = { name: "Recommended", why: "Your next full-body session." };
 /** The card's title: the picked focus, or Recommended (the next A or B; the letter stays internal). */

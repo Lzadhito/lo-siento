@@ -18,10 +18,10 @@
 - [x] 3.3 Add the moves to the safety sign-off list in `docs/LAUNCH.md`
 
 ## 4. Weak muscles (FB-015)
-- [x] 4.1 Tests, then the pure "which muscles are marked" and "which focus fits" functions; unit tests pass
+- [x] 4.1 Tests, then the pure "which muscles are marked" and "what gets pushed today" functions; unit tests pass
 - [x] 4.2 Migration, type, sync mapping and `docs/DATA_MODEL.md`; RLS tests pass and the friend feed has no new field
 - [x] 4.3 Chips on the finish screen; component test for mark, clear and finishing untouched
-- [x] 4.4 Suggestion on Today; component test for the tap and for a focus that doesn't fit
+- [x] 4.4 Extra set and added exercise for marked muscles; plan and component tests including the safety days
 
 ## 5. Integration
 - [x] 5.1 Playwright offline at 390 px: two sessions in a row show the prefill and guide; screenshots in light and dark

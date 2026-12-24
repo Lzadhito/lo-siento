@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { suggestFocus, weakNow } from "./weak";
+import { pushToday, weakNow } from "./weak";
 
 describe("weak muscles", () => {
   test("marked, then cleared the next time it is trained", () => {
@@ -9,9 +9,10 @@ describe("weak muscles", () => {
   test("a muscle not trained keeps its mark", () => {
     expect(weakNow([{ trained: ["vertical_push"], weak: ["vertical_push"] }, { trained: ["squat"], weak: [] }])).toEqual(["vertical_push"]);
   });
-  test("offers the matching focus only if it fits today", () => {
-    expect(suggestFocus(["vertical_push"], () => true)).toEqual({ pattern: "vertical_push", focus: "upper" });
-    expect(suggestFocus(["vertical_push", "squat"], (f) => f !== "upper")).toEqual({ pattern: "squat", focus: "legs" });
-    expect(suggestFocus([], () => true)).toBeNull();
+  test("pushed on a normal day; safety comes first", () => {
+    const day = { reduced: false, back: false, short: false, knee: false };
+    expect(pushToday(["squat", "vertical_push"], day)).toEqual(["squat", "vertical_push"]);
+    expect(pushToday(["squat", "vertical_push"], { ...day, knee: true })).toEqual(["vertical_push"]);
+    for (const k of ["reduced", "back", "short"] as const) expect(pushToday(["squat"], { ...day, [k]: true })).toEqual([]);
   });
 });

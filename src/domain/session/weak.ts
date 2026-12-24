@@ -1,5 +1,3 @@
-import type { FocusId } from "../../content/focus-sessions";
-
 export type WeakSource = { trained: string[]; weak: string[] };
 
 /** FB-015: a muscle is weak if the latest finished session that trained it (oldest first here) marked it. */
@@ -9,22 +7,13 @@ export function weakNow(sessions: readonly WeakSource[]): string[] {
   return [...state].filter(([, weak]) => weak).map(([p]) => p);
 }
 
-const FOCUS_FOR: Record<string, FocusId> = {
-  squat: "legs",
-  hinge: "legs",
-  knee_flexion: "legs",
-  horizontal_push: "chest",
-  vertical_push: "upper",
-  vertical_pull: "upper",
-  horizontal_pull: "upper",
-  carry: "core",
-};
+const LEG_AREA = ["squat", "knee_flexion", "hinge"];
 
-/** The focus session offered for the weak muscles: the first one that fits today, or null. */
-export function suggestFocus(weak: readonly string[], fits: (id: FocusId) => boolean): { pattern: string; focus: FocusId } | null {
-  for (const pattern of weak) {
-    const focus = FOCUS_FOR[pattern];
-    if (focus && fits(focus)) return { pattern, focus };
-  }
-  return null;
+/**
+ * The weak muscles that get extra work today (RULES.md "Weak muscles"). Safety comes first: nothing extra on a low
+ * energy, very sore, sore back or short day, and nothing extra for the legs while the knee hurts.
+ */
+export function pushToday(weak: readonly string[], day: { reduced: boolean; back: boolean; short: boolean; knee: boolean }): string[] {
+  if (day.reduced || day.back || day.short) return [];
+  return weak.filter((p) => !(day.knee && LEG_AREA.includes(p)));
 }

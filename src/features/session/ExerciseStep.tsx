@@ -206,6 +206,10 @@ export function ExerciseStep(props: Props) {
         </button>
       </Show>
 
+      <Show when={props.item.pushed}>
+        <p class="text-sm font-semibold">Extra set: {focusFor(ex())} still feels weak.</p>
+      </Show>
+
       <LoadGuide item={props.item} load={load()} />
 
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}

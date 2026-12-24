@@ -14,11 +14,13 @@ export type PrefillInput = {
   plannedSets: number;
   /** Low energy or heavy soreness took a set off today. */
   reduced: boolean;
+  /** A set that was only there because the muscle was weak last time, so it doesn't count as the person's own. */
+  bonusLast?: number;
 };
 
 /** Where each set starts (FB-016). Nothing is logged until the person confirms it. */
-export function prefill({ lastSets, load, bottom, plannedSets, reduced }: PrefillInput): { sets: number; reps: number[] } {
-  const sets = reduced || !lastSets ? plannedSets : Math.max(plannedSets, lastSets.length);
+export function prefill({ lastSets, load, bottom, plannedSets, reduced, bonusLast = 0 }: PrefillInput): { sets: number; reps: number[] } {
+  const sets = reduced || !lastSets ? plannedSets : Math.max(plannedSets, lastSets.length - bonusLast);
   const same = !!lastSets?.length && lastSets.at(-1)!.load === load;
   const reps = Array.from({ length: sets }, (_, i) => (same ? (lastSets![i] ?? lastSets!.at(-1)!).reps : bottom));
   return { sets, reps };

@@ -3,6 +3,7 @@ import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { allowedToday, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
 import { glutePick, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
+import { pushToday } from "../../domain/session/weak";
 import { KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
 import { isCalibrating, type EquipmentKind, type Load } from "../../domain/progression/progression";
@@ -16,9 +17,11 @@ import {
   lastTimeFor,
   loadFromKg,
   machineStatus,
+  pushedLastTime,
   sessionsDoneOn,
   settingFor,
   swapFor,
+  weakMusclesNow,
   type Training,
 } from "./history";
 
@@ -36,6 +39,8 @@ export type PlanItem = {
   kind: EquipmentKind;
   /** The glute slot: the hip thrust is on offer. */
   offerThrust: boolean;
+  /** FB-015: gets an extra set today because its muscle was marked weak. */
+  pushed: boolean;
   /** Skipped today: a leg exercise with knee pain, or a gripping one with a hurt hand. */
   skipped: boolean;
   /** The program exercise this slot belongs to (swaps are stored against it). */
@@ -154,7 +159,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const source: { exercise: string | { recommended: string }; target: Target; start_load?: Record<string, unknown> }[] =
     focusSession ? focusSession.items : program.items;
 
-  const mapped = source.map((item): PlanItem => {
+  const push = pushToday(weakMusclesNow(training), { reduced, back, short, knee: knee !== "none" });
+  const toItem = (item: (typeof source)[number]): PlanItem => {
     const rec = pickChoice(item.exercise);
     const glute = rec === "glute_bridge" ? glutePick(lastSetsFor(training, "glute_bridge")) : null;
     const slotKey = glute ? "glute" : rec;
@@ -171,13 +177,18 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     // A swap can cross muscle groups (FB-036): a carry counts seconds, the rest reps.
     const target = (swap ? targetFor(id) : null) ?? item.target;
     const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
-    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced });
+    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) ? 1 : 0 });
+    // FB-015: one set on top of the plan for a weak muscle. It never stacks on a set already added.
+    const pushed = e.pattern !== null && push.includes(e.pattern);
+    const count = pushed ? Math.max(start.sets, sets + 1) : start.sets;
+    const startReps = Array.from({ length: count }, (_, i) => start.reps[i] ?? start.reps.at(-1)!);
     return {
       exercise: e,
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
       target,
-      sets: start.sets,
-      startReps: start.reps,
+      sets: count,
+      startReps,
+      pushed,
       last,
       guide: loadGuide({
         lastSets: last,
@@ -194,7 +205,16 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       swappedFrom: (swap || standIn) && id !== rec ? rec : null,
       retryMachine: e.machine_id !== null && machineStatus(training, e.machine_id) === "not_found_yet",
     };
-  });
+  };
+  const mapped = source.map(toItem);
+  // A weak muscle that the recommended session doesn't train gets one exercise for it, from the other session.
+  // Focus sessions were picked by the person, so nothing is added to them.
+  if (!focusSession) {
+    const trained = new Set(mapped.filter((i) => !i.skipped).map((i) => i.exercise.pattern));
+    const missing = push.find((p) => !trained.has(p));
+    const extra = programs.flatMap((p) => p.items).find((i) => exercise(pickChoice(i.exercise)).pattern === missing);
+    if (extra) mapped.push(toItem(extra));
+  }
 
   // A swap can land on an exercise that is already in a focus list (chest press swapped to the cable press on a
   // Chest day): keep the first, so nothing shows twice.

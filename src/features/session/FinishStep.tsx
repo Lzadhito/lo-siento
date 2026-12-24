@@ -56,7 +56,7 @@ export function FinishStep(props: {
           <div class="flex flex-col gap-1">
             <p>
               <span class="font-semibold">Any muscle still feel weak?</span>
-              <span class="text-sm opacity-70"> · optional</span>
+              <span class="text-sm opacity-70"> · optional, it gets extra work next time</span>
             </p>
             <div class="flex flex-wrap gap-2" role="group" aria-label="Weak muscles">
               <For each={props.muscles.map((m) => m.pattern)}>

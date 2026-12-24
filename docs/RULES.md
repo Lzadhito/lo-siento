@@ -29,6 +29,12 @@ Start of a set (FB-016): the reps done in the same set last time when the load i
 Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
+## Weak muscles (FB-015) **(assumption)**
+A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
+- Its exercises get 1 set on top of the plan. The extra set never stacks.
+- If the recommended session has no exercise for it, one is added from the other session (at most one). Focus sessions get the extra set only.
+- Nothing extra on a low-energy, very sore, sore-back or short day, and nothing extra for the legs while the knee hurts.
+
 ## Levels (FB-003) **(assumption)**
 A level changes the starting load and first-week volume, never the exercises (`CONTENT.md` "Levels").
 | Level | Starting load | First week | Rowing warm-up |

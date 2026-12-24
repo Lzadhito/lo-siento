@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Let a person note which muscles still feel weak and find a session that trains them, without changing the plan for them.
+Let a person note which muscles still feel weak and have the workout give them more work.
 
 ## ADDED Requirements
 
@@ -21,16 +21,27 @@ The finish screen SHALL offer optional chips for the muscles trained in that ses
 - **WHEN** a marked muscle was not trained in this session
 - **THEN** its mark stays as it was
 
-### Requirement: Suggest, never switch
-While a muscle is marked, Today SHALL name it and offer the matching focus session as one tap. The recommended session SHALL stay selected until the person taps. The offer SHALL be hidden when that focus does not fit today's quick check.
+### Requirement: Weak muscles get more work
+While a muscle is marked, its exercises SHALL get one set on top of the plan, and Today SHALL say so. The extra set SHALL NOT stack from session to session. No tap is needed.
 
-#### Scenario: Suggestion
-- **WHEN** Shoulders is marked
-- **THEN** Today offers Upper body and keeps Recommended selected
+#### Scenario: In today's session
+- **WHEN** Chest is marked and today's session has a chest exercise
+- **THEN** that exercise has one more set than the others
 
-#### Scenario: Hurt hand
-- **WHEN** Shoulders is marked and the person taps "Hand or wrist hurts"
-- **THEN** the Upper body offer is hidden
+#### Scenario: Not in today's session
+- **WHEN** Chest is marked and the recommended session has no chest exercise
+- **THEN** one chest exercise is added to it
+
+#### Scenario: Unmarked
+- **WHEN** the person unmarks the muscle
+- **THEN** the set count goes back to the plan
+
+### Requirement: Safety before extra work
+Nothing extra SHALL be added on a low-energy, very sore, sore-back or short day, and nothing for the legs while the knee hurts.
+
+#### Scenario: Sore back
+- **WHEN** a muscle is marked and the person taps "Back hurts"
+- **THEN** the session has no extra set or exercise
 
 ### Requirement: Private
 Marked muscles SHALL NOT appear in the friends feed, share text or the session recap.

@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from "@solidjs/testing-library";
+import { fireEvent, render, waitFor } from "@solidjs/testing-library";
 import { memoryHistory } from "@solidjs/router";
 import { beforeEach, describe, expect, test } from "vitest";
 import { App } from "../../app/App";
@@ -23,22 +23,17 @@ beforeEach(async () => {
 
 const open = () => render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
 
-describe("weak muscles on Today (FB-015)", () => {
-  test("offers the matching session and switches only on tap", async () => {
+describe("weak muscles get more work (FB-015)", () => {
+  test("today's session says so without any tap", async () => {
     const screen = open();
-    const offer = await waitFor(() => screen.getByRole("button", { name: "Try Upper body" }));
-    expect(screen.getByText("Shoulders still feels weak.")).toBeTruthy();
-    const picker = within(screen.getByTestId("session-picker"));
-    expect((picker.getByRole("radio", { name: "Recommended" }) as HTMLInputElement).checked).toBe(true);
-    fireEvent.click(offer);
-    await waitFor(() => expect(screen.getByTestId("brief-title").textContent).toBe("Upper body"));
-    expect(screen.queryByRole("button", { name: "Try Upper body" })).toBeNull();
+    const note = await waitFor(() => screen.getByTestId("weak-note"));
+    expect(note.textContent).toContain("Shoulders");
   });
 
-  test("the offer hides when that session doesn't fit today", async () => {
+  test("a sore back day adds nothing", async () => {
     const screen = open();
-    await waitFor(() => screen.getByRole("button", { name: "Try Upper body" }));
-    fireEvent.click(screen.getByLabelText("Hand or wrist hurts"));
-    await waitFor(() => expect(screen.queryByRole("button", { name: "Try Upper body" })).toBeNull());
+    await waitFor(() => screen.getByTestId("weak-note"));
+    fireEvent.click(screen.getByLabelText("Back hurts"));
+    await waitFor(() => expect(screen.queryByTestId("weak-note")).toBeNull());
   });
 });

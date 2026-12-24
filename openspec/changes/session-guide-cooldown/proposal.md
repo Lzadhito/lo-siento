@@ -8,7 +8,7 @@ Four feedback items ask for the same thing: let the session remember last time a
 - **Load guide (FB-017).** Each exercise card shows "Last time" and "Today" with one plain reason: up, eased, or same and what would move it up. The finish screen's "Next time" lists every weighted exercise, not only the changed ones.
 - **Fix found on the way.** After more than 2 weeks off, the 10% ease is applied after the first session back. It moves to that first session, which is what RULES.md means.
 - **Cooldown (FB-018).** An optional card after cardio. It never counts toward "done" and is never asked about.
-- **Weak muscles (FB-015).** Optional chips on the finish screen for the muscles trained that day. Today then suggests a matching focus session. It never changes the workout by itself.
+- **Weak muscles (FB-015).** Optional chips on the finish screen for the muscles trained that day. The workout then gives a marked muscle more work: one extra set, or an added exercise when the session has none (Dito, 25 Dec).
 
 Dito chose (25 Dec, Jakarta): an easy walk plus three gentle stretches for the cooldown, and marking weak muscles by hand at the finish.
 
@@ -16,7 +16,7 @@ Dito chose (25 Dec, Jakarta): an easy walk plus three gentle stretches for the c
 
 ### New Capabilities
 - `cooldown`: the optional end-of-session cooldown and when it is reduced.
-- `weak-muscles`: marking muscles that feel weak and suggesting a session for them.
+- `weak-muscles`: marking muscles that feel weak and giving them more work.
 
 ### Modified Capabilities
 - `set-logging`: reps start from last time.

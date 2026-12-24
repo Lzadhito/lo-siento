@@ -5,7 +5,7 @@
 
 ## Goals / Non-Goals
 **Goals:** reuse the existing progression rules and stored sets; everything computed on the phone from Dexie.
-**Non-Goals:** new progression numbers, automatic load rules for carries, changing the workout from weak muscles.
+**Non-Goals:** new progression numbers, automatic load rules for carries.
 
 ## Decisions
 
@@ -36,7 +36,7 @@ The stretches follow the [NHS routine](https://www.nhs.uk/live-well/exercise/how
 
 ### Weak muscles live on the session
 `workout_sessions.weak_muscles text[]`, nullable, holding pattern ids (`vertical_push`), labelled through `patternFocus`. A muscle's state is its value in the latest finished session that trained it. The field is left out when empty.
-Mapping: squat, hinge, knee flexion to Legs & glutes; horizontal push to Chest; vertical push, vertical pull, horizontal pull to Upper body; carry to Core.
+`buildToday` gives marked patterns one extra set, and adds one program exercise when the recommended session lacks the pattern. An offer to switch sessions was built first and replaced: Dito wants weak muscles worked more.
 Alternative: infer it from reps left. Rejected as the default: it shows a load that is too heavy, not a muscle that feels weak.
 
 ## Risks / Trade-offs

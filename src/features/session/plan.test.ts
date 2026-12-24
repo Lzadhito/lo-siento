@@ -123,6 +123,42 @@ describe("buildToday", () => {
   });
 });
 
+describe("weak muscles (FB-015)", () => {
+  const marked = (patterns: string[], id = "s1", template: "A" | "B" = "B") => ({ ...row, id, template, variant: "full" as const, started_at: "x", finished_at: `2026-12-14T0${id.at(-1)}:00:00Z`, soreness: 1, back_note: null, weak_muscles: patterns });
+  const logged = (session: string, exerciseId: string, pattern: string, n: number) =>
+    Array.from({ length: n }, (_, i) => ({ ...row, id: `${session}${exerciseId}${i}`, session_id: session, exercise_id: exerciseId, pattern, set_no: i + 1, weight_kg: 20, reps: 10, reps_in_reserve: 2 }));
+  const chestWeak: Training = { ...emptyTraining, sessions: [marked(["horizontal_push"])], sets: logged("s1", "chest_press", "horizontal_push", 2) };
+  const chest = (t: ReturnType<typeof buildToday>) => t.items.find((i) => i.exercise.id === "chest_press");
+
+  test("an exercise already in the session gets one more set", () => {
+    const t = buildToday({ ...base, training: chestWeak });
+    expect(chest(t)).toMatchObject({ pushed: true, sets: t.sets + 1 });
+    expect(t.items.filter((i) => i.pushed)).toHaveLength(1);
+  });
+
+  test("a session without that muscle gets the exercise added", () => {
+    const b: Training = { ...chestWeak, sessions: [marked(["horizontal_push"], "s1", "A")] };
+    const t = buildToday({ ...base, training: b });
+    expect(t.template).toBe("B");
+    expect(t.items).toHaveLength(6);
+    expect(chest(t)).toMatchObject({ pushed: true });
+    expect(buildToday({ ...base, training: b, short: true }).items).toHaveLength(3);
+    expect(buildToday({ ...base, training: b, focus: "legs" }).items).toHaveLength(5);
+  });
+
+  test("the extra set doesn't stack, and goes once the mark is cleared", () => {
+    const after = (patterns: string[]): Training => ({
+      ...chestWeak,
+      sessions: [marked(["horizontal_push"]), marked(patterns, "s2")],
+      sets: [...chestWeak.sets, ...logged("s2", "chest_press", "horizontal_push", 3)],
+    });
+    const still = buildToday({ ...base, training: after(["horizontal_push"]) });
+    expect(chest(still)!.sets).toBe(still.sets + 1);
+    const cleared = buildToday({ ...base, training: after([]) });
+    expect(chest(cleared)!.sets).toBe(cleared.sets);
+  });
+});
+
 describe("last time (FB-016, FB-017)", () => {
   const session = { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "x", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null };
   const set = (n: number, reps: number, id = "leg_press") => ({ ...row, id: `${id}${n}`, session_id: "s1", exercise_id: id, pattern: "squat", set_no: n, weight_kg: 40, reps, reps_in_reserve: 2 });

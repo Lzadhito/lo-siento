@@ -81,6 +81,13 @@ export function weakMusclesNow(t: Training): string[] {
   );
 }
 
+/** True when the last session with this exercise gave it the extra weak-muscle set. */
+export function pushedLastTime(t: Training, exerciseId: string, pattern: string | null): boolean {
+  const last = sessionsWith(t, exerciseId).at(-1);
+  if (!last || pattern === null) return false;
+  return weakMusclesNow({ ...t, sessions: t.sessions.filter((s) => s.finished_at !== null && s.finished_at < last.finished_at!) }).includes(pattern);
+}
+
 /** Saved loads that the break rule eases, with their new value in kg. */
 export function easedSettings(t: Training, now: string): { id: string; exerciseId: string; kg: number }[] {
   const days = daysSinceLastSession(t, now);
