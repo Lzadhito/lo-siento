@@ -62,7 +62,7 @@ Move finished rows here to keep the Inbox short. Keep the ID. Audit of 18 Dec: e
 
 | ID | Idea | Outcome | Tracked in |
 |---|---|---|---|
-| FB-002 | add variety to the warm ups, including the availability of the machine, people get bored easily. Clarified 18 Dec: user bisa memilih warm up yang diinginkan. Jangan disaklekkan kepada suatu warm up | built, waiting for Dito to merge: nothing is pre-selected and all eight warm-ups show at every level (rowing with a form tip). Warm-ups that strain a part that hurts today stay hidden | cp01b-foundation-refinements, cp02, free-warmup-pick |
+| FB-002 | add variety to the warm ups, including the availability of the machine, people get bored easily. Clarified 18 Dec: user bisa memilih warm up yang diinginkan. Jangan disaklekkan kepada suatu warm up | built, waiting for Dito to merge: warm-ups (and core) are tabs with a carousel, and all eight warm-ups show at every level (rowing with a form tip). Warm-ups that strain a part that hurts today stay hidden | cp01b-foundation-refinements, cp02, free-warmup-pick |
 | FB-003 | add workout level: newbie, intermidiate, expert  (wordsmith needed). Wordsmith chosen 18 Dec: Beginner / Functional / Monster | reopened: the code still says "Just starting", "Getting steady", "Going strong". Rename to Beginner / Functional / Monster (src/domain/profile/level.ts, tests, copy) | PR #17 |
 | FB-004 | plan to highlight consistencies: remind that consistencies > pushing hard,  on workout level selection, etc (need explore) | done | PR #17 |
 | FB-005 | Download my data | done (prompt text from another session) | PR #17 |

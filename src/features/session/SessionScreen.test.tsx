@@ -90,16 +90,16 @@ describe("pre-session check", () => {
     await u.findByRole("heading", { name: "Quick check first" });
     click(u, "Start session");
     expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
-    // FB-002: a free pick. All eight, none selected, and any can be chosen.
-    const warmups = within(u.getByRole("article", { name: "Warm-up" })).getAllByRole("radio") as HTMLInputElement[];
-    expect(warmups).toHaveLength(8);
-    expect(warmups.filter((r) => r.checked)).toHaveLength(0);
-    const rowing = u.getByRole("radio", { name: /Rowing machine/ }) as HTMLInputElement;
-    fireEvent.click(rowing);
+    // FB-002: a free pick. All eight are tabs with a slide each, and any tab can be chosen.
+    const options = within(u.getByRole("tablist", { name: "Warm-up options" }));
+    expect(options.getAllByRole("tab")).toHaveLength(8);
+    expect(within(u.getByRole("region", { name: "Warm-up options" })).getAllByRole("group")).toHaveLength(8);
+    fireEvent.click(options.getByRole("tab", { name: "Rowing machine" }));
     flush();
-    expect(rowing.checked).toBe(true);
-    expect(warmups.filter((r) => r.checked)).toHaveLength(1);
+    expect(options.getAllByRole("tab").filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent)).toEqual(["Rowing machine"]);
     expect(u.getByText(/keep your back tall/)).toBeTruthy();
+    const core = within(u.getByRole("tablist", { name: "Core exercises" }));
+    expect(core.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Curl-up", "Beginner side plank", "Bird dog"]);
   });
 });
 
@@ -207,7 +207,7 @@ describe("a session", () => {
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     // FB-014: one page, a tab per section.
     expect(u.getByRole("heading", { name: "Core" })).toBeTruthy();
-    expect(u.getAllByRole("tab")).toHaveLength(9);
+    expect(within(u.getByRole("navigation", { name: "Sections" })).getAllByRole("tab")).toHaveLength(9);
     fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
     flush();
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);

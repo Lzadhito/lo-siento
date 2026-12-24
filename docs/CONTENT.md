@@ -20,7 +20,7 @@ A person picks a level in their profile (FB-003); the level picks the tier. Exer
 Details in `RULES.md` "Levels".
 
 ## Warm-up options
-5 minutes, easy pace (you can still talk). A free pick (FB-002): nothing is pre-selected, and every option shows at every level. On a day when something hurts, the ones that strain that part are hidden (`RULES.md`).
+5 minutes, easy pace (you can still talk). A free pick (FB-002): swipe or tap a tab, and every option shows at every level. On a day when something hurts, the ones that strain that part are hidden (`RULES.md`).
 
 | Option | Notes |
 |---|---|
