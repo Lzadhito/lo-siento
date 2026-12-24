@@ -21,7 +21,7 @@ beforeEach(async () => {
   await finishSession(profile, s.id, 1, ["vertical_push"]);
 });
 
-const open = () => render(() => <App router={createAppRouter(memoryHistory("/today"))} />);
+const open = () => render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
 
 describe("weak muscles on Today (FB-015)", () => {
   test("offers the matching session and switches only on tap", async () => {
@@ -38,7 +38,7 @@ describe("weak muscles on Today (FB-015)", () => {
   test("the offer hides when that session doesn't fit today", async () => {
     const screen = open();
     await waitFor(() => screen.getByRole("button", { name: "Try Upper body" }));
-    fireEvent.click(screen.getByRole("button", { name: "Hand or wrist hurts" }));
+    fireEvent.click(screen.getByText("Hand or wrist hurts"));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Try Upper body" })).toBeNull());
   });
 });
