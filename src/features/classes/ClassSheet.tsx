@@ -1,5 +1,5 @@
 import { createSignal, Show } from "solid-js";
-import type { JSX } from "@solidjs/web";
+import { Portal, type JSX } from "@solidjs/web";
 import { classTypes, findClassType, OTHER_CLASS } from "../../content";
 import type { ClassLog, Profile } from "../../data/types";
 import { BODY_PARTS, checkClass, dayBefore, daysAgo, EFFORTS, togglePart, type BodyPart, type Effort } from "../../domain/classes/classes";
@@ -68,83 +68,86 @@ export function ClassSheet(props: Props) {
   }
 
   return (
-    <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={old ? copy.editTitle : copy.logTitle}>
-      <form
-        class="modal-box flex flex-col gap-4 px-4 pb-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-bold">{old ? copy.editTitle : copy.logTitle}</h3>
-          <button type="button" class="btn btn-circle btn-ghost" aria-label="Close" onClick={() => props.onClose()}>
-            ✕
-          </button>
-        </div>
+    // In a Portal: a card keeps a transform after its pop animation, which would trap this fixed sheet inside it.
+    <Portal>
+      <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={old ? copy.editTitle : copy.logTitle}>
+        <form
+          class="modal-box flex flex-col gap-4 px-4 pb-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}
+        >
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold">{old ? copy.editTitle : copy.logTitle}</h3>
+            <button type="button" class="btn btn-circle btn-ghost" aria-label="Close" onClick={() => props.onClose()}>
+              ✕
+            </button>
+          </div>
 
-        <Group label={copy.typeQuestion}>
-          {classTypes.map((c) => (
-            <Choice group="class-type" label={c.name} checked={type() === c.id} onPick={() => pickType(c.id)} />
-          ))}
-        </Group>
-        <Show when={type() === OTHER_CLASS}>
-          <input
-            class="input input-lg w-full"
-            aria-label={copy.nameLabel}
-            placeholder={copy.nameLabel}
-            maxlength={CLASS_NAME_MAX}
-            value={name()}
-            onInput={(e) => setName(e.currentTarget.value)}
-          />
-        </Show>
-
-        <Group label={copy.durationQuestion}>
-          {DURATIONS.map((m) => (
-            <Choice group="class-minutes" label={`${m}`} checked={minutes() === String(m)} onPick={() => setMinutes(String(m))} />
-          ))}
-          <label class="input w-28">
+          <Group label={copy.typeQuestion}>
+            {classTypes.map((c) => (
+              <Choice group="class-type" label={c.name} checked={type() === c.id} onPick={() => pickType(c.id)} />
+            ))}
+          </Group>
+          <Show when={type() === OTHER_CLASS}>
             <input
-              inputmode="numeric"
-              maxlength={3}
-              aria-label={copy.minutesLabel}
-              value={minutes()}
-              onInput={(e) => setMinutes(e.currentTarget.value)}
-              onFocus={(e) => e.currentTarget.select()}
+              class="input input-lg w-full"
+              aria-label={copy.nameLabel}
+              placeholder={copy.nameLabel}
+              maxlength={CLASS_NAME_MAX}
+              value={name()}
+              onInput={(e) => setName(e.currentTarget.value)}
             />
-            <span class="label">min</span>
-          </label>
-        </Group>
-
-        <Group label={copy.effortQuestion}>
-          {EFFORTS.map((x) => (
-            <Choice group="class-effort" label={copy.effortNames[x]} checked={effort() === x} onPick={() => setEffort(x)} />
-          ))}
-        </Group>
-
-        <Group label={copy.partsQuestion}>
-          {BODY_PARTS.map((p) => (
-            <input type="checkbox" class="btn rounded-full" aria-label={copy.partNames[p]} checked={parts().includes(p)} onChange={() => setParts(togglePart(parts(), p))} />
-          ))}
-        </Group>
-
-        <Group label={copy.dayQuestion}>
-          {days.map((d) => (
-            <Choice group="class-day" label={copy.dayName(daysAgo(d, now), d)} checked={day() === d} onPick={() => setDay(d)} />
-          ))}
-        </Group>
-
-        <div>
-          <Show when={hint()}>
-            <p class="mb-2 text-center text-sm opacity-70">{hint()}</p>
           </Show>
-          <button type="submit" class="btn btn-primary btn-lg w-full" disabled={!result().ok || busy()}>
-            {copy.save}
-          </button>
-        </div>
-      </form>
-      <button type="button" class="modal-backdrop" aria-label="Close class sheet" onClick={() => props.onClose()} />
-    </div>
+
+          <Group label={copy.durationQuestion}>
+            {DURATIONS.map((m) => (
+              <Choice group="class-minutes" label={`${m}`} checked={minutes() === String(m)} onPick={() => setMinutes(String(m))} />
+            ))}
+            <label class="input w-28">
+              <input
+                inputmode="numeric"
+                maxlength={3}
+                aria-label={copy.minutesLabel}
+                value={minutes()}
+                onInput={(e) => setMinutes(e.currentTarget.value)}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <span class="label">min</span>
+            </label>
+          </Group>
+
+          <Group label={copy.effortQuestion}>
+            {EFFORTS.map((x) => (
+              <Choice group="class-effort" label={copy.effortNames[x]} checked={effort() === x} onPick={() => setEffort(x)} />
+            ))}
+          </Group>
+
+          <Group label={copy.partsQuestion}>
+            {BODY_PARTS.map((p) => (
+              <input type="checkbox" class="btn rounded-full" aria-label={copy.partNames[p]} checked={parts().includes(p)} onChange={() => setParts(togglePart(parts(), p))} />
+            ))}
+          </Group>
+
+          <Group label={copy.dayQuestion}>
+            {days.map((d) => (
+              <Choice group="class-day" label={copy.dayName(daysAgo(d, now), d)} checked={day() === d} onPick={() => setDay(d)} />
+            ))}
+          </Group>
+
+          <div>
+            <Show when={hint()}>
+              <p class="mb-2 text-center text-sm opacity-70">{hint()}</p>
+            </Show>
+            <button type="submit" class="btn btn-primary btn-lg w-full" disabled={!result().ok || busy()}>
+              {copy.save}
+            </button>
+          </div>
+        </form>
+        <button type="button" class="modal-backdrop" aria-label="Close class sheet" onClick={() => props.onClose()} />
+      </div>
+    </Portal>
   );
 }
 

@@ -19,7 +19,11 @@ const base = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 167, weight_kg: 76,
   activity_factor: 1.375, sessions_per_week: 3, tier: "tier_1", is_pregnant_or_breastfeeding: false, share_with_partner: false,
 };
-const renderAt = (path: string) => render(() => <App Router={createAppRouter(memoryHistory(path))} />);
+/** Queries the whole page, because the class sheet opens in a Portal outside the app container. */
+const renderAt = (path: string) => {
+  render(() => <App Router={createAppRouter(memoryHistory(path))} />);
+  return within(document.body);
+};
 type U = ReturnType<typeof renderAt>;
 const click = (el: HTMLElement) => {
   fireEvent.click(el);

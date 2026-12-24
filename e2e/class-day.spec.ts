@@ -51,3 +51,18 @@ test("log a Spin class offline: it counts, shows on the calendar and shapes the 
   await expect(page.getByTestId("brief-title")).toHaveText("Upper body");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+
+test("the class sheet covers the screen when opened from the calendar card on Home", async ({ page }) => {
+  await page.goto("/");
+  await completeSetup(page);
+  await page.getByRole("button", { name: "Add a class" }).click();
+  const sheet = page.getByRole("dialog", { name: "Log a class" });
+  await expect(sheet).toBeVisible();
+  // A card keeps a transform after its pop animation, which would trap a fixed sheet inside it.
+  await expect.poll(async () => await sheet.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize()! });
+  await sheet.getByRole("radio", { name: "Yoga" }).check();
+  await sheet.getByRole("radio", { name: "Easy" }).check();
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByLabel("Calendar").getByRole("list", { name: "Classes" })).toContainText("Yoga");
+});
