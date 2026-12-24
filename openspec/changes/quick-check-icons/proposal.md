@@ -5,7 +5,7 @@ The quick check is nine text chips of different widths, so it takes up a lot of 
 
 ## What Changes
 - Every quick check answer becomes a square icon button. The icons sit side by side and wrap: five danger signs, then four body answers.
-- A "What's this?" text button beside the title opens a sheet that explains each icon and, for the body answers, what it changes today.
+- A "?" text button beside the title opens a sheet that explains each icon and, for the body answers, what it changes today.
 - The line under the title names what is picked, so a wrong tap is easy to notice.
 - Still one tap per answer, with no follow-up questions (FB-029). What each answer does to the workout stays the same.
 - The first-time screening (existing back and knee problems) keeps its two text chips. It shows only once, and its icons would look the same as "Back hurts" and "Knee hurts".

@@ -41,7 +41,7 @@ const IconRow = (p: { label: string; children: JSX.Element }) => (
 
 /**
  * The safety check before every session, at the top of the Today page. The page owns the answers, so each tap
- * changes the workout below right away. Answers are icons that wrap; "What's this?" explains them, and the line under the title names what is
+ * changes the workout below right away. Answers are icons that wrap; the "?" explains them, and the line under the title names what is
  * picked. The first time it also asks about existing back and knee problems.
  */
 export function PreSessionCheck(props: { firstTime: boolean; answers: CheckAnswers; onChange: (patch: Partial<CheckAnswers>) => void }) {
@@ -64,8 +64,8 @@ export function PreSessionCheck(props: { firstTime: boolean; answers: CheckAnswe
       <div>
         <div class="flex items-center gap-2">
           <h2 class="text-xl font-bold">{props.firstTime ? "Quick check first" : "Quick check"}</h2>
-          <button ref={help} type="button" class="btn btn-link text-base-content" aria-haspopup="dialog" onClick={() => setExplaining(true)}>
-            {legend.open}
+          <button ref={help} type="button" class="btn btn-ghost btn-square text-xl" aria-label={legend.open} aria-haspopup="dialog" onClick={() => setExplaining(true)}>
+            ?
           </button>
         </div>
         <p class="mt-2 text-sm" data-testid="check-picked">
