@@ -2,7 +2,7 @@ import { list } from "../../data/repo";
 import type { Profile, Reward } from "../../data/types";
 import { buildEvents, statuses, type Status } from "../../domain/achievements/achievements";
 import { weeks } from "../../domain/consistency/consistency";
-import { countedSessionRows, readTraining } from "../session/history";
+import { countedSessionRows, countedWorkouts, readTraining } from "../session/history";
 
 export type AchievementsData = { all: Status[]; rewards: Reward[] };
 
@@ -11,13 +11,10 @@ export async function readAchievements(profile: Profile, now: Date = new Date())
   const mine = <T extends { profile_id: string }>(r: T) => r.profile_id === profile.id;
   const [training, logs, rewards] = await Promise.all([readTraining(profile.id), list("food_logs", mine), list("rewards", mine)]);
   const counted = countedSessionRows(training);
-  const w = weeks(
-    counted.map((s) => s.finished_at!),
-    profile.sessions_per_week,
-    now,
-  );
+  const w = weeks(countedWorkouts(training), profile.sessions_per_week, now);
   const events = buildEvents({
     sessions: counted.map((s) => ({ id: s.id, finished_at: s.finished_at!, variant: s.variant })),
+    classTimes: training.classes.map((c) => c.done_at),
     sets: training.sets,
     completeWeeks: w.filter((x) => x.complete).map((x) => x.week),
     foodEatenAt: logs.map((l) => l.eaten_at),

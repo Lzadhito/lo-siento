@@ -19,6 +19,7 @@ export const TABLE_NAMES = [
   "reactions",
   "week_plans",
   "pokes",
+  "class_logs",
 ] as const satisfies readonly (keyof Tables)[];
 
 const base = "id, updated_at, deleted_at";
@@ -43,6 +44,7 @@ export class SideQuestDB extends Dexie {
   week_plans!: Table<Tables["week_plans"], string>;
   /** F42: pokes I sent (through the outbox) and pokes sent to me (fetched). */
   pokes!: Table<Tables["pokes"], string>;
+  class_logs!: Table<Tables["class_logs"], string>;
   /** Every write waits here until sync sends it (cp07). */
   outbox!: Table<OutboxEntry, string>;
   /** F42: my friends and requests sent to me. Replaced on every fetch. */
@@ -94,6 +96,8 @@ export class SideQuestDB extends Dexie {
     });
     // Sign-in restores your own rows: where each table's pull got to.
     this.version(5).stores({ sync_meta: "key" });
+    // FB-026: classes logged as a day's workout.
+    this.version(6).stores({ class_logs: `${personal}, done_on` });
   }
 }
 

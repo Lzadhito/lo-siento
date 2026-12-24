@@ -5,7 +5,7 @@ import { localDate, weekStart } from "../week/week";
 
 /** Things a person does, each as a sorted list of when it happened (ISO times or YYYY-MM-DD). */
 export type Events = {
-  /** Finished sessions that count (RULES.md "Complete week"), oldest first. */
+  /** Finished sessions that count and logged classes (RULES.md "Complete week"), oldest first. */
   sessions: string[];
   /** Finished 30-minute (short) sessions that count. */
   shortSessions: string[];
@@ -125,10 +125,11 @@ export function foodEvents(eatenAt: string[]): { foodDays: string[]; fullFoodWee
   return { foodDays: days, fullFoodWeeks };
 }
 
-export function buildEvents(o: { sessions: SessionIn[]; sets: SetIn[]; completeWeeks: string[]; foodEatenAt: string[] }): Events {
+export function buildEvents(o: { sessions: SessionIn[]; classTimes?: string[]; sets: SetIn[]; completeWeeks: string[]; foodEatenAt: string[] }): Events {
   const sorted = [...o.sessions].sort((x, y) => x.finished_at.localeCompare(y.finished_at));
   return {
-    sessions: sorted.map((s) => s.finished_at),
+    // Classes count as sessions, never for loads or short sessions (FB-026).
+    sessions: [...sorted.map((s) => s.finished_at), ...(o.classTimes ?? [])].sort(),
     shortSessions: sorted.filter((s) => s.variant === "short").map((s) => s.finished_at),
     completeWeeks: [...o.completeWeeks].sort(),
     loadUps: loadUpTimes(sorted, o.sets),

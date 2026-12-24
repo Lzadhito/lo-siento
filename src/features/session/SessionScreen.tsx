@@ -3,7 +3,7 @@ import { useLocation } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { useProfile } from "../profile/profileStore";
-import { countedSessions, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, type Training } from "./history";
+import { countedWorkouts, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
 import { findFocus } from "../../content";
 import { sessionName } from "../progress/copy";
@@ -131,7 +131,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const ids = [...new Set(sets.map((x) => x.exercise_id))];
     setChanges(await finishSession(props.profile, s.id, soreness));
     const after = await readTraining(props.profile.id);
-    const thisWeek = weeks(countedSessions(after), props.profile.sessions_per_week, new Date()).at(-1)!;
+    const thisWeek = weeks(countedWorkouts(after), props.profile.sessions_per_week, new Date()).at(-1)!;
     setRecap({
       name: sessionName({ template: s.template, focus: findFocus(s.focus)?.name ?? null }),
       exercises: ids.map((id) => findExercise(id)?.name ?? id),
