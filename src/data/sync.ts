@@ -26,7 +26,7 @@ export type SyncContext = { userId: string; householdId: string | null };
 
 const PERSONAL_TABLES = [
   "workout_sessions", "set_logs", "exercise_settings", "swaps", "pain_checks", "doubts",
-  "food_logs", "my_foods", "body_metrics", "checkins", "rewards", "week_plans",
+  "food_logs", "my_foods", "body_metrics", "checkins", "rewards", "week_plans", "class_logs",
 ] as const satisfies readonly TableName[];
 const PERSONAL = new Set<TableName>(PERSONAL_TABLES);
 
@@ -48,7 +48,7 @@ export function toServer(table: TableName, row: Record<string, unknown>, ctx: Sy
 }
 
 /** Postgres writes times as "...+00:00" and trims zeros; the phone compares and sorts ISO "...Z" strings. */
-const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "eaten_at", "claimed_at", "replied_at"];
+const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "eaten_at", "claimed_at", "replied_at", "done_at"];
 /** Columns the phone leaves out when unset (`?` in types.ts). On the server they are null. */
 const OPTIONAL_COLUMNS = ["who", "tier", "level", "low_energy", "focus", "weak_muscles", "permanent", "kcal_min", "kcal_max"];
 

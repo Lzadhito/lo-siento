@@ -33,6 +33,8 @@ values (gen_random_uuid(), :A, now(), 'nasi', 270, 'catalog', 'ok', false, now()
 insert into body_metrics (id, user_id, date, weight_kg, created_at, updated_at) values (gen_random_uuid(), :A, current_date, 65, now(), now());
 insert into rewards (id, user_id, milestone_type, milestone_value, text, created_at, updated_at)
 values (gen_random_uuid(), :A, 'weeks', 4, 'private reward', now(), now());
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at)
+values (gen_random_uuid(), :A, current_date, now(), 'muay_thai', '{full}', 60, 'hard', now(), now());
 insert into week_plans (id, user_id, week, days, created_at, updated_at) values (gen_random_uuid(), :A, current_date, '{1,3}', now(), now());
 reset role;
 
@@ -70,6 +72,7 @@ values ('b0000000-0000-0000-0000-000000000001', :B, 'A', 'full', now(), now(), n
 -- Toggle off (default): B cannot read any of A's data.
 select pg_temp.check((select count(*) from workout_sessions where user_id = :A) = 0, 'B cannot read A sessions while hidden');
 select pg_temp.check((select count(*) from food_logs where user_id = :A) = 0, 'B cannot read A food while hidden');
+select pg_temp.check((select count(*) from class_logs where user_id = :A) = 0, 'B cannot read A classes while hidden');
 select pg_temp.check((select count(*) from body_metrics where user_id = :A) = 0, 'B cannot read A body metrics while hidden');
 select pg_temp.check((select count(*) from profiles where user_id = :A) = 0, 'B cannot read A profile row (weight, birth year)');
 select pg_temp.check((select count(*) from rewards where user_id = :A) = 0, 'B cannot read A unshared reward');
@@ -82,7 +85,14 @@ do $$ begin
   raise exception 'FAIL: B wrote as A';
 exception when others then if sqlerrm like 'FAIL%' then raise; end if; end $$;
 update workout_sessions set soreness = 5 where user_id = :A;
+update class_logs set effort = 'easy' where user_id = :A;
+do $$ begin
+  insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at)
+  values (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', current_date, now(), 'yoga', '{core}', 60, 'easy', now(), now());
+  raise exception 'FAIL: B logged a class as A';
+exception when insufficient_privilege then null; end $$;
 reset role;
+select pg_temp.check((select effort from class_logs where user_id = :A) = 'hard', 'B cannot update A classes');
 select pg_temp.check((select soreness from workout_sessions where user_id = :A) is null, 'B cannot update A rows');
 
 -- Reactions need a visible session.
@@ -102,6 +112,7 @@ select pg_temp.check((select household_id from profiles where user_id = :A) = '1
 select pg_temp.as_user(:B);
 select pg_temp.check((select count(*) from workout_sessions where user_id = :A) = 1, 'B reads A sessions while shared');
 select pg_temp.check((select count(*) from food_logs where user_id = :A) = 1, 'B reads A food while shared');
+select pg_temp.check((select count(*) from class_logs where user_id = :A) = 1, 'B reads A classes while shared');
 select pg_temp.check((select count(*) from rewards where user_id = :A) = 0, 'unshared reward stays hidden even while sharing');
 select pg_temp.check((select count(*) from week_plans where user_id = :A) = 0, 'week plan stays private even while sharing');
 insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
@@ -114,6 +125,7 @@ select pg_temp.as_user(:C);
 insert into profiles (id, user_id, display_name, sex, birth_year, height_cm, weight_kg, activity_factor, sessions_per_week, created_at, updated_at)
 values (gen_random_uuid(), :C, 'Cy', 'M', 1985, 170, 70, 1.375, 3, now(), now());
 select pg_temp.check((select count(*) from workout_sessions where user_id = :A) = 0, 'other household cannot read A while A shares');
+select pg_temp.check((select count(*) from class_logs where user_id = :A) = 0, 'other household cannot read A classes while A shares');
 select pg_temp.check((select count(*) from household_members() where user_id = :A) = 0, 'other household does not see A name');
 reset role;
 
@@ -278,6 +290,7 @@ select pg_temp.as_user(:C);
 select pg_temp.check((select count(*) from friend_feed()) = 1, 'C sees only A finished session in the feed');
 select pg_temp.check((select exercises from friend_feed()) = 2 and (select sets from friend_feed()) = 3, 'feed counts exercises and sets');
 select pg_temp.check((select count(*) from workout_sessions where user_id = :A) = 0, 'friend cannot read raw sessions');
+select pg_temp.check((select count(*) from class_logs where user_id = :A) = 0, 'friend cannot read classes');
 select pg_temp.check((select count(*) from set_logs where user_id = :A) = 0, 'friend cannot read set logs (weights)');
 select pg_temp.check((select count(*) from food_logs where user_id = :A) = 0, 'friend cannot read food');
 select pg_temp.check((select count(*) from body_metrics where user_id = :A) = 0, 'friend cannot read body metrics');
@@ -369,6 +382,8 @@ exception when insufficient_privilege then null; end $$;
 insert into gym_machines (id, household_id, machine_id, status, created_at, updated_at) values (gen_random_uuid(), my_household(), 'leg_press_machine', 'found', now(), now());
 insert into food_logs (id, user_id, eaten_at, text, source, status, corrected, created_at, updated_at)
 values (gen_random_uuid(), :C, now(), 'tempe', 'manual', 'ok', false, now(), now());
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at)
+values (gen_random_uuid(), :C, current_date, now(), 'spin', '{legs}', 45, 'solid', now(), now());
 reset role;
 create temp table before_delete as
   select (select count(*) from workout_sessions where user_id <> :C) as sessions, (select count(*) from set_logs where user_id <> :C) as sets,

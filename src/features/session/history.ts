@@ -1,7 +1,8 @@
 import { list } from "../../data/repo";
-import type { ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, WorkoutSession } from "../../data/types";
+import type { ClassLog, ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, WorkoutSession } from "../../data/types";
 import { handStatusFrom, isHeavySoreness, kneeModeOn, kneeStatus, type HandStatus, type KneeCheck, type KneeStatus } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
+import { countedTimes } from "../../domain/classes/classes";
 import { findExercise } from "../../content";
 import { weakNow } from "../../domain/session/weak";
 import type { EquipmentKind, Load } from "../../domain/progression/progression";
@@ -16,21 +17,24 @@ export type Training = {
   swaps: Swap[];
   /** Household machine statuses, shared by everyone on the phone. */
   machines: GymMachine[];
+  /** Classes logged as a day's workout (FB-026). */
+  classes: ClassLog[];
 };
 
-export const emptyTraining: Training = { sessions: [], sets: [], settings: [], pains: [], swaps: [], machines: [] };
+export const emptyTraining: Training = { sessions: [], sets: [], settings: [], pains: [], swaps: [], machines: [], classes: [] };
 
 export async function readTraining(profileId: string): Promise<Training> {
   const mine = <T extends { profile_id: string }>(r: T) => r.profile_id === profileId;
-  const [sessions, sets, settings, pains, swaps, machines] = await Promise.all([
+  const [sessions, sets, settings, pains, swaps, machines, classes] = await Promise.all([
     list("workout_sessions", mine),
     list("set_logs", mine),
     list("exercise_settings", mine),
     list("pain_checks", mine),
     list("swaps", mine),
     list("gym_machines"),
+    list("class_logs", mine),
   ]);
-  return { sessions, sets, settings, pains, swaps, machines };
+  return { sessions, sets, settings, pains, swaps, machines, classes };
 }
 
 const byTime = <T extends { created_at: string }>(a: T, b: T) => a.created_at.localeCompare(b.created_at);
@@ -153,9 +157,13 @@ export function swapFor(t: Training, slot: string, sessionId: string | undefined
   return today ?? permanentSwaps(t).filter((s) => s.from_exercise === slot).at(-1);
 }
 
-/** RULES.md (assumption): a session counts once finished with at least one set of a weighted exercise. Finish times, oldest first. */
-export const countedSessions = (t: Training): string[] => countedSessionRows(t).map((s) => s.finished_at!);
+/** What counts toward the week and the total: counted gym sessions plus classes (RULES.md "Complete week"). Times, oldest first. */
+export const countedWorkouts = (t: Training): string[] =>
+  countedTimes(
+    countedSessionRows(t).map((s) => s.finished_at!),
+    t.classes,
+  );
 
-/** The counted sessions themselves, oldest first (cp11 achievements need the variant and the sets). */
+/** RULES.md (assumption): a gym session counts once finished with at least one set of a weighted exercise. Oldest first. */
 export const countedSessionRows = (t: Training): WorkoutSession[] =>
   finishedSessions(t).filter((s) => t.sets.some((x) => x.session_id === s.id && findExercise(x.exercise_id)?.kind === "load"));

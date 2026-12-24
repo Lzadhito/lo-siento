@@ -91,6 +91,13 @@ export const MAP_WEEKS = 12;
 export const SHORT_WARMUP_MINUTES = 3;
 export const SHORT_LOAD_EXERCISES = 3;
 
+// Class day (FB-026). RULES.md "Class day".
+/** ASSUMPTION: a class today or this many days back still shapes today's suggestion (beginners recover in about 24-72 hours). */
+export const CLASS_REST_DAYS = 2;
+export const CLASS_MIN_MINUTES = 10;
+export const CLASS_MAX_MINUTES = 240;
+export const CLASS_NAME_MAX = 40;
+
 // FB-009: fuel check (body weight). NEEDS DITO'S SAFETY SIGN-OFF before launch.
 /** BMI under this turns the deficit off. 18.5 is the WHO adult cut-off. The app never shows the number or a label. */
 export const FUEL_LOW_BMI = 18.5;
