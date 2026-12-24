@@ -14,7 +14,7 @@ const Row = (p: { icon: CheckIconId; label: string; effect?: string }) => (
   </li>
 );
 
-/** What each quick check icon means and what it changes today. Opened by the "?" beside the title. */
+/** What each quick check icon means and what it changes today. Opened by "What's this?" beside the title. */
 export function CheckLegend(props: { onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());

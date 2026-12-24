@@ -207,7 +207,7 @@ test("Everyday strength is an optional card below the workout, one question at a
   expect(width).toBeLessThanOrEqual(360);
 });
 
-test("the quick check is icons that fit a 360 px phone, and the ? sheet explains them over the whole screen (FB-038)", async ({ page }) => {
+test("the quick check is icons that fit a 360 px phone, and the legend sheet explains them over the whole screen (FB-038)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/");
   await completeSetup(page);
@@ -225,7 +225,7 @@ test("the quick check is icons that fit a 360 px phone, and the ? sheet explains
     expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
   }
 
-  await page.getByRole("button", { name: "What the icons mean" }).click();
+  await page.getByRole("button", { name: "What's this?" }).click();
   const legend = page.getByRole("dialog", { name: "What the icons mean" });
   await expect(legend.getByText("Leg exercises sit out.")).toBeVisible();
   expect(await legend.boundingBox()).toMatchObject({ x: 0, y: 0, width: 360, height: 700 });

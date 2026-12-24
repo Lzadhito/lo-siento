@@ -75,7 +75,7 @@ describe("pre-session check", () => {
     expect(u.getByText(/isn't medical advice/)).toBeTruthy();
   });
 
-  test("the icons are named once picked, and the ? explains them without changing the answers (FB-038)", async () => {
+  test(`the icons are named once picked, and "What's this?" explains them without changing the answers (FB-038)`, async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
     expect(u.getByTestId("check-picked").textContent).toMatch(/All good\? Just start/);
@@ -83,7 +83,7 @@ describe("pre-session check", () => {
     tap(u, "Low energy or poor sleep");
     expect(u.getByTestId("check-picked").textContent).toBe("Picked: Knee hurts, Low energy or poor sleep");
 
-    click(u, "What the icons mean");
+    click(u, "What's this?");
     // The sheet opens in a Portal, outside the app container.
     const legend = within(document.body).getByRole("dialog", { name: "What the icons mean" });
     for (const { label } of [...DANGER_SIGNS, ...BODY_CHECKS]) expect(within(legend).getByText(label)).toBeTruthy();

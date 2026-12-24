@@ -25,9 +25,9 @@ export const BODY_CHECKS = [
   { key: "lowEnergy", icon: "low", label: "Low energy or poor sleep", effect: "Same weights, one set fewer." },
 ] as const;
 
-/** The "?" beside the quick check title. */
+/** The text button beside the quick check title, and the sheet it opens. */
 export const legend = {
-  open: "What the icons mean",
+  open: "What's this?",
   title: "What the icons mean",
   signs: "Tap one and we stop for today. It's worth seeing a doctor first.",
 };
