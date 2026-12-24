@@ -1,3 +1,5 @@
+import type { BodyPart, Effort } from "../domain/classes/classes";
+
 // Row shapes for every table in docs/DATA_MODEL.md. Timestamps are ISO strings.
 // Personal rows carry `profile_id` (the local profile). In CP07 it maps to the Supabase user; see the cp01 design, D5.
 
@@ -152,6 +154,22 @@ export interface WeekPlan extends Personal {
   days: number[];
 }
 
+/** FB-026: a class (Muay Thai, yoga, ...) logged as a day's workout. No sets, so it isn't a workout session. */
+export interface ClassLog extends Personal {
+  /** Jakarta day of the class, YYYY-MM-DD. */
+  done_on: string;
+  /** For ordering against gym sessions. Logged later the same day, so close to but not exactly when it ended. */
+  done_at: string;
+  /** An id from src/content/class-types.ts. */
+  class_type: string;
+  /** The person's own name, only for "Other". */
+  custom_name: string | null;
+  body_parts: BodyPart[];
+  duration_min: number;
+  effort: Effort;
+  note: string | null;
+}
+
 export interface Reward extends Personal {
   milestone_type: string;
   milestone_value: number;
@@ -202,6 +220,7 @@ export interface Tables {
   reactions: Reaction;
   week_plans: WeekPlan;
   pokes: Poke;
+  class_logs: ClassLog;
 }
 
 export type TableName = keyof Tables;

@@ -30,3 +30,9 @@ describe("Home calendar marks (FB-023)", () => {
     expect(sessionsOn(["2026-12-15T01:00:00Z", "2026-12-15T10:00:00Z", "2026-12-16T01:00:00Z"], "2026-12-15")).toBe(2);
   });
 });
+
+test("a class marks its day as done with an icon, also over a plan or a session (FB-026)", () => {
+  const marks = calendarMarks(["2026-12-15T01:00:00Z"], [2], now, ["2026-12-16", "2026-12-15"]);
+  expect(marks.get("2026-12-16")).toBe("class");
+  expect(marks.get("2026-12-15")).toBe("class");
+});

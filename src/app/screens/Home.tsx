@@ -9,6 +9,7 @@ import { CalendarCard } from "../../features/progress/CalendarCard";
 import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
 import { ProgressCards } from "../../features/progress/ProgressCards";
 import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
+import { ClassToast } from "../../features/classes/ClassToast";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
@@ -19,6 +20,7 @@ export function Home() {
     <section class="flex flex-col gap-4 p-4">
       <h1 class="text-2xl font-bold">Side Quest</h1>
       <MainTabs />
+      <ClassToast />
       <Show when={profile()}>
         {(p) => (
           <>

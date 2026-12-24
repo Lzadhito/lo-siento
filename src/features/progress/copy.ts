@@ -46,6 +46,7 @@ export const planDays = (...names: string[]) => (names.length === 0 ? "Plans cha
 
 // FB-023: Home calendar. Marks good news and plans only; a day without a session says nothing.
 export const calendarDone = (n: number) => (n === 1 ? "Session done ✓" : `${n} sessions done ✓`);
+export const calendarClass = "Class done ✓";
 export const calendarPlanned = "On your plan";
 export const calendarToday = "Today";
 export const calendarLegendDone = "Done";

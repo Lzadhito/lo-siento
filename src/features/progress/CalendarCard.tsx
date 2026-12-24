@@ -1,10 +1,11 @@
 import "cally";
-import { createEffect, createMemo, createSignal } from "solid-js";
+import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import type { Profile, WeekPlan } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
-import { calendarMarks, sessionsOn } from "../../domain/week/calendar";
+import { calendarMarks, sessionsOn, type DayMark } from "../../domain/week/calendar";
 import { localDate } from "../../domain/week/week";
 import { finishedSessions, readTraining, type Training } from "../session/history";
+import { ClassDay } from "../classes/ClassDay";
 import * as copy from "./copy";
 import { readWeekPlan } from "./weekPlan";
 
@@ -12,7 +13,7 @@ type CallyDateElement = HTMLElement & { getDayParts?: (date: Date) => string; va
 
 /**
  * FB-023: the main widget on Home. A month calendar (daisyUI + Cally) that marks days with a finished
- * session and the planned days still ahead. Days that went by without a session get no mark (rule 3).
+ * session or a class (with an icon, FB-026) and the planned days still ahead. Days that went by without a session get no mark (rule 3).
  */
 export function CalendarCard(props: { profile: Profile }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
@@ -20,18 +21,25 @@ export function CalendarCard(props: { profile: Profile }) {
   const today = localDate(new Date());
   const [picked, setPicked] = createSignal(today);
   const finished = createMemo(() => (training() ? finishedSessions(training()!).map((s) => s.finished_at!) : []));
-  const marks = createMemo(() => calendarMarks(finished(), plan()?.days ?? [], new Date()));
+  const classes = () => training()?.classes ?? [];
+  const marks = createMemo(() => calendarMarks(finished(), plan()?.days ?? [], new Date(), classes().map((c) => c.done_on)));
+  // A class day is a done day with an icon on top.
+  const partsOf = (m: Map<string, DayMark>, date: Date) => {
+    const mark = m.get(date.toISOString().slice(0, 10));
+    return mark === "class" ? "done class" : (mark ?? "");
+  };
   let el: CallyDateElement | undefined;
 
   // Cally reads the marks through a function property; a new function makes it redraw.
   createEffect(marks, (m) => {
-    if (el) el.getDayParts = (date: Date) => m.get(date.toISOString().slice(0, 10)) ?? "";
+    if (el) el.getDayParts = (date: Date) => partsOf(m, date);
   });
 
   const note = () => {
     const day = picked();
     const n = sessionsOn(finished(), day);
     if (n > 0) return copy.calendarDone(n);
+    if (marks().get(day) === "class") return copy.calendarClass;
     if (marks().get(day) === "planned") return copy.calendarPlanned;
     return day === today ? copy.calendarToday : "";
   };
@@ -41,7 +49,7 @@ export function CalendarCard(props: { profile: Profile }) {
       <calendar-date
         ref={(e: HTMLElement) => {
           el = e as CallyDateElement;
-          el.getDayParts = (date: Date) => marks().get(date.toISOString().slice(0, 10)) ?? "";
+          el.getDayParts = (date: Date) => partsOf(marks(), date);
         }}
         class="cally lo-calendar w-full"
         value={today}
@@ -69,6 +77,9 @@ export function CalendarCard(props: { profile: Profile }) {
           </span>
         </p>
       </div>
+      <Show when={training()}>
+        <ClassDay profile={props.profile} day={picked()} classes={classes()} />
+      </Show>
     </div>
   );
 }

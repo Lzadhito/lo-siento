@@ -42,14 +42,14 @@ Chips 30, 45, 60, 90 min, plus a number field (10-240). Default 60.
 No change to targets. The TDEE activity factor already assumes regular training, and adding burned calories would need made-up numbers (rule 7) and invites "earning food". The class sheet shows nothing about food.
 
 ### UI
-- /today: a secondary button under Start session, "Did a class instead?", opening a daisyUI bottom-sheet modal with chip groups (type, duration, effort, day) and Save. After save: a short positive toast ("Class logged. Counts for your week.") and Home.
-- Home calendar: class days get the done mark with a small glove/class icon; the day sheet lists the class with Edit and Delete.
+- /today: a secondary button at the end of the page (Start session is fixed at the bottom of the screen), "Did a class instead?", opening a daisyUI bottom-sheet modal with chip groups (type, duration, effort, day) and Save. After save: a short positive toast ("Class logged. Counts for your week.") and Home.
+- Home calendar: class days get the done mark with a small glove/class icon; under the calendar, the picked day lists its classes with Edit and Delete (second tap confirms), and today or yesterday also offers "Add a class".
 - Copy stays casual, no "instead of the gym" guilt and no "skipped" wording.
 
 ### Privacy
 Same RLS as `workout_sessions`: owner reads and writes; the partner view reads only while sharing is on (default off). Friends feed does not get classes in this change.
 
 ## Risks / Trade-offs
-- A logged class can't be checked, so someone could log many to fill the week. The app trusts the person; no limit (unless Dito picks "max 1 per week" on card 1).
+- A logged class can't be checked, so someone could log many to fill the week. The app trusts the person; no limit (Dito chose "same as a gym session", 24 Dec).
 - Another thread is reworking session logging; this change does not touch the session screen, only /today's button area, to keep conflicts small.
-- The migration must be applied on live Supabase before class rows sync; until then they stay on the phone and the outbox retries.
+- The migration must be applied on live Supabase before class rows sync; apply it before the app version ships, because the restore on a new phone reads every table and stops when one is missing. The same migration adds `class_logs` to `delete_account_rows`.

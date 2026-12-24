@@ -40,6 +40,13 @@ describe("mapping", () => {
     expect(toServer("profiles", { id: "p", user_id: null }, ctx)).toEqual({ id: "p", user_id: "user-a" });
   });
 
+  test("a class goes up as the account's and comes back as the profile's (FB-026)", () => {
+    const row = { id: "c", profile_id: "p", done_on: "2026-12-16", done_at: "2026-12-16T05:00:00.000Z", body_parts: ["full"] };
+    const up = toServer("class_logs", row, ctx)!;
+    expect(up).toEqual({ id: "c", user_id: "user-a", done_on: "2026-12-16", done_at: "2026-12-16T05:00:00.000Z", body_parts: ["full"] });
+    expect(fromServer("class_logs", { ...up, done_at: "2026-12-16T05:00:00+00:00" }, "p")).toEqual(row);
+  });
+
   test("collapse keeps the latest change per row", () => {
     const e = (id: string, row: string, at: string, v: number) => ({ id, table: "food_logs" as const, row_id: row, op: "upsert" as const, payload: { id: row, v }, created_at: at });
     const groups = collapse([e("1", "r", "a", 1), e("2", "r", "b", 2), e("3", "s", "c", 3)]);

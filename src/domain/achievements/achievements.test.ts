@@ -108,4 +108,17 @@ describe("rewardMilestone", () => {
     expect(rewardMilestone(ACHIEVEMENTS.find((x) => x.id === "sessions-10")!)).toEqual({ type: "sessions", value: 10 });
     expect(rewardMilestone(ACHIEVEMENTS.find((x) => x.id === "food-first")!)).toBeNull();
   });
+
+  it("classes count as sessions only", () => {
+    const e = buildEvents({
+      sessions: [{ id: "a", finished_at: "2026-12-03T10:00:00Z", variant: "full" }],
+      classTimes: ["2026-12-01T10:00:00Z"],
+      sets: [],
+      completeWeeks: [],
+      foodEatenAt: [],
+    });
+    expect(e.sessions).toEqual(["2026-12-01T10:00:00Z", "2026-12-03T10:00:00Z"]);
+    expect(e.shortSessions).toEqual([]);
+    expect(e.loadUps).toEqual([]);
+  });
 });

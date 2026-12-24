@@ -73,11 +73,27 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 ## Complete week
 - Week = Monday-Sunday, timezone Asia/Jakarta.
 - Complete when completed sessions >= target (Dito 3, wife 2).
+- A logged class counts the same as a gym session (FB-026, Dito 24 Dec).
 - Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
 
 ## Next session
 - The recommendation is the opposite of the last finished A or B, A when there is none.
 - Focus sessions (FB-024) count for the week but don't move the A/B rotation.
+
+## Class day (FB-026)
+A class (Muay Thai, yoga, spin, ...) is logged as a whole: type, 10-240 minutes, effort (Easy, Solid, Hard) and body parts worked (Legs, Upper body, Core, or Full body alone). For today or yesterday.
+- Counts for the week, the session total and complete-week achievements. Never for load or short-session achievements, and it never moves the A/B rotation, loads, sets or calorie targets.
+- Body parts are preset per class type and can be changed: Muay Thai, Boxing, HIIT, Dance = full body; Spin = legs; Yoga, Pilates = core. **(assumption)**
+- The next gym session gets a suggestion, never a preselected pick, from classes today or in the 2 days before **(assumption: 24-72 hours of recovery for beginners)**, unless a gym session was finished since:
+
+| Class worked | Suggestion |
+|---|---|
+| Legs | Upper body |
+| Upper body | Legs & glutes (nothing when the knee check says stop legs) |
+| Full body, or legs and upper body | The 30-minute version |
+| Core only | Nothing (the Big 3 is fine every day) |
+
+A pick that today's quick check rules out is not suggested.
 
 ## Session order
 - The warm-up always comes first.
