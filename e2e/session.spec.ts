@@ -55,6 +55,19 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.getByRole("button", { name: "Start session" }).click();
 
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
+  // FB-002: warm-up and core are tabs with a swipeable slide each; both stay in step on a narrow phone.
+  await page.setViewportSize({ width: 360, height: 780 });
+  const warmupTabs = page.getByRole("tablist", { name: "Warm-up options" });
+  const warmupSlides = page.getByRole("region", { name: "Warm-up options" });
+  await expect(warmupTabs.getByRole("tab")).toHaveCount(8);
+  await warmupTabs.getByRole("tab", { name: "Rowing machine" }).click();
+  await expect(warmupSlides.getByText(/keep your back tall/)).toBeInViewport({ ratio: 0.9 });
+  await expect(warmupTabs.getByRole("tab", { name: "Rowing machine" })).toHaveAttribute("aria-selected", "true");
+  const coreTabs = page.getByRole("tablist", { name: "Core exercises" });
+  await page.getByRole("region", { name: "Core exercises" }).evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect(coreTabs.getByRole("tab", { name: "Bird dog" })).toHaveAttribute("aria-selected", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.setViewportSize({ width: 390, height: 844 });
   await done(page, "Warm-up");
   await done(page, "Core");
 
@@ -126,7 +139,7 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await done(page, "Core");
 
   // Any section, any order, even back and forth mid-exercise.
-  await expect(page.getByRole("tab")).toHaveCount(10); // warm-up, core, 5 exercises, cardio, cooldown, finish
+  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("tab")).toHaveCount(10); // warm-up, core, 5 exercises, cardio, cooldown, finish
   await expect(page.getByRole("tab", { name: /Core/ })).toHaveClass(/bg-success/);
   await jumpTo(page, "Farmer carry");
   await logAllSets(page, "Farmer carry"); // "Next" goes to the first section not done yet
@@ -230,5 +243,33 @@ test("the swap sheet sits at the bottom of the screen, and a typed weight and on
   await expect(press.getByRole("listitem").filter({ hasText: "Set 1" })).toContainText("7.5 kg");
   await press.getByRole("button", { name: "Remove a set" }).click();
   await expect(press.getByText("All sets done.")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("the quick check is icons that fit a 360 px phone, and the legend sheet explains them over the whole screen (FB-038)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/");
+  await completeSetup(page);
+  await page.getByRole("link", { name: startLink }).click();
+
+  // A real tap on the icon, not on the hidden checkbox. It also waits until the card has stopped moving.
+  await page.getByRole("group", { name: "How's your body?" }).locator("label").first().click();
+  await expect(page.getByTestId("check-picked")).toHaveText("Picked: Knee hurts");
+
+  const signs = page.getByRole("group", { name: "Any of these today?" }).locator("label");
+  const boxes = await signs.evaluateAll((all) => all.map((l) => l.getBoundingClientRect().toJSON() as DOMRect));
+  expect(boxes).toHaveLength(5);
+  for (const b of boxes) {
+    expect(b.y).toBe(boxes[0]!.y);
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.getByRole("button", { name: "What the icons mean" }).click();
+  const legend = page.getByRole("dialog", { name: "What the icons mean" });
+  await expect(legend.getByText("Leg exercises sit out.")).toBeVisible();
+  expect(await legend.boundingBox()).toMatchObject({ x: 0, y: 0, width: 360, height: 700 });
+  await page.keyboard.press("Escape");
+  await expect(legend).toBeHidden();
+  await expect(page.getByLabel("Knee hurts")).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

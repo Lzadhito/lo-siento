@@ -7,9 +7,8 @@ describe("levels (FB-003)", () => {
     expect(LEVELS.map((l) => l.id)).toEqual(["starting", "steady", "strong"]);
     for (const l of LEVELS) expect(["tier_1", "tier_2"]).toContain(l.tier);
   });
-  test("only the top level gets full sets from the start and the rowing warm-up", () => {
+  test("only the top level gets full sets from the start", () => {
     expect(LEVELS.filter((l) => l.fullSetsFromStart).map((l) => l.id)).toEqual(["strong"]);
-    expect(LEVELS.filter((l) => l.experienced).map((l) => l.id)).toEqual(["strong"]);
   });
   test("old profiles read their level from the tier", () => {
     expect(levelOf({ tier: "tier_1" }).id).toBe("steady");

@@ -8,6 +8,8 @@ import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
 import { finishedSessions, readTraining } from "./history";
 import { savePain, saveScreening } from "./actions";
+import { DANGER_SIGNS } from "../../domain/safety/safety";
+import { BODY_CHECKS } from "../safety/copy";
 
 const profile = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
@@ -73,6 +75,24 @@ describe("pre-session check", () => {
     expect(u.getByText(/isn't medical advice/)).toBeTruthy();
   });
 
+  test("the icons are named once picked, and the ? explains them without changing the answers (FB-038)", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    expect(u.getByTestId("check-picked").textContent).toMatch(/All good\? Just start/);
+    tap(u, "Knee hurts");
+    tap(u, "Low energy or poor sleep");
+    expect(u.getByTestId("check-picked").textContent).toBe("Picked: Knee hurts, Low energy or poor sleep");
+
+    click(u, "What the icons mean");
+    // The sheet opens in a Portal, outside the app container.
+    const legend = within(document.body).getByRole("dialog", { name: "What the icons mean" });
+    for (const { label } of [...DANGER_SIGNS, ...BODY_CHECKS]) expect(within(legend).getByText(label)).toBeTruthy();
+    fireEvent.click(within(legend).getByRole("button", { name: "Close" }));
+    flush();
+    expect(within(document.body).queryByRole("dialog")).toBeNull();
+    expect((u.getByLabelText("Knee hurts") as HTMLInputElement).checked).toBe(true);
+  });
+
   test("a danger sign takes the workout's place, so nothing can start; untapping brings it back", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
@@ -90,7 +110,16 @@ describe("pre-session check", () => {
     await u.findByRole("heading", { name: "Quick check first" });
     click(u, "Start session");
     expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
-    expect(u.queryByText("Rowing machine")).toBeNull();
+    // FB-002: a free pick. All eight are tabs with a slide each, and any tab can be chosen.
+    const options = within(u.getByRole("tablist", { name: "Warm-up options" }));
+    expect(options.getAllByRole("tab")).toHaveLength(8);
+    expect(within(u.getByRole("region", { name: "Warm-up options" })).getAllByRole("group")).toHaveLength(8);
+    fireEvent.click(options.getByRole("tab", { name: "Rowing machine" }));
+    flush();
+    expect(options.getAllByRole("tab").filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent)).toEqual(["Rowing machine"]);
+    expect(u.getByText(/keep your back tall/)).toBeTruthy();
+    const core = within(u.getByRole("tablist", { name: "Core exercises" }));
+    expect(core.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Curl-up", "Beginner side plank", "Bird dog"]);
   });
 });
 
@@ -198,7 +227,7 @@ describe("a session", () => {
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     // FB-014: one page, a tab per section.
     expect(u.getByRole("heading", { name: "Core" })).toBeTruthy();
-    expect(u.getAllByRole("tab")).toHaveLength(10);
+    expect(within(u.getByRole("navigation", { name: "Sections" })).getAllByRole("tab")).toHaveLength(10);
     fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
     flush();
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);

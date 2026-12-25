@@ -26,7 +26,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Goblet squat starts at bodyweight, or 4 kg (CONTENT.md).
 - [ ] Short session (RULES.md "±30-minute session"): `SHORT_WARMUP_MINUTES` 3, `SHORT_LOAD_EXERCISES` 3, no cardio.
 - [ ] A short session counts as completed once 1 weighted exercise is done (RULES.md).
-- [ ] Levels (FB-003, RULES.md "Levels"): names, tier per level, Going strong = 3 sets from week one + rowing warm-up.
+- [ ] Levels (FB-003, RULES.md "Levels"): names, tier per level, Going strong = 3 sets from week one.
+- [ ] Rowing warm-up (FB-002, CONTENT.md "Warm-up options"): shown at every level with a form tip, hidden while the back or a hand hurts.
 - [ ] Session order (FB-010, RULES.md "Session order"): warm-up first, then every section in any order.
 - [ ] Focus sessions (FB-024, CONTENT.md "Focus sessions", `src/content/focus-sessions.ts`): Chest = 3 presses + 2 pulls; Core = Big 3 (same 3 x 10 s) plus bridge and two carries, a shorter day; a Legs & glutes pick becomes Upper body when the knee check says stop legs.
 - [ ] Hurt hand (RULES.md "Hands"): which exercises count as `uses_hands` (exercises.ts, replacements.ts), the goblet squat to bench-squat stand-in, Upper body or Chest becoming Legs & glutes, and the session note wording.
@@ -65,7 +66,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Each person signs in; sharing stays off until they turn it on.
 - [ ] Open sign-up: apply `supabase/migrations/20270105000000_open_signup.sql`, deploy `delete-account`, and publish the Google consent screen (needs the `/privacy` page). Then check that a Google account that isn't a test user can sign in, that a second phone gets the history back, and that "Delete my account" works on a throwaway account.
 - [ ] Friends (F42): apply `supabase/migrations/20270104000000_friends.sql` and redeploy `notify-partner`. Check on two accounts: invite, accept, share on, feed shows the session, cheer, poke, unfriend.
-- [ ] Class day (FB-026): apply `supabase/migrations/20270106000000_class_logs.sql` **before** deploying the app version that has it. Sync asks for this table, so without it a new phone can't get its history back.
+- [x] Class day (FB-026), applied 25 Dec: apply `supabase/migrations/20270106000000_class_logs.sql` **before** deploying the app version that has it. Sync asks for this table, so without it a new phone can't get its history back.
 - [ ] Postponed (after launch), notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.
 
 ## 5. Gym dry run

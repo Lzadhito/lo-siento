@@ -1,6 +1,7 @@
-import { createSignal, Show } from "solid-js";
+import { Show } from "solid-js";
 import type { Today } from "./plan";
 import { ExercisePhoto } from "./Media";
+import { TabCarousel } from "./TabCarousel";
 
 /** FB-014: once a section is done the button steps aside; the card itself shows it's done. */
 const Next = (p: { onNext: () => void; label?: string; done?: boolean }) => (
@@ -11,39 +12,51 @@ const Next = (p: { onNext: () => void; label?: string; done?: boolean }) => (
   </Show>
 );
 
+/** FB-002: a free pick. The slide in view is the pick; the recommended one only comes first. */
 export function WarmupStep(props: { today: Today; onNext: () => void; done?: boolean }) {
-  const [pick, setPick] = createSignal<string | null>(null);
-  const chosen = () => pick() ?? props.today.warmup.recommended;
+  const recommended = () => props.today.warmup.recommended;
+  const ids = () => {
+    const all = props.today.warmup.options.map((o) => o.id);
+    return [...all.filter((id) => id === recommended()), ...all.filter((id) => id !== recommended())];
+  };
+  const option = (id: string) => props.today.warmup.options.find((o) => o.id === id);
   return (
     <div class="flex flex-col gap-3">
       <h2 class="text-xl font-bold">Warm-up, {props.today.warmupMinutes} minutes</h2>
-      <p class="opacity-70">Easy pace, you can still talk. Pick whatever is free.</p>
-      {props.today.warmup.options.map((o) => (
-        <label class="label cursor-pointer justify-start gap-3 rounded-box border border-base-300 px-3 py-2">
-          <input type="radio" name="warmup" class="radio" checked={chosen() === o.id} onChange={() => setPick(o.id)} />
-          <span>
-            {o.name} {o.id === props.today.warmup.recommended && <span class="badge badge-primary badge-sm">Recommended</span>}
-          </span>
-        </label>
-      ))}
+      <p class="opacity-70">Easy pace, you can still talk. Swipe or tap to pick any you like.</p>
+      <TabCarousel label="Warm-up options" ids={ids()} name={(id) => option(id)?.name ?? ""}>
+        {(id) => (
+          <>
+            <ExercisePhoto exerciseId={id} name={option(id)?.name ?? ""} slide />
+            <p class="grow-0 font-semibold">
+              {option(id)?.name} <Show when={id === recommended()}><span class="badge badge-primary badge-sm">Recommended</span></Show>
+            </p>
+            <Show when={option(id)?.tip}>{(tip) => <p class="grow-0 text-sm">{tip()}</p>}</Show>
+          </>
+        )}
+      </TabCarousel>
       <Next onNext={props.onNext} done={props.done} />
     </div>
   );
 }
 
 export function CoreStep(props: { today: Today; onNext: () => void; done?: boolean }) {
+  const exercise = (id: string) => props.today.core.exercises.find((e) => e.id === id);
   return (
     <div class="flex flex-col gap-3">
       <h2 class="text-xl font-bold">Core</h2>
       <p class="opacity-70">
-        {props.today.core.rounds} rounds, hold {props.today.core.holdSeconds} seconds each. Each side where it says so.
+        Do every one: {props.today.core.rounds} rounds, hold {props.today.core.holdSeconds} seconds each. Each side where it says so.
       </p>
-      {props.today.core.exercises.map((e) => (
-        <div class="rounded-box border border-base-300 px-3 py-2">
-          <p class="font-semibold">{e.name}</p>
-          <ul class="list-inside list-disc text-sm opacity-80">{e.cues.map((c) => <li>{c}</li>)}</ul>
-        </div>
-      ))}
+      <TabCarousel label="Core exercises" ids={props.today.core.exercises.map((e) => e.id)} name={(id) => exercise(id)?.name ?? ""}>
+        {(id) => (
+          <>
+            <ExercisePhoto exerciseId={id} name={exercise(id)?.name ?? ""} slide />
+            <p class="grow-0 font-semibold">{exercise(id)?.name}</p>
+            <ul class="list-inside list-disc text-sm opacity-80">{exercise(id)?.cues.map((c) => <li>{c}</li>)}</ul>
+          </>
+        )}
+      </TabCarousel>
       <Next onNext={props.onNext} done={props.done} />
     </div>
   );

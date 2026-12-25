@@ -36,12 +36,12 @@ A muscle marked "still feels weak" at the finish gets more work, never less, unt
 - Nothing extra on a low-energy, very sore, sore-back or short day, and nothing extra for the legs while the knee hurts.
 
 ## Levels (FB-003) **(assumption)**
-A level changes the starting load and first-week volume, never the exercises (`CONTENT.md` "Levels").
-| Level | Starting load | First week | Rowing warm-up |
-|---|---|---|---|
-| Just starting | Tier 2 (lighter) | 2 sets | hidden |
-| Getting steady | Tier 1 (heavier) | 2 sets | hidden |
-| Going strong | Tier 1 (heavier) | 3 sets | shown |
+A level changes the starting load and first-week volume, never the exercises or the warm-up options (`CONTENT.md` "Levels").
+| Level | Starting load | First week |
+|---|---|---|
+| Just starting | Tier 2 (lighter) | 2 sets |
+| Getting steady | Tier 1 (heavier) | 2 sets |
+| Going strong | Tier 1 (heavier) | 3 sets |
 Recommended level by sex keeps the old tier recommendation (male: Getting steady, female: Just starting); always changeable. Calibration and progression rules are the same at every level. Changing level later doesn't touch saved loads.
 
 ## Knees

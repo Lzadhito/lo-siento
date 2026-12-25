@@ -240,9 +240,8 @@ export const exercises: Exercise[] = [
     machine_id: "rowing_machine",
     uses_hands: true,
     loads_back: true,
-    cues: [],
+    cues: ["Push with your legs first, keep your back tall, pull gently"],
     why: null,
-    experienced_only: true,
   },
   {
     id: "zone2_cardio",

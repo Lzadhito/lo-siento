@@ -67,7 +67,7 @@ export type Today = {
   hand: HandStatus;
   /** Quick check: a sore back. Exercises that load the spine give way to a supported stand-in or are skipped. */
   back: boolean;
-  warmup: { recommended: string; options: { id: string; name: string }[] };
+  warmup: { recommended: string; options: { id: string; name: string; tip: string | null }[] };
   core: { exercises: Exercise[]; rounds: number; holdSeconds: number };
   items: PlanItem[];
   cardio: { exercise: Exercise; minutes: { min: number; max: number } };
@@ -222,13 +222,9 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const items = short ? shortItems(all, SHORT_LOAD_EXERCISES) : all;
 
   const wu = warmupChoices(
-    allowedToday(sessionOrder.warmup.options.map(exercise), avoid).map((e) => {
-      const id = e.id;
-      return { id, ...(e.knee_heavy ? { knee_heavy: true as const } : {}), ...(e.experienced_only ? { experienced_only: true as const } : {}) };
-    }),
+    allowedToday(sessionOrder.warmup.options.map(exercise), avoid).map((e) => ({ id: e.id, ...(e.knee_heavy ? { knee_heavy: true as const } : {}) })),
     sessionOrder.warmup.recommended,
     kneeMode,
-    level.experienced,
   );
 
   return {
@@ -242,7 +238,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     hand,
     back,
     // A sore back: the recumbent bike is the gentlest (CONTENT.md).
-    warmup: { recommended: back && wu.options.includes(KNEE_WARMUP_ID) ? KNEE_WARMUP_ID : wu.recommended, options: wu.options.map((id) => ({ id, name: exercise(id).name })) },
+    warmup: { recommended: back && wu.options.includes(KNEE_WARMUP_ID) ? KNEE_WARMUP_ID : wu.recommended, options: wu.options.map((id) => ({ id, name: exercise(id).name, tip: exercise(id).cues[0] ?? null })) },
     core: {
       exercises: allowedToday(sessionOrder.core.exercise_ids.map(exercise), avoid),
       rounds: sessionOrder.core.rounds,

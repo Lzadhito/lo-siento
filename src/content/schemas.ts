@@ -19,8 +19,6 @@ export const ExerciseSchema = z
     why: text.nullable(),
     /** Hard on the knees: hidden while knee mode is on (docs/RULES.md, filtering in CP02). */
     knee_heavy: z.literal(true).optional(),
-    /** Needs technique: hidden until the level picker exists (FB-003). */
-    experienced_only: z.literal(true).optional(),
     /** Grips a handle or weight, or leans on the hands: left out while a hand hurts (quick check). */
     uses_hands: z.literal(true).optional(),
     /** Loads the spine standing, unsupported or overhead: left out while the back hurts (quick check). */
