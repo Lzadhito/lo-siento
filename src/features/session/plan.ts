@@ -8,7 +8,10 @@ import { KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../.
 import { levelOf } from "../../domain/profile/level";
 import { isCalibrating, type EquipmentKind, type Load } from "../../domain/progression/progression";
 import { loadGuide, prefill, type GuideReason, type LastSet } from "../../domain/progression/guide";
+import { areaOf, type CatchUp } from "../../domain/week/catchUp";
 import {
+  catchUpAt,
+  caughtUpLastTime,
   finishedSessions,
   easedSettings,
   heavySorenessLast,
@@ -41,6 +44,8 @@ export type PlanItem = {
   offerThrust: boolean;
   /** FB-015: gets an extra set today because its muscle was marked weak. */
   pushed: boolean;
+  /** FB-039: gets an extra set because the week has fewer days than workouts left. */
+  extra: boolean;
   /** Skipped today: a leg exercise with knee pain, or a gripping one with a hurt hand. */
   skipped: boolean;
   /** The program exercise this slot belongs to (swaps are stored against it). */
@@ -56,6 +61,8 @@ export type Today = {
   template: Template;
   /** FB-024: the ready-made focus session, or null for the recommended A or B. */
   focus: { id: string; name: string } | null;
+  /** FB-039: the shorter-week change this session follows, or null. */
+  catchUp: CatchUp | null;
   /** ±30-minute version: short warm-up, first 3 weighted exercises, no cardio (RULES.md, assumption). */
   short: boolean;
   warmupMinutes: number;
@@ -160,6 +167,15 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     focusSession ? focusSession.items : program.items;
 
   const push = pushToday(weakMusclesNow(training), { reduced, back, short, knee: knee !== "none" });
+  // FB-039: only the session the shorter week recommends gets the extra sets, on the same safe days as weak muscles.
+  // An open session is read as of its start, so it doesn't change halfway or past midnight.
+  const startedAt = training.sessions.find((s) => s.id === sessionId)?.started_at ?? now;
+  const week = short ? null : catchUpAt(training, profile.sessions_per_week, startedAt);
+  const catchUp = week && week.pick === (focusSession?.id ?? null) ? week : null;
+  const gets = (pattern: string | null) => {
+    const area = areaOf(pattern);
+    return area !== null && !!catchUp?.extra.includes(area) && pushToday([pattern!], { reduced, back, short, knee: knee !== "none" }).length > 0;
+  };
   const toItem = (item: (typeof source)[number]): PlanItem => {
     const rec = pickChoice(item.exercise);
     const glute = rec === "glute_bridge" ? glutePick(lastSetsFor(training, "glute_bridge")) : null;
@@ -177,10 +193,11 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     // A swap can cross muscle groups (FB-036): a carry counts seconds, the rest reps.
     const target = (swap ? targetFor(id) : null) ?? item.target;
     const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
-    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) ? 1 : 0 });
+    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) || caughtUpLastTime(training, profile.sessions_per_week, id, e.pattern) ? 1 : 0 });
     // FB-015: one set on top of the plan for a weak muscle. It never stacks on a set already added.
     const pushed = e.pattern !== null && push.includes(e.pattern);
-    const count = pushed ? Math.max(start.sets, sets + 1) : start.sets;
+    const extra = gets(e.pattern);
+    const count = pushed || extra ? Math.max(start.sets, sets + 1) : start.sets;
     const startReps = Array.from({ length: count }, (_, i) => start.reps[i] ?? start.reps.at(-1)!);
     return {
       exercise: e,
@@ -189,6 +206,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       sets: count,
       startReps,
       pushed,
+      extra,
       last,
       guide: loadGuide({
         lastSets: last,
@@ -230,6 +248,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   return {
     template,
     focus: focusSession ? { id: focusSession.id, name: focusSession.name } : null,
+    catchUp,
     short,
     warmupMinutes: short ? SHORT_WARMUP_MINUTES : sessionOrder.warmup_minutes,
     sets,

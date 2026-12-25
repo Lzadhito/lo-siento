@@ -20,7 +20,7 @@ describe("buildToday", () => {
   });
 
   test("tier_2 uses the lighter column and the recommended bodyweight option", () => {
-    const b = buildToday({ ...base, profile: { ...profile, tier: "tier_2" } as Profile, training: { ...emptyTraining, sessions: [{ ...row, id: "s1", template: "A", variant: "full", started_at: "x", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null }] }, now: "2026-12-21T05:00:00Z" });
+    const b = buildToday({ ...base, profile: { ...profile, tier: "tier_2" } as Profile, training: { ...emptyTraining, sessions: [{ ...row, id: "s1", template: "A", variant: "full", started_at: "2026-12-14T00:00:00Z", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null }] }, now: "2026-12-21T05:00:00Z" });
     expect(b.template).toBe("B");
     expect(b.sets).toBe(3);
     expect(b.items[0]!.exercise.id).toBe("goblet_squat");
@@ -110,8 +110,8 @@ describe("buildToday", () => {
 
     test("a finished focus session doesn't move A/B", () => {
       const sessions = [
-        { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "x", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null },
-        { ...row, id: "s2", template: "B" as const, focus: "legs", variant: "full" as const, started_at: "x", finished_at: "2026-12-15T05:00:00Z", soreness: 2, back_note: null },
+        { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "2026-12-14T00:00:00Z", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null },
+        { ...row, id: "s2", template: "B" as const, focus: "legs", variant: "full" as const, started_at: "2026-12-14T00:00:00Z", finished_at: "2026-12-15T05:00:00Z", soreness: 2, back_note: null },
       ];
       expect(buildToday({ ...base, training: { ...emptyTraining, sessions } }).template).toBe("B");
     });
@@ -134,7 +134,7 @@ describe("buildToday", () => {
 });
 
 describe("weak muscles (FB-015)", () => {
-  const marked = (patterns: string[], id = "s1", template: "A" | "B" = "B") => ({ ...row, id, template, variant: "full" as const, started_at: "x", finished_at: `2026-12-14T0${id.at(-1)}:00:00Z`, soreness: 1, back_note: null, weak_muscles: patterns });
+  const marked = (patterns: string[], id = "s1", template: "A" | "B" = "B") => ({ ...row, id, template, variant: "full" as const, started_at: "2026-12-14T00:00:00Z", finished_at: `2026-12-14T0${id.at(-1)}:00:00Z`, soreness: 1, back_note: null, weak_muscles: patterns });
   const logged = (session: string, exerciseId: string, pattern: string, n: number) =>
     Array.from({ length: n }, (_, i) => ({ ...row, id: `${session}${exerciseId}${i}`, session_id: session, exercise_id: exerciseId, pattern, set_no: i + 1, weight_kg: 20, reps: 10, reps_in_reserve: 2 }));
   const chestWeak: Training = { ...emptyTraining, sessions: [marked(["horizontal_push"])], sets: logged("s1", "chest_press", "horizontal_push", 2) };
@@ -170,7 +170,7 @@ describe("weak muscles (FB-015)", () => {
 });
 
 describe("last time (FB-016, FB-017)", () => {
-  const session = { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "x", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null };
+  const session = { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "2026-12-14T00:00:00Z", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null };
   const set = (n: number, reps: number, id = "leg_press") => ({ ...row, id: `${id}${n}`, session_id: "s1", exercise_id: id, pattern: "squat", set_no: n, weight_kg: 40, reps, reps_in_reserve: 2 });
   const training: Training = {
     ...emptyTraining,
@@ -193,5 +193,42 @@ describe("last time (FB-016, FB-017)", () => {
     const swapped = { ...training, swaps: [{ ...row, id: "w", session_id: "o", from_exercise: "leg_press", to_exercise: "goblet_squat", reason: "busy" as const }] };
     const item = buildToday({ ...base, training: swapped, sessionId: "o" }).items.find((i) => i.slot === "leg_press");
     expect(item?.last ?? null).toBeNull();
+  });
+});
+
+describe("shorter week (FB-039)", () => {
+  // Monday is 14 Dec 2026; 4 a week, one session on Tuesday, today is Saturday.
+  const four = { ...profile, sessions_per_week: 4 } as Profile;
+  const done = (id: string, day: string, focus?: string) => ({ ...row, id, template: "A" as const, variant: "full" as const, focus, started_at: `2026-12-${day}T03:00:00Z`, finished_at: `2026-12-${day}T04:00:00Z`, soreness: 1, back_note: null });
+  const logged = (session: string, exerciseId: string, pattern: string, n: number) =>
+    Array.from({ length: n }, (_, i) => ({ ...row, id: `${session}${exerciseId}${i}`, session_id: session, exercise_id: exerciseId, pattern, set_no: i + 1, weight_kg: 20, reps: 10, reps_in_reserve: 2 }));
+  const full = (id: string) => [...logged(id, "leg_press", "squat", 3), ...logged(id, "chest_press", "horizontal_push", 3)];
+  const training: Training = { ...emptyTraining, sessions: [done("s1", "08"), done("s2", "15")], sets: [...full("s1"), ...full("s2")] };
+  const day = { ...base, profile: four, training, now: "2026-12-19T05:00:00Z", focus: "upper" };
+  const extras = (t: ReturnType<typeof buildToday>) => t.items.filter((i) => i.extra).map((i) => [i.exercise.id, i.sets]);
+
+  test("the recommended half gets one extra set on the main lifts, not on the carry", () => {
+    expect(extras(buildToday(day))).toEqual([["chest_press", 4], ["lat_pulldown", 4], ["shoulder_press", 4], ["cable_row", 4]]);
+  });
+  test("the person's own pick, the short version and rough days get none", () => {
+    for (const o of [{ focus: "chest" }, { focus: null }, { short: true }, { lowEnergy: true }, { back: true }]) expect(extras(buildToday({ ...day, ...o }))).toEqual([]);
+  });
+  test("a knee ache keeps the legs at the plan", () => {
+    const sat = { ...training, sessions: [...training.sessions, done("s3", "19", "upper")], sets: [...training.sets, ...logged("s3", "chest_press", "horizontal_push", 4)] };
+    const sunday = { ...day, training: sat, now: "2026-12-20T05:00:00Z", focus: "legs" };
+    expect(extras(buildToday(sunday))).toHaveLength(4);
+    expect(extras(buildToday({ ...sunday, knee: "friendly" }))).toEqual([]);
+  });
+  test("an open session keeps its extra sets past midnight", () => {
+    const open = { ...training, sessions: [...training.sessions, { ...done("o", "19", "upper"), finished_at: null }] };
+    expect(extras(buildToday({ ...day, training: open, sessionId: "o", now: "2026-12-20T18:00:00Z" }))).toHaveLength(4);
+  });
+  test("the extra set is gone the next week, a set the person added stays", () => {
+    const after = (n: number) => {
+      const t = { ...training, sessions: [...training.sessions, done("s3", "19", "upper")], sets: [...training.sets, ...logged("s3", "chest_press", "horizontal_push", n)] };
+      return buildToday({ ...day, training: t, now: "2026-12-22T05:00:00Z" }).items[0]!.sets;
+    };
+    expect(after(4)).toBe(3);
+    expect(after(5)).toBe(4);
   });
 });

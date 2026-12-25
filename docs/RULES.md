@@ -88,8 +88,21 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
 
 ## Next session
-- The recommendation is the opposite of the last finished A or B, A when there is none.
+- The recommendation is the opposite of the last finished A or B, A when there is none. A week with too few days left can change it ("Shorter week" below).
 - Focus sessions (FB-024) count for the week but don't move the A/B rotation.
+
+## Shorter week (FB-039) **(assumption)**
+When the workouts left this week are more than the days left (today included), every day left is a training day. The recommendation then changes so the days left still cover the whole body:
+- **Two or more days left:** Upper body and Legs & glutes on alternating days instead of full body every day, so no muscle works two days in a row. Together they hold every exercise of A and B. It starts with the half that wasn't trained last, Upper body when the last ones were full body.
+- **One day left:** full body (A or B) after a rest day, otherwise the half that didn't work yesterday.
+- **One extra set** on each main lift of that session (carries stay as planned). A missed workout is about 12 sets, so extra sets go on at most 3 days per missed workout. The extra set never stacks with a weak-muscle set, and it doesn't come back next time.
+- No extra set on a low-energy, very sore, sore-back or short day, and none for the legs while the knee hurts. The load rules don't change.
+- Nothing changes in the first week of training, after more than 2 weeks off, when already trained today, or when both halves worked yesterday (or in a class within its 2-day window).
+- The person's own pick always wins, without the extra sets. The weekly target and what counts as a complete week don't change.
+
+Example: 4 a week, last workout Tuesday, today Saturday. Saturday is Upper body and Sunday is Legs & glutes, each with 4 sets instead of 3.
+
+Why: with the same weekly sets, how often you train matters little ([2019 meta-analysis](https://pubmed.ncbi.nlm.nih.gov/30558493/)), and the common guideline is 48 hours before training the same muscle again ([review](https://www.unm.edu/~lkravitz/Article%20folder/frequency.html)). No source tested moving missed sets to other days, so the numbers are a coaching pick.
 
 ## Class day (FB-026)
 A class (Muay Thai, yoga, spin, ...) is logged as a whole: type, 10-240 minutes, effort (Easy, Solid, Hard) and body parts worked (Legs, Upper body, Core, or Full body alone). For today or yesterday.

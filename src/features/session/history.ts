@@ -5,6 +5,7 @@ import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { countedTimes } from "../../domain/classes/classes";
 import { findExercise } from "../../content";
 import { weakNow } from "../../domain/session/weak";
+import { areaOf, catchUp, type Area, type CatchUp, type Workout } from "../../domain/week/catchUp";
 import type { EquipmentKind, Load } from "../../domain/progression/progression";
 import { easedAfterBreak, type LastSet } from "../../domain/progression/guide";
 
@@ -90,6 +91,31 @@ export function pushedLastTime(t: Training, exerciseId: string, pattern: string 
   const last = sessionsWith(t, exerciseId).at(-1);
   if (!last || pattern === null) return false;
   return weakMusclesNow({ ...t, sessions: t.sessions.filter((s) => s.finished_at !== null && s.finished_at < last.finished_at!) }).includes(pattern);
+}
+
+/** FB-039: how a week with too few days left changes the recommendation, as it stood at `at`. */
+export function catchUpAt(t: Training, target: number, at: string): CatchUp | null {
+  const gym = countedSessionRows(t).map((s): Workout => {
+    const areas = t.sets.filter((x) => x.session_id === s.id).map((x) => areaOf(x.pattern));
+    return { at: s.finished_at!, kind: "gym", areas: [...new Set(areas.filter((a): a is Area => a !== null))] };
+  });
+  const classes = t.classes.map((c): Workout => ({
+    at: c.done_at,
+    kind: "class",
+    areas: (["upper", "legs"] as const).filter((a) => c.body_parts.includes(a) || c.body_parts.includes("full")),
+  }));
+  return catchUp({ counted: countedWorkouts(t), workouts: [...gym, ...classes], target, now: at });
+}
+
+/** True when the last session with this exercise gave it the extra shorter-week set. */
+export function caughtUpLastTime(t: Training, target: number, exerciseId: string, pattern: string | null): boolean {
+  const last = sessionsWith(t, exerciseId).at(-1);
+  const area = areaOf(pattern);
+  if (!last || area === null || last.variant === "short") return false;
+  const check = sessionCheck(t, last);
+  if (check.lowEnergy || check.back || (check.knee !== "none" && area === "legs")) return false;
+  const c = catchUpAt(t, target, last.started_at);
+  return c !== null && c.pick === (last.focus ?? null) && c.extra.includes(area);
 }
 
 /** Saved loads that the break rule eases, with their new value in kg. */
