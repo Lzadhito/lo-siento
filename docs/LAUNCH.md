@@ -24,7 +24,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Goblet squat starts at bodyweight, or 4 kg (CONTENT.md).
 - [ ] Short session (RULES.md "±30-minute session"): `SHORT_WARMUP_MINUTES` 3, `SHORT_LOAD_EXERCISES` 3, no cardio.
 - [ ] A short session counts as completed once 1 weighted exercise is done (RULES.md).
-- [ ] Levels (FB-003, RULES.md "Levels"): names, tier per level, Going strong = 3 sets from week one + rowing warm-up.
+- [ ] Levels (FB-003, RULES.md "Levels"): names, tier per level, Going strong = 3 sets from week one.
+- [ ] Rowing warm-up (FB-002, CONTENT.md "Warm-up options"): shown at every level with a form tip, hidden while the back or a hand hurts.
 - [ ] Session order (FB-010, RULES.md "Session order"): warm-up first, then every section in any order.
 - [ ] Focus sessions (FB-024, CONTENT.md "Focus sessions", `src/content/focus-sessions.ts`): Chest = 3 presses + 2 pulls; Core = Big 3 (same 3 x 10 s) plus bridge and two carries, a shorter day; a Legs & glutes pick becomes Upper body when the knee check says stop legs.
 - [ ] Hurt hand (RULES.md "Hands"): which exercises count as `uses_hands` (exercises.ts, replacements.ts), the goblet squat to bench-squat stand-in, Upper body or Chest becoming Legs & glutes, and the session note wording.

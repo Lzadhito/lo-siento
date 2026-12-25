@@ -51,7 +51,7 @@ export const programs: Program[] = [
 
 export const sessionOrder: SessionOrder = {
   warmup_minutes: 5,
-  // Stair climber is knee-heavy and rowing is experienced-only (flags in exercises.ts); filtering is CP02.
+  // A free pick (FB-002). Options that strain a part that hurts today are hidden by their flags in exercises.ts.
   warmup: {
     recommended: "bike_warmup",
     options: [

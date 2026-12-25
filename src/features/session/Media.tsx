@@ -8,14 +8,14 @@ const soon = "Photo coming soon";
  * shipping a heavy GIF. Our only licence-safe source (free-exercise-db) has just these two photos per
  * exercise, so they aren't shown again as separate slides. With reduced motion on, only the start photo shows.
  */
-export function ExercisePhoto(props: { exerciseId: string; name: string }) {
+export function ExercisePhoto(props: { exerciseId: string; name: string; /** In a carousel: off-screen photos load late, and a missing one keeps the photo's height. */ slide?: boolean }) {
   const photos = () => photosFor(props.exerciseId);
   return (
     <Show
       when={photos()}
       keyed
       fallback={
-        <div class="flex h-24 items-center justify-center rounded-box bg-base-200 text-sm opacity-70" role="img" aria-label={soon}>
+        <div class={`flex items-center justify-center rounded-box bg-base-200 text-sm opacity-70 ${props.slide ? "aspect-[3/2] w-full" : "h-24"}`} role="img" aria-label={soon}>
           {soon}
         </div>
       }
@@ -23,8 +23,8 @@ export function ExercisePhoto(props: { exerciseId: string; name: string }) {
       {(p) => (
         <figure class="flex flex-col gap-1">
           <div class="relative aspect-[3/2] w-full overflow-hidden rounded-box bg-base-200" role="img" aria-label={`${props.name}, moving from start to end`}>
-            <img src={p.start} alt="" class="absolute inset-0 h-full w-full object-cover" decoding="async" />
-            <img src={p.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-cover" decoding="async" />
+            <img src={p.start} alt="" class="absolute inset-0 h-full w-full object-cover" loading={props.slide ? "lazy" : "eager"} decoding="async" />
+            <img src={p.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-cover" loading={props.slide ? "lazy" : "eager"} decoding="async" />
           </div>
           <figcaption class="text-xs opacity-60">{mediaCredit}</figcaption>
         </figure>
