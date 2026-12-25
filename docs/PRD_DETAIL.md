@@ -15,7 +15,7 @@ Companion to `PRD.md`. If they differ, this document wins.
   - A `not_found_yet` machine that is found again becomes the top choice.
   - Manual recognition. **No AI** (already rejected).
 - **F08:** for "in use by someone" there are two options: a replacement today, or "do another exercise first" (swap the order).
-- **F09:** heavy soreness after a session makes the next session lighter: remove 1 set, load stays **(assumption)**.
+- **F09:** soreness is an optional 0-5 scale at the end of a session (FB-037); heavy soreness (4-5) makes the next session lighter: remove 1 set, load stays **(assumption)**.
 
 ## Food
 - **F12:** protein is prioritized; the target adjusts as the weight trend goes down.

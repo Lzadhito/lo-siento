@@ -16,7 +16,7 @@ describe("buildToday", () => {
     expect(t.items[0]!.load).toBe(40);
     expect(t.items[3]!.load).toBe("bodyweight");
     expect(t.warmup.recommended).toBe("bike_warmup");
-    expect(t.warmup.options.map((o) => o.id)).not.toContain("rowing_warmup");
+    expect(t.warmup.options).toHaveLength(8);
   });
 
   test("tier_2 uses the lighter column and the recommended bodyweight option", () => {
@@ -46,6 +46,7 @@ describe("buildToday", () => {
     expect(a.items.filter((i) => !i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press", "glute_bridge"]);
     expect(a.core.exercises.map((e) => e.id)).toEqual(["curl_up", "side_plank"]);
     expect(a.warmup.options.map((o) => o.id)).not.toContain("arm_bike");
+    expect(a.warmup.options.map((o) => o.id)).toEqual(["bike_warmup", "incline_walk", "recumbent_bike", "flat_walk", "stair_climber"]);
     const b = buildToday({ ...base, training: emptyTraining, hand: "both", focus: "legs" });
     const squat = b.items.find((i) => i.slot === "goblet_squat")!;
     expect(squat).toMatchObject({ skipped: false, swappedFrom: "goblet_squat", load: "bodyweight" });
@@ -53,7 +54,16 @@ describe("buildToday", () => {
     expect(b.items.find((i) => i.slot === "suitcase_carry")!.skipped).toBe(true);
   });
 
-  test("levels (FB-003): same exercises; level picks the load column, first-week sets and rowing", () => {
+  test("warm-ups (FB-002): a sore back hides rowing, a sore knee the stair climber, nothing else", () => {
+    const all = buildToday({ ...base, training: emptyTraining }).warmup.options.map((o) => o.id);
+    const back = buildToday({ ...base, training: emptyTraining, back: true }).warmup;
+    expect(back.options.map((o) => o.id)).toEqual(all.filter((id) => id !== "rowing_warmup"));
+    expect(back.recommended).toBe("recumbent_bike");
+    const knee = buildToday({ ...base, training: emptyTraining, knee: "stop_legs" }).warmup;
+    expect(knee.options.map((o) => o.id)).toEqual(all.filter((id) => id !== "stair_climber"));
+  });
+
+  test("levels (FB-003): same exercises; level picks the load column, first-week sets", () => {
     const at = (level: string, tier?: string) => buildToday({ ...base, profile: { ...profile, tier, level } as Profile, training: emptyTraining });
     const starting = at("starting", "tier_2");
     const strong = at("strong", "tier_1");
@@ -63,8 +73,8 @@ describe("buildToday", () => {
     expect(starting.sets).toBe(2);
     expect(at("steady", "tier_1").sets).toBe(2);
     expect(strong.sets).toBe(3);
-    expect(strong.warmup.options.map((o) => o.id)).toContain("rowing_warmup");
-    expect(at("steady", "tier_1").warmup.options.map((o) => o.id)).not.toContain("rowing_warmup");
+    // FB-002: the warm-up is a free pick at every level.
+    for (const id of ["starting", "steady", "strong"]) expect(at(id).warmup.options).toHaveLength(8);
   });
 
   test("strong + low energy still drops a set", () => {

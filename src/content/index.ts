@@ -32,6 +32,9 @@ export const replacementExercises: z.infer<typeof ExerciseSchema>[] = replacemen
   machine_id: r.machine_id,
   cues: r.cues,
   why: r.why,
+  // The quick check's safety flags must survive, or a swap could offer what a sore back or hand rules out.
+  ...(r.uses_hands ? { uses_hands: r.uses_hands } : {}),
+  ...(r.loads_back ? { loads_back: r.loads_back } : {}),
 }));
 export const allExercises = [...exercises, ...replacementExercises];
 const exerciseById = new Map(allExercises.map((e) => [e.id, e]));

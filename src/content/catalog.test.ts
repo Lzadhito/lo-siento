@@ -104,18 +104,20 @@ describe("programs match docs/CONTENT.md", () => {
     expect(sessionOrder.warmup.recommended).toBe("bike_warmup");
   });
 
-  test("stair climber is knee-heavy and rowing is experienced-only", () => {
+  test("warm-ups that strain a part are flagged, and rowing has a form tip", () => {
     const byExercise = (id: string) => exercises.find((e) => e.id === id)!;
     expect(byExercise("stair_climber").knee_heavy).toBe(true);
-    expect(byExercise("rowing_warmup").experienced_only).toBe(true);
-    const flagged = sessionOrder.warmup.options.filter((id) => byExercise(id).knee_heavy || byExercise(id).experienced_only);
-    expect(flagged.sort()).toEqual(["rowing_warmup", "stair_climber"]);
+    expect(byExercise("rowing_warmup")).toMatchObject({ loads_back: true, uses_hands: true });
+    expect(byExercise("rowing_warmup").cues).toHaveLength(1);
+    const hands = sessionOrder.warmup.options.filter((id) => byExercise(id).uses_hands);
+    expect(hands.sort()).toEqual(["arm_bike", "elliptical", "rowing_warmup"]);
   });
 
   test("the recommended warm-up is safe for everyone", () => {
     const recommended = exercises.find((e) => e.id === sessionOrder.warmup.recommended)!;
     expect(recommended.knee_heavy).toBeUndefined();
-    expect(recommended.experienced_only).toBeUndefined();
+    expect(recommended.uses_hands).toBeUndefined();
+    expect(recommended.loads_back).toBeUndefined();
   });
 
   test("every warm-up option is a warm-up exercise", () => {
@@ -157,6 +159,13 @@ describe("foods and replacements (rules 5 and 7)", () => {
     for (const p of wartegPacks) for (const id of p.food_ids) expect(foods.find((f) => f.id === id)?.place, id).toBe("warteg");
     expect(wartegPacks).toHaveLength(3);
     expect(homeMenus).toHaveLength(3);
+  });
+
+  test("a replacement keeps its safety flags as an exercise", () => {
+    for (const r of replacements) {
+      const e = allExercises.find((x) => x.id === r.id)!;
+      expect([e.uses_hands, e.loads_back], r.id).toEqual([r.uses_hands, r.loads_back]);
+    }
   });
 
   test("every replacement is back-friendly", () => {

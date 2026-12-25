@@ -8,6 +8,8 @@ import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
 import { finishedSessions, readTraining } from "./history";
 import { savePain, saveScreening } from "./actions";
+import { DANGER_SIGNS } from "../../domain/safety/safety";
+import { BODY_CHECKS } from "../safety/copy";
 
 const profile = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
@@ -73,6 +75,24 @@ describe("pre-session check", () => {
     expect(u.getByText(/isn't medical advice/)).toBeTruthy();
   });
 
+  test("the icons are named once picked, and the ? explains them without changing the answers (FB-038)", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    expect(u.getByTestId("check-picked").textContent).toMatch(/All good\? Just start/);
+    tap(u, "Knee hurts");
+    tap(u, "Low energy or poor sleep");
+    expect(u.getByTestId("check-picked").textContent).toBe("Picked: Knee hurts, Low energy or poor sleep");
+
+    click(u, "What the icons mean");
+    // The sheet opens in a Portal, outside the app container.
+    const legend = within(document.body).getByRole("dialog", { name: "What the icons mean" });
+    for (const { label } of [...DANGER_SIGNS, ...BODY_CHECKS]) expect(within(legend).getByText(label)).toBeTruthy();
+    fireEvent.click(within(legend).getByRole("button", { name: "Close" }));
+    flush();
+    expect(within(document.body).queryByRole("dialog")).toBeNull();
+    expect((u.getByLabelText("Knee hurts") as HTMLInputElement).checked).toBe(true);
+  });
+
   test("a danger sign takes the workout's place, so nothing can start; untapping brings it back", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
@@ -90,7 +110,16 @@ describe("pre-session check", () => {
     await u.findByRole("heading", { name: "Quick check first" });
     click(u, "Start session");
     expect(await u.findByRole("heading", { name: "Warm-up, 5 minutes" })).toBeTruthy();
-    expect(u.queryByText("Rowing machine")).toBeNull();
+    // FB-002: a free pick. All eight are tabs with a slide each, and any tab can be chosen.
+    const options = within(u.getByRole("tablist", { name: "Warm-up options" }));
+    expect(options.getAllByRole("tab")).toHaveLength(8);
+    expect(within(u.getByRole("region", { name: "Warm-up options" })).getAllByRole("group")).toHaveLength(8);
+    fireEvent.click(options.getByRole("tab", { name: "Rowing machine" }));
+    flush();
+    expect(options.getAllByRole("tab").filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent)).toEqual(["Rowing machine"]);
+    expect(u.getByText(/keep your back tall/)).toBeTruthy();
+    const core = within(u.getByRole("tablist", { name: "Core exercises" }));
+    expect(core.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Curl-up", "Beginner side plank", "Bird dog"]);
   });
 });
 
@@ -198,7 +227,7 @@ describe("a session", () => {
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     // FB-014: one page, a tab per section.
     expect(u.getByRole("heading", { name: "Core" })).toBeTruthy();
-    expect(u.getAllByRole("tab")).toHaveLength(9);
+    expect(within(u.getByRole("navigation", { name: "Sections" })).getAllByRole("tab")).toHaveLength(9);
     fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
     flush();
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);
@@ -207,7 +236,6 @@ describe("a session", () => {
     expect(card.getAllByText("40 kg").length).toBeGreaterThan(0);
     expect(card.getByText(/aim for 10 to 12 reps/)).toBeTruthy();
     const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
-    expect(logBtn.disabled).toBe(true); // pick the reps left first
     fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "3" }));
     flush();
     await waitFor(() => expect(logBtn.disabled).toBe(false));
@@ -228,13 +256,41 @@ describe("a session", () => {
     expect(await u.findByRole("button", { name: "Stop for today" })).toBeTruthy();
     expect(u.queryByRole("button", { name: "Finish session" })).toBeNull();
     const card = within(u.getByRole("article", { name: "Leg press" }));
-    fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "2" }));
-    flush();
     const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
     await waitFor(() => expect(logBtn.disabled).toBe(false)); // the new session has loaded
     fireEvent.click(logBtn);
     flush();
-    expect(await u.findByRole("heading", { name: "How sore are you?" })).toBeTruthy();
+    // FB-033, FB-037: neither reps left nor soreness has to be answered.
+    expect(await u.findByRole("group", { name: "Soreness" })).toBeTruthy();
+    click(u, "Finish session");
+    expect(await u.findByRole("heading", { name: "Nice work" })).toBeTruthy();
+    const t = await readTraining((await list("profiles"))[0]!.id);
+    expect(finishedSessions(t)[0]!.soreness).toBeNull();
+    expect(t.sets[0]!.reps_in_reserve).toBeNull();
+  });
+
+  test("soreness is one row from 0 to 5; a second tap clears it", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    click(u, "Start session");
+    const card = within(await u.findByRole("article", { name: "Leg press" }));
+    const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
+    await waitFor(() => expect(logBtn.disabled).toBe(false));
+    fireEvent.click(logBtn);
+    flush();
+    const scale = within(await u.findByRole("group", { name: "Soreness" }));
+    expect(scale.getAllByRole("button").map((b) => b.textContent)).toEqual(["0", "1", "2", "3", "4", "5"]);
+    const pick = (n: string) => {
+      fireEvent.click(scale.getByRole("button", { name: n }));
+      flush();
+    };
+    pick("4");
+    pick("4");
+    expect(scale.getByRole("button", { name: "4" }).getAttribute("aria-pressed")).toBe("false");
+    pick("0");
+    click(u, "Finish session");
+    await u.findByRole("heading", { name: "Nice work" });
+    expect(finishedSessions(await readTraining((await list("profiles"))[0]!.id))[0]!.soreness).toBe(0);
   });
 });
 

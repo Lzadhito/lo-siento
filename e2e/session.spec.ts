@@ -55,6 +55,19 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.getByRole("button", { name: "Start session" }).click();
 
   await expect(page.getByRole("heading", { name: "Warm-up, 5 minutes" })).toBeVisible();
+  // FB-002: warm-up and core are tabs with a swipeable slide each; both stay in step on a narrow phone.
+  await page.setViewportSize({ width: 360, height: 780 });
+  const warmupTabs = page.getByRole("tablist", { name: "Warm-up options" });
+  const warmupSlides = page.getByRole("region", { name: "Warm-up options" });
+  await expect(warmupTabs.getByRole("tab")).toHaveCount(8);
+  await warmupTabs.getByRole("tab", { name: "Rowing machine" }).click();
+  await expect(warmupSlides.getByText(/keep your back tall/)).toBeInViewport({ ratio: 0.9 });
+  await expect(warmupTabs.getByRole("tab", { name: "Rowing machine" })).toHaveAttribute("aria-selected", "true");
+  const coreTabs = page.getByRole("tablist", { name: "Core exercises" });
+  await page.getByRole("region", { name: "Core exercises" }).evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+  await expect(coreTabs.getByRole("tab", { name: "Bird dog" })).toHaveAttribute("aria-selected", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.setViewportSize({ width: 390, height: 844 });
   await done(page, "Warm-up");
   await done(page, "Core");
 
@@ -64,7 +77,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
 
   await done(page, "Cardio", "Done");
   await expect(page.getByRole("tab", { name: /Cardio/ })).toHaveClass(/bg-success/);
-  await page.getByRole("button", { name: "A little" }).click();
+  await page.getByRole("group", { name: "Soreness" }).getByRole("button", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
   await celebrate(page, "First session");
@@ -108,7 +121,6 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
     await logAllSets(page, name);
   }
   await done(page, "Cardio", "Done");
-  await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
 });
@@ -127,7 +139,7 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await done(page, "Core");
 
   // Any section, any order, even back and forth mid-exercise.
-  await expect(page.getByRole("tab")).toHaveCount(9); // warm-up, core, 5 exercises, cardio, finish
+  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("tab")).toHaveCount(9); // warm-up, core, 5 exercises, cardio, finish
   await expect(page.getByRole("tab", { name: /Core/ })).toHaveClass(/bg-success/);
   await jumpTo(page, "Farmer carry");
   await logAllSets(page, "Farmer carry"); // "Next" goes to the first section not done yet
@@ -146,7 +158,6 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await logAllSets(page, "Glute bridge");
   await expect(card(page, "Cardio")).toBeInViewport();
   await done(page, "Cardio", "Done");
-  await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
 });
@@ -168,7 +179,6 @@ test("a short session finishes offline and counts toward the week", async ({ pag
     await logAllSets(page, name);
   }
   // No cardio in the short version: straight to finishing.
-  await page.getByRole("button", { name: "A little" }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   const recap = page.getByLabel("Session recap");
   await expect(recap).toContainText("1 of 3 this week");
@@ -205,4 +215,61 @@ test("Everyday strength is an optional card below the workout, one question at a
   await page.goto("/today");
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
+});
+
+test("the swap sheet sits at the bottom of the screen, and a typed weight and one set fewer work at 360 px (FB-031, FB-034, FB-035, FB-036)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/");
+  await completeSetup(page);
+  await page.goto("/today");
+  await page.getByRole("button", { name: "Start session" }).click();
+  const legs = card(page, "Leg press");
+  const swap = legs.getByRole("button", { name: "Swap" });
+  // Polled: the card pops in from 92% size.
+  await expect.poll(async () => Math.round((await swap.boundingBox())!.height)).toBe(44);
+  await swap.click();
+
+  // The card's pop animation used to trap the sheet inside the card.
+  const sheet = page.getByRole("dialog").locator(".modal-box");
+  await expect.poll(async () => { const b = (await sheet.boundingBox())!; return [b.x, b.width, Math.round(b.y + b.height)]; }).toEqual([0, 360, 700]);
+  await page.getByLabel("Muscle group").selectOption("Chest");
+  await page.getByRole("dialog").getByRole("button", { name: "Use Dumbbell floor press" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const press = card(page, "Dumbbell floor press");
+  await press.getByLabel("Weight in kg").fill("7,5");
+  await press.getByRole("button", { name: "Log set 1" }).click();
+  await expect(press.getByRole("img", { name: "Set 1 logged" })).toBeVisible();
+  await expect(press.getByRole("listitem").filter({ hasText: "Set 1" })).toContainText("7.5 kg");
+  await press.getByRole("button", { name: "Remove a set" }).click();
+  await expect(press.getByText("All sets done.")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("the quick check is icons that fit a 360 px phone, and the legend sheet explains them over the whole screen (FB-038)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/");
+  await completeSetup(page);
+  await page.getByRole("link", { name: startLink }).click();
+
+  // A real tap on the icon, not on the hidden checkbox. It also waits until the card has stopped moving.
+  await page.getByRole("group", { name: "How's your body?" }).locator("label").first().click();
+  await expect(page.getByTestId("check-picked")).toHaveText("Picked: Knee hurts");
+
+  const signs = page.getByRole("group", { name: "Any of these today?" }).locator("label");
+  const boxes = await signs.evaluateAll((all) => all.map((l) => l.getBoundingClientRect().toJSON() as DOMRect));
+  expect(boxes).toHaveLength(5);
+  for (const b of boxes) {
+    expect(b.y).toBe(boxes[0]!.y);
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.getByRole("button", { name: "What the icons mean" }).click();
+  const legend = page.getByRole("dialog", { name: "What the icons mean" });
+  await expect(legend.getByText("Leg exercises sit out.")).toBeVisible();
+  expect(await legend.boundingBox()).toMatchObject({ x: 0, y: 0, width: 360, height: 700 });
+  await page.keyboard.press("Escape");
+  await expect(legend).toBeHidden();
+  await expect(page.getByLabel("Knee hurts")).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
