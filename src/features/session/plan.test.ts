@@ -132,3 +132,66 @@ describe("buildToday", () => {
     });
   });
 });
+
+describe("weak muscles (FB-015)", () => {
+  const marked = (patterns: string[], id = "s1", template: "A" | "B" = "B") => ({ ...row, id, template, variant: "full" as const, started_at: "x", finished_at: `2026-12-14T0${id.at(-1)}:00:00Z`, soreness: 1, back_note: null, weak_muscles: patterns });
+  const logged = (session: string, exerciseId: string, pattern: string, n: number) =>
+    Array.from({ length: n }, (_, i) => ({ ...row, id: `${session}${exerciseId}${i}`, session_id: session, exercise_id: exerciseId, pattern, set_no: i + 1, weight_kg: 20, reps: 10, reps_in_reserve: 2 }));
+  const chestWeak: Training = { ...emptyTraining, sessions: [marked(["horizontal_push"])], sets: logged("s1", "chest_press", "horizontal_push", 2) };
+  const chest = (t: ReturnType<typeof buildToday>) => t.items.find((i) => i.exercise.id === "chest_press");
+
+  test("an exercise already in the session gets one more set", () => {
+    const t = buildToday({ ...base, training: chestWeak });
+    expect(chest(t)).toMatchObject({ pushed: true, sets: t.sets + 1 });
+    expect(t.items.filter((i) => i.pushed)).toHaveLength(1);
+  });
+
+  test("a session without that muscle gets the exercise added", () => {
+    const b: Training = { ...chestWeak, sessions: [marked(["horizontal_push"], "s1", "A")] };
+    const t = buildToday({ ...base, training: b });
+    expect(t.template).toBe("B");
+    expect(t.items).toHaveLength(6);
+    expect(chest(t)).toMatchObject({ pushed: true });
+    expect(buildToday({ ...base, training: b, short: true }).items).toHaveLength(3);
+    expect(buildToday({ ...base, training: b, focus: "legs" }).items).toHaveLength(5);
+  });
+
+  test("the extra set doesn't stack, and goes once the mark is cleared", () => {
+    const after = (patterns: string[]): Training => ({
+      ...chestWeak,
+      sessions: [marked(["horizontal_push"]), marked(patterns, "s2")],
+      sets: [...chestWeak.sets, ...logged("s2", "chest_press", "horizontal_push", 3)],
+    });
+    const still = buildToday({ ...base, training: after(["horizontal_push"]) });
+    expect(chest(still)!.sets).toBe(still.sets + 1);
+    const cleared = buildToday({ ...base, training: after([]) });
+    expect(chest(cleared)!.sets).toBe(cleared.sets);
+  });
+});
+
+describe("last time (FB-016, FB-017)", () => {
+  const session = { ...row, id: "s1", template: "A" as const, variant: "full" as const, started_at: "x", finished_at: "2026-12-14T05:00:00Z", soreness: 2, back_note: null };
+  const set = (n: number, reps: number, id = "leg_press") => ({ ...row, id: `${id}${n}`, session_id: "s1", exercise_id: id, pattern: "squat", set_no: n, weight_kg: 40, reps, reps_in_reserve: 2 });
+  const training: Training = {
+    ...emptyTraining,
+    sessions: [session],
+    sets: [set(1, 12), set(2, 11), set(3, 10), set(4, 10)],
+    settings: [{ ...row, id: "x", exercise_id: "leg_press", current_weight_kg: 40, calibrated: true, seat_note: null, photo_path: null, updated_at: "2026-12-14T05:00:00Z" }],
+  };
+  const leg = (o: Partial<Parameters<typeof buildToday>[0]> = {}) => buildToday({ ...base, training, focus: "legs", ...o }).items[0]!;
+
+  test("reps and an added set start from last time", () => {
+    expect(leg()).toMatchObject({ sets: 4, startReps: [12, 11, 10, 10], guide: "calibrating", load: 40 });
+  });
+  test("low energy uses the planned count", () => {
+    expect(leg({ lowEnergy: true }).sets).toBe(1);
+  });
+  test("over 2 weeks off eases the saved load and starts at 10", () => {
+    expect(leg({ now: "2027-01-05T05:00:00Z" })).toMatchObject({ load: 35, guide: "eased", startReps: [10, 10, 10, 10] });
+  });
+  test("a swapped-in exercise has its own history", () => {
+    const swapped = { ...training, swaps: [{ ...row, id: "w", session_id: "o", from_exercise: "leg_press", to_exercise: "goblet_squat", reason: "busy" as const }] };
+    const item = buildToday({ ...base, training: swapped, sessionId: "o" }).items.find((i) => i.slot === "leg_press");
+    expect(item?.last ?? null).toBeNull();
+  });
+});

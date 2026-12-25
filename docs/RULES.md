@@ -22,11 +22,18 @@ Items marked **(assumption)** have not yet been decided by Dito.
 - Sharp pain: stop the exercise; next session goes down 20% or swap it.
 - Two sessions in a row not reaching 10 reps: go down 10%.
 - Low energy / poor sleep: load stays the same, remove 1 set.
-- Skipped > 2 weeks: go down 10-20%.
+- Skipped > 2 weeks: go down 10-20%. Applied when the first session back starts, to every saved load, once. The person can change it back.
 
 Body weight is only for the initial guess and never changes the load afterward.
+Start of a set (FB-016): the reps done in the same set last time when the load is the same, otherwise the bottom of the range. A set added last time comes back unless today removes a set.
 Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
+
+## Weak muscles (FB-015) **(assumption)**
+A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
+- Its exercises get 1 set on top of the plan. The extra set never stacks.
+- If the recommended session has no exercise for it, one is added from the other session (at most one). Focus sessions get the extra set only.
+- Nothing extra on a low-energy, very sore, sore-back or short day, and nothing extra for the legs while the knee hurts.
 
 ## Levels (FB-003) **(assumption)**
 A level changes the starting load and first-week volume, never the exercises or the warm-up options (`CONTENT.md` "Levels").

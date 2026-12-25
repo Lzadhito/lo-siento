@@ -19,6 +19,18 @@ A person picks a level in their profile (FB-003); the level picks the tier. Exer
 - **Going strong**: Tier 1, 3 sets from the first week.
 Details in `RULES.md` "Levels".
 
+## Cooldown (FB-018)
+Optional, about 5 minutes, after cardio. It never counts toward "done". On a day with a sore back, knee or hand it is the easy walk only. It is for winding down: the app makes no claim about soreness or recovery.
+
+| Move | How | Hold |
+|---|---|---|
+| Easy walk | Treadmill or around the gym | 2 minutes |
+| Calf stretch | Standing, back leg straight, heel down | about 15 s each side |
+| Back of thigh stretch | Lying, other foot on the floor | about 15 s each side |
+| Glute stretch | Lying, ankle over the other thigh | about 15 s each side |
+
+The stretches follow the NHS "how to stretch after exercising" routine. **The cues have not been checked against the NHS page itself** (it couldn't be opened), so read them there before relying on them.
+
 ## Warm-up options
 5 minutes, easy pace (you can still talk). A free pick (FB-002): swipe or tap a tab, and every option shows at every level. On a day when something hurts, the ones that strain that part are hidden (`RULES.md`).
 

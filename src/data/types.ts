@@ -60,6 +60,8 @@ export interface WorkoutSession extends Personal {
    * recommended A or B; `template` then says which. Focus sessions don't move the A/B rotation.
    */
   focus?: string;
+  /** FB-015: movement patterns the person marked as still feeling weak when they finished. Left out when none. */
+  weak_muscles?: string[];
 }
 
 export interface SetLog extends Personal {

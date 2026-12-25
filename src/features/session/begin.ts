@@ -3,7 +3,7 @@ import type { CheckAnswers } from "../safety/PreSessionCheck";
 import { supabase } from "../../data/supabase";
 import { syncNow, syncState } from "../../data/syncRunner";
 import { announceStart } from "../notify/push";
-import { startSession, savePain } from "./actions";
+import { easeAfterBreak, startSession, savePain } from "./actions";
 import { handAreas, kneeFromChip } from "../../domain/safety/safety";
 import type { Template } from "../../domain/session/session";
 
@@ -12,6 +12,8 @@ import type { Template } from "../../domain/session/session";
  * The session screen reads knee mode, the hand and low energy back from these rows, so it only opens after they are saved.
  */
 export async function beginSession(profile: Profile, template: Template, r: CheckAnswers, short: boolean, focus: string | null = null) {
+  // Before the session row, so the loads are settled when the session opens (FB-017).
+  await easeAfterBreak(profile, new Date().toISOString());
   const s = await startSession(profile, template, r.lowEnergy, short ? "short" : "full", focus);
   await savePain(profile, s.id, "knee", kneeFromChip(r.knee));
   if (r.back) await savePain(profile, s.id, "back", { score: 3 });

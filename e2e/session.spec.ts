@@ -139,7 +139,7 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await done(page, "Core");
 
   // Any section, any order, even back and forth mid-exercise.
-  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("tab")).toHaveCount(9); // warm-up, core, 5 exercises, cardio, finish
+  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("tab")).toHaveCount(10); // warm-up, core, 5 exercises, cardio, cooldown, finish
   await expect(page.getByRole("tab", { name: /Core/ })).toHaveClass(/bg-success/);
   await jumpTo(page, "Farmer carry");
   await logAllSets(page, "Farmer carry"); // "Next" goes to the first section not done yet

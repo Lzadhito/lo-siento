@@ -8,6 +8,7 @@ const ALLOWED_EXERCISE_IDS = [
   "curl_up", "side_plank", "bird_dog",
   "bike_warmup", "incline_walk", "recumbent_bike", "elliptical", "flat_walk", "arm_bike", "stair_climber", "rowing_warmup",
   "zone2_cardio",
+  "easy_walk", "calf_stretch", "hamstring_stretch", "glute_stretch",
 ];
 
 const isChoice = <T,>(v: T | Choice<T>): v is Choice<T> => typeof v === "object" && v !== null && "recommended" in v;

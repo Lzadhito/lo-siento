@@ -227,7 +227,7 @@ describe("a session", () => {
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     // FB-014: one page, a tab per section.
     expect(u.getByRole("heading", { name: "Core" })).toBeTruthy();
-    expect(within(u.getByRole("navigation", { name: "Sections" })).getAllByRole("tab")).toHaveLength(9);
+    expect(within(u.getByRole("navigation", { name: "Sections" })).getAllByRole("tab")).toHaveLength(10);
     fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
     flush();
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);

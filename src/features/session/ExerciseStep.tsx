@@ -3,7 +3,7 @@ import type { Profile } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
 import { isCalibrating, parseLoad, stepDown, stepUp, type Load } from "../../domain/progression/progression";
-import { calibrationMove } from "../safety/copy";
+import { calibrationMove, guideCopy } from "../safety/copy";
 import { calibrateAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
@@ -44,7 +44,9 @@ export function ExerciseStep(props: Props) {
   const target = () => props.item.target;
   const defaultCount = () => (timed() ? (target().seconds ?? 30) : (target().reps?.min ?? 10));
 
-  const [count, setCount] = createSignal(defaultCount());
+  /** The reps the person set by hand; until then a set starts where the same set was last time (FB-016). */
+  const [picked, setCount] = createSignal<number | null>(null);
+  const count = () => picked() ?? props.item.startReps[setNo() - 1] ?? props.item.startReps.at(-1) ?? defaultCount();
   const [formBroke, setFormBroke] = createSignal(false);
   const [rir, setRir] = createSignal<number | null>(null);
   const [restEnds, setRestEnds] = createSignal<number | null>(null);
@@ -102,6 +104,8 @@ export function ExerciseStep(props: Props) {
     }
     setFormBroke(false);
     setRir(null);
+    // With history each set has its own start; without it, what was picked carries on to the next set.
+    if (props.item.last) setCount(null);
     if (n < total()) setRestEnds(Date.now() + REST_MIN_S * 1000);
   }
 
@@ -201,6 +205,12 @@ export function ExerciseStep(props: Props) {
           Back to the bridge
         </button>
       </Show>
+
+      <Show when={props.item.pushed}>
+        <p class="text-sm font-semibold">Extra set: {focusFor(ex())} still feels weak.</p>
+      </Show>
+
+      <LoadGuide item={props.item} load={load()} />
 
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
       <div class="flex items-center justify-between gap-2">
@@ -357,6 +367,32 @@ export function ExerciseStep(props: Props) {
         <DoneBlock stopped={stopped()} onNext={props.onNext} />
       </Show>
     </div>
+  );
+}
+
+/** FB-017: what was done last time, today's weight, and why. */
+function LoadGuide(props: { item: PlanItem; load: Load }) {
+  const timed = () => isTimed(props.item.exercise);
+  // Carries and the bridge have no automatic weight, so a first time has nothing to say.
+  const silent = () => props.item.guide === "first" && (timed() || isBodyweightOnly(props.item.exercise.id));
+  return (
+    <Show when={!silent()}>
+      <div class="rounded-box bg-base-200 px-3 py-2 text-sm" data-testid="load-guide">
+        <Show when={props.item.last}>
+          {(last) => (
+            <p>
+              <span class="font-semibold">Last time:</span> {loadLabel(last().at(-1)!.load)}, {last().map((s) => s.reps).join(", ")} {timed() ? "sec" : "reps"}
+            </p>
+          )}
+        </Show>
+        <p>
+          <Show when={props.item.last}>
+            <span class="font-semibold">Today:</span> {loadLabel(props.load)}.{" "}
+          </Show>
+          {guideCopy[props.item.guide]}
+        </p>
+      </div>
+    </Show>
   );
 }
 

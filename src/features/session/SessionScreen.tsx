@@ -3,16 +3,16 @@ import { useLocation } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { useProfile } from "../profile/profileStore";
-import { countedWorkouts, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, type Training } from "./history";
+import { countedWorkouts, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, weakMusclesNow, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
 import { findFocus } from "../../content";
 import { sessionName } from "../progress/copy";
 import { dropSession, finishSession, type LoadChange } from "./actions";
 import { moveLater } from "../../domain/replacement/replacement";
 import { ExerciseStep } from "./ExerciseStep";
-import { WarmupStep, CoreStep, CardioStep } from "./SimpleSteps";
+import { WarmupStep, CoreStep, CardioStep, CooldownStep } from "./SimpleSteps";
 import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
-import { findExercise } from "../../content";
+import { findExercise, patternFocus } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { checkNotes, heavySorenessNote } from "../safety/copy";
 import { Redirect } from "../../app/screens/Redirect";
@@ -60,7 +60,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
       { kind: "warmup" as const },
       { kind: "core" as const },
       ...loadsInOrder(t).map((item) => ({ kind: "load" as const, item })),
-      ...(t.short ? [] : [{ kind: "cardio" as const }]),
+      ...(t.short ? [] : [{ kind: "cardio" as const }, { kind: "cooldown" as const }]),
       { kind: "finish" as const },
     ];
   };
@@ -95,13 +95,13 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     return !!t && !!s && setsInSession(t, s.id, x.item.exercise.id).length >= (setCounts()[x.item.exercise.id] ?? x.item.sets);
   };
   const sectionLabel = (x: ReturnType<typeof steps>[number]) =>
-    x.kind === "load" ? x.item.exercise.name : x.kind === "warmup" ? "Warm-up" : x.kind === "core" ? "Core" : x.kind === "cardio" ? "Cardio" : "Finish";
+    x.kind === "load" ? x.item.exercise.name : x.kind === "warmup" ? "Warm-up" : x.kind === "core" ? "Core" : x.kind === "cardio" ? "Cardio" : x.kind === "cooldown" ? "Cooldown" : "Finish";
   /** FB-014: every section is a card on one page; the id is what the tab bar scrolls to. */
   const cardId = (x: ReturnType<typeof steps>[number]) => (x.kind === "load" ? `sec-${x.item.exercise.id}` : `sec-${x.kind}`);
   const scrollToCard = (id: string) =>
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
   const firstOpen = (done: Set<string>) =>
-    steps().find((x) => x.kind !== "finish" && !done.has(stepKey(x)) && !isDone(x)) ?? steps().at(-1);
+    steps().find((x) => x.kind !== "finish" && x.kind !== "cooldown" && !done.has(stepKey(x)) && !isDone(x)) ?? steps().at(-1);
   /** "Next": mark this section done, then go to the first section not done yet, in program order, then to finish. */
   const next = (x: ReturnType<typeof steps>[number]) => {
     const done = new Set(doneSteps()).add(stepKey(x));
@@ -121,7 +121,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
 
-  async function onFinish(soreness: number | null) {
+  async function onFinish(soreness: number | null, weak: string[]) {
     const s = open();
     if (!s) return;
     // Hold the run screen: once the session is saved as finished there is no open session, which would send this page to /today.
@@ -129,7 +129,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const t = training()!;
     const sets = t.sets.filter((x) => x.session_id === s.id);
     const ids = [...new Set(sets.map((x) => x.exercise_id))];
-    setChanges(await finishSession(props.profile, s.id, soreness));
+    setChanges(await finishSession(props.profile, s.id, soreness, weak));
     const after = await readTraining(props.profile.id);
     const thisWeek = weeks(countedWorkouts(after), props.profile.sessions_per_week, new Date()).at(-1)!;
     setRecap({
@@ -141,6 +141,12 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     });
     setPhase("done");
   }
+
+  /** FB-015: the muscles worked in this session, for the optional chips at the finish. */
+  const trainedMuscles = (sessionId: string | undefined) =>
+    [...new Set(training()!.sets.filter((s) => s.session_id === sessionId && s.pattern).map((s) => s.pattern!))]
+      .filter((pattern) => patternFocus[pattern])
+      .map((pattern) => ({ pattern, name: patternFocus[pattern]! }));
 
   const notes = () => {
     const t = today();
@@ -172,7 +178,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   function Run(p: { today: NonNullable<ReturnType<typeof today>>; notes: string[] }) {
     // FB-010: in any order, so the counter shows how many sections are done, not a position.
-    const countable = () => steps().filter((x) => x.kind !== "finish");
+    // The cooldown is optional, so it is not part of "done" (FB-018).
+    const countable = () => steps().filter((x) => x.kind !== "finish" && x.kind !== "cooldown");
     const total = () => countable().length;
     const doneCount = () => countable().filter(isDone).length;
     const sessionId = () => open()?.id;
@@ -275,10 +282,13 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                     if (x.kind === "warmup") return <WarmupStep today={p.today} onNext={() => next(sec())} done={done()} />;
                     if (x.kind === "core") return <CoreStep today={p.today} onNext={() => next(sec())} done={done()} />;
                     if (x.kind === "cardio") return <CardioStep today={p.today} onNext={() => next(sec())} done={done()} />;
+                    if (x.kind === "cooldown") return <CooldownStep today={p.today} />;
                     if (x.kind === "finish")
                       return (
                         <FinishStep
                           canFinish={training()!.sets.some((s) => s.session_id === sessionId())}
+                          muscles={trainedMuscles(sessionId())}
+                          weakBefore={weakMusclesNow(training()!)}
                           onFinish={onFinish}
                           onStop={async () => {
                             await dropSession(sessionId()!);

@@ -7,7 +7,7 @@ import { findExercise } from "../../content";
 import { isBodyweightOnly, isTimed, equipmentKind } from "./plan";
 import {
   bestRepsHistory,
-  daysSinceLastSession,
+  easedSettings,
   kgFromLoad,
   loadFromKg,
   painStoppedExercise,
@@ -120,13 +120,13 @@ export async function calibrateAfterSet1(
   return next;
 }
 
-export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason };
+export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason; calibrating: boolean; automatic: boolean };
 
 /**
  * Finishes the session: next loads from what was logged, then marks it finished.
  * Calibration sessions keep the load that set 1 settled on.
  */
-export async function finishSession(profile: Profile, sessionId: string, soreness: number | null): Promise<LoadChange[]> {
+export async function finishSession(profile: Profile, sessionId: string, soreness: number | null, weakMuscles: string[] = []): Promise<LoadChange[]> {
   const now = new Date().toISOString();
   const t = await readTraining(profile.id);
   const session = t.sessions.find((s) => s.id === sessionId);
@@ -151,16 +151,21 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
         sets: sets.map((s) => ({ reps: s.reps, reps_in_reserve: s.reps_in_reserve })),
         recentBestReps: [Math.max(...sets.map((s) => s.reps)), ...bestRepsHistory(t, id)],
         painStopped: painStoppedExercise(t, sessionId, id),
-        daysSincePrevious: daysSinceLastSession(t, now),
       });
       to = r.load;
       reason = r.reason;
     }
     await saveLoad(profile, id, to, doneAfter >= CALIBRATION_SESSIONS);
-    if (to !== used) changes.push({ exerciseId: id, name: ex.name, from: used, to, reason });
+    changes.push({ exerciseId: id, name: ex.name, from: used, to, reason, calibrating, automatic: !isBodyweightOnly(id) && !isTimed(ex) });
   }
-  await update("workout_sessions", sessionId, { finished_at: now, soreness });
+  // Every weighted exercise is listed, so "Next time" also says what stayed (FB-017).
+  await update("workout_sessions", sessionId, { finished_at: now, soreness, ...(weakMuscles.length ? { weak_muscles: weakMuscles } : {}) });
   return changes;
+}
+
+/** First session after a long break: ease every stale saved load once, so the person can still change it (FB-017). */
+export async function easeAfterBreak(profile: Profile, now: string): Promise<void> {
+  for (const e of easedSettings(await readTraining(profile.id), now)) await update("exercise_settings", e.id, { current_weight_kg: e.kg });
 }
 
 /** Ends a session with no load work done: nothing is kept, and nothing is counted. */
