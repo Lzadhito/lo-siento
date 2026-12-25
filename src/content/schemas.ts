@@ -3,7 +3,7 @@ import { z } from "zod";
 const id = z.string().regex(/^[a-z0-9_]+$/, "use lowercase letters, digits and underscores");
 const text = z.string().min(1);
 
-export const exerciseKinds = ["warmup", "core", "load", "cardio"] as const;
+export const exerciseKinds = ["warmup", "core", "load", "cardio", "cooldown"] as const;
 
 export const ExerciseSchema = z
   .strictObject({
@@ -93,6 +93,8 @@ export const SessionOrderSchema = z.strictObject({
     rounds: z.number().int().positive(),
     hold_seconds: z.number().int().positive(),
   }),
+  /** FB-018: optional, after cardio. */
+  cooldown: z.strictObject({ exercise_ids: z.array(id).min(1) }),
   cardio: z.strictObject({
     exercise_id: id,
     minutes: z.strictObject({ min: z.number().positive(), max: z.number().positive() }),

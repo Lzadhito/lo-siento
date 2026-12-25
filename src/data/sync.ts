@@ -50,7 +50,7 @@ export function toServer(table: TableName, row: Record<string, unknown>, ctx: Sy
 /** Postgres writes times as "...+00:00" and trims zeros; the phone compares and sorts ISO "...Z" strings. */
 const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "eaten_at", "claimed_at", "replied_at", "done_at"];
 /** Columns the phone leaves out when unset (`?` in types.ts). On the server they are null. */
-const OPTIONAL_COLUMNS = ["who", "tier", "level", "low_energy", "focus", "permanent", "kcal_min", "kcal_max"];
+const OPTIONAL_COLUMNS = ["who", "tier", "level", "low_energy", "focus", "weak_muscles", "permanent", "kcal_min", "kcal_max"];
 
 /** Server row → local row: the reverse of `toServer`. Personal rows get the local profile's id back. */
 export function fromServer(table: TableName, row: Record<string, unknown>, profileId: string): BaseRow & Record<string, unknown> {

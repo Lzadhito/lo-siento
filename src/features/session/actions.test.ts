@@ -36,7 +36,7 @@ describe("sessions", () => {
 
   test("finishing a calibration session keeps the load and counts the session", async () => {
     const s = await session([[10, 3], [10, 3]], 42.5);
-    expect(await finishSession(profile, s.id, 2)).toEqual([]);
+    expect(await finishSession(profile, s.id, 2)).toMatchObject([{ from: 42.5, to: 42.5, reason: "keep" }]);
     const t = await readTraining(profile.id);
     expect(finishedSessions(t)).toHaveLength(1);
     expect(settingFor(t, "leg_press")).toMatchObject({ current_weight_kg: 42.5, calibrated: false });
@@ -62,7 +62,7 @@ describe("sessions", () => {
     for (let n = 0; n < 2; n++) await finishSession(profile, (await session([[10, 3]], 40)).id, 1);
     const s = await startSession(profile, "A", true);
     for (let i = 1; i <= 3; i++) await logSet(profile, s.id, "leg_press", "squat", i, 40, 12, 3);
-    expect(await finishSession(profile, s.id, 1)).toEqual([]);
+    expect(await finishSession(profile, s.id, 1)).toMatchObject([{ from: 40, to: 40, reason: "keep" }]);
   });
 
   test("a dropped session leaves no trace in the history", async () => {

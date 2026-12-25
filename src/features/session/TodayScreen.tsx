@@ -18,7 +18,7 @@ import { finishedSessions, hasScreening, kneeChecks, openSession, readTraining, 
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
-import { focusSessions } from "../../content";
+import { focusSessions, patternFocus } from "../../content";
 import { focusForToday } from "../../domain/session/session";
 import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/safety";
 import { PageTitle } from "../../app/PageTitle";
@@ -162,6 +162,12 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                     {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
                   </p>
                   <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
+                  {/* FB-015: weak muscles get more of today's workout. */}
+                  <Show when={pushedNames(today()).length > 0}>
+                    <p class="mt-2 text-sm" data-testid="weak-note">
+                      Extra work today for what still feels weak: {pushedNames(today()).join(", ")}.
+                    </p>
+                  </Show>
                   <Show when={notes().length > 0}>
                     <div role="status" class="alert alert-info alert-soft text-base-content mt-3" data-testid="check-notes">
                       <ul class="flex flex-col gap-1">
@@ -205,6 +211,11 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
     </>
   );
 }
+
+/** The muscles that get an extra set in this plan, by their plain names. */
+const pushedNames = (plan: { items: { pushed: boolean; skipped: boolean; exercise: { pattern: string | null } }[] }) => [
+  ...new Set(plan.items.filter((i) => i.pushed && !i.skipped).map((i) => patternFocus[i.exercise.pattern!]!)),
+];
 
 const recommended = { name: "Recommended", why: "Your next full-body session." };
 /** The card's title: the picked focus, or Recommended (the next A or B; the letter stays internal). */
