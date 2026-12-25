@@ -9,15 +9,27 @@ export const notMedicalAdvice = "This app gives general guidance. It isn't medic
 /** First screening (F09), asked in onboarding or before the first session. */
 export const screening = { question: "Anything we should know about?", back: "Back problems", knee: "Knee problems" };
 
-/** The quick check before each session: one card of tap-to-pick chips. Nothing picked means all good. */
+/** The quick check before each session: one card of tap-to-pick icons. Nothing picked means all good. */
 export const quickCheck = {
   intro: "Optional. All good? Just start. Otherwise tap what fits.",
   signs: "Any of these today?",
   feel: "How's your body?",
-  knee: "Knee hurts",
-  back: "Back hurts",
-  hand: "Hand or wrist hurts",
-  low: "Low energy or poor sleep",
+  picked: (labels: string[]) => `Picked: ${labels.join(", ")}`,
+};
+
+/** The body answers, in the order they are shown. `effect` is the legend's short line on what changes today. */
+export const BODY_CHECKS = [
+  { key: "knee", icon: "knee", label: "Knee hurts", effect: "Leg exercises sit out." },
+  { key: "back", icon: "back", label: "Back hurts", effect: "No carries, overhead presses or standing weights." },
+  { key: "hand", icon: "hand", label: "Hand or wrist hurts", effect: "No gripping or leaning on your hands." },
+  { key: "lowEnergy", icon: "low", label: "Low energy or poor sleep", effect: "Same weights, one set fewer." },
+] as const;
+
+/** The "?" text button beside the quick check title, and the sheet it opens. */
+export const legend = {
+  open: "What the icons mean",
+  title: "What the icons mean",
+  signs: "Tap one and we stop for today. It's worth seeing a doctor first.",
 };
 
 export const dangerStop = {

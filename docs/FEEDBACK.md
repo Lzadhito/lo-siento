@@ -55,6 +55,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-035 | 2026-12-22 | idea | Arbitrary kg | session | P1 | done | PR 63 (p1-workout-screen) | Tap the kg to type any weight, comma or dot. Applies to the sets still to log. |
 | FB-036 | 2026-12-22 | idea | Swap to different section of muscle, but defaulted to to the same | session | P1 | done | PR 63 (p1-workout-screen) | "Muscle group" picker in the swap sheet, set to the same group. Existing exercises only (rule 5), same safety filters. |
 | FB-037 | 2026-12-22 | tweak | Remove how sore are you, or make it optional and make it a horizontal 0 - 5 | session | P1 | done | PR 63 (p1-workout-screen) | Optional, one row from 0 to 5. |
+| FB-038 | 2026-12-24 | tweak | Quick check as horizontal wrapped icons so it is more concise, with a "?" beside the title that opens a modal explaining the legends | session | P2 | done | PR 65 (quick-check-icons) | Nine icon buttons, still one tap each (FB-029). The picked answers are named under the title. The "?" is a plain text button, with no border; knee icon for "Knee hurts" and lower back pain icon for "Back hurts" (Dito, 24 Dec). |
 
 ## Done / Dropped (archive)
 
