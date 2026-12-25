@@ -91,6 +91,10 @@ export const MAP_WEEKS = 12;
 export const SHORT_WARMUP_MINUTES = 3;
 export const SHORT_LOAD_EXERCISES = 3;
 
+// Shorter week (FB-039). RULES.md "Shorter week".
+/** ASSUMPTION: a missed workout is about 12 sets (4 main lifts x 3), so extra sets on 3 days cover it. */
+export const CATCH_UP_SESSIONS_PER_WORKOUT = 3;
+
 // Class day (FB-026). RULES.md "Class day".
 /** ASSUMPTION: a class today or this many days back still shapes today's suggestion (beginners recover in about 24-72 hours). */
 export const CLASS_REST_DAYS = 2;

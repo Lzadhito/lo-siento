@@ -14,7 +14,8 @@ import { classSuggestion, daysAgo } from "../../domain/classes/classes";
 import { ClassSheet } from "../classes/ClassSheet";
 import { showClassToast } from "../classes/ClassToast";
 import * as classCopy from "../classes/copy";
-import { finishedSessions, hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
+import { catchUpNote } from "./copy";
+import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
@@ -72,6 +73,11 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   const danger = () => !open() && hasDangerSign(checked().danger);
   /** What a pick turns into with today's check (RULES.md "Knees" and "Hands"). The person's own pick is kept underneath. */
   const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none");
+  /** The session on today: the person's pick, or the recommendation, which a shorter week can change (FB-039). */
+  const chosen = (t: Training) => {
+    const week = picked() || isShort() ? null : catchUpAt(t, props.profile.sessions_per_week, new Date().toISOString());
+    return fitted(t, picked() ?? week?.pick ?? null);
+  };
   const plan = (t: Training) =>
     buildToday({
       profile: props.profile,
@@ -80,7 +86,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
       ...check(t),
       sessionId: open()?.id,
       short: isShort(),
-      focus: open() ? (open()!.focus ?? null) : fitted(t, picked()),
+      focus: open() ? (open()!.focus ?? null) : chosen(t),
     });
 
   const [logging, setLogging] = createSignal(false);
@@ -91,7 +97,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
     if (!s || (s.pick !== "short" && fitted(t, s.pick) !== s.pick)) return null;
     return {
       text: classCopy.suggestion(s, daysAgo(s.classes[0]!.done_on, now)),
-      used: s.pick === "short" ? isShort() : fitted(t, picked()) === s.pick,
+      used: s.pick === "short" ? isShort() : chosen(t) === s.pick,
       use: () => (s.pick === "short" ? navigate("/today?short=1", { replace: true, scroll: false }) : setPicked(s.pick)),
     };
   };
@@ -159,9 +165,17 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                   </Show>
                   <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
                   <p class="text-sm opacity-70">
-                    {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
+                    {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
                   </p>
                   <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
+                  {/* FB-039: why the recommendation changed, looking forward only. */}
+                  <Show when={catchUpNote(today().catchUp, today().items.some((i) => i.extra && !i.skipped))}>
+                    {(note) => (
+                      <p class="mt-2 text-sm" data-testid="catch-up-note">
+                        {note()}
+                      </p>
+                    )}
+                  </Show>
                   {/* FB-015: weak muscles get more of today's workout. */}
                   <Show when={pushedNames(today()).length > 0}>
                     <p class="mt-2 text-sm" data-testid="weak-note">

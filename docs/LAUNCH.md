@@ -20,6 +20,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Sore back (RULES.md "Back"): which exercises count as `loads_back`, leg press staying in, no weight increase that day, and the note wording.
 - [ ] Cooldown (FB-018, CONTENT.md "Cooldown"): check the three stretch cues and hold times against the NHS page.
 - [ ] Weak muscles (FB-015, RULES.md "Weak muscles"): one extra set, at most one added exercise, and which days add nothing.
+- [ ] Shorter week (FB-039, RULES.md "Shorter week"): the upper/legs split, one extra set per main lift, `CATCH_UP_SESSIONS_PER_WORKOUT` 3, and which days add nothing.
 - [ ] `RECOMMENDED_TIER` men tier 1, women tier 2 at setup.
 - [ ] `LEG_PATTERNS`: the glute bridge (hinge) stays on in knee mode.
 - [ ] Start loads per tier for the 12 replacements (`src/content/replacements.ts`).
