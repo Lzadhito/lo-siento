@@ -69,6 +69,8 @@ export const calibrationMove = {
 // Gym adaptation (cp04).
 export const swapCopy = {
   painNote: "If it's sharp pain, stop this exercise instead. These options go easier on the same muscles.",
+  painNoteOtherGroup: "If it's sharp pain, stop this exercise instead.",
+  noOffersInGroup: "Nothing else fits for this muscle group today. Pick another group, or skip this one.",
   permanentOffer: "This machine hasn't turned up two times now. Swap it for good? You can undo it in your profile.",
   noOffers: "No other option fits today. It's fine to skip this one.",
   noMachines: "No other machine fits this one.",

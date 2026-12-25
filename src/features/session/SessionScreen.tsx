@@ -84,7 +84,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
    * "next" goes to the first section not done yet, in program order, then to finish.
    */
   const [doneSteps, setDoneSteps] = createSignal<Set<string>>(new Set());
-  /** FB-014: sets per exercise for today, when "+ Add set" was used. */
+  /** FB-014: sets per exercise for today, when "+ Set" or "− Set" was used. */
   const [setCounts, setSetCounts] = createSignal<Record<string, number>>({});
   const stepKey = (x: ReturnType<typeof steps>[number]) => (x.kind === "load" ? x.item.slot : x.kind);
   const isDone = (x: ReturnType<typeof steps>[number]) => {
@@ -121,7 +121,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
 
-  async function onFinish(soreness: number) {
+  async function onFinish(soreness: number | null) {
     const s = open();
     if (!s) return;
     // Hold the run screen: once the session is saved as finished there is no open session, which would send this page to /today.
@@ -305,7 +305,9 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         }}
                         onChoose={(slot, exerciseId) => setChosen({ ...chosen(), [slot]: exerciseId })}
                         kneeMode={p.today.kneeMode}
+                        restLegs={p.today.restLegs}
                         avoid={{ hand: p.today.hand, back: p.today.back }}
+                        taken={p.today.items.filter((i) => !i.skipped && i.exercise.id !== exId).map((i) => i.exercise.id)}
                         canMoveLater={(() => {
                           const loads = steps().filter((s) => s.kind === "load");
                           return loads.findIndex((s) => s.kind === "load" && s.item.exercise.id === exId) < loads.length - 1;

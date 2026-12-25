@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { calibrate, dropBy, isCalibrating, nextLoad, stepDown, stepUp, type NextLoadInput } from "./progression";
+import { calibrate, dropBy, isCalibrating, nextLoad, parseLoad, stepDown, stepUp, type NextLoadInput } from "./progression";
 
 describe("calibration (first 2 sessions)", () => {
   test("5+ left in reserve goes up", () => expect(calibrate({ reps: 10, reps_in_reserve: 5, formBroke: false })).toBe("up"));
@@ -64,4 +64,27 @@ describe("nextLoad", () => {
   test("pain wins over everything", () => {
     expect(nextLoad({ ...base, painStopped: true, daysSincePrevious: 30 }).reason).toBe("pain");
   });
+});
+
+describe("typed weight (FB-035)", () => {
+  test("takes a comma or a dot, and keeps two decimals", () => {
+    expect(["7.5", "7,5", " 22 ", ".5", "10.126"].map((t) => parseLoad(t, "machine"))).toEqual([7.5, 7.5, 22, 0.5, 10.13]);
+  });
+  test("0 is bodyweight, except on a machine", () => {
+    expect(parseLoad("0", "dumbbell")).toBe("bodyweight");
+    expect(parseLoad("0", "machine")).toBeNull();
+  });
+  test("anything unusable is null", () => {
+    for (const t of ["", "abc", "-5", "1.2.3", "501", "1e2"]) expect(parseLoad(t, "dumbbell"), t).toBeNull();
+  });
+  test("steps from a typed weight stay clean", () => {
+    expect(stepUp(22.35, "machine")).toBe(24.85);
+    expect(stepDown(8.1, "dumbbell")).toBe(6.1);
+  });
+});
+
+test("reps left not answered never raises the weight (FB-033)", () => {
+  const sets = [12, 12, 12].map((reps) => ({ reps, reps_in_reserve: null }));
+  expect(nextLoad({ current: 40, kind: "machine", sets, recentBestReps: [12], painStopped: false, daysSincePrevious: 3 })).toEqual({ load: 40, reason: "keep" });
+  expect(calibrate({ reps: 12, reps_in_reserve: null, formBroke: false })).toBe("keep");
 });

@@ -207,7 +207,6 @@ describe("a session", () => {
     expect(card.getAllByText("40 kg").length).toBeGreaterThan(0);
     expect(card.getByText(/aim for 10 to 12 reps/)).toBeTruthy();
     const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
-    expect(logBtn.disabled).toBe(true); // pick the reps left first
     fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "3" }));
     flush();
     await waitFor(() => expect(logBtn.disabled).toBe(false));
@@ -228,13 +227,41 @@ describe("a session", () => {
     expect(await u.findByRole("button", { name: "Stop for today" })).toBeTruthy();
     expect(u.queryByRole("button", { name: "Finish session" })).toBeNull();
     const card = within(u.getByRole("article", { name: "Leg press" }));
-    fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "2" }));
-    flush();
     const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
     await waitFor(() => expect(logBtn.disabled).toBe(false)); // the new session has loaded
     fireEvent.click(logBtn);
     flush();
-    expect(await u.findByRole("heading", { name: "How sore are you?" })).toBeTruthy();
+    // FB-033, FB-037: neither reps left nor soreness has to be answered.
+    expect(await u.findByRole("group", { name: "Soreness" })).toBeTruthy();
+    click(u, "Finish session");
+    expect(await u.findByRole("heading", { name: "Nice work" })).toBeTruthy();
+    const t = await readTraining((await list("profiles"))[0]!.id);
+    expect(finishedSessions(t)[0]!.soreness).toBeNull();
+    expect(t.sets[0]!.reps_in_reserve).toBeNull();
+  });
+
+  test("soreness is one row from 0 to 5; a second tap clears it", async () => {
+    const u = renderAt("/today");
+    await u.findByRole("heading", { name: "Quick check first" });
+    click(u, "Start session");
+    const card = within(await u.findByRole("article", { name: "Leg press" }));
+    const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
+    await waitFor(() => expect(logBtn.disabled).toBe(false));
+    fireEvent.click(logBtn);
+    flush();
+    const scale = within(await u.findByRole("group", { name: "Soreness" }));
+    expect(scale.getAllByRole("button").map((b) => b.textContent)).toEqual(["0", "1", "2", "3", "4", "5"]);
+    const pick = (n: string) => {
+      fireEvent.click(scale.getByRole("button", { name: n }));
+      flush();
+    };
+    pick("4");
+    pick("4");
+    expect(scale.getByRole("button", { name: "4" }).getAttribute("aria-pressed")).toBe("false");
+    pick("0");
+    click(u, "Finish session");
+    await u.findByRole("heading", { name: "Nice work" });
+    expect(finishedSessions(await readTraining((await list("profiles"))[0]!.id))[0]!.soreness).toBe(0);
   });
 });
 

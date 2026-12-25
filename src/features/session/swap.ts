@@ -1,6 +1,7 @@
 import { create, softDelete, update } from "../../data/repo";
 import type { GymMachine, Profile, Swap } from "../../data/types";
-import { allExercises, findExercise, machines, programSwaps, replacements } from "../../content";
+import { allExercises, findExercise, machines, patternFocus, programSwaps, replacements, type Exercise } from "../../content";
+import { SWAP_OFFERS_MAX } from "../../domain/constants";
 import { isLegExercise, isRuledOut, type Avoid } from "../../domain/safety/safety";
 import {
   afterFound,
@@ -26,12 +27,47 @@ export function candidatesFor(slot: string): Candidate[] {
   return [...fromProgram, ...fromReplacements];
 }
 
-/** 2-3 offers for a slot, given what's showing now. */
-export const offersFor = (t: Training, slot: string, currentId: string, kneeMode: boolean, avoid: Avoid = { hand: "none", back: false }) => {
-  // Never offer what today's quick check rules out.
-  const fits = candidatesFor(slot).filter((c) => !isRuledOut(findExercise(c.id)!, avoid));
-  return swapOffers(fits, (m) => machineStatus(t, m), { kneeMode, exclude: [currentId] }).map((c) => findExercise(c.id)!);
+/** What today allows in a swap, besides the machines at the gym. */
+export type SwapLimits = {
+  kneeMode: boolean;
+  /** The knee check rests the legs today. */
+  restLegs?: boolean;
+  avoid?: Avoid;
+  /** Exercises already in today's session. */
+  taken?: readonly string[];
 };
+
+/** Stays behind its own "ready for it" offer after the bridge (docs/CONTENT.md), so a swap never suggests it. */
+const NEVER_OFFERED = new Set(["hip_thrust"]);
+
+/** Every weighted exercise of a muscle group (movement pattern): program exercises first, then replacements. */
+const candidatesIn = (pattern: string): Candidate[] =>
+  allExercises
+    .filter((e) => e.kind === "load" && e.pattern === pattern && !NEVER_OFFERED.has(e.id))
+    .map((e) => ({
+      id: e.id,
+      machine_id: e.machine_id,
+      knee_friendly: replacements.find((r) => r.id === e.id)?.knee_friendly ?? !isLegExercise(e.pattern),
+    }));
+
+/** Swap offers from one muscle group. The current exercise's own group offers up to 3, another group all it has (FB-036). */
+export function offersFor(t: Training, pattern: string, current: Exercise, o: SwapLimits): Exercise[] {
+  if (o.restLegs && isLegExercise(pattern)) return [];
+  const avoid = o.avoid ?? { hand: "none", back: false };
+  // Never offer what today's quick check rules out.
+  const fits = candidatesIn(pattern).filter((c) => !isRuledOut(findExercise(c.id)!, avoid));
+  return swapOffers(fits, (m) => machineStatus(t, m), {
+    kneeMode: o.kneeMode,
+    exclude: [current.id, ...(o.taken ?? [])],
+    max: pattern === current.pattern ? SWAP_OFFERS_MAX : Infinity,
+  }).map((c) => findExercise(c.id)!);
+}
+
+/** Muscle groups to pick from: the current exercise's own, and every other one with something to offer today. */
+export const swapGroups = (t: Training, current: Exercise, o: SwapLimits): { pattern: string; name: string }[] =>
+  Object.entries(patternFocus)
+    .filter(([pattern]) => pattern === current.pattern || offersFor(t, pattern, current, o).length > 0)
+    .map(([pattern, name]) => ({ pattern, name }));
 
 /** "I see a different machine": same body group, an exercise with the same pattern, not absent, not this one. */
 export function otherMachines(t: Training, slot: string, currentMachineId: string | null) {

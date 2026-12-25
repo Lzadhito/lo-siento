@@ -19,6 +19,8 @@ export const MIN_RIR_FOR_UP = 2;
 export const STEP_KG = { machine: 2.5, dumbbell: 2 } as const;
 /** ASSUMPTION: first dumbbell load after bodyweight. CONTENT.md lists 4 kg as the alternative for the goblet squat. */
 export const FIRST_DUMBBELL_KG = 4;
+/** ASSUMPTION (FB-035): the heaviest weight that can be typed. A guard against typos, not a target. */
+export const LOAD_MAX_KG = 500;
 
 /** Going down. Sharp pain 20% and two weak sessions 10% come from RULES.md. */
 export const DROP_AFTER_PAIN = 0.2;
@@ -36,7 +38,7 @@ export const MIN_SETS = 1;
 export const REST_MIN_S = 60;
 export const REST_MAX_S = 90;
 
-/** ASSUMPTION: soreness is 1-5, and 4 or 5 is "heavy". */
+/** ASSUMPTION: soreness is 0-5 and optional (FB-037), and 4 or 5 is "heavy". */
 export const SORENESS_HEAVY_MIN = 4;
 /** ASSUMPTION (RULES.md, cautious choice): knee pain this high stops leg training. */
 export const KNEE_STOP_SCORE = 4;

@@ -47,6 +47,8 @@ export type Today = {
   warmupMinutes: number;
   sets: number;
   kneeMode: boolean;
+  /** The knee check rests the legs today: no squat or leg curl, not even through a swap. */
+  restLegs: boolean;
   /** Quick check: a hurt hand. Gripping exercises give way to a hands-free stand-in or are skipped. */
   hand: HandStatus;
   /** Quick check: a sore back. Exercises that load the spine give way to a supported stand-in or are skipped. */
@@ -111,6 +113,13 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
   return "bodyweight";
 }
 
+/** An exercise's own reps or seconds. A replacement takes them from the program exercise it stands in for. */
+export function targetFor(exerciseId: string): Target | null {
+  const id = replacements.find((r) => r.id === exerciseId)?.replaces[0] ?? exerciseId;
+  const items = programs.flatMap((p) => p.items);
+  return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target ?? null;
+}
+
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
   const avoid: Avoid = { hand, back };
   const finished = finishedSessions(training);
@@ -147,14 +156,15 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     return {
       exercise: e,
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
-      target: item.target,
+      // A swap can cross muscle groups (FB-036): a carry counts seconds, the rest reps.
+      target: (swap ? targetFor(id) : null) ?? item.target,
       sets,
       load: saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load })),
       kind: equipmentKind(e),
       offerThrust: !back && !swap && !standIn && (glute?.offerThrust ?? false),
       skipped: (knee === "stop_legs" && isLegExercise(e.pattern)) || rest.skipped,
       slot: rec,
-      swappedFrom: swap || standIn ? rec : null,
+      swappedFrom: (swap || standIn) && id !== rec ? rec : null,
       retryMachine: e.machine_id !== null && machineStatus(training, e.machine_id) === "not_found_yet",
     };
   });
@@ -181,6 +191,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     warmupMinutes: short ? SHORT_WARMUP_MINUTES : sessionOrder.warmup_minutes,
     sets,
     kneeMode,
+    restLegs: knee === "stop_legs",
     hand,
     back,
     // A sore back: the recumbent bike is the gentlest (CONTENT.md).

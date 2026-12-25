@@ -11,9 +11,12 @@ Items marked **(assumption)** have not yet been decided by Dito.
 - 5+ reps left in reserve: go up one step.
 - 2-4 reps left in reserve: keep it. **(assumption for the number 4)**
 - Failed before 8 reps or form breaks: go down one step.
+- Reps left not answered (it is optional, FB-033): keep it. **(assumption)**
 
 **Up** (10-12 rep range)
 - All sets reach 12 reps with 2+ left in reserve: go up one step (machine 2.5-5 kg; dumbbell 1-2 kg), target goes back to 10.
+- Reps left is optional (FB-033). A set without an answer is saved as "not answered" and never raises the load. **(assumption, cautious choice)**
+- The user can type any weight (FB-035); steps up and down continue from it.
 
 **Down**
 - Sharp pain: stop the exercise; next session goes down 20% or swap it.
@@ -66,7 +69,8 @@ Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only last
 Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusual shortness of breath.
 
 ## Swapping exercises
-- Replacement: same pattern and muscles, back-friendly, prefer `found` machines.
+- Replacement: same pattern and muscles by default, back-friendly, prefer `found` machines.
+- The user can pick another muscle group for today (FB-036): any program exercise or approved replacement of that group, with its own load and target. Same safety filters: quick check, knee mode, no leg group while the legs rest, never an exercise already in today's session. The hip thrust is not offered; it keeps its own "ready" offer. **(assumption)**
 - Not found for 2 sessions in a row: offer a permanent swap (`absent`), can be undone.
 - Load history attaches to the `pattern`; the load for a new exercise is still calibrated.
 
