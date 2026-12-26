@@ -21,7 +21,7 @@ type Props = {
   sessionId: string;
   item: PlanItem;
   training: Training;
-  /** When the rest after this exercise's last logged set ends; null when no rest is running for it (FB-040). */
+  /** When the rest after this exercise's last logged set ends; null when no rest is running for it (FB-041). */
   restEnds: number | null;
   /** Start a rest (an end time) or end the one that is running, whichever exercise it was for. */
   onRest: (ends: number | null) => void;
@@ -59,7 +59,7 @@ export function ExerciseStep(props: Props) {
   const [message, setMessage] = createSignal<string | null>(null);
   const [stopped, setStopped] = createSignal(false);
   const [swapping, setSwapping] = createSignal(false);
-  /** FB-041: the logged set that is open for a correction. */
+  /** FB-042: the logged set that is open for a correction. */
   const [editing, setEditing] = createSignal<number | null>(null);
   /** FB-014, FB-034: "+ Set" and "− Set" change today only. Below zero means fewer sets than planned. */
   const [extra, setExtra] = createSignal(0);
@@ -124,7 +124,7 @@ export function ExerciseStep(props: Props) {
     s.set_no === 1 && calibrating() ? loadAfterSet1(ex().id, used, props.item.kind, { reps, rir: s.reps_in_reserve, formBroke: false }) : used;
 
   /**
-   * FB-041: a wrong kg or reps in the last logged set also gave the sets still to log their weight, so they follow the
+   * FB-042: a wrong kg or reps in the last logged set also gave the sets still to log their weight, so they follow the
    * correction. A weight the person picked after that set is left alone, and so is everything when an older set is corrected.
    */
   async function correct(row: SetLog, to: Load, reps: number) {
@@ -344,7 +344,7 @@ export function ExerciseStep(props: Props) {
                     <Show
                       when={editing() === n}
                       fallback={
-                        // FB-041: a checked set opens for a correction, wherever it's tapped.
+                        // FB-042: a checked set opens for a correction, wherever it's tapped.
                         <button
                           type="button"
                           class="grid min-h-11 w-full grid-cols-[2.75rem_1fr_auto_1rem_2.25rem] items-center gap-1.5 rounded-box px-2 py-1 text-left"
@@ -429,7 +429,7 @@ export function ExerciseStep(props: Props) {
 }
 
 /**
- * FB-040: the rest between sets, full width at the bottom of the screen, so it stays in view while scrolling.
+ * FB-041: the rest between sets, full width at the bottom of the screen, so it stays in view while scrolling.
  * In a Portal: a card keeps a transform after its pop animation, which would trap this fixed bar inside it.
  */
 function RestBar(props: { left: number; exercise: string; next: string; onSkip: () => void }) {

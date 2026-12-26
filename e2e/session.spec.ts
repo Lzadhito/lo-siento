@@ -275,7 +275,7 @@ test("the quick check is icons that fit a 360 px phone, and the legend sheet exp
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`the rest bar spans the bottom of a 360 px phone and a checked set can be corrected, ${theme} (FB-040, FB-041)`, async ({ page }) => {
+  test(`the rest bar spans the bottom of a 360 px phone and a checked set can be corrected, ${theme} (FB-041, FB-042)`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 700 });
     await page.goto("/");
     await completeSetup(page);

@@ -15,7 +15,7 @@ type Props = {
 
 const textOf = (load: Load) => (load === "bodyweight" ? "" : String(load));
 
-/** FB-041: corrects the kg and reps of a set that was already checked off. Nothing changes until Save. */
+/** FB-042: corrects the kg and reps of a set that was already checked off. Nothing changes until Save. */
 export function SetEditor(props: Props) {
   // The starting numbers are read once: this opens fresh for each correction.
   const [text, setText] = createSignal(textOf(props.load));

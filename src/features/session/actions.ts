@@ -94,7 +94,7 @@ export function logSet(
   });
 }
 
-/** FB-041: corrects a set that was already checked off. Reps left stays as it was answered. */
+/** FB-042: corrects a set that was already checked off. Reps left stays as it was answered. */
 export const editSet = (setId: string, load: Load, reps: number): Promise<SetLog> =>
   update("set_logs", setId, { weight_kg: load === "bodyweight" ? null : load, reps });
 

@@ -8,7 +8,7 @@ import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
 import { logSet, startSession } from "./actions";
 
-/** FB-040 and FB-041: one rest bar for the whole session, and fixing a set that was already checked. */
+/** FB-041 and FB-042: one rest bar for the whole session, and fixing a set that was already checked. */
 
 beforeEach(async () => {
   await Promise.all([...db.tables].map((t) => t.clear()));
@@ -42,7 +42,7 @@ const type = (q: Q, text: string) => {
 const setNo = async (n: number) => (await db.set_logs.toArray()).find((s) => s.set_no === n);
 const nextKg = (legs: Q) => (legs.getByLabelText("Weight in kg") as HTMLInputElement).value;
 
-describe("correcting a checked set (FB-041)", () => {
+describe("correcting a checked set (FB-042)", () => {
   test("kg and reps are saved on the same set, reps left stays, and it is queued to sync", async () => {
     const { legs } = await openWith([{ kg: 40, reps: 10, rir: 3 }]);
     const before = await setNo(1);
@@ -103,7 +103,7 @@ describe("correcting a checked set (FB-041)", () => {
   });
 });
 
-describe("the rest bar (FB-040)", () => {
+describe("the rest bar (FB-041)", () => {
   const bar = () => within(document.body).queryByRole("timer", { name: "Rest" });
 
   test("one at a time: a set of another exercise takes it over, and skipping ends it", async () => {

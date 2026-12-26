@@ -245,7 +245,7 @@ describe("a session", () => {
       const sets = (await db.set_logs.toArray())[0];
       expect(sets).toMatchObject({ exercise_id: "leg_press", set_no: 1, weight_kg: 40, reps: 10, reps_in_reserve: 3 });
     });
-    // FB-040: the rest sits in a Portal, outside the card.
+    // FB-041: the rest sits in a Portal, outside the card.
     await waitFor(() => expect(within(document.body).getByRole("timer", { name: "Rest" }).textContent).toMatch(/60 s.*Next: set 2 at 40 kg.*Leg press/));
     expect(await card.findByRole("button", { name: /^Set 1 logged: 40 kg, 10 reps/ })).toBeTruthy();
   });
