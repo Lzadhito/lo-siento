@@ -38,7 +38,7 @@ export function SetEditor(props: Props) {
   };
 
   return (
-    <div class="rounded-box bg-base-200 py-1.5" role="group" aria-label={`Edit set ${props.setNo}`}>
+    <div class="rounded-box bg-base-200 pt-1" role="group" aria-label={`Edit set ${props.setNo}`}>
       <div class={setRow}>
         <span class="text-center text-sm font-semibold">{props.setNo}</span>
         <Show when={!props.noLoad} fallback={<span class="text-center text-sm opacity-70">Body</span>}>
@@ -54,7 +54,7 @@ export function SetEditor(props: Props) {
           />
         </Show>
         <RepsStepper value={reps()} timed={props.timed} onChange={setReps} />
-        <button type="button" class="btn btn-primary h-11 w-11 px-0" aria-label="Save" onClick={save}>
+        <button type="button" class="btn btn-circle btn-step btn-primary relative after:absolute after:-inset-2 after:content-[''] size-8 min-h-0 justify-self-center" aria-label="Save" onClick={save}>
           ✓
         </button>
       </div>

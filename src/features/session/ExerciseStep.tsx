@@ -289,7 +289,6 @@ export function ExerciseStep(props: Props) {
                 <KgStepper
                   of={`Set ${n}`}
                   text={kgText(n)}
-                  small={!active()}
                   onLighter={() => changeLoad(n, stepDown(loadOf(n), props.item.kind))}
                   onHeavier={() => changeLoad(n, stepUp(loadOf(n), props.item.kind))}
                   onChange={(input) => typeLoad(n, input)}
@@ -297,7 +296,7 @@ export function ExerciseStep(props: Props) {
               </Show>
             );
             const step = () => (
-              <li class={`rounded-box ${active() ? "bg-base-200 py-1.5" : "py-0.5"}`}>
+              <li class={`rounded-box ${active() ? "bg-base-200 py-1" : "py-0.5"}`}>
                 <div class={setRow}>
                   <span class="text-center text-sm font-semibold">{n}</span>
                   {kg()}
@@ -307,14 +306,14 @@ export function ExerciseStep(props: Props) {
                   <Show
                     when={active()}
                     fallback={
-                      <span role="img" class="btn btn-sm btn-square btn-ghost pointer-events-none justify-self-center opacity-40" aria-label={`Set ${n}`}>
+                      <span role="img" class="btn btn-circle btn-ghost size-8 min-h-0 pointer-events-none justify-self-center opacity-40" aria-label={`Set ${n}`}>
                         ✓
                       </span>
                     }
                   >
                     <button
                       type="button"
-                      class={`btn h-11 w-11 px-0 ${canLog() ? "btn-primary" : "btn-outline"}`}
+                      class={`btn btn-circle btn-step relative after:absolute after:-inset-2 after:content-[''] size-8 min-h-0 justify-self-center ${canLog() ? "btn-primary" : "btn-outline"}`}
                       aria-label={`Log set ${n}`}
                       disabled={!canLog()}
                       onClick={() => void log(timed() ? null : rir())}
@@ -352,7 +351,7 @@ export function ExerciseStep(props: Props) {
                               <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
                             </svg>
                           </span>
-                          <span class="btn btn-sm btn-square btn-success pointer-events-none justify-self-center" aria-hidden="true">
+                          <span class="btn btn-circle btn-step size-8 min-h-0 btn-success pointer-events-none justify-self-center" aria-hidden="true">
                             ✓
                           </span>
                         </button>

@@ -61,7 +61,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-042 | 2026-12-26 | idea | be able to edit checked previous set (use case: wrong kg/reps) | session | P1 | in progress | rest-bar-edit-set | Tap a checked set to fix its kg or reps, until the session is finished. The next sets follow a corrected weight (RULES.md "Up"). |
 | FB-043 | 2026-12-26 | tweak | Done workouts should be in green lining color | session | P1 | in progress | rest-bar-edit-set | A finished section on the workout screen gets a green outline. It was meant to have one, but the theme's navy outline covered it. |
 | FB-046 | 2026-12-26 | tweak | The kg changer should be in each reps | session | P1 | in progress | rest-bar-edit-set | The − kg + moved from the top of the exercise into every set. A change also goes to the sets after it, unless one was changed itself. |
-| FB-047 | 2026-12-26 | tweak | Please make the set editor in horizontal to save space in mobile | session | P1 | in progress | rest-bar-edit-set | Set, kg, reps and ✓ on one line under column headings, also when a checked set is corrected. Fits a 360 px phone. |
+| FB-047 | 2026-12-26 | tweak | Please make the set editor in horizontal to save space in mobile | session | P1 | in progress | rest-bar-edit-set | Set, kg, reps and ✓ on one line under column headings, also when a checked set is corrected. Fits a 360 px phone. Then "too packed, lets size it down and use circle button for -+" (26 Dec): small round buttons, no boxes around the numbers. |
 
 ## Done / Dropped (archive)
 
