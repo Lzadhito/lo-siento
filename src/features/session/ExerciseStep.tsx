@@ -1,13 +1,15 @@
 import { createSignal, For, onCleanup, Show } from "solid-js";
-import type { Profile } from "../../data/types";
+import { Portal } from "@solidjs/web";
+import type { Profile, SetLog } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
 import { isCalibrating, parseLoad, stepDown, stepUp, type Load } from "../../domain/progression/progression";
 import { barIncluded, calibrationMove, guideCopy } from "../safety/copy";
-import { calibrateAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
+import { calibrateAfterSet1, editSet, loadAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
-import { sessionsDoneOn, setsInSession, type Training } from "./history";
+import { loadFromKg, sessionsDoneOn, setsInSession, type Training } from "./history";
+import { SetEditor } from "./SetEditor";
 import { ScaleRow } from "./ScaleRow";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
@@ -19,6 +21,10 @@ type Props = {
   sessionId: string;
   item: PlanItem;
   training: Training;
+  /** When the rest after this exercise's last logged set ends; null when no rest is running for it (FB-040). */
+  restEnds: number | null;
+  /** Start a rest (an end time) or end the one that is running, whichever exercise it was for. */
+  onRest: (ends: number | null) => void;
   onNext: () => void;
   onChoose: (slot: string, exerciseId: string) => void;
   kneeMode?: boolean;
@@ -49,11 +55,12 @@ export function ExerciseStep(props: Props) {
   const count = () => picked() ?? props.item.startReps[setNo() - 1] ?? props.item.startReps.at(-1) ?? defaultCount();
   const [formBroke, setFormBroke] = createSignal(false);
   const [rir, setRir] = createSignal<number | null>(null);
-  const [restEnds, setRestEnds] = createSignal<number | null>(null);
   const [now, setNow] = createSignal(Date.now());
   const [message, setMessage] = createSignal<string | null>(null);
   const [stopped, setStopped] = createSignal(false);
   const [swapping, setSwapping] = createSignal(false);
+  /** FB-041: the logged set that is open for a correction. */
+  const [editing, setEditing] = createSignal<number | null>(null);
   /** FB-014, FB-034: "+ Set" and "− Set" change today only. Below zero means fewer sets than planned. */
   const [extra, setExtra] = createSignal(0);
   const total = () => props.item.sets + extra();
@@ -75,7 +82,7 @@ export function ExerciseStep(props: Props) {
   const logged = () => setsInSession(props.training, props.sessionId, ex().id);
   const done = () => stopped() || logged().length >= total();
   const setNo = () => logged().length + 1;
-  const restLeft = () => restRemaining(restEnds(), now());
+  const restLeft = () => restRemaining(props.restEnds, now());
   const calibrating = () => isCalibrating(sessionsDoneOn(props.training, ex().id)) && !isBodyweightOnly(ex().id) && !timed();
   // Swaps are saved against the open session, so wait until it has loaded.
   const canSwap = () => !!props.sessionId && logged().length === 0 && !stopped();
@@ -106,7 +113,31 @@ export function ExerciseStep(props: Props) {
     setRir(null);
     // With history each set has its own start; without it, what was picked carries on to the next set.
     if (props.item.last) setCount(null);
-    if (n < total()) setRestEnds(Date.now() + REST_MIN_S * 1000);
+    // Up to date first, or the bar would open at 61 s.
+    setNow(Date.now());
+    // The last set ends any rest still running for another exercise.
+    props.onRest(n < total() ? Date.now() + REST_MIN_S * 1000 : null);
+  }
+
+  /** What the weight goes to after a set: the same, except after the first set of a calibration session. */
+  const loadAfter = (s: SetLog, used: Load, reps: number): Load =>
+    s.set_no === 1 && calibrating() ? loadAfterSet1(ex().id, used, props.item.kind, { reps, rir: s.reps_in_reserve, formBroke: false }) : used;
+
+  /**
+   * FB-041: a wrong kg or reps in the last logged set also gave the sets still to log their weight, so they follow the
+   * correction. A weight the person picked after that set is left alone, and so is everything when an older set is corrected.
+   */
+  async function correct(row: SetLog, to: Load, reps: number) {
+    const from = loadFromKg(row.weight_kg) ?? "bodyweight";
+    const follows = row.set_no === logged().length && load() === loadAfter(row, from, row.reps);
+    const next = loadAfter(row, to, reps);
+    await editSet(row.id, to, reps);
+    if (follows && next !== load()) {
+      changeLoad(next);
+      // What was said about the weight was based on the wrong numbers.
+      setMessage(null);
+    }
+    setEditing(null);
   }
 
   const changeLoad = (to: Load) => {
@@ -138,6 +169,7 @@ export function ExerciseStep(props: Props) {
   async function stop() {
     await stopExerciseForPain(props.profile, props.sessionId, ex().id);
     setStopped(true);
+    if (props.restEnds !== null) props.onRest(null);
     props.onStopped?.();
   }
 
@@ -265,17 +297,13 @@ export function ExerciseStep(props: Props) {
           {(n: number) => {
             const row = () => logged().find((x) => x.set_no === n);
             const active = () => !done() && !row() && n === setNo();
-            return (
+            const step = () => (
               <li class={`grid grid-cols-[2.75rem_1fr_auto_2.25rem] items-center gap-1.5 rounded-box px-2 py-1 ${active() ? "bg-base-200" : ""}`}>
                 <span class="text-sm font-semibold">Set {n}</span>
-                <span class="truncate text-sm opacity-70">{row() ? loadLabel(row()!.weight_kg ?? "bodyweight") : loadLabel(load())}</span>
+                <span class="truncate text-sm opacity-70">{loadLabel(load())}</span>
                 <Show
                   when={active()}
-                  fallback={
-                    <span class={`text-right text-sm ${row() ? "font-semibold" : "opacity-50"}`}>
-                      {row() ? `${row()!.reps} ${unit()}` : "–"}
-                    </span>
-                  }
+                  fallback={<span class="text-right text-sm opacity-50">–</span>}
                 >
                   <div class="join">
                     <button type="button" class="btn join-item btn-sm btn-square" aria-label={timed() ? "Fewer seconds" : "Fewer reps"} onClick={() => setCount(Math.max(1, count() - 1))}>
@@ -292,11 +320,7 @@ export function ExerciseStep(props: Props) {
                 <Show
                   when={active()}
                   fallback={
-                    <span
-                      role="img"
-                      class={`btn btn-sm btn-square pointer-events-none ${row() ? "btn-success" : "btn-ghost opacity-40"}`}
-                      aria-label={row() ? `Set ${n} logged` : `Set ${n}`}
-                    >
+                    <span role="img" class="btn btn-sm btn-square btn-ghost pointer-events-none opacity-40" aria-label={`Set ${n}`}>
                       ✓
                     </span>
                   }
@@ -312,6 +336,49 @@ export function ExerciseStep(props: Props) {
                   </button>
                 </Show>
               </li>
+            );
+            return (
+              <Show when={row()} fallback={step()}>
+                {(r) => (
+                  <li>
+                    <Show
+                      when={editing() === n}
+                      fallback={
+                        // FB-041: a checked set opens for a correction, wherever it's tapped.
+                        <button
+                          type="button"
+                          class="grid min-h-11 w-full grid-cols-[2.75rem_1fr_auto_1rem_2.25rem] items-center gap-1.5 rounded-box px-2 py-1 text-left"
+                          aria-label={`Set ${n} logged: ${loadLabel(r().weight_kg ?? "bodyweight")}, ${r().reps} ${unit()}. Edit`}
+                          onClick={() => setEditing(n)}
+                        >
+                          <span class="text-sm font-semibold">Set {n}</span>
+                          <span class="truncate text-sm opacity-70">{loadLabel(r().weight_kg ?? "bodyweight")}</span>
+                          <span class="text-right text-sm font-semibold">
+                            {r().reps} {unit()}
+                          </span>
+                          <svg viewBox="0 0 24 24" class="size-4 opacity-70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                          </svg>
+                          <span class="btn btn-sm btn-square btn-success pointer-events-none" aria-hidden="true">
+                            ✓
+                          </span>
+                        </button>
+                      }
+                    >
+                      <SetEditor
+                        setNo={n}
+                        load={loadFromKg(r().weight_kg) ?? "bodyweight"}
+                        reps={r().reps}
+                        kind={props.item.kind}
+                        timed={timed()}
+                        noLoad={isBodyweightOnly(ex().id)}
+                        onSave={(load, reps) => correct(r(), load, reps)}
+                        onCancel={() => setEditing(null)}
+                      />
+                    </Show>
+                  </li>
+                )}
+              </Show>
             );
           }}
         </For>
@@ -344,21 +411,6 @@ export function ExerciseStep(props: Props) {
             </label>
           </Show>
         </Show>
-        <Show when={restLeft() > 0}>
-          <div class="flex items-center justify-between gap-2 rounded-box bg-base-200 px-3 py-2" role="timer" aria-live="off">
-            <div class="text-sm">
-              <p>
-                <span class="opacity-70">Rest</span> <strong class="text-lg">{restLeft()} s</strong>
-              </p>
-              <p class="opacity-70">
-                Next: set {setNo()} at {loadLabel(load())}
-              </p>
-            </div>
-            <button type="button" class="btn btn-outline btn-sm" onClick={() => setRestEnds(null)}>
-              Skip rest
-            </button>
-          </div>
-        </Show>
         <Show when={message()}>
           <p class="text-sm">{message()}</p>
         </Show>
@@ -366,10 +418,42 @@ export function ExerciseStep(props: Props) {
           Sharp pain? Stop this exercise
         </button>
       </Show>
+      <Show when={!done() && restLeft() > 0}>
+        <RestBar left={restLeft()} exercise={ex().name} next={`Next: set ${setNo()} at ${loadLabel(load())}`} onSkip={() => props.onRest(null)} />
+      </Show>
       <Show when={done()}>
         <DoneBlock stopped={stopped()} onNext={props.onNext} />
       </Show>
     </div>
+  );
+}
+
+/**
+ * FB-040: the rest between sets, full width at the bottom of the screen, so it stays in view while scrolling.
+ * In a Portal: a card keeps a transform after its pop animation, which would trap this fixed bar inside it.
+ */
+function RestBar(props: { left: number; exercise: string; next: string; onSkip: () => void }) {
+  return (
+    <Portal>
+      <div
+        class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 bg-neutral px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-neutral-content shadow-lg"
+        role="timer"
+        aria-label="Rest"
+        aria-live="off"
+      >
+        <div class="w-14 shrink-0">
+          <p class="text-xs">Rest</p>
+          <strong class="text-2xl leading-none tabular-nums">{props.left} s</strong>
+        </div>
+        <div class="min-w-0 flex-1 text-sm">
+          <p class="truncate font-semibold">{props.next}</p>
+          <p class="truncate">{props.exercise}</p>
+        </div>
+        <button type="button" class="btn h-11 shrink-0" onClick={props.onSkip}>
+          Skip rest
+        </button>
+      </div>
+    </Portal>
   );
 }
 

@@ -86,6 +86,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const [doneSteps, setDoneSteps] = createSignal<Set<string>>(new Set());
   /** FB-014: sets per exercise for today, when "+ Set" or "− Set" was used. */
   const [setCounts, setSetCounts] = createSignal<Record<string, number>>({});
+  /** FB-040: one rest at a time, for the exercise that was logged last. It shows in a bar at the bottom of the screen. */
+  const [rest, setRest] = createSignal<{ exerciseId: string; ends: number } | null>(null);
   const stepKey = (x: ReturnType<typeof steps>[number]) => (x.kind === "load" ? x.item.slot : x.kind);
   const isDone = (x: ReturnType<typeof steps>[number]) => {
     if (doneSteps().has(stepKey(x))) return true;
@@ -157,7 +159,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   };
 
   return (
-    <section class="flex flex-col gap-4 p-4">
+    // Extra bottom padding keeps the last card clear of the rest bar (FB-040).
+    <section class="flex flex-col gap-4 p-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
       <Show when={mode()} fallback={<span class="loading loading-spinner" />}>
         {(m) => (
           <>
@@ -305,6 +308,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         sessionId={sessionId()!}
                         item={item()}
                         training={training()!}
+                        restEnds={rest()?.exerciseId === exId ? rest()!.ends : null}
+                        onRest={(ends) => setRest(ends === null ? null : { exerciseId: exId, ends })}
                         onNext={() => next(sec())}
                         onStopped={() => markDone(sec())}
                         onSetsChange={(n) => {

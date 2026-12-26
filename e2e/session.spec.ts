@@ -11,7 +11,7 @@ async function logAllSets(page: Page, name: string) {
   const next = c.getByRole("button", { name: "Next exercise" });
   const reps = c.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true });
   const check = c.getByRole("button", { name: /^Log set \d+$/ });
-  const rest = c.getByRole("timer");
+  const rest = page.getByRole("timer", { name: "Rest" });
   for (let set = 0; set < 3; set++) {
     await expect(check.or(next)).toBeVisible();
     if (await next.isVisible()) break;
@@ -20,7 +20,7 @@ async function logAllSets(page: Page, name: string) {
     await check.click();
     // Wait for the app to react: either rest starts or the exercise is complete.
     await expect(rest.or(next)).toBeVisible();
-    if (await rest.isVisible()) await c.getByRole("button", { name: "Skip rest" }).click();
+    if (await rest.isVisible()) await page.getByRole("button", { name: "Skip rest" }).click();
   }
   await next.click();
 }
@@ -148,13 +148,13 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   const bridge = card(page, "Glute bridge");
   await bridge.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true }).click();
   await bridge.getByRole("button", { name: "Log set 1" }).click();
-  await bridge.getByRole("button", { name: "Skip rest" }).click();
+  await page.getByRole("button", { name: "Skip rest" }).click();
   await jumpTo(page, "Lat pulldown"); // leave the bridge half done
   await logAllSets(page, "Lat pulldown");
   await logAllSets(page, "Leg press");
   await logAllSets(page, "Machine chest press");
   await expect(bridge).toBeInViewport(); // back to the one left half done
-  await expect(bridge.getByRole("img", { name: "Set 1 logged" })).toBeVisible();
+  await expect(bridge.getByRole("button", { name: /^Set 1 logged/ })).toBeVisible();
   await logAllSets(page, "Glute bridge");
   await expect(card(page, "Cardio")).toBeInViewport();
   await done(page, "Cardio", "Done");
@@ -239,7 +239,7 @@ test("the swap sheet sits at the bottom of the screen, and a typed weight and on
   const press = card(page, "Dumbbell floor press");
   await press.getByLabel("Weight in kg").fill("7,5");
   await press.getByRole("button", { name: "Log set 1" }).click();
-  await expect(press.getByRole("img", { name: "Set 1 logged" })).toBeVisible();
+  await expect(press.getByRole("button", { name: /^Set 1 logged/ })).toBeVisible();
   await expect(press.getByRole("listitem").filter({ hasText: "Set 1" })).toContainText("7.5 kg");
   await press.getByRole("button", { name: "Remove a set" }).click();
   await expect(press.getByText("All sets done.")).toBeVisible();
@@ -273,3 +273,46 @@ test("the quick check is icons that fit a 360 px phone, and the legend sheet exp
   await expect(page.getByLabel("Knee hurts")).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`the rest bar spans the bottom of a 360 px phone and a checked set can be corrected, ${theme} (FB-040, FB-041)`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 });
+    await page.goto("/");
+    await completeSetup(page);
+    if (theme === "dark") {
+      await page.goto("/settings");
+      await page.getByLabel("Dark mode").check();
+    }
+    await page.goto("/today");
+    await page.getByRole("button", { name: "Start session" }).click();
+    const legs = card(page, "Leg press");
+    await legs.getByRole("button", { name: "Log set 1" }).click();
+
+    const rest = page.getByRole("timer", { name: "Rest" });
+    const atBottom = async () => { const b = (await rest.boundingBox())!; return [b.x, b.width, Math.round(b.y + b.height)]; };
+    await expect.poll(atBottom).toEqual([0, 360, 700]);
+    // It stays there on the way to another section, and doesn't cover the end of the page.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(atBottom).toEqual([0, 360, 700]);
+    const finish = (await card(page, "Finish").boundingBox())!;
+    expect(finish.y + finish.height).toBeLessThanOrEqual((await rest.boundingBox())!.y);
+
+    // Wrong kg and reps: tap the checked set, fix both, save.
+    const set1 = legs.getByRole("button", { name: /^Set 1 logged/ });
+    // Polled: the card pops in from 92% size.
+    await expect.poll(async () => Math.round((await set1.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+    await set1.click();
+    const edit = legs.getByRole("group", { name: "Edit set 1" });
+    await edit.getByLabel("Set 1 weight in kg").fill("32,5");
+    await edit.getByRole("button", { name: "Fewer reps" }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${theme}-edit.png` });
+    await edit.getByRole("button", { name: "Save" }).click();
+    await expect(legs.getByRole("button", { name: "Set 1 logged: 32.5 kg, 9 reps. Edit" })).toBeVisible();
+    // The sets still to log follow the corrected weight.
+    await expect(rest).toContainText("Next: set 2 at 32.5 kg");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${theme}-rest.png` });
+    await rest.getByRole("button", { name: "Skip rest" }).click();
+    await expect(rest).toHaveCount(0);
+  });
+}

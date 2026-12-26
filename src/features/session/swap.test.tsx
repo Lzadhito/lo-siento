@@ -209,7 +209,7 @@ describe("swap on the exercise screen", () => {
     const u = renderAt("/today");
     const c = await toLegPress(u);
     click(c, "Log set 1");
-    await c.findByRole("img", { name: "Set 1 logged" });
+    await c.findByRole("button", { name: /^Set 1 logged/ });
     click(c, "Remove a set");
     expect(await c.findByText("All sets done.")).toBeTruthy();
     expect(u.getByRole("tab", { name: /Leg press/ }).textContent).toMatch(/✓/);
@@ -245,7 +245,7 @@ describe("swap on the exercise screen", () => {
     fireEvent.click(check);
     fireEvent.click(check);
     flush();
-    await c.findByRole("img", { name: "Set 1 logged" });
+    await c.findByRole("button", { name: /^Set 1 logged/ });
     expect(await list("set_logs")).toHaveLength(1);
   });
 

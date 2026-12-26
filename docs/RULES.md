@@ -16,6 +16,7 @@ Items marked **(assumption)** have not yet been decided by Dito.
 **Up** (10-12 rep range)
 - All sets reach 12 reps with 2+ left in reserve: go up one step (machine 2.5-5 kg; dumbbell 1-2 kg; barbell 2.5 kg in total **(assumption)**), target goes back to 10.
 - Reps left is optional (FB-033). A set without an answer is saved as "not answered" and never raises the load. **(assumption, cautious choice)**
+- A checked set can be corrected during the session (FB-041). The sets still to log follow a corrected weight only when it was the last logged set and the weight wasn't changed since; in a calibration session set 1 is judged again on the corrected numbers. **(assumption)**
 - The user can type any weight (FB-035); steps up and down continue from it.
 
 **Down**
