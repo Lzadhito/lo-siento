@@ -37,10 +37,12 @@ export function Layout(props: { children?: JSX.Element }) {
   // The Home and Food tabs live under those two screens' titles (MainTabs).
   return (
     <div class="relative min-h-dvh pb-16">
-      <Show when={showAvatar()}>
-        <header class="absolute top-2.5 right-4 z-10">
-          <AvatarMenu name={profile()?.display_name} avatar={profile()?.avatar} />
-        </header>
+      <Show when={showAvatar() ? profile() : undefined}>
+        {(p) => (
+          <header class="absolute top-3.5 right-4 z-10">
+            <AvatarMenu profile={p()} />
+          </header>
+        )}
       </Show>
       <main>
         <Show when={ready()}>{props.children}</Show>

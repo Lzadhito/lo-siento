@@ -121,6 +121,8 @@ export const PATH_STEPS = 12;
 export const PATH_STOPS = [1, 3, 6, 9, 12] as const;
 /** Stops where the person's own reward sits. */
 export const PATH_REWARD_STEPS = [3, 6, 12] as const;
+/** FB-054: total steps where each of the six crowns is earned (docs/RULES.md "Crowns"). */
+export const CROWN_STEPS = [1, 6, 12, 24, 48, 96] as const;
 /** Full days without a workout before the next one is a double step. */
 export const COMEBACK_DAYS = 5;
 /** Days "Not now" keeps the light strength offer away. */

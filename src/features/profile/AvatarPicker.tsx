@@ -4,13 +4,15 @@ import { Avatar } from "../../app/Avatar";
 import { AVATARS, avatarSrc } from "../../content/avatars";
 import { update } from "../../data/repo";
 import type { Profile } from "../../data/types";
+import { useCrown } from "../quest/useCrown";
 
 /** FB-051: the person's avatar with a button to swap it for one of our images. Saved on tap, separate from the form below it. */
 export function AvatarPicker(props: { profile: Profile }) {
   const [open, setOpen] = createSignal(false);
+  const crown = useCrown(props.profile.id);
   return (
-    <div class="flex flex-col items-center gap-3">
-      <Avatar name={props.profile.display_name} avatar={props.profile.avatar} large />
+    <div class="flex flex-col items-center gap-3 pt-6">
+      <Avatar name={props.profile.display_name} avatar={props.profile.avatar} size="large" crown={crown()} />
       <button type="button" class="btn" onClick={() => setOpen(true)}>
         Change avatar
       </button>
@@ -54,7 +56,7 @@ function AvatarSheet(props: { profile: Profile; onPick: (id: string | null) => v
                   aria-pressed={picked(o.id) ? "true" : "false"}
                   onClick={() => props.onPick(o.id)}
                 >
-                  <Avatar name={props.profile.display_name} avatar={o.id} large />
+                  <Avatar name={props.profile.display_name} avatar={o.id} size="large" />
                 </button>
               )}
             </For>

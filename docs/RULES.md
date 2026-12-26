@@ -149,6 +149,13 @@ Why 15 to 30: a [12-week beginner plan](https://howdyhealth.tamu.edu/wp-content/
 - After each workout one true thing shows, the first that fits: a new walk level, longest walk, best load, minutes this week, workouts this week, workouts in total. Never a drop, never a comparison with others.
 - Nothing moves the path back except deleting a workout.
 
+## Crowns (FB-054) **(assumption)**
+- The crown comes from the total steps of the quest path: leaves at 1, bronze at 6, silver at 12, gold at 24, jewels at 48, royal at 96.
+- Time without workouts never changes it. Deleting a workout takes its step back, and the crown follows.
+- The castle at the end of the road shows the crown that finishing this road earns. When it earns none, it shows the next crown as a shape.
+- When one workout passes several crowns, only the highest is celebrated.
+- A crown is private: friends see the avatar without it.
+
 ## Session order
 - The warm-up always comes first.
 - After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**

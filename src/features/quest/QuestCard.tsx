@@ -7,7 +7,7 @@ import { rewardSteps } from "../../domain/quest/quest";
 import { readTraining } from "../session/history";
 import * as copy from "./copy";
 import { questOf, type Quest } from "./data";
-import { PathDots } from "./PathDots";
+import { Road } from "./Road";
 import { quietStrength, strengthQuiet } from "./seen";
 
 /** FB-048 on Home: where the person is on the path and what comes next. */
@@ -33,7 +33,7 @@ export function QuestCard(props: { profile: Profile }) {
               <h2 class="text-xl font-bold">{copy.title}</h2>
               <p class="text-sm">{copy.step(path().at, PATH_STEPS)}</p>
             </div>
-            <PathDots at={path().at} />
+            <Road profile={props.profile} steps={d().quest.steps} at={path().at} />
             <p class="font-bold" data-testid="path-next">
               {treat() ? copy.toReward(treat()!.left, treat()!.text!) : copy.toStop(path().next - path().at)}
             </p>
