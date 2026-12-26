@@ -90,6 +90,10 @@ export function logSet(
   });
 }
 
+/** FB-042: corrects a set that was already checked off. Reps left stays as it was answered. */
+export const editSet = (setId: string, load: Load, reps: number): Promise<SetLog> =>
+  update("set_logs", setId, { weight_kg: load === "bodyweight" ? null : load, reps });
+
 /** Saves the person's current load for an exercise (0 kg means bodyweight). */
 export async function saveLoad(profile: Profile, exerciseId: string, load: Load, calibrated: boolean): Promise<void> {
   const t = await readTraining(profile.id);
@@ -106,17 +110,24 @@ export async function saveSeatNote(profile: Profile, exerciseId: string, note: s
   else await create("exercise_settings", { profile_id: profile.id, exercise_id: exerciseId, current_weight_kg: null, calibrated: false, seat_note: note || null, photo_path: null });
 }
 
+type Set1 = { reps: number; rir: number | null; formBroke: boolean };
+
+/** The load after a calibration set 1: one step up, one step down, or the same. */
+export function loadAfterSet1(exerciseId: string, load: Load, kind: EquipmentKind, set1: Set1): Load {
+  if (isBodyweightOnly(exerciseId)) return load;
+  const move = calibrate({ reps: set1.reps, reps_in_reserve: set1.rir, formBroke: set1.formBroke });
+  return move === "up" ? stepUp(load, kind) : move === "down" ? stepDown(load, kind) : load;
+}
+
 /** During calibration, set 1 tells us whether the guess was right (RULES.md "Calibration"). */
 export async function calibrateAfterSet1(
   profile: Profile,
   exerciseId: string,
   load: Load,
   kind: EquipmentKind,
-  set1: { reps: number; rir: number | null; formBroke: boolean },
+  set1: Set1,
 ): Promise<Load> {
-  if (isBodyweightOnly(exerciseId)) return load;
-  const move = calibrate({ reps: set1.reps, reps_in_reserve: set1.rir, formBroke: set1.formBroke });
-  const next = move === "up" ? stepUp(load, kind) : move === "down" ? stepDown(load, kind) : load;
+  const next = loadAfterSet1(exerciseId, load, kind, set1);
   if (next !== load) await saveLoad(profile, exerciseId, next, false);
   return next;
 }

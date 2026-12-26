@@ -233,7 +233,7 @@ describe("a session", () => {
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);
 
     const card = within(await u.findByRole("article", { name: "Leg press" }));
-    expect(card.getAllByText("40 kg").length).toBeGreaterThan(0);
+    expect((card.getByLabelText("Set 1 weight in kg") as HTMLInputElement).value).toBe("40");
     expect(card.getByText(/aim for 10 to 12 reps/)).toBeTruthy();
     const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
     fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "3" }));
@@ -245,8 +245,9 @@ describe("a session", () => {
       const sets = (await db.set_logs.toArray())[0];
       expect(sets).toMatchObject({ exercise_id: "leg_press", set_no: 1, weight_kg: 40, reps: 10, reps_in_reserve: 3 });
     });
-    expect(await card.findByText("Rest")).toBeTruthy();
-    expect(await card.findByRole("img", { name: "Set 1 logged" })).toBeTruthy();
+    // FB-041: the rest sits in a Portal, outside the card.
+    await waitFor(() => expect(within(document.body).getByRole("timer", { name: "Rest" }).textContent).toMatch(/60 s.*Next: set 2 at 40 kg.*Leg press/));
+    expect(await card.findByRole("button", { name: /^Set 1 logged: 40 kg, 10 reps/ })).toBeTruthy();
   });
 
   test("finishing needs at least one logged exercise; otherwise it offers to stop for today", async () => {

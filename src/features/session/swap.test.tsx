@@ -175,7 +175,7 @@ describe("swap on the exercise screen", () => {
     click(d, "Use Goblet squat to bench");
     expect(await u.findByRole("article", { name: "Goblet squat to bench" })).toBeTruthy();
     expect(page().queryByRole("dialog")).toBeNull();
-    expect(within(u.getByRole("article", { name: "Goblet squat to bench" })).getAllByText("8 kg").length).toBeGreaterThan(0);
+    expect((within(u.getByRole("article", { name: "Goblet squat to bench" })).getByLabelText("Set 1 weight in kg") as HTMLInputElement).value).toBe("8");
     expect((await list("swaps"))[0]).toMatchObject({ from_exercise: "leg_press", to_exercise: "goblet_squat", reason: "bored" });
   });
 
@@ -220,7 +220,7 @@ describe("swap on the exercise screen", () => {
     const u = renderAt("/today");
     const c = await toLegPress(u);
     click(c, "Log set 1");
-    await c.findByRole("img", { name: "Set 1 logged" });
+    await c.findByRole("button", { name: /^Set 1 logged/ });
     click(c, "Remove a set");
     expect(await c.findByText("All sets done.")).toBeTruthy();
     expect(u.getByRole("tab", { name: /Leg press/ }).textContent).toMatch(/✓/);
@@ -232,7 +232,7 @@ describe("swap on the exercise screen", () => {
   test("a typed weight is logged even when ✓ is tapped right after; nonsense keeps the old one", async () => {
     const u = renderAt("/today");
     const c = await toLegPress(u);
-    const kg = c.getByLabelText("Weight in kg") as HTMLInputElement;
+    const kg = c.getByLabelText("Set 1 weight in kg") as HTMLInputElement;
     expect(kg.value).toBe("40");
     const type = (v: string) => {
       kg.value = v;
@@ -256,7 +256,7 @@ describe("swap on the exercise screen", () => {
     fireEvent.click(check);
     fireEvent.click(check);
     flush();
-    await c.findByRole("img", { name: "Set 1 logged" });
+    await c.findByRole("button", { name: /^Set 1 logged/ });
     expect(await list("set_logs")).toHaveLength(1);
   });
 
