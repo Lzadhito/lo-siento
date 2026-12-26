@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { db, SideQuestDB } from "./db";
-import { create, update } from "./repo";
+import { clock, create, update } from "./repo";
 import { collapse, fromServer, pullOwn, pullProfile, pullShared, pushOutbox, RefusedError, toServer, wasRestored, type SyncApi } from "./sync";
 import { moveLocalData } from "./account";
 import type { FeedItem, FriendEntry, TableName } from "./types";
@@ -171,6 +171,16 @@ describe("pushOutbox", () => {
     expect(sent.map((s) => s.table)).toEqual(["profiles", "food_logs"]);
     expect(sent[0]!.rows).toHaveLength(1);
     expect(sent[0]!.rows[0]).toMatchObject({ display_name: "Sammy", user_id: "user-a" });
+  });
+
+  test("the last of many changes in the same millisecond is the one that goes out", async () => {
+    const frozen = vi.spyOn(clock, "now").mockReturnValue("2026-12-20T01:00:00.000Z");
+    const p = await create("profiles", profile);
+    for (let i = 0; i < 20; i++) await update("profiles", p.id, { display_name: `Sam ${i}` });
+    frozen.mockRestore();
+    const { api, sent } = fakeApi();
+    await pushOutbox(api, ctx);
+    expect(sent[0]!.rows).toMatchObject([{ display_name: "Sam 19" }]);
   });
 
   test("offline or a server error keeps everything for later", async () => {

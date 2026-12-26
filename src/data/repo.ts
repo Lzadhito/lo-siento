@@ -7,6 +7,13 @@ export const clock = {
   uuid: () => crypto.randomUUID(),
 };
 
+/** Later than everything already waiting, so two saves in one millisecond (or a clock set back) still go out in order. */
+async function outboxTime(): Promise<string> {
+  const now = clock.now();
+  const last = (await db.outbox.orderBy("created_at").last())?.created_at;
+  return last && last >= now ? new Date(Date.parse(last) + 1).toISOString() : now;
+}
+
 /**
  * Every write goes through here. The row change and its outbox entry are saved in one
  * transaction, so either both exist or neither does. Nothing reads the outbox until CP07.
@@ -24,7 +31,7 @@ async function write<T extends TableName>(
       row_id: row.id,
       op,
       payload: row,
-      created_at: clock.now(),
+      created_at: await outboxTime(),
     });
     return row;
   });
