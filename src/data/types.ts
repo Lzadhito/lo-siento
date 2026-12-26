@@ -38,6 +38,8 @@ export interface Profile extends BaseRow {
   share_with_partner: boolean;
   /** F42: friends see a short feed of finished sessions. Off unless the person turns it on (enforced in the database). */
   share_with_friends?: boolean;
+  /** FB-049: classes and walks reach friends too. Missing: not asked yet, which the database treats as no. */
+  share_classes_with_friends?: boolean;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */
   share_button?: boolean;
 }
@@ -246,4 +248,4 @@ export interface FriendInvite {
   expires_at: string;
 }
 
-export type { FeedItem } from "../domain/friends/feed";
+export type { FeedItem, Move } from "../domain/friends/feed";

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { canPoke, jakartaDay, pickLine } from "./poke";
-import { feedLine, shapeFeed, whenLabel, type FeedItem } from "./feed";
+import { feedLine, finishedWhat, fromMove, shapeFeed, whenLabel, type FeedItem } from "./feed";
 
 describe("pokes", () => {
   test("Jakarta day turns at 17:00 UTC", () => {
@@ -48,5 +48,12 @@ describe("feed", () => {
     expect(whenLabel("2026-12-17T12:00:00Z", now)).toBe("3 days ago");
     expect(feedLine(item({ variant: "short", exercises: 1, sets: 3 }))).toBe("Session A (30 min) · 1 exercise · 3 sets");
     expect(feedLine(item({}))).not.toMatch(/kg/);
+  });
+
+  test("a class or walk shows only its kind", () => {
+    const walk = fromMove({ session_id: "w", user_id: "f", display_name: "Friend", finished_at: "2026-12-20T10:00:00Z", kind: "walk" });
+    expect(feedLine(walk)).toBe("Walk");
+    expect([finishedWhat(walk), finishedWhat({ kind: "class" }), finishedWhat({})]).toEqual(["a walk", "a class", "a workout"]);
+    expect(shapeFeed([walk], new Set(["f"]), now)).toEqual([walk]);
   });
 });

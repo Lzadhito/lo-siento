@@ -1,6 +1,6 @@
 import "./authReturn"; // first: reads the sign-in answer from the URL before Supabase cleans it
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { SyncApi } from "./sync";
+import { RefusedError, type SyncApi } from "./sync";
 
 // Public by design: privacy is enforced by RLS, not by hiding these (ARCHITECTURE.md).
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -9,7 +9,8 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 /** Null when the build has no Supabase settings: the app then stays fully local, with no network calls. */
 export const supabase: SupabaseClient | null = url && anonKey ? createClient(url, anonKey, { auth: { persistSession: true, detectSessionInUrl: true } }) : null;
 
-function check<T>(r: { data: T | null; error: { message: string } | null }): T {
+function check<T>(r: { data: T | null; error: { message: string; code?: string } | null }): T {
+  if (r.error?.code === "42501") throw new RefusedError(r.error.message); // an access rule said no
   if (r.error) throw new Error(r.error.message);
   return r.data as T;
 }
@@ -29,6 +30,11 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
     },
     async friendFeed() {
       return check(await client.rpc("friend_feed"));
+    },
+    async friendMoves() {
+      const r = await client.rpc("friend_moves");
+      // The function isn't on this server yet: nothing to show, and the rest of the sync goes on.
+      return r.error?.code === "PGRST202" ? [] : check(r);
     },
     async friendInvites() {
       return check(await client.from("friend_invites").select("id, email, created_at, expires_at").is("deleted_at", null).gt("expires_at", new Date().toISOString()));

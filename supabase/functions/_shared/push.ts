@@ -23,6 +23,14 @@ export function friendPayload(name: string): PushPayload {
   return { title: `${who} is working out`, body: "Cheer them on later, or join in.", url: "/friends", tag: "friend-session" };
 }
 
+/** FB-049: a high five on your workout, or the hand back on theirs. Only the name. */
+export function highFivePayload(name: string, back: boolean): PushPayload {
+  const who = name.trim() || "A friend";
+  return back
+    ? { title: `${who} high fived you back ✋`, body: "Nice one, both of you.", url: "/friends", tag: "friend-high-five" }
+    : { title: `${who} high fived your workout ✋`, body: "Tap to high five back.", url: "/friends", tag: "friend-high-five" };
+}
+
 /**
  * F42 poke lines. Fixed, so no free text ever travels. Inviting only: never time away, missed sessions,
  * body, or guilt (CLAUDE.md rule 3). The app shows the same list; a poke stores only the line's number.

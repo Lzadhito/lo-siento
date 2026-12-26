@@ -1,7 +1,8 @@
 import { db } from "./db";
 import { list, softDelete } from "./repo";
 import { extraRows, pulledUpTo, pullSince, rowsToWrite } from "../domain/sync/merge";
-import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, FriendInvite, GymMachine, OutboxEntry, Profile, TableName, WeekPlan } from "./types";
+import { fromMove } from "../domain/friends/feed";
+import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, FriendInvite, GymMachine, Move, OutboxEntry, Profile, TableName, WeekPlan } from "./types";
 
 /**
  * What sync needs from the server. The real one wraps Supabase (supabaseApi.ts); tests pass a fake.
@@ -13,6 +14,8 @@ export interface SyncApi {
   /** F42: friends and requests to me, the safe feed, my open invites, pokes to and from me. */
   friends(): Promise<FriendEntry[]>;
   friendFeed(): Promise<FeedItem[]>;
+  /** FB-049: friends' classes and walks, only the kind. */
+  friendMoves(): Promise<Move[]>;
   friendInvites(): Promise<FriendInvite[]>;
   pokes(userId: string): Promise<Record<string, unknown>[]>;
   myDoubtReplies(userId: string): Promise<{ id: string; reply: string | null; replied_at: string | null; updated_at: string }[]>;
@@ -21,6 +24,9 @@ export interface SyncApi {
   /** My own rows of one table, soft-deleted ones included, changed at or after `since` (null: all of them). */
   ownRows(table: TableName, userId: string, since: string | null): Promise<Record<string, unknown>[]>;
 }
+
+/** The server's access rules said no. Trying again won't help, unlike a lost connection. */
+export class RefusedError extends Error {}
 
 export type SyncContext = { userId: string; householdId: string | null };
 
@@ -50,7 +56,7 @@ export function toServer(table: TableName, row: Record<string, unknown>, ctx: Sy
 /** Postgres writes times as "...+00:00" and trims zeros; the phone compares and sorts ISO "...Z" strings. */
 const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "eaten_at", "claimed_at", "replied_at", "done_at"];
 /** Columns the phone leaves out when unset (`?` in types.ts). On the server they are null. */
-const OPTIONAL_COLUMNS = ["who", "tier", "level", "low_energy", "focus", "weak_muscles", "permanent", "kcal_min", "kcal_max"];
+const OPTIONAL_COLUMNS = ["who", "tier", "level", "share_classes_with_friends", "low_energy", "focus", "weak_muscles", "permanent", "kcal_min", "kcal_max"];
 
 /** Server row → local row: the reverse of `toServer`. Personal rows get the local profile's id back. */
 export function fromServer(table: TableName, row: Record<string, unknown>, profileId: string): BaseRow & Record<string, unknown> {
@@ -78,6 +84,23 @@ export function collapse(entries: OutboxEntry[]): Map<TableName, { ids: string[]
   return byTable;
 }
 
+/**
+ * Rows to a friend go one by one. By the time they are sent the friendship or the workout can be gone, and the server
+ * then refuses that row for good: it is dropped, so it never holds up the rest of the outbox.
+ */
+const TO_FRIENDS = new Set<TableName>(["reactions", "pokes"]);
+
+async function sendRows(api: SyncApi, table: TableName, rows: Record<string, unknown>[]): Promise<void> {
+  if (!TO_FRIENDS.has(table)) return api.upsert(table, rows);
+  for (const row of rows) {
+    try {
+      await api.upsert(table, [row]);
+    } catch (e) {
+      if (!(e instanceof RefusedError)) throw e;
+    }
+  }
+}
+
 /** Profiles go first so the server knows the household before household rows arrive. */
 const ORDER: TableName[] = ["profiles", "workout_sessions"];
 
@@ -96,7 +119,7 @@ export async function pushOutbox(api: SyncApi, ctx: SyncContext): Promise<{ sent
     const rows = group.rows.map((r) => toServer(table, r, ctx)).filter((r): r is Record<string, unknown> => r !== null);
     if (table === "gym_machines" && !ctx.householdId) continue;
     try {
-      if (rows.length) await api.upsert(table, rows);
+      if (rows.length) await sendRows(api, table, rows);
     } catch {
       break;
     }
@@ -116,7 +139,7 @@ export const newer = (a: { updated_at: string }, b: { updated_at: string } | und
  */
 export async function pullShared(api: SyncApi, ctx: SyncContext): Promise<void> {
   const friends = await api.friends();
-  const feed = await api.friendFeed();
+  const feed = [...(await api.friendFeed()), ...(await api.friendMoves()).map(fromMove)];
   const invites = await api.friendInvites();
   const active = new Set(friends.filter((f) => f.status === "active").map((f) => f.user_id));
   await db.transaction("rw", [db.friend_list, db.friend_feed, db.friend_invites], async () => {
