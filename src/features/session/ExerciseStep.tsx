@@ -293,7 +293,7 @@ export function ExerciseStep(props: Props) {
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
       <p class="text-sm">
         <span class="font-semibold">{total()} {total() === 1 ? "set" : "sets"}</span>
-        <span class="opacity-70"> · {aim()}</span>
+        <span class={props.item.goal ? "font-semibold" : "opacity-70"}> · {aim()}</span>
       </p>
       <Show when={props.item.kind === "barbell" && !isBodyweightOnly(ex().id) && load() !== "bodyweight"}>
         <p class="-mt-2 text-xs opacity-70">{barIncluded}</p>

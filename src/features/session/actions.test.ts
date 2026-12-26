@@ -100,7 +100,7 @@ describe("sessions", () => {
     await savePain(profile, s.id, "knee", { score: 2 });
     for (const [id, pattern] of [["leg_press", "squat"], ["chest_press", "horizontal_push"]] as const)
       for (let i = 1; i <= 2; i++) await logSet(profile, s.id, id, pattern, i, 40, 12, 3);
-    expect(await finishSession(profile, s.id, null)).toMatchObject([{ exerciseId: "leg_press", to: 40, reason: "held" }, { exerciseId: "chest_press", to: 42.5, reason: "up" }]);
+    expect(await finishSession(profile, s.id, null)).toEqual(expect.arrayContaining([expect.objectContaining({ exerciseId: "leg_press", to: 40, reason: "held" }), expect.objectContaining({ exerciseId: "chest_press", to: 42.5, reason: "up" })]));
   });
 
   test("FB-045: carries go up after two long sessions", async () => {

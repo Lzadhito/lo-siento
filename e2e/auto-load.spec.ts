@@ -3,6 +3,7 @@ import { celebrate, completeSetup } from "./helpers";
 
 // FB-045: the goal, the weight going up by itself, and the change from set to set. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
+test.use({ deviceScaleFactor: shots ? 2 : 1 });
 
 /** Finished full-body sessions, straight into the phone's store: leg press at 12s without an answer, chest press building reps. */
 const seed = (page: Page, days: string[]) =>
