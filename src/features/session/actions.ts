@@ -4,7 +4,7 @@ import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { increasesHeld, nextLoad, workingLoad, type Load, type Reason } from "../../domain/progression/progression";
 import type { Template } from "../../domain/session/session";
 import { findExercise } from "../../content";
-import { automaticLoad, isTimed, targetFor } from "./plan";
+import { automaticLoad, targetFor } from "./plan";
 import { isLegExercise } from "../../domain/safety/safety";
 import {
   equipmentKind,
@@ -114,7 +114,7 @@ export async function saveSeatNote(profile: Profile, exerciseId: string, note: s
   else await create("exercise_settings", { profile_id: profile.id, exercise_id: exerciseId, current_weight_kg: null, calibrated: false, seat_note: note || null, photo_path: null });
 }
 
-export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason; automatic: boolean; timed: boolean };
+export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason; automatic: boolean };
 
 /**
  * Finishes the session: next loads from what was logged, then marks it finished.
@@ -148,7 +148,7 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
         })
       : { from: workingLoad(sets), load: workingLoad(sets), reason: "keep" as const };
     await saveLoad(profile, id, next.load, before + 1 >= CALIBRATION_SESSIONS);
-    changes.push({ exerciseId: id, name: ex.name, from: next.from, to: next.load, reason: next.reason, automatic, timed: isTimed(ex) });
+    changes.push({ exerciseId: id, name: ex.name, from: next.from, to: next.load, reason: next.reason, automatic });
   }
   // Every weighted exercise is listed, so "Next time" also says what stayed (FB-017).
   await update("workout_sessions", sessionId, { finished_at: now, soreness, ...(weakMuscles.length ? { weak_muscles: weakMuscles } : {}) });

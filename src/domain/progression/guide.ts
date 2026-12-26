@@ -1,5 +1,5 @@
 import { BREAK_DAYS, DROP_AFTER_BREAK } from "../constants";
-import { dropBy, kgOf, nextLoad, workingLoad, type EquipmentKind, type Load, type LoadedSet, type NextLoadInput } from "./progression";
+import { dropBy, workingLoad, type EquipmentKind, type Load, type LoadedSet } from "./progression";
 
 /** A set from last time: what was lifted, how often, and how much was left. */
 export type LastSet = LoadedSet;
@@ -27,32 +27,6 @@ export function prefill({ lastSets, load, bottom, plannedSets, reduced, bonusLas
     return at.length ? (own ?? at.at(-1)!).reps : bottom;
   });
   return { sets, reps };
-}
-
-export type GuideReason = "first" | "calibrating" | "up" | "heavier" | "eased" | "hold_back" | "held" | "once_more" | "hard" | "needs_answer" | "same" | "history";
-
-export type GuideInput = Pick<NextLoadInput, "kind" | "held" | "needsAnswer" | "seconds"> & {
-  /** Earlier sessions of this exercise, newest first. */
-  history: LastSet[][];
-  load: Load;
-  calibrating: boolean;
-  /** Moves without weight have no automatic load, so no advice. */
-  automatic: boolean;
-  soreBack: boolean;
-};
-
-/** Why today's load is what it is, compared with last time (FB-017). It reads last time with the same rule that set the load. */
-export function loadGuide({ history, load, calibrating, automatic, soreBack, ...rule }: GuideInput): GuideReason {
-  const last = history[0];
-  if (!last?.length) return "first";
-  if (!automatic) return "history";
-  const then = nextLoad({ ...rule, history, held: false, calibrating: false, painStopped: false, roughDay: false });
-  if (kgOf(load) < kgOf(then.from)) return "eased";
-  if (kgOf(load) > kgOf(then.from)) return then.reason === "up" ? "up" : "heavier";
-  if (soreBack) return "hold_back";
-  if (rule.held) return "held";
-  if (then.reason === "once_more" || then.reason === "hard" || then.reason === "needs_answer") return then.reason;
-  return calibrating ? "calibrating" : "same";
 }
 
 const DAY_MS = 86_400_000;

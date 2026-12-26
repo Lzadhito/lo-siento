@@ -43,12 +43,10 @@ const tap = (el: HTMLElement) => {
 };
 
 describe("last time on the card (FB-016, FB-017)", () => {
-  test("shows last time and why, and each set starts from the same set then", async () => {
+  test("shows last time, and each set starts from the same set then", async () => {
     await history();
     const { card } = await open();
-    const guide = card.getByTestId("load-guide").textContent;
-    expect(guide).toContain("Last time: 20 kg, 12, 11 reps");
-    expect(guide).toContain("Today: 20 kg.");
+    expect(card.getByTestId("last-time").textContent).toBe("Last time: 20 kg, 12, 11 reps");
     // FB-045: one more rep, in words only. The row still starts at last time's 12.
     expect(card.getByText("· goal 12, 12 reps")).toBeTruthy();
     tap(card.getByRole("button", { name: "Log set 1" }));

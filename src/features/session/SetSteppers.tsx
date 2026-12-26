@@ -1,23 +1,35 @@
 import type { JSX } from "@solidjs/web";
 
 /**
- * FB-047: every row of the set list uses these columns (set, kg, reps, ✓), so a set fits on one line of a 360 px phone.
- * The buttons are narrow but as tall as the row, to stay easy to hit.
+ * FB-047: every row of the set list uses these columns (set, kg, reps, ✓), so a set fits on one line of a 360 px phone
+ * with air between the parts.
  */
-export const setRow = "grid grid-cols-[1.25rem_minmax(0,1.25fr)_minmax(0,1fr)_2.75rem] items-center gap-1.5 px-1.5";
+export const setRow = "grid grid-cols-[1rem_minmax(0,1.2fr)_minmax(0,1fr)_2rem] items-center gap-3 px-2";
 
-/** − and + around a value. `small` is for the sets that aren't up yet. */
-function Stepper(props: { less: string; more: string; small?: boolean; onLess: () => void; onMore: () => void; children: JSX.Element }) {
-  const button = () => `btn join-item w-8 shrink-0 px-0 ${props.small ? "h-8" : "h-11"}`;
+/** A small round − or +. The tap area is bigger than the 26 px circle: 36 px wide and 44 px tall (measured from inside the 2 px border). */
+function Round(props: { label: string; children: JSX.Element; onClick: () => void }) {
   return (
-    <div class="join w-full">
-      <button type="button" class={button()} aria-label={props.less} onClick={props.onLess}>
-        −
-      </button>
+    <button
+      type="button"
+      class="btn btn-circle btn-step relative size-6.5 min-h-0 shrink-0 after:absolute after:-inset-x-[7px] after:-inset-y-[11px] after:content-['']"
+      aria-label={props.label}
+      onClick={props.onClick}
+    >
       {props.children}
-      <button type="button" class={button()} aria-label={props.more} onClick={props.onMore}>
+    </button>
+  );
+}
+
+function Stepper(props: { less: string; more: string; onLess: () => void; onMore: () => void; children: JSX.Element }) {
+  return (
+    <div class="flex w-full items-center justify-between gap-0.5">
+      <Round label={props.less} onClick={props.onLess}>
+        −
+      </Round>
+      {props.children}
+      <Round label={props.more} onClick={props.onMore}>
         +
-      </button>
+      </Round>
     </div>
   );
 }
@@ -26,7 +38,6 @@ type KgProps = {
   /** Names the set in the labels, such as "Set 2". */
   of: string;
   text: string;
-  small?: boolean;
   /** Shown while empty. */
   placeholder?: string;
   onLighter: () => void;
@@ -40,12 +51,12 @@ type KgProps = {
 /** One set's weight: − and +, or tap the number to type any weight (FB-035). 16 px text, so iOS doesn't zoom the page in. */
 export function KgStepper(props: KgProps) {
   return (
-    <Stepper less={`${props.of} lighter`} more={`${props.of} heavier`} small={props.small} onLess={props.onLighter} onMore={props.onHeavier}>
+    <Stepper less={`${props.of} lighter`} more={`${props.of} heavier`} onLess={props.onLighter} onMore={props.onHeavier}>
       <input
         type="text"
         inputmode="decimal"
         autocomplete="off"
-        class={`input join-item min-w-0 flex-1 px-0 text-center text-base font-bold ${props.small ? "h-8" : "h-11"}`}
+        class="h-9 w-0 min-w-0 flex-1 rounded-md bg-transparent text-center text-base font-bold underline decoration-dotted decoration-1 underline-offset-4 placeholder:text-base-content"
         aria-label={`${props.of} weight in kg`}
         placeholder={props.placeholder ?? "Body"}
         value={props.text}
@@ -63,9 +74,9 @@ export function RepsStepper(props: { value: number; timed: boolean; onChange: (t
   const unit = () => (props.timed ? "seconds" : "reps");
   return (
     <Stepper less={`Fewer ${unit()}`} more={`More ${unit()}`} onLess={() => props.onChange(Math.max(1, props.value - 1))} onMore={() => props.onChange(props.value + 1)}>
-      <strong class="join-item flex h-11 min-w-0 flex-1 items-center justify-center border-y-3 border-(--ink) bg-base-100 text-base" aria-live="polite">
+      <strong class="min-w-0 flex-1 text-center text-base" aria-live="polite">
         {props.value}
-        <span class="sr-only"> {unit()}</span>
+        <span class="sr-only">{` ${unit()}`}</span>
       </strong>
     </Stepper>
   );

@@ -4,7 +4,7 @@ import type { Profile, SetLog } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
 import { afterSet, applyMove, isCalibrating, kgOf, parseLoad, stepDown, stepUp, type Load, type Move } from "../../domain/progression/progression";
-import { barIncluded, calibrationMove, goalText, guideCopy, ownWeightHint, platesOnly } from "../safety/copy";
+import { barIncluded, goalText, platesOnly } from "../safety/copy";
 import { editSet, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
@@ -62,7 +62,6 @@ export function ExerciseStep(props: Props) {
   const [formBroke, setFormBroke] = createSignal(false);
   const [rir, setRir] = createSignal<number | null>(null);
   const [now, setNow] = createSignal(Date.now());
-  const [message, setMessage] = createSignal<string | null>(null);
   const [stopped, setStopped] = createSignal(false);
   const [swapping, setSwapping] = createSignal(false);
   /** FB-042: the logged set that is open for a correction. */
@@ -120,16 +119,13 @@ export function ExerciseStep(props: Props) {
       sent = n - 1;
       throw e;
     }
-    setMessage(null);
     const next = move ? applyMove(used, props.item.kind, move) : used;
     if (move && isOwn()) {
-      if (move !== "keep" && planned === used && next !== used) setMessage(ownWeightHint[move]);
       if (planned !== used) save(planned);
     } else if (next !== used) {
       setPicks({ ...picks(), [n + 1]: next });
       save(next);
-      setMessage(calibrationMove[move!]);
-    } else if (move && calibrating() && n === 1) setMessage(calibrationMove.keep);
+    }
     setFormBroke(false);
     setRir(null);
     // With history each set has its own start; without it, what was picked carries on to the next set.
@@ -161,11 +157,7 @@ export function ExerciseStep(props: Props) {
     const follows = row.set_no === logged().length && load() === loadAfter(row, from, row.reps);
     const next = loadAfter(row, to, reps);
     await editSet(row.id, to, reps);
-    if (follows && next !== load()) {
-      setLoad(row.set_no + 1, next);
-      // What was said about the weight was based on the wrong numbers.
-      setMessage(null);
-    }
+    if (follows && next !== load()) setLoad(row.set_no + 1, next);
     setEditing(null);
   }
 
@@ -288,7 +280,7 @@ export function ExerciseStep(props: Props) {
         <p class="text-sm font-semibold">Extra set: {focusFor(ex())} still feels weak.</p>
       </Show>
 
-      <LoadGuide item={props.item} load={load()} />
+      <LastTime item={props.item} />
 
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
       <p class="text-sm">
@@ -322,14 +314,13 @@ export function ExerciseStep(props: Props) {
               <KgStepper
                 of={`Set ${n}`}
                 text={kgText(n)}
-                small={!active()}
                 onLighter={() => changeLoad(n, stepDown(loadOf(n), props.item.kind))}
                 onHeavier={() => changeLoad(n, stepUp(loadOf(n), props.item.kind))}
                 onChange={(input) => typeLoad(n, input)}
               />
             );
             const step = () => (
-              <li class={`rounded-box ${active() ? "bg-base-200 py-1.5" : "py-0.5"}`}>
+              <li class={`rounded-box ${active() ? "bg-base-200 py-1" : "py-0.5"}`}>
                 <div class={setRow}>
                   <span class="text-center text-sm font-semibold">{n}</span>
                   {kg()}
@@ -339,14 +330,14 @@ export function ExerciseStep(props: Props) {
                   <Show
                     when={active()}
                     fallback={
-                      <span role="img" class="btn btn-sm btn-square btn-ghost pointer-events-none justify-self-center opacity-40" aria-label={`Set ${n}`}>
+                      <span role="img" class="btn btn-circle btn-ghost size-8 min-h-0 pointer-events-none justify-self-center opacity-40" aria-label={`Set ${n}`}>
                         ✓
                       </span>
                     }
                   >
                     <button
                       type="button"
-                      class={`btn h-11 w-11 px-0 ${canLog() ? "btn-primary" : "btn-outline"}`}
+                      class={`btn btn-circle btn-step relative after:absolute after:-inset-2 after:content-[''] size-8 min-h-0 justify-self-center ${canLog() ? "btn-primary" : "btn-outline"}`}
                       aria-label={`Log set ${n}`}
                       disabled={!canLog()}
                       onClick={() => void log(timed() ? null : rir())}
@@ -384,7 +375,7 @@ export function ExerciseStep(props: Props) {
                               <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
                             </svg>
                           </span>
-                          <span class="btn btn-sm btn-square btn-success pointer-events-none justify-self-center" aria-hidden="true">
+                          <span class="btn btn-circle btn-step size-8 min-h-0 btn-success pointer-events-none justify-self-center" aria-hidden="true">
                             ✓
                           </span>
                         </button>
@@ -424,7 +415,7 @@ export function ExerciseStep(props: Props) {
           <div class="flex flex-col gap-1">
             <p class="text-sm">
               <span class="font-semibold">Reps left in the tank</span>
-              <span class="opacity-70"> · optional, helps set your next weight</span>
+              <span class="opacity-70"> · optional</span>
             </p>
             <ScaleRow label="Reps left" numbers={RIR} value={rir()} onPick={setRir} text={(n) => (n === 5 ? "5+" : String(n))} />
           </div>
@@ -434,9 +425,6 @@ export function ExerciseStep(props: Props) {
               <input type="checkbox" class="toggle toggle-sm" checked={formBroke()} onChange={(e) => setFormBroke(e.currentTarget.checked)} />
             </label>
           </Show>
-        </Show>
-        <Show when={message()}>
-          <p class="text-sm">{message()}</p>
         </Show>
         <button type="button" class="btn btn-ghost btn-sm self-start" onClick={() => void stop()}>
           Sharp pain? Stop this exercise
@@ -492,28 +480,15 @@ function lastTime(sets: LastSet[]): string {
   return groups.map((g) => `${loadLabel(g.load)}, ${g.reps.join(", ")}`).join(" · ");
 }
 
-/** FB-017: what was done last time, today's weight, and why. */
-function LoadGuide(props: { item: PlanItem; load: Load }) {
-  const timed = () => isTimed(props.item.exercise);
-  // A first carry starts at its own weight, and the bridge has none, so there is nothing to say.
-  const silent = () => props.item.guide === "first" && (timed() || isBodyweightOnly(props.item.exercise.id));
+/** FB-017: what was done last time. Numbers only, no explanation. */
+function LastTime(props: { item: PlanItem }) {
   return (
-    <Show when={!silent()}>
-      <div class="rounded-box bg-base-200 px-3 py-2 text-sm" data-testid="load-guide">
-        <Show when={props.item.last}>
-          {(last) => (
-            <p>
-              <span class="font-semibold">Last time:</span> {lastTime(last())} {timed() ? "sec" : "reps"}
-            </p>
-          )}
-        </Show>
-        <p>
-          <Show when={props.item.last}>
-            <span class="font-semibold">Today:</span> {loadLabel(props.load)}.{" "}
-          </Show>
-          {guideCopy[props.item.guide]}
+    <Show when={props.item.last}>
+      {(last) => (
+        <p class="text-sm" data-testid="last-time">
+          <span class="font-semibold">Last time:</span> {lastTime(last())} {isTimed(props.item.exercise) ? "sec" : "reps"}
         </p>
-      </div>
+      )}
     </Show>
   );
 }

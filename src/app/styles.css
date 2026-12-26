@@ -163,6 +163,16 @@
       inset 0 2px 0 oklch(100% 0 0 / 0.45),
       0 1px 0 var(--ink);
   }
+  /* Small round buttons in the set rows (FB-047): a thinner line and drop, so a row of five doesn't look packed. */
+  .btn.btn-step:not(.btn-ghost, .btn-link) {
+    border-width: 2px;
+    padding: 0;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .btn.btn-step:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
   .btn-outline:not(:hover, :active, [aria-checked="true"]) {
     background-color: var(--color-base-100);
   }
