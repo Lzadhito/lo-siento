@@ -1,11 +1,12 @@
 # Tasks
 
-## 1. High fives (first PR)
-- [ ] 1.1 Tests, then pure functions: feed kinds, the one Home card, high five state (sent, waiting, both hands)
-- [ ] 1.2 Migration with RLS tests: classes and walks in `friend_feed()`, the second sharing consent, the hand back; not applied to live
-- [ ] 1.3 Home card, named cheers, clap animation (still with reduced motion)
-- [ ] 1.4 Notification for a high five, at most two friend notifications a day
-- [ ] 1.5 e2e at 360 px with two accounts, and offline
+## 1. Friends tab and high fives (first PR)
+- [ ] 1.1 Friends tab with its dot, page order, avatar menu without Friends; e2e at 360 px
+- [ ] 1.2 Tests, then pure functions: feed kinds, the one Home card, high five state (sent, waiting, both hands)
+- [ ] 1.3 Migration with RLS tests: classes and walks in `friend_feed()`, the second sharing consent, the hand back; not applied to live
+- [ ] 1.4 Home card, named cheers, clap animation (still with reduced motion)
+- [ ] 1.5 Notification for a high five, at most two friend notifications a day
+- [ ] 1.6 e2e at 360 px with two accounts, and offline
 
 ## 2. Moving today? (second PR)
 - [ ] 2.1 Tests, then pure functions: one question a day, answers, expiry, Together day

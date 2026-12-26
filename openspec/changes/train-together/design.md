@@ -20,6 +20,7 @@ Read from search summaries, not the full papers. In the gym study the friends we
 - **D8 Crews need their own table.** Friendship is between two people, and two of my friends may not know each other. The invite shows who is in the crew before joining. Members see only names and the path; the feed still needs friendship.
 - **D9 One path style, not two games.** An earlier draft had the crew uncover a hidden picture. Next to the quest path in `small-wins` that would be a second thing to collect, so the crew gets a path too. A Together day does not add steps to the personal path, which is worked out from the person's own history alone.
 - **D10 Offline first.** High fives, questions and answers are saved on the phone and sent later. The path and crew are caches, readable without signal. Creating or joining a crew needs a connection, like friend invites today.
+- **D11 Friends is the third tab** (owner's pick, 26 Dec), so the crew path lives there too. Home keeps its one friends card, because Home is where people land and the card is one tap. The dot has no number: a count turns friends into a to-do list. The old `app-shell` text still described bottom tabs with Progress; the new text matches the app.
 
 ## Guardrails
 - Sharing stays off by default and is enforced in the database (rule 1). Turning it off removes the person's items and stops new steps.
