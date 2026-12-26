@@ -13,7 +13,7 @@ export type HistoryDay = {
 export type HistoryMetric = "kg" | "count";
 export type WeightHistory = { metric: HistoryMetric; days: HistoryDay[]; first: number; now: number; best: number };
 
-/** FB-049: the heaviest set of each day, oldest first. Sets must come in the order they were done. Null when there are none. */
+/** FB-050: the heaviest set of each day, oldest first. Sets must come in the order they were done. Null when there are none. */
 export function weightHistory(sets: HistorySet[]): WeightHistory | null {
   if (sets.length === 0) return null;
   const metric: HistoryMetric = sets.some((s) => (s.kg ?? 0) > 0) ? "kg" : "count";

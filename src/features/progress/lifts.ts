@@ -6,7 +6,7 @@ import { isTimed } from "../session/plan";
 
 export type Lift = { id: string; name: string; timed: boolean; history: WeightHistory };
 
-/** FB-049: every exercise with logged sets, the last one done first. */
+/** FB-050: every exercise with logged sets, the last one done first. */
 export function lifts(t: Training): Lift[] {
   const rows = finishedSessions(t).flatMap((s) => setsInSession(t, s.id).map((x) => ({ id: x.exercise_id, day: localDate(s.finished_at!), kg: x.weight_kg, reps: x.reps })));
   return [...new Set(rows.map((r) => r.id))]

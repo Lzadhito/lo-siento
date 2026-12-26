@@ -317,7 +317,7 @@ export function ExerciseStep(props: Props) {
           {(n: number) => {
             const row = () => logged().find((x) => x.set_no === n);
             const active = () => !done() && !row() && n === setNo();
-            // FB-049: every exercise takes a weight. Moves done without one start at "Body", and only the person adds kilos.
+            // FB-050: every exercise takes a weight. Moves done without one start at "Body", and only the person adds kilos.
             const kg = () => (
               <KgStepper
                 of={`Set ${n}`}

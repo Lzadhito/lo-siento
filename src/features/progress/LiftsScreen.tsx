@@ -14,7 +14,7 @@ export function LiftsScreen() {
   return <Show when={profile()}>{(p) => <Lifts profile={p()} />}</Show>;
 }
 
-/** FB-049: every exercise with its weight; one of them (?exercise=) opens its chart and all its workouts. */
+/** FB-050: every exercise with its weight; one of them (?exercise=) opens its chart and all its workouts. */
 function Lifts(props: { profile: Profile }) {
   const location = useLocation();
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);

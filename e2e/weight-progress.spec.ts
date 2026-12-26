@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { celebrate, completeSetup } from "./helpers";
 
-// FB-049: every exercise records its weight, and the charts show it. SHOTS=dir saves screenshots for review.
+// FB-050: every exercise records its weight, and the charts show it. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
 test.use({ deviceScaleFactor: shots ? 2 : 1 });
 

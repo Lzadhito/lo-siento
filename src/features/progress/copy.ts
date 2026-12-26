@@ -61,7 +61,7 @@ export const firstSessionBody = "Light weights to start. We'll guide you through
 export const baselineDone = "All four in. They're saved when you start.";
 export const quickCheckPartial = "Answer all four and they're saved when you start. Or skip it.";
 
-// FB-049: weight per exercise. Says what was lifted; a lighter day is just a number.
+// FB-050: weight per exercise. Says what was lifted; a lighter day is just a number.
 export const liftsTitle = "Weight progress";
 export const liftsIntro = "Your heaviest set of each workout.";
 export const liftsEmpty = "Finish a workout and your weights show up here.";

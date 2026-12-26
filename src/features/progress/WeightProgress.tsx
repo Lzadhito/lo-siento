@@ -4,7 +4,7 @@ import * as copy from "./copy";
 import { LiftChart } from "./LiftChart";
 import { fullestLift, lifts } from "./lifts";
 
-/** FB-049: one exercise's chart on Home, and the way to all of them. */
+/** FB-050: one exercise's chart on Home, and the way to all of them. */
 export function WeightProgressCard(props: { training: Training }) {
   const all = createMemo(() => lifts(props.training));
   const [pick, setPick] = createSignal<string | null>(null);

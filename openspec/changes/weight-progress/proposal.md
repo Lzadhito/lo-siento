@@ -1,7 +1,7 @@
 # Proposal
 
 ## Why
-FB-049: "Add weight progress, thus making every excercise record the weight, and have the weight chart for the user to review it." Read as the weight lifted per exercise, not body weight. The app logs kg per set already, but:
+FB-050: "Add weight progress, thus making every excercise record the weight, and have the weight chart for the user to review it." Read as the weight lifted per exercise, not body weight. The app logs kg per set already, but:
 
 - The chart on Home is a bare line: no dates, no kg on the axis, and nothing visible after one workout.
 - The glute bridge and the bar row have no kg field, so extra weight can't be recorded.

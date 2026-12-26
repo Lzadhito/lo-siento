@@ -24,7 +24,7 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/session", component: SessionScreen },
       { path: "/food", component: FoodScreen },
       { path: "/weight", component: WeightScreen },
-      // FB-049: the weight lifted per exercise. /weight is body weight.
+      // FB-050: the weight lifted per exercise. /weight is body weight.
       { path: "/lifts", component: LiftsScreen },
       { path: "/food/browse", component: CatalogScreen },
       { path: "/food/warteg", component: WartegScreen },

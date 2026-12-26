@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { axisTicks, weightHistory } from "./weightHistory";
 
-describe("weightHistory (FB-049)", () => {
+describe("weightHistory (FB-050)", () => {
   test("nothing logged", () => expect(weightHistory([])).toBeNull());
 
   test("the heaviest set of each day, oldest first, with every set kept", () => {

@@ -146,7 +146,7 @@ describe("progress tab", () => {
   });
 });
 
-describe("weight progress (FB-049)", () => {
+describe("weight progress (FB-050)", () => {
   const set = (session: string, exercise_id: string, set_no: number, weight_kg: number | null, reps: number) =>
     create("set_logs", { profile_id: profile.id, session_id: session, exercise_id, pattern: null, set_no, weight_kg, reps, reps_in_reserve: null });
 
