@@ -58,7 +58,7 @@ Knee mode ends after 2 sessions without pain; return gradually.
 "Back hurts" in the quick check, chosen by Claude on Dito's ask (22 Dec). General caution, not medical advice.
 | Condition | Action |
 |---|---|
-| Back hurts | No carries, no overhead press, no standing or unsupported loading. Exercises flagged `loads_back` give way to a supported stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, cable row a chest-supported row), otherwise they are skipped. Leg press, chest press (machine or barbell), lat pulldown, leg curl, glute bridge, core and cardio stay. No hip thrust. Recumbent bike recommended, rowing hidden. Weights don't go up that session |
+| Back hurts | No carries, no overhead press, no standing or unsupported loading. Exercises flagged `loads_back` give way to a supported stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, cable row a chest-supported row, a carry the dead bug), otherwise they are skipped. Leg press, chest press (machine or barbell), lat pulldown, leg curl, wrist curls, glute bridge, core and cardio stay. No hip thrust. Recumbent bike recommended, rowing hidden. Weights don't go up that session |
 
 It only lasts for that session. Pain spreading down a leg, numbness or weakness are danger signs (below).
 
@@ -72,6 +72,7 @@ The app has every main barbell lift. Who sees the heavy ones (back squat, deadli
 | Level "Going strong" | Open right away |
 | Everyone else | Open 4 weeks after the first finished session |
 
+- The hanging knee raise and the ab wheel (FB-040) follow the same table: they are hard on the lower back too.
 - The other barbell moves and the Barbell session are for everyone.
 - Heavy lifts never show on a sore back or hurt hand day. A Powerlifting pick becomes Barbell on a sore back or resting-legs day, and Legs & glutes with a hurt hand.
 - Weights count the bar. The hip thrust starts at bodyweight and its first step up is a 10 kg bar. The bar row stays bodyweight: a lower bar makes it harder.
@@ -81,9 +82,10 @@ The app has every main barbell lift. Who sees the heavy ones (back squat, deadli
 The quick check has one "Hand or wrist hurts" chip and doesn't ask which hand (FB-029). It counts as both, and the rule below was already the same for either hand.
 | Condition | Action |
 |---|---|
-| Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
+| Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, a carry the dead bug), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
 | Upper body, Chest, Barbell or Powerlifting pick | Becomes Legs & glutes for today |
-| Knee and hand both hurt | Every pick becomes Core: the bridge, the core section and cardio are what's left |
+| Grip & core pick | Becomes Core for today |
+| Knee and hand both hurt | Every pick becomes Core: the bridge, dead bug, plank, the core section and cardio are what's left |
 
 Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only lasts for that session; there is no hand mode.
 
@@ -91,7 +93,7 @@ Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only last
 Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusual shortness of breath.
 
 ## Swapping exercises
-- Replacement: same pattern and muscles by default, up to 4 options, prefer `found` machines. Heavy barbell lifts only when they are open for the person ("Barbell").
+- Replacement: same pattern and muscles by default, every option that fits today, prefer `found` machines. Heavy barbell lifts only when they are open for the person ("Barbell").
 - The user can pick another muscle group for today (FB-036): any program exercise or approved replacement of that group, with its own load and target. Same safety filters: quick check, knee mode, no leg group while the legs rest, never an exercise already in today's session. The hip thrust is not offered; it keeps its own "ready" offer. **(assumption)**
 - Not found for 2 sessions in a row: offer a permanent swap (`absent`), can be undone.
 - Load history attaches to the `pattern`; the load for a new exercise is still calibrated.

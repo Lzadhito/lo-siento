@@ -76,8 +76,6 @@ export const OPTIONS_MAX = 5;
 // Gym adaptation (cp04).
 /** RULES.md: not found 2 sessions in a row offers a permanent swap. */
 export const PERMANENT_SWAP_MISSES = 2;
-/** PRD F08 said 2-3; 4 since the barbell moves (FB-019), so they are not cut off. */
-export const SWAP_OFFERS_MAX = 4;
 
 // Low-energy alarm (cp05). RULES.md.
 /** ASSUMPTION (RULES.md): 3-day average of logged kcal below this share of the allowance. */

@@ -23,7 +23,7 @@ export const ExerciseSchema = z
     uses_hands: z.literal(true).optional(),
     /** Loads the spine standing, unsupported or overhead: left out while the back hurts (quick check). */
     loads_back: z.literal(true).optional(),
-    /** A heavy free-bar lift (squat, deadlift...): off with back-safe moves on, and in the first weeks (RULES.md "Barbell"). */
+    /** Hard on the lower back (heavy free-bar lifts, hanging knee raise, ab wheel): off with back-safe moves on, and in the first weeks (RULES.md "Barbell"). */
     heavy_back: z.literal(true).optional(),
     /** Done with a barbell. Decides the weight step, and says the bar is counted in the weight. */
     barbell: z.literal(true).optional(),
@@ -126,7 +126,7 @@ export const ReplacementSchema = z.strictObject({
   why: text,
   muscles: z.array(text).min(1),
   machine_id: id.nullable(),
-  /** False for heavy free-bar lifts: never shown to someone with back-safe moves on (CLAUDE.md rule 5). */
+  /** False for moves that are hard on the lower back: never shown to someone with back-safe moves on (CLAUDE.md rule 5). */
   back_friendly: z.boolean(),
   /** Done with a barbell. */
   barbell: z.literal(true).optional(),
@@ -138,6 +138,8 @@ export const ReplacementSchema = z.strictObject({
   cues: z.array(text).min(1),
   /** Starting load per tier, calibrated like any new exercise (RULES.md). */
   start_load: z.record(z.string().regex(/^tier_\d+$/), z.union([z.number().nonnegative(), z.literal("bodyweight")])),
+  /** Its own reps or seconds. Without one it takes the target of the program exercise it replaces. */
+  target: TargetSchema.optional(),
 }).refine((r) => r.back_friendly || r.loads_back === true, {
   message: "a lift that isn't back-friendly must also be left out on a sore back day (loads_back)",
   path: ["loads_back"],

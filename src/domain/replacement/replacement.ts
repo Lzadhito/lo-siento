@@ -1,4 +1,4 @@
-import { PERMANENT_SWAP_MISSES, SWAP_OFFERS_MAX } from "../constants";
+import { PERMANENT_SWAP_MISSES } from "../constants";
 
 export type MachineStatus = "unknown" | "found" | "not_found_yet" | "absent";
 export type SwapReason = "not_found" | "busy" | "pain" | "bored";
@@ -14,12 +14,12 @@ function rank(c: Candidate, statusOf: (machineId: string) => MachineStatus): num
 
 /**
  * RULES.md "Swapping exercises": same pattern (the candidates), back-friendly (content rule),
- * prefer found machines. Never an absent machine; knee-friendly only in knee mode. Max SWAP_OFFERS_MAX unless `max` says otherwise.
+ * prefer found machines. Never an absent machine; knee-friendly only in knee mode. No limit since FB-040, so no move is cut off.
  */
 export function swapOffers(
   candidates: Candidate[],
   statusOf: (machineId: string) => MachineStatus,
-  o: { kneeMode: boolean; exclude?: string[]; max?: number },
+  o: { kneeMode: boolean; exclude?: string[] },
 ): Candidate[] {
   return candidates
     .filter((c) => !(o.exclude ?? []).includes(c.id))
@@ -27,7 +27,6 @@ export function swapOffers(
     .filter((c) => !o.kneeMode || c.knee_friendly)
     .map((c, i) => ({ c, i, r: rank(c, statusOf) }))
     .sort((a, b) => a.r - b.r || a.i - b.i)
-    .slice(0, o.max ?? SWAP_OFFERS_MAX)
     .map((x) => x.c);
 }
 
