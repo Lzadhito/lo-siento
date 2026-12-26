@@ -3,7 +3,7 @@
 ## 1. Friends tab and high fives (first PR)
 - [ ] 1.1 Friends tab with its dot, page order, avatar menu without Friends, names keep their link to the friend's profile (PR 75); e2e at 360 px
 - [ ] 1.2 Tests, then pure functions: feed kinds, the one Home card, high five state (sent, waiting, both hands)
-- [ ] 1.3 Migration (numbered after `20270108000000_friend_progress.sql`) with RLS tests: classes and walks in `friend_feed()`, the second sharing consent, the hand back; not applied to live
+- [ ] 1.3 Migration (numbered `20270110000000` or later, after PRs 75 and 77) with RLS tests: classes and walks in `friend_feed()`, the second sharing consent, the hand back; not applied to live
 - [ ] 1.4 Home card, named cheers, clap animation (still with reduced motion)
 - [ ] 1.5 Notification for a high five, at most two friend notifications a day
 - [ ] 1.6 e2e at 360 px with two accounts, and offline
