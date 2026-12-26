@@ -26,7 +26,7 @@ Read from search summaries, not the full papers. In the gym study the friends we
 - Sharing stays off by default and is enforced in the database (rule 1). Turning it off removes the person's items and stops new steps.
 - Nothing ever says who hasn't trained, who hasn't answered or how many steps are missing because of someone (rule 3).
 - "Next time" is shown as warmly as "I'm in".
-- High fives, questions and the crew path never carry pain, weights, body numbers or food. Showing progress on a profile friends can open is a separate change with its own sharing choice; a friend's name on the Friends tab can link there. A question can be ignored without a trace.
+- High fives, questions and the crew path never carry pain, weights, body numbers or food. Progress on a profile friends can open is a separate change (PR 75) with its own switches, off by default; a friend's name on the Friends tab links there (`/friends/<user_id>`). A question can be ignored without a trace.
 - Treats are things to do together, never food earned by exercise.
 - At most two friend notifications a day, both sides opted in, and none that compares: never "Sam trained, you didn't".
 
