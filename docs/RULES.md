@@ -6,7 +6,7 @@ All of these become pure functions in `src/domain/` with unit tests.
 Items marked **(assumption)** have not yet been decided by Dito.
 
 ## Load
-Reps first, then weight (FB-045). Every number here marked **(assumption)** is a coaching pick.
+Reps first, then weight (FB-045). Every number here marked **(assumption)** is a coaching pick. The app shows last time, the goal and the weights, with no explanations (Dito, 26 Dec).
 
 **Calibration** (first 2 sessions of each exercise, including replacement exercises)
 - Start with a guessed load, 10 reps.
@@ -41,7 +41,7 @@ Reps first, then weight (FB-045). Every number here marked **(assumption)** is a
 **Set to set** (after the first 2 sessions)
 - Under 8 reps: the next set goes down one step.
 - Top reps with 5+ left: up one step, once per exercise per day.
-- A weight set by hand is never changed that day; the app only gives a hint.
+- A weight set by hand is never changed that day.
 
 **Which weight counts** (every set has its own, FB-046)
 - The heaviest one used for at least 2 sets, otherwise the last set's. A lighter last set doesn't lower the next session. While calibrating, a heavier last set counts. **(assumption)**

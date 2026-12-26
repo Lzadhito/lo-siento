@@ -25,7 +25,7 @@ The exercise screen SHALL show the exercise's start and end photos alternating i
 - **THEN** the start and end photos alternate, and no placeholder shows
 
 ### Requirement: Photo source
-Every program exercise and replacement SHALL have a media entry: a photo pair from a source that allows public use, or none. A photo that shows a different movement SHALL NOT be used. All photos SHALL be precached for offline use.
+Every program exercise and replacement SHALL have a media entry: a photo pair from a source that allows public use, our own pair of drawings credited as drawings, or none. A picture that shows a different movement SHALL NOT be used. All pictures SHALL be precached for offline use.
 
 #### Scenario: Offline at the gym
 - **WHEN** the app was opened once online and the phone has no signal

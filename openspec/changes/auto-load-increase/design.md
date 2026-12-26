@@ -31,6 +31,8 @@ Within a workout, after a set:
 - **The person wins.** A weight set by hand is never overwritten in that workout. The next session continues from what was lifted.
 - **Computed from logged sets**, so nothing new is stored and corrections (FB-042) count.
 
+- **Numbers, no explanations** (Dito, 26 Dec, after seeing the first version). The card shows last time and the goal, the finish shows old and new weight. This replaces the reasons from `session-guide-cooldown`. The rest bar already names the next set's weight, so a set-to-set change is visible.
+
 ## Steps
 | Equipment | Smallest step | Example |
 |---|---|---|

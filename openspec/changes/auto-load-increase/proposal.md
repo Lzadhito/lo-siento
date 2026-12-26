@@ -17,7 +17,7 @@ Reps first, then weight:
 3. **Steps that fit the weight.** About 5%, rounded to what the equipment allows. Light dumbbells move by 1 kg.
 4. **A big jump is earned.** The bigger the step compared with the weight, the more reps first: 12, 15, 20 or 25.
 5. **Room to land.** After an increase, 8 reps is fine. Only under 8 reps twice in a row eases the weight.
-6. **Set to set.** Clearly too light or too heavy: the next set changes by one step, says why, and can be changed back.
+6. **Set to set.** Clearly too light or too heavy: the next set changes by one step and can be changed back.
 7. **Carries progress too.** More seconds first, then more weight.
 8. **No increases on the wrong day:** low energy, sore back, knee mode (legs), stopped for pain, pregnant or breastfeeding.
 

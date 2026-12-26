@@ -59,23 +59,22 @@ for (const dark of [false, true]) {
     await expect(chest.getByLabel("Set 1 weight in kg")).toHaveValue("20");
     await shot("goal", chest.getByRole("list", { name: "Sets" }));
 
-    // Leg press: 12s last time without an answer, so once more moves it up.
+    // Leg press: 12s last time without an answer, so 12s again move it up.
     const legs = page.getByRole("article", { name: "Leg press", exact: true });
-    await expect(legs.getByTestId("load-guide")).toContainText("Do that once more and the weight goes up.");
+    await expect(legs.getByTestId("last-time")).toHaveText("Last time: 40 kg, 12, 12, 12 reps");
     for (const n of [1, 2, 3]) await legs.getByRole("button", { name: `Log set ${n}` }).click();
 
-    // Too heavy: the next set is lighter and says why.
+    // Too heavy: the next set is lighter, and the rest bar names its weight.
     for (let i = 0; i < 4; i++) await chest.getByRole("button", { name: "Fewer reps" }).click();
     await chest.getByRole("button", { name: "Log set 1" }).click();
     await expect(chest.getByLabel("Set 2 weight in kg")).toHaveValue("17.5");
-    const why = chest.getByText("A bit heavy. Easing the weight for the next set.");
-    await expect(why).toBeVisible();
+    await expect(page.getByRole("timer", { name: "Rest" })).toContainText("Next: set 2 at 17.5 kg");
     await page.getByRole("button", { name: "Skip rest" }).click();
-    await shot("set-to-set", why);
+    await shot("set-to-set", chest.getByRole("list", { name: "Sets" }));
 
     await page.getByRole("button", { name: "Finish session" }).click();
-    const up = page.getByRole("listitem").filter({ hasText: "Leg press: 40 kg to 42.5 kg." });
-    await expect(up).toContainText("ready for more");
+    const up = page.getByRole("listitem").filter({ hasText: "Leg press: 40 kg to 42.5 kg" });
+    await expect(up).toHaveText("Leg press: 40 kg to 42.5 kg");
     await shot("next-time", up);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

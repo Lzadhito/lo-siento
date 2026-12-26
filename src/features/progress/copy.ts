@@ -35,7 +35,6 @@ export const steadyLines = [
   "Short on energy? A short session is a real session.",
 ] as const;
 export const steadyStart = "Start light. Coming back every week matters more than the weight.";
-export const steadyAfterUp = "Going up because you kept showing up. Keep it comfortable.";
 
 // FB-006: optional week plan. Looks forward only; never says anything about days that went by.
 export const planOffer = "Plan your week? (optional)";

@@ -26,7 +26,7 @@ The load SHALL go down when: sharp pain stopped the exercise (20%), the best set
 
 #### Scenario: Two weak sessions
 - **WHEN** the best set is under 8 reps two sessions in a row
-- **THEN** the load drops 10% and the reason is shown in plain words
+- **THEN** the load drops 10%
 
 #### Scenario: First sessions after an increase
 - **WHEN** the load went up and the next two sessions reach 8 and then 9 reps
@@ -38,6 +38,13 @@ The first 2 sessions of each exercise SHALL start from the tier's starting load 
 #### Scenario: Easy first set
 - **WHEN** set 1 of a new exercise has 10 reps with 5 or more in reserve
 - **THEN** the load goes up one step for the next set
+
+### Requirement: Explained and gentle
+The app SHALL show last time's sets, today's goal, each set's weight and the next weights as numbers, without a sentence that explains them. It SHALL NOT use words like "failed" or red styling.
+
+#### Scenario: Load goes down
+- **WHEN** the load drops
+- **THEN** "Next time" shows the old and the new weight, with no judging words
 
 ## ADDED Requirements
 
@@ -67,11 +74,11 @@ Each exercise with automatic progression and history SHALL show a goal per set: 
 - **THEN** the goal is 11, 11, 10 and set 1 starts at 10
 
 ### Requirement: Set to set
-After a set under 8 reps or with broken form (asked in the first 2 sessions), the next set's load SHALL go down one step. After a set at the top reps with 5 or more left, it SHALL go up one step, at most once per exercise per session. The change SHALL be explained in one line.
+After a set under 8 reps or with broken form (asked in the first 2 sessions), the next set's load SHALL go down one step. After a set at the top reps with 5 or more left, it SHALL go up one step, at most once per exercise per session. The rest bar SHALL name the next set's weight.
 
 #### Scenario: Too heavy
 - **WHEN** set 1 ends at 6 reps
-- **THEN** set 2 shows one step less and says why
+- **THEN** set 2 shows one step less, and the rest bar names it
 
 ### Requirement: Set to set in calibration
 In calibration, 10 reps with 5 or more left SHALL be enough to go up, after every set, but once per session when the step is more than 15% of the load.
@@ -81,7 +88,7 @@ In calibration, 10 reps with 5 or more left SHALL be enough to go up, after ever
 - **THEN** set 3 stays at 7.5 kg
 
 ### Requirement: Weight set by hand
-A load the person set by hand in a session SHALL NOT be changed by the app in that session. A hint MAY be shown.
+A load the person set by hand in a session SHALL NOT be changed by the app in that session.
 
 #### Scenario: Own weight
 - **WHEN** the person typed a weight for this exercise today

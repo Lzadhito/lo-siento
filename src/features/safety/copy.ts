@@ -1,5 +1,3 @@
-import type { Reason } from "../../domain/progression/progression";
-import type { GuideReason } from "../../domain/progression/guide";
 import type { HandStatus, KneeStatus } from "../../domain/safety/safety";
 
 // Calm and plain. No "failed", "debt", "streak" or "missed", and no red for a shortened or stopped session (CLAUDE.md rule 3).
@@ -64,53 +62,6 @@ export function checkNotes(c: { knee: KneeStatus; kneeMode: boolean; hand: HandS
 }
 export const heavySorenessNote = "You were pretty sore last time, so one set fewer today.";
 export const sessionStopped = "No problem. Nothing is saved for today. Come back whenever you're ready.";
-
-/** FB-045: "Next time" at the finish. */
-export const loadReason: Record<Reason, string> = {
-  up: "You're ready for more, so the weight goes up a little.",
-  pain: "Easing the weight so it feels good.",
-  weak: "Easing the weight so the form stays good.",
-  once_more: "One more session like this and the weight goes up.",
-  hard: "Same weight. It goes up once you have 2 reps left on every set.",
-  needs_answer: "Same weight. Tap how many reps you had left, and it can go up.",
-  held: "Same weight. Today wasn't a day to add more.",
-  calibrating: "Still finding the right weight.",
-  keep: "Same weight. A rep or two more moves it closer to going up.",
-};
-/** Carries count seconds. */
-export const loadReasonTimed: Partial<Record<Reason, string>> = {
-  keep: "Same weight. A few more seconds moves it closer to going up.",
-};
-/** What "Next time" says about a move whose weight the app doesn't set. */
-export const stayedManual = "Same as today.";
-
-/** FB-017: the line under "Last time" on an exercise card. */
-export const guideCopy: Record<GuideReason, string> = {
-  first: "First time on this one. Today finds the right weight.",
-  calibrating: "Still finding the right weight.",
-  up: "You were ready for more, so it's up. Fewer reps is normal.",
-  heavier: "Heavier than last time. Fewer reps is normal.",
-  eased: "Eased so the form stays good.",
-  hold_back: "Same weight today, your back comes first.",
-  held: "No need to add more today.",
-  once_more: "Do that once more and the weight goes up.",
-  hard: "Same weight until you finish with 2 reps left.",
-  needs_answer: "Tap your reps left today, so the weight can go up.",
-  same: "More reps first, then more weight.",
-  history: "",
-};
-
-/** FB-045: after a set, when the weight of the next set changes. */
-export const calibrationMove = {
-  up: "That looked easy. A bit more weight for the next set.",
-  down: "A bit heavy. Easing the weight for the next set.",
-  keep: "Good weight. Keep going.",
-} as const;
-/** The same, when the person set the weight: only a hint, their number stays. */
-export const ownWeightHint = {
-  up: "That looked easy. Tap + if you want more.",
-  down: "A bit heavy? Tap − to ease it.",
-} as const;
 
 /** FB-045: the goal next to the number of sets. */
 export const goalText = (g: { each: number[] } | { atLeast: number }, unit: "reps" | "sec") =>

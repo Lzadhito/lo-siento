@@ -60,7 +60,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 
 ## 3. Review content
 - [ ] Replacement table (cp04 design) and the photo matches (CONTENT.md "Media").
-- [ ] 7 exercises still show "Photo coming soon" (CONTENT.md "Media").
+- [ ] Every exercise has a picture; 8 are our own drawings. Look them over for correct form (CONTENT.md "Media").
 
 ## 4. Deploy and install
 - [ ] Supabase project set up as in `docs/SETUP_BACKEND.md` (migrations, Edge Functions, `MODEL_API_KEY` as a function secret only).

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { catchUpNote } from "./copy";
-import { calibrationMove, goalText, guideCopy, loadReason, loadReasonTimed, ownWeightHint, stayedManual } from "../safety/copy";
+import { goalText } from "../safety/copy";
 
 describe("shorter week note (FB-039)", () => {
   test("says what today and the next day hold", () => {
@@ -18,13 +18,7 @@ describe("shorter week note (FB-039)", () => {
   });
 });
 
-describe("weight and goal copy (FB-045)", () => {
-  test("never judges (rule 3)", () => {
-    const all = [loadReason, loadReasonTimed, guideCopy, calibrationMove, ownWeightHint].flatMap((c) => Object.values(c));
-    for (const line of [...all, stayedManual]) expect(line).not.toMatch(/miss|behind|debt|fail|lazy|should|bad|weak/i);
-  });
-  test("goal", () => {
-    expect(goalText({ each: [11, 11, 10] }, "reps")).toBe("goal 11, 11, 10 reps");
-    expect(goalText({ atLeast: 8 }, "reps")).toBe("goal 8 reps or more");
-  });
+test("goal (FB-045)", () => {
+  expect(goalText({ each: [11, 11, 10] }, "reps")).toBe("goal 11, 11, 10 reps");
+  expect(goalText({ atLeast: 8 }, "reps")).toBe("goal 8 reps or more");
 });

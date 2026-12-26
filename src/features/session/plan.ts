@@ -7,7 +7,7 @@ import { pushToday } from "../../domain/session/weak";
 import { KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
 import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
-import { loadGuide, prefill, type GuideReason, type LastSet } from "../../domain/progression/guide";
+import { prefill, type LastSet } from "../../domain/progression/guide";
 import { areaOf, type CatchUp } from "../../domain/week/catchUp";
 import {
   catchUpAt,
@@ -36,9 +36,8 @@ export type PlanItem = {
   sets: number;
   /** FB-016: the reps (seconds for a carry) each set starts at. */
   startReps: number[];
-  /** FB-017: last time's sets and why today's load is what it is. */
+  /** FB-017: last time's sets. */
   last: LastSet[] | null;
-  guide: GuideReason;
   /** FB-045: what to aim for today, or null when there is nothing to push for. */
   goal: Goal | null;
   /** FB-045: the reps that move the weight up. */
@@ -237,17 +236,6 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       pushed,
       extra,
       last,
-      guide: loadGuide({
-        history,
-        kind,
-        load,
-        calibrating: isCalibrating(sessionsDoneOn(training, id)),
-        automatic,
-        soreBack: back,
-        held,
-        needsAnswer: e.heavy_back === true,
-        seconds: target.seconds ?? null,
-      }),
       goal: automatic ? goalFor({ last, load, kind, startReps, seconds: target.seconds ?? null, held }) : null,
       top: topReps(load, kind),
       held,
