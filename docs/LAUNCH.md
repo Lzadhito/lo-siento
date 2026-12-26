@@ -10,7 +10,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 ### Training
 - [ ] `CALIBRATION_KEEP_MAX_RIR` 4: 2-4 reps left on set 1 keeps the load.
 - [ ] `STEP_KG` machine 2.5 kg, dumbbell 2 kg (RULES.md allows machine 2.5-5, dumbbell 1-2).
-- [ ] Barbell (FB-019, RULES.md "Barbell"): who sees the heavy lifts, `STEP_KG` barbell 2.5 kg, `FIRST_BARBELL_KG` 10 kg, the start loads and technique points of the 9 new moves (`src/content/replacements.ts`), and the Barbell and Powerlifting lists.
+- [ ] Barbell (FB-019, RULES.md "Barbell"): which moves carry the "Not safe for back pain" chip, off when pregnant or breastfeeding, `STEP_KG` barbell 2.5 kg, `FIRST_BARBELL_KG` 10 kg, the start loads and technique points of the 9 new moves (`src/content/replacements.ts`), the Barbell and Powerlifting lists, and the 6 Smith machine moves (FB-044): start loads, technique points, counting plates only.
 - [ ] `FIRST_DUMBBELL_KG` 4 kg: first dumbbell after bodyweight.
 - [ ] `DROP_AFTER_BREAK` 10% after more than 14 days off (RULES.md allows 10-20%).
 - [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 on the optional 0-5 scale counts as heavy (FB-037).
@@ -58,7 +58,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 
 ## 3. Review content
 - [ ] Replacement table (cp04 design) and the photo matches (CONTENT.md "Media").
-- [ ] 7 exercises still show "Photo coming soon" (CONTENT.md "Media").
+- [ ] Every exercise has a picture; 8 are our own drawings. Look them over for correct form (CONTENT.md "Media").
 
 ## 4. Deploy and install
 - [ ] Supabase project set up as in `docs/SETUP_BACKEND.md` (migrations, Edge Functions, `MODEL_API_KEY` as a function secret only).

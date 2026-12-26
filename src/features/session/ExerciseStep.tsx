@@ -3,12 +3,13 @@ import type { Profile } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
 import { isCalibrating, parseLoad, stepDown, stepUp, type Load } from "../../domain/progression/progression";
-import { barIncluded, calibrationMove, guideCopy } from "../safety/copy";
+import { barIncluded, calibrationMove, guideCopy, platesOnly } from "../safety/copy";
 import { calibrateAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
 import { sessionsDoneOn, setsInSession, type Training } from "./history";
 import { ScaleRow } from "./ScaleRow";
+import { BackChip } from "./BackChip";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
 import { focusFor } from "../../content";
@@ -163,6 +164,7 @@ export function ExerciseStep(props: Props) {
             </button>
           </Show>
         </div>
+        <BackChip exercise={ex()} />
         <Show when={props.item.machineName}>
           <p class="text-sm opacity-70">Machine: {props.item.machineName}</p>
         </Show>
@@ -250,6 +252,9 @@ export function ExerciseStep(props: Props) {
       </div>
       <Show when={props.item.kind === "barbell" && !isBodyweightOnly(ex().id) && load() !== "bodyweight"}>
         <p class="-mt-2 text-right text-xs opacity-70">{barIncluded}</p>
+      </Show>
+      <Show when={ex().machine_id === "smith_machine"}>
+        <p class="-mt-2 text-right text-xs opacity-70">{platesOnly}</p>
       </Show>
       <Show when={loadHint()}>
         <p class="-mt-2 text-right text-sm" role="status">
