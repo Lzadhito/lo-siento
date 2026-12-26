@@ -240,7 +240,7 @@ test("the swap sheet sits at the bottom of the screen, and a typed weight and on
   await press.getByLabel("Set 1 weight in kg").fill("7,5");
   await press.getByRole("button", { name: "Log set 1" }).click();
   await expect(press.getByRole("button", { name: /^Set 1 logged/ })).toBeVisible();
-  await expect(press.getByRole("listitem").filter({ hasText: "Set 1" })).toContainText("7.5 kg");
+  await expect(press.getByRole("button", { name: /^Set 1 logged: 7.5 kg/ })).toBeVisible();
   await press.getByRole("button", { name: "Remove a set" }).click();
   await expect(press.getByText("All sets done.")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -320,8 +320,18 @@ for (const theme of ["light", "dark"] as const) {
     await legs.getByRole("button", { name: "Set 3 heavier" }).click();
     await expect(legs.getByLabel("Set 2 weight in kg")).toHaveValue("32.5");
     await expect(legs.getByLabel("Set 3 weight in kg")).toHaveValue("35");
-    const box = (await legs.getByRole("button", { name: "Set 2 heavier" }).boundingBox())!;
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(40);
+    // FB-047: kg, reps and ✓ of the current set share one line, with tall buttons and room for a long weight.
+    const parts = await Promise.all(["Set 2 lighter", "Set 2 heavier", "Fewer reps", "More reps", "Log set 2"].map((name) => legs.getByRole("button", { name, exact: true }).boundingBox()));
+    for (const [i, b] of parts.entries()) {
+      expect(Math.abs(b!.y - parts[0]!.y)).toBeLessThanOrEqual(1);
+      expect(b!.height).toBeGreaterThanOrEqual(44);
+      expect(b!.width).toBeGreaterThanOrEqual(32);
+      if (i > 0) expect(b!.x).toBeGreaterThanOrEqual(parts[i - 1]!.x + parts[i - 1]!.width);
+    }
+    await legs.getByLabel("Set 2 weight in kg").fill("122.5");
+    expect(await legs.getByLabel("Set 2 weight in kg").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await legs.getByLabel("Set 2 weight in kg").fill("32.5");
+    await legs.getByLabel("Set 2 weight in kg").blur();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     if (process.env.SHOTS) {
       await legs.getByRole("list", { name: "Sets" }).evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 220));

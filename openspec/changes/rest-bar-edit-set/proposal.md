@@ -8,6 +8,7 @@ Two notes from the gym. The rest timer sits inside the exercise card, so it scro
 - **FB-042** Tapping a checked set opens it for a correction of kg and reps, with Save and Cancel. The sets still to log follow a corrected weight when it came from that set.
 - **FB-043** A finished section on the workout screen has a green outline. The theme's navy outline covered the one it already had.
 - **FB-046** The weight control moves from the top of the exercise into every set, so each set has its own weight. A change also goes to the sets after it, up to one that was changed itself.
+- **FB-047** Set, kg, reps and ✓ sit on one line under column headings, also while a checked set is corrected.
 
 ## Capabilities
 

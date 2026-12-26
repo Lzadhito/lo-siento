@@ -10,7 +10,7 @@ import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
 import { loadFromKg, sessionsDoneOn, setsInSession, type Training } from "./history";
 import type { LastSet } from "../../domain/progression/guide";
-import { KgStepper } from "./KgStepper";
+import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
 import { SetEditor } from "./SetEditor";
 import { ScaleRow } from "./ScaleRow";
 import { BackChip } from "./BackChip";
@@ -305,13 +305,20 @@ export function ExerciseStep(props: Props) {
         <p class="-mt-2 text-xs opacity-70">Load is per {target().per}.</p>
       </Show>
 
-      <ul class="flex flex-col gap-2" aria-label="Sets">
+      {/* The rows use the card's side padding too: a 360 px phone needs the room (FB-047). */}
+      <div class={`${setRow} -mx-2 -mb-2 text-center text-xs opacity-70`} aria-hidden="true">
+        <span>Set</span>
+        <span>kg</span>
+        <span>{timed() ? "Seconds" : "Reps"}</span>
+        <span />
+      </div>
+      <ul class="-mx-2 flex flex-col gap-2" aria-label="Sets">
         <For each={setNos()}>
           {(n: number) => {
             const row = () => logged().find((x) => x.set_no === n);
             const active = () => !done() && !row() && n === setNo();
             const kg = () => (
-              <Show when={!isBodyweightOnly(ex().id)} fallback={<span class="text-sm opacity-70">{loadLabel(loadOf(n))}</span>}>
+              <Show when={!isBodyweightOnly(ex().id)} fallback={<span class="text-center text-sm opacity-70">Body</span>}>
                 <KgStepper
                   of={`Set ${n}`}
                   text={kgText(n)}
@@ -323,47 +330,36 @@ export function ExerciseStep(props: Props) {
               </Show>
             );
             const step = () => (
-              <li class={`flex items-center gap-2 rounded-box px-2 ${active() ? "bg-base-200 py-2" : "py-1"}`}>
-                <span class="w-10 shrink-0 text-sm font-semibold">Set {n}</span>
-                {/* FB-046: kg above reps for the set to do now, so both have room for big buttons on a phone. */}
-                <div class="flex min-w-0 flex-1 flex-col gap-2">
+              <li class={`rounded-box ${active() ? "bg-base-200 py-1.5" : "py-0.5"}`}>
+                <div class={setRow}>
+                  <span class="text-center text-sm font-semibold">{n}</span>
                   {kg()}
-                  <Show when={active()}>
-                    <div class="join w-full">
-                      <button type="button" class="btn btn-square join-item shrink-0" aria-label={timed() ? "Fewer seconds" : "Fewer reps"} onClick={() => setCount(Math.max(1, count() - 1))}>
-                        −
-                      </button>
-                      <span class="join-item flex min-w-0 flex-1 items-center justify-center border border-base-300 bg-base-100 text-sm" aria-live="polite">
-                        <strong class="text-base">{count()}</strong>&nbsp;<span class="opacity-70">{unit()}</span>
-                      </span>
-                      <button type="button" class="btn btn-square join-item shrink-0" aria-label={timed() ? "More seconds" : "More reps"} onClick={() => setCount(count() + 1)}>
-                        +
-                      </button>
-                    </div>
+                  <Show when={active()} fallback={<span class="text-center text-sm opacity-50">–</span>}>
+                    <RepsStepper value={count()} timed={timed()} onChange={setCount} />
                   </Show>
-                  <Show when={loadHint()?.set === n}>
-                    <p class="text-sm" role="status">
-                      {loadHint()!.text}
-                    </p>
+                  <Show
+                    when={active()}
+                    fallback={
+                      <span role="img" class="btn btn-sm btn-square btn-ghost pointer-events-none justify-self-center opacity-40" aria-label={`Set ${n}`}>
+                        ✓
+                      </span>
+                    }
+                  >
+                    <button
+                      type="button"
+                      class={`btn h-11 w-11 px-0 ${canLog() ? "btn-primary" : "btn-outline"}`}
+                      aria-label={`Log set ${n}`}
+                      disabled={!canLog()}
+                      onClick={() => void log(timed() ? null : rir())}
+                    >
+                      ✓
+                    </button>
                   </Show>
                 </div>
-                <Show
-                  when={active()}
-                  fallback={
-                    <span role="img" class="btn btn-sm btn-square btn-ghost pointer-events-none opacity-40" aria-label={`Set ${n}`}>
-                      ✓
-                    </span>
-                  }
-                >
-                  <button
-                    type="button"
-                    class={`btn btn-lg btn-square shrink-0 ${canLog() ? "btn-primary" : "btn-outline"}`}
-                    aria-label={`Log set ${n}`}
-                    disabled={!canLog()}
-                    onClick={() => void log(timed() ? null : rir())}
-                  >
-                    ✓
-                  </button>
+                <Show when={loadHint()?.set === n}>
+                  <p class="px-3 pt-1 text-sm" role="status">
+                    {loadHint()!.text}
+                  </p>
                 </Show>
               </li>
             );
@@ -377,19 +373,19 @@ export function ExerciseStep(props: Props) {
                         // FB-042: a checked set opens for a correction, wherever it's tapped.
                         <button
                           type="button"
-                          class="grid min-h-11 w-full grid-cols-[2.75rem_1fr_auto_1rem_2.25rem] items-center gap-1.5 rounded-box px-2 py-1 text-left"
+                          class={`${setRow} min-h-11 w-full rounded-box`}
                           aria-label={`Set ${n} logged: ${loadLabel(r().weight_kg ?? "bodyweight")}, ${r().reps} ${unit()}. Edit`}
                           onClick={() => setEditing(n)}
                         >
-                          <span class="text-sm font-semibold">Set {n}</span>
-                          <span class="truncate text-sm opacity-70">{loadLabel(r().weight_kg ?? "bodyweight")}</span>
-                          <span class="text-right text-sm font-semibold">
-                            {r().reps} {unit()}
+                          <span class="text-center text-sm font-semibold">{n}</span>
+                          <span class="text-center font-semibold">{r().weight_kg ?? "Body"}</span>
+                          <span class="flex items-center justify-center gap-1.5 font-semibold">
+                            {r().reps}
+                            <svg viewBox="0 0 24 24" class="size-4 opacity-70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                            </svg>
                           </span>
-                          <svg viewBox="0 0 24 24" class="size-4 opacity-70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                          </svg>
-                          <span class="btn btn-sm btn-square btn-success pointer-events-none" aria-hidden="true">
+                          <span class="btn btn-sm btn-square btn-success pointer-events-none justify-self-center" aria-hidden="true">
                             ✓
                           </span>
                         </button>

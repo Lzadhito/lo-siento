@@ -6,4 +6,5 @@
 - [x] 1.4 RULES.md, LAUNCH.md, FEEDBACK.md
 - [x] 1.5 Green outline on a finished section, checked in both themes
 - [x] 1.6 Weight control in every set, with tests
-- [x] 1.7 typecheck, test, build, e2e
+- [x] 1.7 One line per set, checked at 360 px
+- [x] 1.8 typecheck, test, build, e2e
