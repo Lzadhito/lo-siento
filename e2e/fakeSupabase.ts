@@ -18,6 +18,8 @@ export class FakeSupabase {
   other = account("22222222-2222-4222-8222-222222222222", "bo@example.com");
   friends = false;
   googleSays: "yes" | "cancel" = "yes";
+  /** What a database function answers; the rest answer from the two accounts, or with an empty list. */
+  rpc: Record<string, unknown> = {};
   /** Hold every data answer until released, to see the waiting screen. */
   hold: Promise<void> | null = null;
 
@@ -31,7 +33,7 @@ export class FakeSupabase {
   }
 
   /** What the friend functions return to `me`: the same rules as the database, checked for real in supabase/tests/rls.sql. */
-  private rpc(name: string, me: User): unknown[] {
+  private friendAnswer(name: string, me: User): unknown[] {
     const friend = me.id === this.user.id ? this.other : this.user;
     const profile = this.rows("profiles").find((p) => p.user_id === friend.id);
     if (!this.friends || !profile) return [];
@@ -64,7 +66,10 @@ export class FakeSupabase {
     if (url.pathname === "/auth/v1/user") return json(user);
     if (url.pathname.startsWith("/auth/")) return json({});
     if (this.hold) await this.hold;
-    if (url.pathname.startsWith("/rest/v1/rpc/")) return json(this.rpc(url.pathname.slice("/rest/v1/rpc/".length), user));
+    if (url.pathname.startsWith("/rest/v1/rpc/")) {
+      const name = url.pathname.split("/").at(-1)!;
+      return json(this.rpc[name] ?? this.friendAnswer(name, user));
+    }
 
     const table = url.pathname.replace("/rest/v1/", "");
     const store = this.tables.get(table) ?? new Map<string, Row>();

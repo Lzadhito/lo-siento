@@ -33,3 +33,22 @@ export function change(weeks: WeekAverage[], index: number, key: "weight_kg" | "
   }
   return null;
 }
+
+/** A typed body weight, comma or dot, kept to 0.1 kg. Null when it isn't a likely weight. */
+export function parseBodyWeight(text: string): number | null {
+  const t = text.trim().replace(",", ".");
+  if (!/^\d+(\.\d*)?$/.test(t)) return null;
+  const kg = Math.round(Number(t) * 10) / 10;
+  return kg >= 30 && kg <= 250 ? kg : null;
+}
+
+export type WeightDay = { day: string; value: number; weekAverage: number };
+
+/** FB-050: every day with a body weight, oldest first, each with the average of its week. */
+export function weightDays(metrics: Metric[]): WeightDay[] {
+  const weeks = new Map(weeklyAverages(metrics).map((w) => [w.week, w.weight_kg]));
+  return metrics
+    .filter((m) => m.weight_kg !== null)
+    .map((m) => ({ day: m.date, value: m.weight_kg!, weekAverage: weeks.get(weekStart(`${m.date}T05:00:00Z`))! }))
+    .sort((a, b) => a.day.localeCompare(b.day));
+}

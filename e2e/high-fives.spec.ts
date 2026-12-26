@@ -7,7 +7,7 @@ const shots = process.env.SHOTS;
 const at = new Date(Date.now() - 60_000).toISOString().replace("Z", "+00:00");
 const stamps = { created_at: at, updated_at: at, deleted_at: null };
 const profile = (id: string, user_id: string, display_name: string, over: object = {}) => ({
-  ...stamps, id, user_id, household_id: null, display_name, sex: "F", birth_year: 1993, height_cm: 160, weight_kg: 60, activity_factor: 1.375, sessions_per_week: 3,
+  ...stamps, share_progress: false, share_body_weight: false, id, user_id, household_id: null, display_name, sex: "F", birth_year: 1993, height_cm: 160, weight_kg: 60, activity_factor: 1.375, sessions_per_week: 3,
   tier: "tier_2", level: "starting", who: null, is_pregnant_or_breastfeeding: false, share_with_partner: false, share_with_friends: false, share_button: false, avatar: null, ...over,
 });
 
@@ -73,7 +73,7 @@ test("a class gets a high five sent offline, answered with one tap, and both see
   await expect(sam.getByRole("button", { name: "High five back Bo" })).toBeVisible();
   await fits(sam);
   await shot(sam, "4-friends-tab");
-  await sam.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Food" }).click();
+  await sam.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My day" }).click();
   await expect(friendsTab(sam)).toHaveAccessibleName("Friends");
   await friendsTab(sam).click();
   await sam.getByRole("button", { name: "High five back Bo" }).click();

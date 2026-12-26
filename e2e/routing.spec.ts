@@ -16,17 +16,26 @@ test("deep link reloads to the same screen", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
-test("main tabs are Home, Food and Friends, and an old Progress link lands on Home (FB-023)", async ({ page }) => {
+test("Home and Food are top tabs, Friends is in the bottom bar, and an old Progress link lands on Profile (FB-053)", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
-  const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link")).toHaveText(["Home", "Food", "Friends"]);
-  await nav.getByRole("link", { name: "Food" }).click();
+  const tabs = page.getByRole("navigation", { name: "My day" });
+  const bar = page.getByRole("navigation", { name: "Main" });
+  await expect(tabs.getByRole("link")).toHaveText(["Home", "Food"]);
+  await expect(bar.getByRole("link")).toHaveText(["My day", "Friends"]);
+  await tabs.getByRole("link", { name: "Food" }).click();
   await expect(page).toHaveURL(/\/food$/);
+  await bar.getByRole("link", { name: "Friends" }).click();
+  await expect(page).toHaveURL(/\/friends$/);
+  await expect(tabs).toHaveCount(0);
+  await bar.getByRole("link", { name: "My day" }).click();
+  await expect(tabs).toBeVisible();
   await page.goto("/progress");
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByLabel("Calendar")).toBeVisible();
+  await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByLabel("Summary")).toBeVisible();
+  await page.getByRole("link", { name: "My details" }).click();
+  await expect(page.getByLabel("Name")).toHaveValue("Budi");
+  await expect(page.getByLabel("Summary")).toBeHidden();
 });
 
 test("avatar menu opens Profile or Settings", async ({ page }) => {

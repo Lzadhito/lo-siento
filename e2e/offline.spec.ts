@@ -33,6 +33,7 @@ test("profile setup works offline and survives a reload", async ({ page, context
 
   await page.getByRole("button", { name: "Profile and settings" }).click();
   await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page.getByRole("link", { name: "My details" }).click();
   await expect(page.getByLabel("Name")).toHaveValue("Budi");
   await expect(page.getByLabel("Height (cm)")).toHaveValue("167");
   await expect(page.getByLabel("Weight (kg)")).toHaveValue("76");
@@ -49,7 +50,7 @@ test("makes no requests to other hosts through a full setup", async ({ page, bas
 
   await page.goto("/");
   await completeSetup(page);
-  const tabs = page.getByRole("navigation", { name: "Main" });
+  const tabs = page.getByRole("navigation", { name: "My day" });
   await tabs.getByRole("link", { name: "Food" }).click();
   await tabs.getByRole("link", { name: "Home", exact: true }).click();
   await page.getByRole("link", { name: startLink }).click();

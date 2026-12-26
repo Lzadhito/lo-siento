@@ -32,7 +32,7 @@ test("pick Grip & core, log a hold, swap a carry for a wrist move (FB-040)", asy
   await expect.poll(() => hang.locator("img").first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await shot(page, "hang");
   await hang.getByRole("button", { name: "Log set 1" }).click();
-  await expect(hang.getByRole("img", { name: "Set 1 logged" })).toBeVisible();
+  await expect(hang.getByRole("button", { name: /Set 1 logged/ })).toBeVisible();
 
   const farmer = page.getByRole("article", { name: "Farmer carry", exact: true });
   await farmer.getByRole("button", { name: "Swap" }).click();
@@ -46,7 +46,7 @@ test("pick Grip & core, log a hold, swap a carry for a wrist move (FB-040)", asy
   await shot(page, "chip");
   await sheet.getByRole("button", { name: "Use Reverse wrist curl" }).click();
   const curl = page.getByRole("article", { name: "Reverse wrist curl", exact: true });
-  await expect(curl.getByText("aim for 10 to 12 reps")).toBeVisible();
+  await expect(curl.getByText("aim for 10 to 25 reps")).toBeVisible();
   await shot(page, "curl");
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

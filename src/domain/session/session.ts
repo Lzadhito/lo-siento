@@ -1,4 +1,4 @@
-import { BOTTOM_REPS, KNEE_WARMUP_ID, MIN_RIR_FOR_UP, TOP_REPS } from "../constants";
+import { KNEE_WARMUP_ID, MIN_RIR_FOR_UP, TOP_REPS } from "../constants";
 
 export type Template = "A" | "B";
 
@@ -38,9 +38,6 @@ export function readyToStepUp(sets: SetResult[]): boolean {
     sets.every((s) => s.reps >= TOP_REPS && s.reps_in_reserve !== null && s.reps_in_reserve >= MIN_RIR_FOR_UP)
   );
 }
-
-/** After a step up, the target goes back to the bottom of the range. */
-export const targetAfterStepUp = BOTTOM_REPS;
 
 /** The glute slot starts with the bridge; the hip thrust is offered, never forced (CONTENT.md). */
 export function glutePick(lastBridgeSets: SetResult[] | null): { recommended: "glute_bridge" | "hip_thrust"; offerThrust: boolean } {

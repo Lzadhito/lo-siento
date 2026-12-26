@@ -1,6 +1,7 @@
 import "./authReturn"; // first: reads the sign-in answer from the URL before Supabase cleans it
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { RefusedError, type SyncApi } from "./sync";
+import type { FriendProgress } from "./types";
 
 // Public by design: privacy is enforced by RLS, not by hiding these (ARCHITECTURE.md).
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -84,6 +85,11 @@ export async function friendAction(client: SupabaseClient, a: FriendAction): Pro
           ? await client.rpc("unfriend", { p_id: a.id })
           : await client.rpc("cancel_invite", { p_id: a.id });
   return !r.error;
+}
+
+/** FB-053: a friend's shared progress. Null: not (or no longer) a friend. Throws when it can't be reached. */
+export async function friendProgress(client: SupabaseClient, userId: string): Promise<FriendProgress | null> {
+  return check(await client.rpc("friend_progress", { p_user: userId }));
 }
 
 /** cp08: the Edge Function call. Returns null on any failure; the entry stays pending. */

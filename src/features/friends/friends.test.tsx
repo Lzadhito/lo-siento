@@ -7,6 +7,7 @@ import { createAppRouter } from "../../app/router";
 import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
 import type { Profile } from "../../data/types";
+import { FriendProfileBody } from "./FriendProfileScreen";
 import { FriendsBody } from "./FriendsScreen";
 import * as copy from "./copy";
 import { FriendsCardBody } from "./FriendsCard";
@@ -227,4 +228,57 @@ test("friends copy never judges or counts time away", () => {
   const banned = /\b(fail|failed|debt|missed|lazy|behind|slacking|streak|skip|excuse|ago|yet to|waiting|more than|most|least|rank|times|\d+)\b/i;
   const strings = Object.values(copy).flatMap((v) => (typeof v === "string" ? [v] : Array.isArray(v) ? v : typeof v === "function" ? [String((v as (a: string, b: string) => string)("Bo", "hi"))] : []));
   for (const s of strings) expect(s, s).not.toMatch(banned);
+});
+
+describe("progress on a profile (FB-053)", () => {
+  const shared = {
+    display_name: "Bo", shared: true as const, workouts: 12,
+    lifts: [{ exercise_id: "leg_press", day: "2026-12-01", kg: 40, reps: 10 }, { exercise_id: "leg_press", day: "2026-12-08", kg: 45, reps: 10 }],
+    body: null,
+  };
+
+  test("both switches start off; body weight only shows once progress is on, and goes off with it", async () => {
+    await create("profiles", base);
+    const u = render(() => <App Router={createAppRouter(memoryHistory("/profile"))} />);
+    const toggle = (await u.findByRole("checkbox", { name: copy.shareProgressLabel })) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    expect(u.queryByRole("checkbox", { name: copy.shareBodyLabel })).toBeNull();
+    click(toggle);
+    const body = (await u.findByRole("checkbox", { name: copy.shareBodyLabel })) as HTMLInputElement;
+    expect(body.checked).toBe(false);
+    click(body);
+    await waitFor(async () => expect((await list("profiles"))[0]).toMatchObject({ share_progress: true, share_body_weight: true }));
+    click(u.getByRole("checkbox", { name: copy.shareProgressLabel }));
+    await waitFor(async () => expect((await list("profiles"))[0]).toMatchObject({ share_progress: false, share_body_weight: false }));
+  });
+
+  test("a friend's name opens their profile", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    const { u } = await renderBody();
+    expect((await u.findByRole("link", { name: "Bo" })).getAttribute("href")).toBe("/friends/bo");
+  });
+
+  test("shows workouts and lifting, and no body weight unless it was shared", async () => {
+    const u = render(() => <FriendProfileBody load={async () => shared} />);
+    expect(await u.findByRole("heading", { name: "Bo" })).toBeTruthy();
+    expect(u.getByText("12 workouts so far")).toBeTruthy();
+    expect(u.getByRole("img", { name: /^Leg press, kg: .* 45$/ })).toBeTruthy();
+    expect(u.queryByRole("img", { name: /^Body weight/ })).toBeNull();
+    u.unmount();
+    const withBody = render(() => <FriendProfileBody load={async () => ({ ...shared, body: [{ day: "2026-12-08", kg: 76 }] })} />);
+    expect(await withBody.findByRole("img", { name: /^Body weight, kg: .* 76$/ })).toBeTruthy();
+  });
+
+  test("private, not a friend any more, and no signal each say so", async () => {
+    const priv = render(() => <FriendProfileBody load={async () => ({ display_name: "Bo", shared: false })} />);
+    expect(await priv.findByText(copy.friendNotShared("Bo"))).toBeTruthy();
+    priv.unmount();
+    const gone = render(() => <FriendProfileBody load={async () => null} />);
+    expect(await gone.findByText(copy.friendGone)).toBeTruthy();
+    gone.unmount();
+    const load = vi.fn(async () => shared).mockRejectedValueOnce(new Error("offline"));
+    const u = render(() => <FriendProfileBody load={load} />);
+    click(await u.findByRole("button", { name: copy.retry }));
+    expect(await u.findByText("12 workouts so far")).toBeTruthy();
+  });
 });

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { completeSetup } from "./helpers";
 
-test("Friends is a main tab and fits a phone (F42)", async ({ page }) => {
+test("Friends is in the bottom bar and fits a phone (F42)", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
   await page.setViewportSize({ width: 360, height: 780 });
