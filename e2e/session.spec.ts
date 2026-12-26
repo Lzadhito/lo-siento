@@ -315,7 +315,7 @@ for (const theme of ["light", "dark"] as const) {
     await rest.getByRole("button", { name: "Skip rest" }).click();
     await expect(rest).toHaveCount(0);
 
-    // FB-045: every set still to log has its own weight, and a change goes to the ones after it.
+    // FB-046: every set still to log has its own weight, and a change goes to the ones after it.
     await legs.getByRole("button", { name: "Add a set" }).click();
     await legs.getByRole("button", { name: "Set 3 heavier" }).click();
     await expect(legs.getByLabel("Set 2 weight in kg")).toHaveValue("32.5");

@@ -66,7 +66,7 @@ export function ExerciseStep(props: Props) {
   const [extra, setExtra] = createSignal(0);
   const total = () => props.item.sets + extra();
   /**
-   * FB-045: every set has its own weight. A change to a set also goes to the sets after it, up to the next one that
+   * FB-046: every set has its own weight. A change to a set also goes to the sets after it, up to the next one that
    * was changed itself. Changes are held here right away and saved behind it: the saved value only comes back a moment
    * later, and typing a weight then tapping ✓ straight away must log the new one (FB-035).
    */
@@ -292,7 +292,7 @@ export function ExerciseStep(props: Props) {
             const step = () => (
               <li class={`flex items-center gap-2 rounded-box px-2 ${active() ? "bg-base-200 py-2" : "py-1"}`}>
                 <span class="w-10 shrink-0 text-sm font-semibold">Set {n}</span>
-                {/* FB-045: kg above reps for the set to do now, so both have room for big buttons on a phone. */}
+                {/* FB-046: kg above reps for the set to do now, so both have room for big buttons on a phone. */}
                 <div class="flex min-w-0 flex-1 flex-col gap-2">
                   {kg()}
                   <Show when={active()}>

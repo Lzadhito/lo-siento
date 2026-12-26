@@ -103,7 +103,7 @@ describe("correcting a checked set (FB-042)", () => {
   });
 });
 
-describe("each set has its own weight (FB-045)", () => {
+describe("each set has its own weight (FB-046)", () => {
   /** Leg press with three sets: the plan has two on a first day. */
   const three = async () => {
     const x = await openWith([]);
