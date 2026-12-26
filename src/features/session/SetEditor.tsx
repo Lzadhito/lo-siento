@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import { KgStepper } from "./KgStepper";
 import { parseLoad, stepDown, stepUp, type EquipmentKind, type Load } from "../../domain/progression/progression";
 
 type Props = {
@@ -42,30 +43,17 @@ export function SetEditor(props: Props) {
       <Show when={!props.noLoad}>
         <div class="flex items-center justify-between gap-2">
           <span class="text-sm">Weight</span>
-          <div class="join">
-            <button type="button" class="btn btn-square join-item" aria-label="Lighter" onClick={() => step(stepDown)}>
-              −
-            </button>
-            <label class="input join-item w-28 gap-1 px-2">
-              <input
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                class="w-full min-w-0 text-right text-base font-bold"
-                aria-label={`Set ${props.setNo} weight in kg`}
-                placeholder="Body"
-                value={text()}
-                onFocus={(e) => e.currentTarget.select()}
-                onInput={(e) => {
-                  setText(e.currentTarget.value);
-                  setHint(false);
-                }}
-              />
-              <span class="text-sm">kg</span>
-            </label>
-            <button type="button" class="btn btn-square join-item" aria-label="Heavier" onClick={() => step(stepUp)}>
-              +
-            </button>
+          <div class="w-48">
+            <KgStepper
+              of={`Set ${props.setNo}`}
+              text={text()}
+              onLighter={() => step(stepDown)}
+              onHeavier={() => step(stepUp)}
+              onInput={(t) => {
+                setText(t);
+                setHint(false);
+              }}
+            />
           </div>
         </div>
         <Show when={hint()}>

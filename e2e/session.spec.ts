@@ -237,7 +237,7 @@ test("the swap sheet sits at the bottom of the screen, and a typed weight and on
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   const press = card(page, "Dumbbell floor press");
-  await press.getByLabel("Weight in kg").fill("7,5");
+  await press.getByLabel("Set 1 weight in kg").fill("7,5");
   await press.getByRole("button", { name: "Log set 1" }).click();
   await expect(press.getByRole("button", { name: /^Set 1 logged/ })).toBeVisible();
   await expect(press.getByRole("listitem").filter({ hasText: "Set 1" })).toContainText("7.5 kg");
@@ -314,6 +314,21 @@ for (const theme of ["light", "dark"] as const) {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${theme}-rest.png` });
     await rest.getByRole("button", { name: "Skip rest" }).click();
     await expect(rest).toHaveCount(0);
+
+    // FB-045: every set still to log has its own weight, and a change goes to the ones after it.
+    await legs.getByRole("button", { name: "Add a set" }).click();
+    await legs.getByRole("button", { name: "Set 3 heavier" }).click();
+    await expect(legs.getByLabel("Set 2 weight in kg")).toHaveValue("32.5");
+    await expect(legs.getByLabel("Set 3 weight in kg")).toHaveValue("35");
+    const box = (await legs.getByRole("button", { name: "Set 2 heavier" }).boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(40);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    if (process.env.SHOTS) {
+      await legs.getByRole("list", { name: "Sets" }).evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 220));
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${process.env.SHOTS}/${theme}-kg.png` });
+    }
+    await legs.getByRole("button", { name: "Remove a set" }).click();
 
     // FB-043: the theme's ink outline used to hide the green one on a finished exercise.
     const line = (name: string) => card(page, name).evaluate((el) => getComputedStyle(el).borderTopColor);

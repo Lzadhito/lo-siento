@@ -56,10 +56,10 @@ test("Barbell for everyone, Powerlifting by level, hidden with back-safe moves (
   await expect(page.getByRole("heading", { name: "Powerlifting", exact: true })).toBeVisible();
   const bench = page.getByRole("article", { name: "Barbell bench press", exact: true });
   await bench.scrollIntoViewIfNeeded();
-  await expect(bench.getByLabel("Weight in kg")).toHaveValue("20");
+  await expect(bench.getByLabel("Set 1 weight in kg")).toHaveValue("20");
   await expect(bench.getByText("Weight includes the bar.")).toBeVisible();
-  await bench.getByRole("button", { name: "Heavier" }).click();
-  await expect(bench.getByLabel("Weight in kg")).toHaveValue("22.5");
+  await bench.getByRole("button", { name: "Set 1 heavier" }).click();
+  await expect(bench.getByLabel("Set 1 weight in kg")).toHaveValue("22.5");
   await shot(page, "session-bench");
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

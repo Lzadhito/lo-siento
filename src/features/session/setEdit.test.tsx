@@ -40,7 +40,8 @@ const type = (q: Q, text: string) => {
   flush();
 };
 const setNo = async (n: number) => (await db.set_logs.toArray()).find((s) => s.set_no === n);
-const nextKg = (legs: Q) => (legs.getByLabelText("Weight in kg") as HTMLInputElement).value;
+const kgOf = (legs: Q, n: number) => (legs.getByLabelText(`Set ${n} weight in kg`) as HTMLInputElement).value;
+const nextKg = (legs: Q) => kgOf(legs, 2);
 
 describe("correcting a checked set (FB-042)", () => {
   test("kg and reps are saved on the same set, reps left stays, and it is queued to sync", async () => {
@@ -68,7 +69,7 @@ describe("correcting a checked set (FB-042)", () => {
 
   test("a weight picked after that set is left alone", async () => {
     const { legs } = await openWith([{ kg: 40, reps: 10 }]);
-    press(legs, "Heavier");
+    press(legs, "Set 2 heavier");
     expect(nextKg(legs)).toBe("42.5");
     const e = edit(legs, 1);
     type(e, "30");
@@ -85,7 +86,6 @@ describe("correcting a checked set (FB-042)", () => {
     press(e, "Save");
     await legs.findByRole("button", { name: "Set 1 logged: 20 kg, 9 reps. Edit" });
     expect(await setNo(2)).toMatchObject({ weight_kg: 40, reps: 10 });
-    expect(nextKg(legs)).toBe("40");
   });
 
   test("an unusable weight is not saved, and Cancel changes nothing", async () => {
@@ -100,6 +100,51 @@ describe("correcting a checked set (FB-042)", () => {
     press(e, "Cancel");
     expect(legs.queryByRole("group", { name: "Edit set 1" })).toBeNull();
     expect(await setNo(1)).toMatchObject({ weight_kg: 40, reps: 10 });
+  });
+});
+
+describe("each set has its own weight (FB-045)", () => {
+  /** Leg press with three sets: the plan has two on a first day. */
+  const three = async () => {
+    const x = await openWith([]);
+    await waitFor(() => expect(x.legs.getByRole("button", { name: "Log set 1" })).toHaveProperty("disabled", false));
+    press(x.legs, "Add a set");
+    return x;
+  };
+  const all = (legs: Q) => [1, 2, 3].map((n) => kgOf(legs, n));
+
+  test("a change goes to the sets after it, but not over a set changed itself", async () => {
+    const { legs } = await three();
+    expect(all(legs)).toEqual(["40", "40", "40"]);
+    press(legs, "Set 3 heavier");
+    expect(all(legs)).toEqual(["40", "40", "42.5"]);
+    press(legs, "Set 1 lighter");
+    expect(all(legs)).toEqual(["37.5", "37.5", "42.5"]);
+    press(legs, "Set 2 lighter");
+    expect(all(legs)).toEqual(["37.5", "35", "42.5"]);
+  });
+
+  test("each set is logged with its own weight, and set 1 doesn't overrule a set 2 picked by hand", async () => {
+    const { legs } = await three();
+    press(legs, "Set 2 heavier");
+    press(within(legs.getByRole("group", { name: "Reps left" })), "5+"); // easy: would raise set 2 to 42.5 from 40
+    press(legs, "Set 1 lighter");
+    press(legs, "Log set 1");
+    press(await legs.findByRole("button", { name: "Log set 2" }).then(() => legs), "Log set 2");
+    await legs.findByRole("button", { name: "Set 2 logged: 42.5 kg, 10 reps. Edit" });
+    expect(await setNo(1)).toMatchObject({ weight_kg: 37.5 });
+    // The current set's weight is kept, so a reopened session goes on from there.
+    // Only this person's: a save from the test before can still land after the tables were cleared.
+    const me = (await list("profiles"))[0]!.id;
+    await waitFor(async () => expect(await list("exercise_settings", (s) => s.profile_id === me && s.exercise_id === "leg_press")).toMatchObject([{ current_weight_kg: 42.5 }]));
+  });
+
+  test("an easy first set still raises the sets after it when they weren't changed", async () => {
+    const { legs } = await three();
+    press(within(legs.getByRole("group", { name: "Reps left" })), "5+");
+    press(legs, "Log set 1");
+    await waitFor(() => expect(kgOf(legs, 2)).toBe("42.5"));
+    expect(kgOf(legs, 3)).toBe("42.5");
   });
 });
 

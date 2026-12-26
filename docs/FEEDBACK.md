@@ -60,6 +60,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-041 | 2026-12-26 | tweak | Rest should be in a floting full width in the bottom of the screen | session | P1 | in progress | rest-bar-edit-set | One bar for the whole session: time left, the next set, Skip rest. It stays in view while scrolling. |
 | FB-042 | 2026-12-26 | idea | be able to edit checked previous set (use case: wrong kg/reps) | session | P1 | in progress | rest-bar-edit-set | Tap a checked set to fix its kg or reps, until the session is finished. The next sets follow a corrected weight (RULES.md "Up"). |
 | FB-043 | 2026-12-26 | tweak | Done workouts should be in green lining color | session | P1 | in progress | rest-bar-edit-set | A finished section on the workout screen gets a green outline. It was meant to have one, but the theme's navy outline covered it. |
+| FB-045 | 2026-12-26 | tweak | The kg changer should be in each reps | session | P1 | in progress | rest-bar-edit-set | The − kg + moved from the top of the exercise into every set. A change also goes to the sets after it, unless one was changed itself. |
 
 ## Done / Dropped (archive)
 

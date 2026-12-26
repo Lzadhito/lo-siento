@@ -233,7 +233,7 @@ describe("a session", () => {
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);
 
     const card = within(await u.findByRole("article", { name: "Leg press" }));
-    expect(card.getAllByText("40 kg").length).toBeGreaterThan(0);
+    expect((card.getByLabelText("Set 1 weight in kg") as HTMLInputElement).value).toBe("40");
     expect(card.getByText(/aim for 10 to 12 reps/)).toBeTruthy();
     const logBtn = card.getByRole("button", { name: "Log set 1" }) as HTMLButtonElement;
     fireEvent.click(within(card.getByRole("group", { name: "Reps left" })).getByRole("button", { name: "3" }));

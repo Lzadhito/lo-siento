@@ -34,3 +34,14 @@ A section of the workout screen that is done SHALL have a green outline, in the 
 #### Scenario: Last set
 - **WHEN** the last set of an exercise is checked off
 - **THEN** that exercise's card gets a green outline and the open ones keep theirs
+
+### Requirement: A weight per set
+Every set still to log SHALL have its own weight control. A changed weight SHALL also go to the sets after it, up to the next one that was changed itself.
+
+#### Scenario: Heavier last set
+- **WHEN** the person raises the weight of set 3 only
+- **THEN** sets 1 and 2 keep their weight and set 3 is logged with its own
+
+#### Scenario: One weight for all
+- **WHEN** the person changes set 1 and no other set was changed
+- **THEN** all sets after it get the same weight
