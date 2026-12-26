@@ -50,7 +50,7 @@ const candidatesIn = (pattern: string): Candidate[] =>
       knee_friendly: replacements.find((r) => r.id === e.id)?.knee_friendly ?? !isLegExercise(e.pattern),
     }));
 
-/** Swap offers from one muscle group. The current exercise's own group offers up to 3, another group all it has (FB-036). */
+/** Swap offers from one muscle group. The current exercise's own group offers up to 4, another group all it has (FB-036). */
 export function offersFor(t: Training, pattern: string, current: Exercise, o: SwapLimits): Exercise[] {
   if (o.restLegs && isLegExercise(pattern)) return [];
   const avoid = o.avoid ?? { hand: "none", back: false };

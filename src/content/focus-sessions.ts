@@ -5,7 +5,7 @@ import type { Target } from "./schemas";
 // Every focus session keeps the warm-up, the McGill Big 3 core section and zone 2 cardio, like A and B.
 // The Chest and Core lists are assumptions waiting for the app owner's sign-off (docs/LAUNCH.md).
 
-export const focusIds = ["upper", "chest", "legs", "core", "functional"] as const;
+export const focusIds = ["upper", "chest", "legs", "core", "functional", "barbell", "powerlifting"] as const;
 export type FocusId = (typeof focusIds)[number];
 
 export type FocusItem = { exercise: string; target: Target };
@@ -74,6 +74,32 @@ export const focusSessions: FocusSession[] = [
       { exercise: "cable_row", target: reps },
       { exercise: "farmer_carry", target: farmer },
       { exercise: "suitcase_carry", target: suitcase },
+    ],
+  },
+  {
+    // FB-019: back-friendly for everyone. The glute slot moves on to the hip thrust with a bar when the bridge is easy.
+    id: "barbell",
+    name: "Barbell",
+    why: "Full body with the bar, easy on the back",
+    items: [
+      { exercise: "landmine_squat", target: reps },
+      { exercise: "barbell_bench_press", target: reps },
+      { exercise: "bar_row", target: reps },
+      { exercise: "glute_bridge", target: reps },
+      { exercise: "landmine_press", target: reps },
+    ],
+  },
+  {
+    // The bar row keeps a pull in without loading the back a third time. Off with back-safe moves on (RULES.md).
+    id: "powerlifting",
+    name: "Powerlifting",
+    why: "Squat, bench and deadlift, plus a shoulder press and a row",
+    items: [
+      { exercise: "back_squat", target: reps },
+      { exercise: "barbell_bench_press", target: reps },
+      { exercise: "deadlift", target: reps },
+      { exercise: "overhead_press", target: reps },
+      { exercise: "bar_row", target: reps },
     ],
   },
 ];

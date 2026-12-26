@@ -25,7 +25,7 @@ type Props = {
 
 /**
  * F08, FB-014: swap in a bottom sheet, no "why?" question first. The options are a full-width carousel,
- * each with its moving photo. Back-friendly options only (content rule). Saved with reason "bored",
+ * each with its moving photo. Heavy lifts only show when they are open for this person (RULES.md "Barbell"). Saved with reason "bored",
  * the plain "want something different" reason, since no reason is asked.
  * FB-031: rendered in a Portal. The exercise card keeps a transform from its pop animation, and a transformed
  * parent traps `position: fixed`, so inside the card the sheet opened over the card instead of the screen.

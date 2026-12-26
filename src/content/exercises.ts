@@ -56,8 +56,10 @@ export const exercises: Exercise[] = [
     kind: "load",
     pattern: "hinge",
     machine_id: null,
+    barbell: true,
     cues: [
       "Upper back on the bench edge",
+      "With a bar: pad it, and rest it on the hip crease",
       "Ribs down, chin tucked",
       "Push through the heels",
       "Don't arch the lower back at the top",

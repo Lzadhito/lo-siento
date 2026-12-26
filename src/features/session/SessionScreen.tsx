@@ -316,7 +316,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         onChoose={(slot, exerciseId) => setChosen({ ...chosen(), [slot]: exerciseId })}
                         kneeMode={p.today.kneeMode}
                         restLegs={p.today.restLegs}
-                        avoid={{ hand: p.today.hand, back: p.today.back }}
+                        avoid={{ hand: p.today.hand, back: p.today.back, noHeavy: p.today.noHeavy }}
                         taken={p.today.items.filter((i) => !i.skipped && i.exercise.id !== exId).map((i) => i.exercise.id)}
                         canMoveLater={(() => {
                           const loads = steps().filter((s) => s.kind === "load");

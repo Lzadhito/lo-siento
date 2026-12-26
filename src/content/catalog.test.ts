@@ -18,7 +18,9 @@ const slotIds = (i: ProgramItem) => (isChoice(i.exercise) ? i.exercise.options :
 const slotId = (i: ProgramItem) => (isChoice(i.exercise) ? i.exercise.recommended : i.exercise);
 
 // docs/CONTENT.md, "Not allowed in the first 4 weeks".
-const BANNED = /sit-?up|crunch|russian|deadlift|back squat|good morning|back extension|rdl|romanian/i;
+const NOT_AT_FIRST = /sit-?up|crunch|russian|deadlift|back squat|good morning|back extension|rdl|romanian/i;
+// Never in the app. The other ones above exist since FB-019, only as heavy lifts that open later (RULES.md "Barbell").
+const NEVER = /sit-?up|crunch|russian|good morning|back extension/i;
 
 describe("content files", () => {
   test("every file loads through its schema", () => {
@@ -138,12 +140,12 @@ describe("only listed exercises exist (rule 5)", () => {
   });
 
   test("none of the banned first-4-weeks exercises are present", () => {
-    for (const e of exercises) expect(`${e.id} ${e.name}`).not.toMatch(BANNED);
+    for (const e of exercises) expect(`${e.id} ${e.name}`).not.toMatch(NOT_AT_FIRST);
   });
 
   test("the banned pattern catches what it should", () => {
     for (const name of ["Russian twist", "Deadlift", "Loaded sit-up", "Back squat", "RDL", "Good morning"]) {
-      expect(name).toMatch(BANNED);
+      expect(name).toMatch(NOT_AT_FIRST);
     }
   });
 });
@@ -169,8 +171,15 @@ describe("foods and replacements (rules 5 and 7)", () => {
     }
   });
 
-  test("every replacement is back-friendly", () => {
-    for (const r of replacements) expect(r.back_friendly).toBe(true);
+  test("only the listed heavy lifts are not back-friendly, and they are flagged everywhere", () => {
+    const heavy = ["back_squat", "barbell_row", "deadlift", "overhead_press", "romanian_deadlift"];
+    expect(replacements.filter((r) => !r.back_friendly).map((r) => r.id).sort()).toEqual(heavy);
+    expect(allExercises.filter((e) => e.heavy_back).map((e) => e.id).sort()).toEqual(heavy);
+    for (const e of allExercises) if (e.heavy_back) expect([e.loads_back, e.uses_hands], e.id).toEqual([true, true]);
+  });
+
+  test("the bench press starts with the safety pins (FB-019)", () => {
+    expect(allExercises.find((e) => e.id === "barbell_bench_press")!.cues[0]).toMatch(/safety pins/);
   });
 
   const loadIds = exercises.filter((e) => e.kind === "load").map((e) => e.id);
@@ -189,7 +198,7 @@ describe("foods and replacements (rules 5 and 7)", () => {
   test("every replacement machine exists and replacements are not banned", () => {
     for (const r of replacements) {
       if (r.machine_id) expect(machines.map((m) => m.id)).toContain(r.machine_id);
-      expect(r.name).not.toMatch(BANNED);
+      expect(r.name).not.toMatch(r.back_friendly ? NOT_AT_FIRST : NEVER);
     }
   });
 
@@ -213,12 +222,12 @@ test("every movement pattern has a muscle focus title (FB-014)", () => {
 describe("focus sessions (FB-024)", () => {
   const approved = new Set(allExercises.filter((e) => e.kind === "load").map((e) => e.id));
   test("one list per focus id", () => expect(focusSessions.map((f) => f.id)).toEqual([...focusIds]));
-  test("every exercise is an approved load exercise (rule 5) and back-friendly", () => {
+  test("every exercise is an approved load exercise (rule 5), back-friendly except Powerlifting", () => {
     for (const f of focusSessions) {
       for (const i of f.items) {
         expect(approved.has(i.exercise), `${f.id}: ${i.exercise}`).toBe(true);
         const r = replacements.find((x) => x.id === i.exercise);
-        if (r) expect(r.back_friendly, i.exercise).toBe(true);
+        if (r && f.id !== "powerlifting") expect(r.back_friendly, i.exercise).toBe(true);
       }
     }
   });

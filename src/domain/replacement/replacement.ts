@@ -14,7 +14,7 @@ function rank(c: Candidate, statusOf: (machineId: string) => MachineStatus): num
 
 /**
  * RULES.md "Swapping exercises": same pattern (the candidates), back-friendly (content rule),
- * prefer found machines. Never an absent machine; knee-friendly only in knee mode. Max 3 unless `max` says otherwise.
+ * prefer found machines. Never an absent machine; knee-friendly only in knee mode. Max SWAP_OFFERS_MAX unless `max` says otherwise.
  */
 export function swapOffers(
   candidates: Candidate[],

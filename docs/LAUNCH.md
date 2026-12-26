@@ -10,6 +10,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 ### Training
 - [ ] `CALIBRATION_KEEP_MAX_RIR` 4: 2-4 reps left on set 1 keeps the load.
 - [ ] `STEP_KG` machine 2.5 kg, dumbbell 2 kg (RULES.md allows machine 2.5-5, dumbbell 1-2).
+- [ ] Barbell (FB-019, RULES.md "Barbell"): who sees the heavy lifts, `STEP_KG` barbell 2.5 kg, `FIRST_BARBELL_KG` 10 kg, the start loads and technique points of the 9 new moves (`src/content/replacements.ts`), and the Barbell and Powerlifting lists.
 - [ ] `FIRST_DUMBBELL_KG` 4 kg: first dumbbell after bodyweight.
 - [ ] `DROP_AFTER_BREAK` 10% after more than 14 days off (RULES.md allows 10-20%).
 - [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 on the optional 0-5 scale counts as heavy (FB-037).

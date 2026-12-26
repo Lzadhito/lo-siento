@@ -1,4 +1,4 @@
-import { findExercise, findFocus, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
+import { allExercises, findExercise, findFocus, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { allowedToday, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
@@ -14,6 +14,8 @@ import {
   caughtUpLastTime,
   finishedSessions,
   easedSettings,
+  equipmentKind,
+  heavyLiftsNow,
   heavySorenessLast,
   kneeModeNow,
   lastSetsFor,
@@ -72,6 +74,8 @@ export type Today = {
   restLegs: boolean;
   /** Quick check: a hurt hand. Gripping exercises give way to a hands-free stand-in or are skipped. */
   hand: HandStatus;
+  /** Heavy free-bar lifts are off for this person (RULES.md "Barbell"). */
+  noHeavy: boolean;
   /** Quick check: a sore back. Exercises that load the spine give way to a supported stand-in or are skipped. */
   back: boolean;
   warmup: { recommended: string; options: { id: string; name: string; tip: string | null }[] };
@@ -90,9 +94,8 @@ const exercise = (id: string) => {
 const pickChoice = <T,>(v: T | { recommended: T }): T =>
   typeof v === "object" && v !== null && "recommended" in v ? (v as { recommended: T }).recommended : (v as T);
 
-/** Bodyweight-only slots: they change through the hip-thrust offer, not by adding weight. */
-const BODYWEIGHT_ONLY = new Set(["glute_bridge", "hip_thrust"]);
-export const equipmentKind = (e: Exercise): EquipmentKind => (e.machine_id ? "machine" : "dumbbell");
+/** Bodyweight only: the bridge moves on to the hip thrust, and the bar row gets harder with a lower bar. */
+const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row"]);
 /** Carries are timed and their load is set by hand, so auto progression leaves them alone. */
 export const isTimed = (e: Exercise) => e.pattern === "carry";
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
@@ -101,6 +104,15 @@ export function startLoad(tier: string, item: { start_load: Record<string, unkno
   const raw = item.start_load[tier] ?? item.start_load["tier_2"];
   return pickChoice(raw as Load | { recommended: Load });
 }
+
+/**
+ * What can take over a slot when today rules its exercise out: the approved replacements of that slot. A focus list
+ * can hold a replacement itself (the landmine squat), then its stand-ins are the others for the same program exercise.
+ */
+const standInsFor = (slot: string) => {
+  const roots = replacements.find((r) => r.id === slot)?.replaces ?? [slot];
+  return allExercises.filter((e) => e.id !== slot && replacements.some((r) => r.id === e.id && r.replaces.some((x) => roots.includes(x))));
+};
 
 export type TodayInput = {
   profile: Profile;
@@ -143,7 +155,8 @@ export function targetFor(exerciseId: string): Target | null {
 }
 
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
-  const avoid: Avoid = { hand, back };
+  const noHeavy = heavyLiftsNow(training, profile, now) !== "open";
+  const avoid: Avoid = { hand, back, noHeavy };
   const finished = finishedSessions(training);
   const template = nextTemplate(
     finished.map((s) => ({ template: s.template, finished_at: s.finished_at!, focus: s.focus ?? null })),
@@ -180,10 +193,11 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const rec = pickChoice(item.exercise);
     const glute = rec === "glute_bridge" ? glutePick(lastSetsFor(training, "glute_bridge")) : null;
     const slotKey = glute ? "glute" : rec;
-    const programId = glute ? (chosen[slotKey] ?? glute.recommended) : rec;
+    // The hip thrust can carry a bar, so a sore back or hand keeps the bridge (RULES.md "Back").
+    const programId = glute ? (back || hand !== "none" ? rec : (chosen[slotKey] ?? glute.recommended)) : rec;
     const swap = swapFor(training, rec, sessionId);
     // A hurt hand or sore back: a stand-in for this slot (bench squat for the goblet squat), otherwise skip it today.
-    const rest = restFor(avoid, exercise(swap?.to_exercise ?? programId), replacements.filter((x) => x.replaces.includes(rec)));
+    const rest = restFor(avoid, exercise(swap?.to_exercise ?? programId), standInsFor(rec));
     const id = rest.use;
     const e = exercise(id);
     const standIn = id !== (swap?.to_exercise ?? programId);
@@ -217,7 +231,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       }),
       load,
       kind: equipmentKind(e),
-      offerThrust: !back && !swap && !standIn && (glute?.offerThrust ?? false),
+      offerThrust: !back && hand === "none" && !swap && !standIn && (glute?.offerThrust ?? false),
       skipped: (knee === "stop_legs" && isLegExercise(e.pattern)) || rest.skipped,
       slot: rec,
       swappedFrom: (swap || standIn) && id !== rec ? rec : null,
@@ -256,6 +270,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     restLegs: knee === "stop_legs",
     hand,
     back,
+    noHeavy,
     // A sore back: the recumbent bike is the gentlest (CONTENT.md).
     warmup: { recommended: back && wu.options.includes(KNEE_WARMUP_ID) ? KNEE_WARMUP_ID : wu.recommended, options: wu.options.map((id) => ({ id, name: exercise(id).name, tip: exercise(id).cues[0] ?? null })) },
     core: {

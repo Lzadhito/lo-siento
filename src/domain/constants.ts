@@ -16,7 +16,11 @@ export const BOTTOM_REPS = 10;
 export const MIN_RIR_FOR_UP = 2;
 
 /** ASSUMPTION: one step in kg. RULES.md says machine 2.5-5 and dumbbell 1-2, so these are the lower picks. */
-export const STEP_KG = { machine: 2.5, dumbbell: 2 } as const;
+export const STEP_KG = { machine: 2.5, dumbbell: 2, barbell: 2.5 } as const;
+/** ASSUMPTION (FB-019): the first bar after bodyweight (hip thrust), a light fixed bar. */
+export const FIRST_BARBELL_KG = 10;
+/** CONTENT.md "Not allowed in the first 4 weeks": heavy free-bar lifts open this many days after the first session. */
+export const HEAVY_LIFTS_AFTER_DAYS = 28;
 /** ASSUMPTION: first dumbbell load after bodyweight. CONTENT.md lists 4 kg as the alternative for the goblet squat. */
 export const FIRST_DUMBBELL_KG = 4;
 /** ASSUMPTION (FB-035): the heaviest weight that can be typed. A guard against typos, not a target. */
@@ -72,8 +76,8 @@ export const OPTIONS_MAX = 5;
 // Gym adaptation (cp04).
 /** RULES.md: not found 2 sessions in a row offers a permanent swap. */
 export const PERMANENT_SWAP_MISSES = 2;
-/** PRD F08: offer 2-3 replacements. */
-export const SWAP_OFFERS_MAX = 3;
+/** PRD F08 said 2-3; 4 since the barbell moves (FB-019), so they are not cut off. */
+export const SWAP_OFFERS_MAX = 4;
 
 // Low-energy alarm (cp05). RULES.md.
 /** ASSUMPTION (RULES.md): 3-day average of logged kcal below this share of the allowance. */
