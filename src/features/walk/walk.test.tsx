@@ -18,7 +18,7 @@ import { saveClass } from "../classes/actions";
 import { saveWalk } from "./actions";
 import * as copy from "./copy";
 import * as questCopy from "../quest/copy";
-import { saveTimer } from "./timer";
+import { readTimer, saveTimer } from "./timer";
 
 const base = {
   user_id: null, household_id: null, display_name: "Sam", sex: "F" as const, birth_year: 1990, height_cm: 160, weight_kg: 60,
@@ -85,6 +85,17 @@ describe("the walk screen", () => {
     expect((await list("class_logs"))[0]).toMatchObject({ class_type: "walk", duration_min: 20, effort: "solid", done_on: dayBefore(new Date(), 0) });
     expect(await db.outbox.where("table").equals("class_logs").count()).toBe(1);
     await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe("Walk done ✓"));
+  });
+
+  test("the picture carousel picks what you do, also for a walk logged afterwards", async () => {
+    const u = renderAt("/walk");
+    click(await u.findByRole("tab", { name: "Bike" }));
+    expect(u.getByRole("tab", { name: "Bike" }).getAttribute("aria-selected")).toBe("true");
+    click(u.getByRole("button", { name: copy.already }));
+    expect((within(u.getByRole("dialog", { name: copy.logTitle })).getByRole("radio", { name: "Bike" }) as HTMLInputElement).checked).toBe(true);
+    click(u.getByRole("button", { name: "Close" }));
+    click(u.getByRole("button", { name: copy.start }));
+    expect(readTimer(profile.id)?.move).toBe("bike");
   });
 
   test("a running timer survives a reload; after 15 minutes it says it counts", async () => {

@@ -12,6 +12,8 @@ type Props = {
   profile: Profile;
   /** The walk to change. Left out: log a new one. */
   editing?: ClassLog;
+  /** What was picked on the Walk page. */
+  move?: string;
   /** Filled in by the timer. */
   start?: { move: string; minutes: number; day: string };
   onSaved: (message: string) => void;
@@ -22,7 +24,7 @@ type Props = {
 export function WalkSheet(props: Props) {
   const now = new Date();
   const old = props.editing;
-  const [move, setMove] = createSignal(old?.class_type ?? props.start?.move ?? "walk");
+  const [move, setMove] = createSignal(old?.class_type ?? props.start?.move ?? props.move ?? "walk");
   const [minutes, setMinutes] = createSignal(String(old?.duration_min ?? props.start?.minutes ?? WALK_LEVELS[0]));
   const [effort, setEffort] = createSignal<Effort | null>(old?.effort ?? null);
   const [day, setDay] = createSignal(old?.done_on ?? props.start?.day ?? dayBefore(now, 0));
