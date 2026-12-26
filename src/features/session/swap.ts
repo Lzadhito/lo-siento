@@ -1,7 +1,6 @@
 import { create, softDelete, update } from "../../data/repo";
 import type { GymMachine, Profile, Swap } from "../../data/types";
 import { allExercises, findExercise, machines, patternFocus, programSwaps, replacements, type Exercise } from "../../content";
-import { SWAP_OFFERS_MAX } from "../../domain/constants";
 import { isLegExercise, isRuledOut, type Avoid } from "../../domain/safety/safety";
 import {
   afterFound,
@@ -50,7 +49,7 @@ const candidatesIn = (pattern: string): Candidate[] =>
       knee_friendly: replacements.find((r) => r.id === e.id)?.knee_friendly ?? !isLegExercise(e.pattern),
     }));
 
-/** Swap offers from one muscle group. The current exercise's own group offers up to 4, another group all it has (FB-036). */
+/** Swap offers from one muscle group: all it has that fits today (FB-036). A move that isn't back-safe is offered too, with a chip (FB-019). */
 export function offersFor(t: Training, pattern: string, current: Exercise, o: SwapLimits): Exercise[] {
   if (o.restLegs && isLegExercise(pattern)) return [];
   const avoid = o.avoid ?? { hand: "none", back: false };
@@ -59,7 +58,6 @@ export function offersFor(t: Training, pattern: string, current: Exercise, o: Sw
   return swapOffers(fits, (m) => machineStatus(t, m), {
     kneeMode: o.kneeMode,
     exclude: [current.id, ...(o.taken ?? [])],
-    max: pattern === current.pattern ? SWAP_OFFERS_MAX : Infinity,
   }).map((c) => findExercise(c.id)!);
 }
 
