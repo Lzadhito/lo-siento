@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Pick an avatar
-Profile SHALL let the person pick an avatar from images that ship with the app, or go back to the first letter of their name. A tap SHALL save it, also offline, without changing unsaved edits in the profile form. The app SHALL NOT offer photo upload.
+Profile SHALL let the person pick an avatar from images that ship with the app, or go back to the first letter of their name. A tap SHALL save it, also offline, without changing unsaved edits in the profile form. The images SHALL be faceless: no eyes, blush or mouth. The app SHALL NOT offer photo upload.
 
 #### Scenario: Pick one
 - **WHEN** the person taps "Change avatar" and then an image
