@@ -5,4 +5,4 @@
 - [x] 3. Picker on Profile, image at the top right; component tests cover pick, back to the letter, and typed edits kept
 - [x] 4. Avatars in friend requests, friends list and feed; component test
 - [x] 5. e2e on a phone width, offline included
-- [ ] 6. Apply the migration on the live database, before the app version ships
+- [x] 6. Apply the migration on the live database, before the app version ships
