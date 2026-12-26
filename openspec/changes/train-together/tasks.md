@@ -11,15 +11,13 @@
 - [ ] 2.1 Tests, then pure functions: one question a day, answers, expiry, Together day
 - [ ] 2.2 Migration with RLS tests: kind and answer on `pokes`, Together days; not applied to live
 - [ ] 2.3 Question and answers on Home and Friends; Together moment in the shared reward dialog
-- [ ] 2.4 Bonus sticker if `small-wins` is live
-- [ ] 2.5 e2e at 360 px with two accounts, and offline
+- [ ] 2.4 e2e at 360 px with two accounts, and offline
 
-## 3. Crew picture (third PR, after checking step 1 is used)
-- [ ] 3.1 Tests, then pure functions: tiles per week, picture size, joining and leaving, gold tiles
-- [ ] 3.2 Migration with RLS tests: crews, members, pictures, votes; older tiles have no owner; not applied to live
-- [ ] 3.3 Make and join a crew, picture, album, treat vote
-- [ ] 3.4 Six pictures drawn as SVG in light and dark
-- [ ] 3.5 e2e at 360 px with three accounts, and offline
+## 3. Crew path (third PR, after `small-wins` and after checking step 1 is used)
+- [ ] 3.1 Tests, then pure functions: steps per week, path length, joining and leaving, the Together step
+- [ ] 3.2 Migration with RLS tests: crews, members, paths, votes; earlier steps have no owner; not applied to live
+- [ ] 3.3 Make and join a crew, shared path, treat vote
+- [ ] 3.4 e2e at 360 px with three accounts, and offline
 
 ## 4. In every PR
 - [ ] 4.1 RULES.md, DATA_MODEL.md, ARCHITECTURE.md, LAUNCH.md sign-off lines, FEEDBACK.md FB-049

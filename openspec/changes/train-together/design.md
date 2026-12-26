@@ -14,21 +14,25 @@ Read from search summaries, not the full papers. In the gym study the friends we
 - **D2 Friends see kinds, not details.** `friend_feed()` returns "Class" or "Walk", the name and the time. Never the class name (it can be typed by hand), body parts, effort, notes, minutes or how it felt.
 - **D3 Ask again before showing more.** People who already share agreed to gym sessions only. Classes and walks stay hidden until they say yes to a one-time question. New sharers see the full list in the switch text.
 - **D4 Together days are worked out on the server**, from days with a counted workout, because one phone can't see the other's data. Both must be sharing. At most one bonus per person per day. The day is the Asia/Jakarta day the app already uses.
-- **D5 Tiles are given by the server.** `min(workout days this week, weekly target)` per member, so nobody can carry the crew alone and nobody has to. Picture size is the sum of the members' weekly targets when it starts, with at least 4 tiles. Leaving a crew keeps the tiles; someone joining later adds theirs without making the picture bigger.
-- **D6 Faces only on today's tiles.** Older tiles are anonymous, so the picture never turns into a count per person. In a crew of two, people can still work out who added what. The join screen says so.
+- **D5 Crew steps are given by the server.** `min(workout days this week, weekly target)` per member, so nobody can carry the crew alone and nobody has to. A Together day adds one step for the crew, at most one a day. The path is twice the sum of the members' weekly targets when it starts, so about two good weeks. Leaving a crew keeps the steps; someone joining later adds theirs without making the path longer.
+- **D6 One marker, and names only for today.** The screen says who moved the crew today. Older steps are anonymous, so the path never turns into a count per person. In a crew of two, people can still work out who did what. The join screen says so.
 - **D7 No ranking.** Competition did best in the trial above, but it rewards whoever is already ahead, which is wrong for beginners, and the owner ruled out leaderboards.
-- **D8 Crews need their own table.** Friendship is between two people, and two of my friends may not know each other. The invite shows who is in the crew before joining. Members see only names and the picture; the feed still needs friendship.
-- **D9 Offline first.** High fives, questions and answers are saved on the phone and sent later. The picture and crew are caches, readable without signal. Creating or joining a crew needs a connection, like friend invites today.
+- **D8 Crews need their own table.** Friendship is between two people, and two of my friends may not know each other. The invite shows who is in the crew before joining. Members see only names and the path; the feed still needs friendship.
+- **D9 One path style, not two games.** An earlier draft had the crew uncover a hidden picture. Next to the quest path in `small-wins` that would be a second thing to collect, so the crew gets a path too. A Together day does not add steps to the personal path, which is worked out from the person's own history alone.
+- **D10 Offline first.** High fives, questions and answers are saved on the phone and sent later. The path and crew are caches, readable without signal. Creating or joining a crew needs a connection, like friend invites today.
 
 ## Guardrails
-- Sharing stays off by default and is enforced in the database (rule 1). Turning it off removes the person's items and stops new tiles.
-- Nothing ever says who hasn't trained, who hasn't answered or how many tiles are missing because of someone (rule 3).
+- Sharing stays off by default and is enforced in the database (rule 1). Turning it off removes the person's items and stops new steps.
+- Nothing ever says who hasn't trained, who hasn't answered or how many steps are missing because of someone (rule 3).
 - "Next time" is shown as warmly as "I'm in".
 - Pain, weights, body numbers and food never travel. A question can be ignored without a trace.
 - Treats are things to do together, never food earned by exercise.
 - At most two friend notifications a day, both sides opted in, and none that compares: never "Sam trained, you didn't".
 
+## Is it working?
+Four weeks after step 1, check whether high fives get answered and whether workout days per week went up. If not, fix or drop step 1 before building step 3.
+
 ## Risks
-- With only two or three active friends it can go quiet. Step 1 is small, so check after 4 weeks whether people answer high fives before building step 3.
-- People could log fake walks for tiles. The weekly cap limits it, and among friends that is fine.
+- With only two or three active friends it can go quiet. That is why step 1 is small and step 3 waits for the check above.
+- People could log fake walks for steps. The weekly cap limits it, and among friends that is fine.
 - A shared goal can still feel like pressure. No deadline, no names on gaps, and leaving is silent.
