@@ -27,6 +27,8 @@ type KgProps = {
   of: string;
   text: string;
   small?: boolean;
+  /** Shown while empty. */
+  placeholder?: string;
   onLighter: () => void;
   onHeavier: () => void;
   /** While typing. */
@@ -45,7 +47,7 @@ export function KgStepper(props: KgProps) {
         autocomplete="off"
         class={`input join-item min-w-0 flex-1 px-0 text-center text-base font-bold ${props.small ? "h-8" : "h-11"}`}
         aria-label={`${props.of} weight in kg`}
-        placeholder="Body"
+        placeholder={props.placeholder ?? "Body"}
         value={props.text}
         onFocus={(e) => e.currentTarget.select()}
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}

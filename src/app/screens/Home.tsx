@@ -7,13 +7,14 @@ import { openSession, readTraining, type Training } from "../../features/session
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 import { CalendarCard } from "../../features/progress/CalendarCard";
 import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
+import { BodyWeightCard } from "../../features/body/BodyWeight";
 import { ProgressCards } from "../../features/progress/ProgressCards";
 import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { ClassToast } from "../../features/classes/ClassToast";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
-/** FB-023: Home and Progress in one page. Calendar first, then the start button, the week plan, consistency, load and summary. */
+/** FB-023: Home and Progress in one page. Calendar first, then the start button, the week plan, consistency, body weight, lifting and summary. */
 export function Home() {
   const { profile } = useProfile();
   return (
@@ -30,6 +31,7 @@ export function Home() {
             <StartButton profile={p()} />
             <WeekPlanCard profile={p()} />
             <ConsistencyCard profile={p()} />
+            <BodyWeightCard profile={p()} />
             <ProgressCards profile={p()} />
           </>
         )}

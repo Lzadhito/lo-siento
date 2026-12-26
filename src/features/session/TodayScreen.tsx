@@ -22,14 +22,15 @@ import { buildToday } from "./plan";
 import { focusSessions, patternFocus } from "../../content";
 import { focusForToday } from "../../domain/session/session";
 import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/safety";
+import { BodyWeightToday, logBodyWeight } from "../body/BodyWeight";
 import { PageTitle } from "../../app/PageTitle";
 import { SessionCarousel } from "./SessionCarousel";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
 /**
- * FB-023, FB-029: today's session on its own page. Top to bottom: the quick check, the workout (picker and brief),
- * then the optional Everyday strength. Each quick check tap changes the workout right away: which picks fit, which
+ * FB-023, FB-029: today's session on its own page. Top to bottom: the quick check, body weight (optional),
+ * the workout (picker and brief), then the optional Everyday strength. Each quick check tap changes the workout right away: which picks fit, which
  * exercises are on and how many sets. A danger sign takes the workout's place. One Start session button is fixed at
  * the bottom: it saves the Everyday strength answers (when all four are in) and the check, then opens the session.
  * "Did a class instead?" at the end logs a class for the day (FB-026).
@@ -53,6 +54,12 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   const [answers, setAnswers] = createSignal<Partial<Baseline>>({});
   const complete = () => keys.every((k) => answers()[k] !== undefined);
   const [busy, setBusy] = createSignal(false);
+  /** FB-050: today's body weight, saved together with the workout or the class. Null until the person enters one. */
+  const [weight, setWeight] = createSignal<number | null>(null);
+  const saveWeight = async () => {
+    const kg = weight();
+    if (kg !== null) await logBodyWeight(props.profile, kg);
+  };
   const [checked, setChecked] = createSignal<CheckAnswers>(allGood);
   const open = () => (training() ? openSession(training()!) : undefined);
   const isShort = () => (open() ? open()!.variant === "short" : props.short);
@@ -109,6 +116,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
     if (!t || danger()) return;
     setBusy(true);
     try {
+      await saveWeight();
       if (complete()) await saveCheckin(props.profile, answers() as Baseline);
       if (!open()) {
         const c = checked();
@@ -147,6 +155,9 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                 <PreSessionCheck firstTime={!hasScreening(t())} answers={checked()} onChange={(p) => setChecked((c) => ({ ...c, ...p }))} />
               </Show>
               <Show when={!danger()} fallback={<DangerStop />}>
+                <Show when={!openSession(t())}>
+                  <BodyWeightToday profile={props.profile} value={weight()} onChange={setWeight} />
+                </Show>
                 {/* FB-024 + feedback 20 Dec: the pick is a tab row inside the brief card; the title is the pick's name. */}
                 <section class="card bg-base-200 p-4" data-testid="session-card" aria-labelledby="brief-title">
                   <Show when={!open() && afterClass(t())}>
@@ -218,6 +229,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                   profile={props.profile}
                   classes={t().classes}
                   onSaved={() => {
+                    void saveWeight();
                     showClassToast(classCopy.logged);
                     navigate("/");
                   }}
