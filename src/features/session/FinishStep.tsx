@@ -10,6 +10,7 @@ import * as walkCopy from "../walk/copy";
 import { bodyPartFocus } from "../../content";
 import { markTooEasy, pickNext, type LoadChange } from "./actions";
 import * as copy from "./copy";
+import { BodyIcon } from "./BodyIcon";
 import { ScaleRow } from "./ScaleRow";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
 
@@ -103,22 +104,25 @@ export function FinishStep(props: {
 }
 
 /** An optional question answered with chips. A second tap takes the answer back. */
-function Chips(props: { ask: string; choices: { id: string; name: string }[]; on: (id: string) => boolean; onTap: (id: string) => void }) {
+function Chips(props: { ask: string; choices: { id: string; name: string }[]; on: (id: string) => boolean; onTap: (id: string) => void; icons?: boolean }) {
   return (
     <div class="flex flex-col gap-1">
       <p>
         <span class="font-semibold">{props.ask}</span>
         <span class="text-sm opacity-70"> · optional</span>
       </p>
-      <div class="flex flex-wrap gap-2" role="group" aria-label={props.ask}>
+      <div class={props.icons ? "grid grid-cols-4 gap-2" : "flex flex-wrap gap-2"} role="group" aria-label={props.ask}>
         <For each={props.choices}>
           {(c) => (
             <button
               type="button"
-              class={`btn ${props.on(c.id) ? "btn-primary" : "btn-outline"}`}
+              class={`btn ${props.icons ? "h-full flex-col justify-start gap-1 px-1 py-2 text-xs leading-tight" : ""} ${props.on(c.id) ? "btn-primary" : "btn-outline"}`}
               aria-pressed={String(props.on(c.id)) as "true" | "false"}
               onClick={() => props.onTap(c.id)}
             >
+              <Show when={props.icons}>
+                <BodyIcon id={c.id} />
+              </Show>
               {c.name}
             </button>
           )}
@@ -183,7 +187,7 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
           onTap={(id) => toggleEasy(props.changes.find((c) => c.exerciseId === id)!)}
         />
       </Show>
-      <Chips ask={copy.trainNextAsk} choices={bodyPartFocus} on={(id) => nextFocus() === id} onTap={toggleNext} />
+      <Chips icons ask={copy.trainNextAsk} choices={bodyPartFocus} on={(id) => nextFocus() === id} onTap={toggleNext} />
       <Show when={props.changes.length > 0}>
         <div class="rounded-box border border-base-300 p-3">
           <p class="font-semibold">Next time</p>
