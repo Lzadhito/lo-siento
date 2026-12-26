@@ -1,6 +1,6 @@
 import { createEffect, createSignal, For, Show } from "solid-js";
 import { BackChip } from "./BackChip";
-import { mediaCredit, photosFor } from "../../content";
+import { drawingCredit, mediaCredit, photosFor } from "../../content";
 import type { Exercise } from "../../content/schemas";
 
 export type CarouselItem = { exercise: Exercise; retryMachine?: boolean };
@@ -8,10 +8,12 @@ export type CarouselItem = { exercise: Exercise; retryMachine?: boolean };
 /**
  * Today carousel: the picked session, one slide per exercise, each with its moving photo (start and end photos
  * cross-fading like a GIF, see ExercisePhoto). daisyUI carousel with scroll snap: swipe with a thumb, or tap a dot.
- * Photos come from free-exercise-db only (public domain) and are precached, so this works offline.
+ * Photos come from free-exercise-db (public domain), the rest are our own drawings. All are precached, so this works offline.
  */
 export function SessionCarousel(props: { items: CarouselItem[] }) {
   const [at, setAt] = createSignal(0);
+  const drawn = () => props.items.map((i) => photosFor(i.exercise.id)?.drawn);
+  const credits = () => [drawn().includes(false) && mediaCredit, drawn().includes(true) && drawingCredit].filter(Boolean).join(". ");
   let track: HTMLDivElement | undefined;
   const go = (i: number) => track?.scrollTo?.({ left: i * track.clientWidth, behavior: "smooth" });
   // A new pick starts again at its first exercise.
@@ -98,7 +100,7 @@ export function SessionCarousel(props: { items: CarouselItem[] }) {
           </button>
         </div>
       </Show>
-      <p class="text-xs opacity-60">{mediaCredit}</p>
+      <p class="text-xs opacity-60">{credits()}</p>
     </div>
   );
 }
