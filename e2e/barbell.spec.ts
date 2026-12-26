@@ -35,7 +35,7 @@ test("Barbell and Powerlifting for everyone, and the squat is in Swap with a chi
   await page.getByRole("article", { name: "Leg press", exact: true }).getByRole("button", { name: "Swap" }).click();
   const sheet = page.getByRole("dialog", { name: "Swap Leg press" });
   await sheet.getByRole("button", { name: "Show Barbell back squat" }).click();
-  await expect(sheet.getByText("Not safe for back pain")).toBeInViewport();
+  await expect(sheet.getByText("Not safe for back pain").first()).toBeInViewport();
   await shot(page, "swap-squat");
   // The other lifts are in their own muscle groups.
   for (const [group, lift] of [["Chest", "Barbell bench press"], ["Shoulders", "Barbell shoulder press"], ["Glutes & hamstrings", "Barbell deadlift"], ["Upper back", "Bent-over barbell row"]] as const) {
@@ -50,5 +50,18 @@ test("Barbell and Powerlifting for everyone, and the squat is in Swap with a chi
   await expect(squat.getByText("Weight includes the bar.")).toBeVisible();
   await squat.scrollIntoViewIfNeeded();
   await shot(page, "session-squat");
+  // FB-044: the shoulder press on the Smith machine, with the plates-only note.
+  await squat.getByRole("button", { name: "Swap" }).click();
+  const again = page.getByRole("dialog", { name: "Swap Barbell back squat" });
+  await again.getByLabel("Muscle group").selectOption("Shoulders");
+  await again.getByRole("button", { name: "Show Smith machine shoulder press" }).click();
+  await shot(page, "swap-smith");
+  await again.getByRole("button", { name: "Use Smith machine shoulder press" }).click();
+  const press = page.getByRole("article", { name: "Smith machine shoulder press", exact: true });
+  await expect(press.getByLabel("Weight in kg")).toHaveValue("10");
+  await expect(press.getByText("Count the plates on both sides, not the bar.")).toBeVisible();
+  await expect(press.getByText("Not safe for back pain")).toHaveCount(0);
+  await press.scrollIntoViewIfNeeded();
+  await shot(page, "session-smith");
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

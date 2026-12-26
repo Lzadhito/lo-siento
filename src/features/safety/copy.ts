@@ -101,6 +101,8 @@ export const calibrationMove = {
 // Gym adaptation (cp04).
 /** FB-019: bars weigh 10 to 20 kg, so the number has to say what it counts. */
 export const barIncluded = "Weight includes the bar.";
+/** Smith machine bars weigh anything from a few kilos to a full bar, and it is rarely written on them (FB-044). */
+export const platesOnly = "Count the plates on both sides, not the bar.";
 /** The chip on every move that isn't back-safe. */
 export const notBackSafe = "Not safe for back pain";
 

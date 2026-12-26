@@ -10,5 +10,6 @@
 - [x] 3.4 "Not safe for back pain" chip in Swap, Today and the session; back-safe switch and 4-week wait removed
 - [x] 4.1 Today tab, "bar included" note under the weight; check at 360 px in light and dark
 - [x] 4.2 LAUNCH.md sign-off lines, FEEDBACK.md row FB-019
+- [x] 4.3 Six Smith machine moves with photos, "count the plates" note (FB-044)
 - [x] 5.1 e2e: pick Barbell, log a set, offline
 - [x] 5.2 Run typecheck, test, build and e2e

@@ -34,6 +34,13 @@ Every move that isn't back-safe SHALL be pickable by anyone from the first day, 
 - **WHEN** "Back hurts" is tapped in today's quick check
 - **THEN** Swap doesn't offer moves that load the back
 
+### Requirement: Smith machine moves
+Swap SHALL offer six Smith machine moves: seated shoulder press, bench press, incline press, squat, Romanian deadlift and bent-over row. Their weight SHALL count the plates only, and the screen SHALL say so. The squat, Romanian deadlift and row SHALL carry the "Not safe for back pain" chip.
+
+#### Scenario: Shoulder press on the Smith machine
+- **WHEN** a person swaps the shoulder press for the Smith machine shoulder press
+- **THEN** it opens with its own start weight and says to count the plates on both sides, not the bar
+
 ### Requirement: Bench press safety cue
 The barbell bench press SHALL show, as its first technique point, to use the rack's safety pins or a spotter.
 

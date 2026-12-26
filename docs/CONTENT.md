@@ -134,12 +134,24 @@ In `src/content/replacements.ts`, so each one also shows up in Swap. Start loads
 | Barbell shoulder press | Shoulders | 15 kg | 10 kg | yes |
 | Bent-over barbell row | Upper back | 20 kg | 10 kg | yes |
 
+### Smith machine (FB-044)
+The bar runs on rails. Bars weigh very different amounts from brand to brand, so the load is **the plates on both sides, without the bar**. All six show up in Swap. Start loads are **assumptions**.
+
+| Move | Muscles | Tier 1 start | Tier 2 start | Not back-safe (chip) |
+|---|---|---|---|---|
+| Seated shoulder press | Shoulders | 10 kg | 5 kg | |
+| Bench press | Chest | 10 kg | 5 kg | |
+| Incline press | Chest | 10 kg | 5 kg | |
+| Squat | Legs | 20 kg | 10 kg | yes |
+| Romanian deadlift | Glutes & hamstrings | 20 kg | 10 kg | yes |
+| Bent-over row | Upper back | 10 kg | 5 kg | yes |
+
 The technique points are common coaching cues, not checked with a trainer. The bench press always starts with the safety pins or a spotter.
 
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:
 `pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[]`. Photos for every exercise and replacement are mapped in `src/content/media.ts` (see Media below).
-`back_friendly: false` only for the moves marked "Not back-safe" in "Barbell moves". Include at least one that needs no machine.
+`back_friendly: false` only for the moves marked "Not back-safe" in "Barbell moves" and "Smith machine". Include at least one that needs no machine.
 **Proposed in cp04** (`src/content/replacements.ts`, table in `openspec/changes/cp04-gym-adaptation/design.md`): 12 new back-friendly exercises plus swaps between program exercises. Waiting for Dito's review; start loads are assumptions.
 
 ## Machines

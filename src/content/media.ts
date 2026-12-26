@@ -59,6 +59,13 @@ export const exerciseMedia: Record<string, string | null> = {
   romanian_deadlift: "Romanian_Deadlift",
   overhead_press: "Standing_Military_Press",
   barbell_row: "Bent_Over_Barbell_Row",
+  // Smith machine (FB-044). The deadlift photo is the stiff-legged version, with the same hip movement.
+  smith_shoulder_press: "Smith_Machine_Overhead_Shoulder_Press",
+  smith_bench_press: "Smith_Machine_Bench_Press",
+  smith_incline_press: "Smith_Machine_Incline_Bench_Press",
+  smith_squat: "Smith_Machine_Squat",
+  smith_romanian_deadlift: "Smith_Machine_Stiff-Legged_Deadlift",
+  smith_row: "Smith_Machine_Bent_Over_Row",
 };
 
 export type ExercisePhotos = { start: string; end: string };
