@@ -1,32 +1,8 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { FakeSupabase } from "./fakeSupabase";
+import { at, fits, friendsTab, phone, profile, shot, stamps } from "./twoPhones";
 
-// FB-049: two accounts, two phones. SHOTS=dir saves screenshots for review.
-const shots = process.env.SHOTS;
-
-const at = new Date(Date.now() - 60_000).toISOString().replace("Z", "+00:00");
-const stamps = { created_at: at, updated_at: at, deleted_at: null };
-const profile = (id: string, user_id: string, display_name: string, over: object = {}) => ({
-  ...stamps, share_progress: false, share_body_weight: false, id, user_id, household_id: null, display_name, sex: "F", birth_year: 1993, height_cm: 160, weight_kg: 60, activity_factor: 1.375, sessions_per_week: 3,
-  tier: "tier_2", level: "starting", who: null, is_pregnant_or_breastfeeding: false, share_with_partner: false, share_with_friends: false, share_button: false, avatar: null, ...over,
-});
-
-async function phone(browser: Browser, baseURL: string | undefined, server: FakeSupabase, user: FakeSupabase["user"]): Promise<Page> {
-  const context = await browser.newContext({ baseURL, viewport: { width: 360, height: 780 }, serviceWorkers: "block", deviceScaleFactor: shots ? 2 : 1 });
-  await server.attach(context, user);
-  const page = await context.newPage();
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Sign in with Google" }).click();
-  await expect(page.getByRole("heading", { name: "Side Quest", exact: true })).toBeVisible();
-  return page;
-}
-const shot = async (page: Page, name: string) => {
-  if (!shots) return;
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: `${shots}/${name}.png` });
-};
-const friendsTab = (page: Page) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Friends/ });
-const fits = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+// FB-049: two accounts, two phones.
 
 test("a class gets a high five sent offline, answered with one tap, and both see the clap once", async ({ browser, baseURL }) => {
   const server = new FakeSupabase();

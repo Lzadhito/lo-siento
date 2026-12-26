@@ -1,3 +1,4 @@
+import type { Answer, AskKind } from "../domain/friends/ask";
 import type { BodyPart, Effort } from "../domain/classes/classes";
 
 // Row shapes for every table in docs/DATA_MODEL.md. Timestamps are ISO strings.
@@ -195,12 +196,16 @@ export interface Reaction extends BaseRow {
   emoji: string;
 }
 
-/** F42: a fixed friendly line (by number) to a friend, at most once per friend per Jakarta day. */
+/** FB-049 "Moving today?": at most one question per friend per Jakarta day. The receiver sets the answer. */
 export interface Poke extends BaseRow {
   from_user: string;
   to_user: string;
+  /** The fixed line an older app version shows for it. */
   line_id: number;
   day: string;
+  /** Missing on pokes from before FB-049. */
+  kind?: AskKind | null;
+  answer?: Answer | null;
 }
 
 export interface OutboxEntry {
@@ -257,6 +262,7 @@ export interface FriendInvite {
 }
 
 export type { FeedItem, Move } from "../domain/friends/feed";
+export type { TogetherDay } from "../domain/friends/ask";
 
 /** FB-053: what friend_progress() returns. Asked each time the page opens and never saved, so turning sharing off works at once. */
 export type FriendProgress =

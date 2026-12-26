@@ -27,6 +27,8 @@ const click = (el: HTMLElement) => {
 const friend = (user_id: string, display_name: string, status: "active" | "pending" = "active") => ({ friendship_id: `f-${user_id}`, user_id, display_name, status, since: "x" });
 const item = { session_id: "s1", user_id: "bo", display_name: "Bo", template: "A", variant: "short", finished_at: "2026-12-20T02:00:00Z", exercises: 4, sets: 12 };
 
+const question = (id: string, over: object = {}) => ({ id, from_user: "bo", to_user: "me", line_id: 2, day: "2026-12-20", created_at: "2026-12-20T01:00:00Z", updated_at: "x", deleted_at: null, ...over });
+
 async function renderBody(over: Partial<Profile> = {}, act = vi.fn(async () => true)) {
   const p = await create("profiles", { ...base, ...over });
   const u = render(() => <FriendsBody me="me" profile={p} act={act} now={now} />);
@@ -90,23 +92,38 @@ describe("friends page", () => {
     expect(await u.findByText(copy.feedEmpty)).toBeTruthy();
   });
 
-  test("poke once a day, offline, from the fixed lines", async () => {
+  test("Moving today? once a day, offline, then the answer shows in its place", async () => {
     await db.friend_list.put(friend("bo", "Bo"));
     const { u } = await renderBody();
-    click(await u.findByRole("button", { name: "Poke Bo" }));
+    click(await u.findByRole("button", { name: copy.askFriend("Bo") }));
+    click(u.getByRole("button", { name: copy.askKinds.walk }));
     await waitFor(async () => expect(await list("pokes")).toHaveLength(1));
-    const [p] = await list("pokes");
-    expect(p).toMatchObject({ from_user: "me", to_user: "bo", day: "2026-12-20" });
-    expect(copy.POKE_LINES[p!.line_id]).toBeTruthy();
-    expect(await u.findByText(copy.pokedToday)).toBeTruthy();
-    expect((u.getByRole("button", { name: "Poke Bo" }) as HTMLButtonElement).disabled).toBe(true);
+    const q = (await list("pokes"))[0]!;
+    expect(q).toMatchObject({ from_user: "me", to_user: "bo", day: "2026-12-20", kind: "walk" });
+    expect((await db.outbox.toArray()).some((o) => o.table === "pokes")).toBe(true);
+    expect(((await u.findByRole("button", { name: copy.askedToday })) as HTMLButtonElement).disabled).toBe(true);
+    await db.pokes.update(q.id, { answer: "next" });
+    expect(await u.findByText("Bo: Next time 👋")).toBeTruthy();
+    await waitFor(() => expect(seenIds("me")).toContain(`answer:${q.id}`)); // Home doesn't repeat it
   });
 
-  test("pokes for me show the friend's name and line", async () => {
+  test("a friend's question is answered with one tap", async () => {
     await db.friend_list.put(friend("bo", "Bo"));
-    await db.pokes.put({ id: "k", from_user: "bo", to_user: "me", line_id: 2, day: "2026-12-20", created_at: "2026-12-20T01:00:00Z", updated_at: "x", deleted_at: null });
+    await db.pokes.put(question("k", { kind: "gym" }));
     const { u } = await renderBody();
-    expect(await u.findByText(copy.pokeFrom("Bo", copy.POKE_LINES[2]))).toBeTruthy();
+    expect(await u.findByText("Gym today?")).toBeTruthy();
+    click(u.getByRole("button", { name: "Later today 👍" }));
+    expect(await u.findByText("You told Bo: Later today 👍")).toBeTruthy();
+    await waitFor(() => expect(u.queryByText("Gym today?")).toBeNull());
+    expect((await list("pokes"))[0]).toMatchObject({ answer: "later" });
+  });
+
+  test("a poke from an older version reads as a question; yesterday's is gone", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.pokes.bulkPut([question("k"), question("old", { day: "2026-12-19", kind: "gym" })]);
+    const { u } = await renderBody();
+    expect(await u.findByLabelText(copy.questionFrom("Bo"))).toBeTruthy();
+    expect(u.queryByText("Gym today?")).toBeNull();
   });
 
   test("requests: accept goes to the server", async () => {
@@ -171,12 +188,13 @@ describe("high fives (FB-049)", () => {
     expect((await u.findByLabelText(copy.cheersTitle)).textContent).toMatch(/🔥\s*Bo/);
   });
 
-  test("opening the page counts requests and high fives as seen, which clears the dot", async () => {
+  test("opening the page counts requests, questions and high fives as seen, which clears the dot", async () => {
     await db.friend_list.bulkPut([friend("bo", "Bo"), friend("cy", "Cy", "pending")]);
     await db.reactions.put(hand("r1", "bo", "me"));
-    expect(waitingIds(await db.friend_list.toArray(), await db.reactions.toArray(), "me", now()).sort()).toEqual(["f-cy", "r1"]);
+    await db.pokes.put(question("k"));
+    expect(waitingIds(await db.friend_list.toArray(), await db.reactions.toArray(), await db.pokes.toArray(), "me", now()).sort()).toEqual(["f-cy", "k", "r1"]);
     await renderBody();
-    await waitFor(() => expect(seenIds("me").sort()).toEqual(["f-cy", "r1"]));
+    await waitFor(() => expect(seenIds("me").sort()).toEqual(["f-cy", "k", "r1"]));
   });
 
   test("people who already shared are asked about classes once; a no is kept", async () => {
@@ -219,6 +237,18 @@ describe("high fives (FB-049)", () => {
     expect(await u.findByText("High five with Bo!")).toBeTruthy();
   });
 
+  test("Home: a question, then the answer to mine, each gone after one tap", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.pokes.bulkPut([question("k", { kind: "walk" }), question("mine", { from_user: "me", to_user: "bo", answer: "in" })]);
+    const u = render(() => <FriendsCardBody me="me" now={now} />);
+    expect(await u.findByText("Walk today?")).toBeTruthy();
+    click(u.getByRole("button", { name: "I'm in 💪" }));
+    expect(await u.findByText("Bo: I'm in 💪")).toBeTruthy();
+    click(u.getByRole("button", { name: copy.answerSeen }));
+    expect(await u.findByText("You told Bo: I'm in 💪")).toBeTruthy();
+    expect(seenIds("me")).toEqual(["answer:mine"]);
+  });
+
   test("the push carries only the name", () => {
     expect([highFivePayload("Bo", false).title, highFivePayload("Bo", true).title, highFivePayload(" ", false).title]).toEqual(["Bo high fived your workout ✋", "Bo high fived you back ✋", "A friend high fived your workout ✋"]);
   });
@@ -226,7 +256,7 @@ describe("high fives (FB-049)", () => {
 
 test("friends copy never judges or counts time away", () => {
   const banned = /\b(fail|failed|debt|missed|lazy|behind|slacking|streak|skip|excuse|ago|yet to|waiting|more than|most|least|rank|times|\d+)\b/i;
-  const strings = Object.values(copy).flatMap((v) => (typeof v === "string" ? [v] : Array.isArray(v) ? v : typeof v === "function" ? [String((v as (a: string, b: string) => string)("Bo", "hi"))] : []));
+  const strings = Object.values(copy).flatMap((v) => (typeof v === "string" ? [v] : typeof v === "object" ? Object.values(v) : typeof v === "function" ? [String((v as (a: string, b: string) => string)("Bo", "hi"))] : []));
   for (const s of strings) expect(s, s).not.toMatch(banned);
 });
 

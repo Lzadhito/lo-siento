@@ -6,15 +6,16 @@ import type { FeedItem, FriendEntry, FriendInvite, Poke, Profile, Reaction } fro
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { feedLine, shapeFeed, whenLabel } from "../../domain/friends/feed";
 import { HIGH_FIVE, newClaps, toAnswer } from "../../domain/friends/highFive";
-import { canPoke } from "../../domain/friends/poke";
+import { answerKey, ASK_KINDS, askedToday, newAnswers, toMe } from "../../domain/friends/ask";
 import { update } from "../../data/repo";
 import { useProfile } from "../profile/profileStore";
-import { cheer, highFiveBack, poke } from "./actions";
+import { answer, ask, cheer, highFiveBack } from "./actions";
 import { ShareToggle } from "./ShareToggle";
 import * as copy from "./copy";
 import { Avatar } from "../../app/Avatar";
 import { ClapCard } from "./ClapCard";
 import { CheerButtons } from "./CheerButtons";
+import { QuestionCard } from "./QuestionCard";
 import { markSeen, seenIds } from "./seen";
 import { waitingIds } from "./waiting";
 
@@ -91,16 +92,14 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
       .slice(0, 10);
   const [seen, setSeen] = createSignal<readonly string[]>(seenIds(props.me));
   const claps = () => newClaps(data().reactions, props.me, activeIds(), seen(), now());
-  // Opening the page takes the dot off the tab.
+  // Opening the page takes the dot off the tab, and answers shown here don't need Home's card any more.
   createEffect(
-    () => waitingIds(data().friends, data().reactions, props.me, now()),
+    () => [...waitingIds(data().friends, data().reactions, data().pokes, props.me, now()), ...newAnswers(data().pokes, props.me, activeIds(), [], now()).map(answerKey)],
     (ids) => markSeen(props.me, ids),
   );
-  const weekAgo = () => now().getTime() - 7 * 24 * 60 * 60 * 1000;
-  const pokesForMe = () =>
-    data()
-      .pokes.filter((p) => p.to_user === props.me && Date.parse(p.created_at) >= weekAgo())
-      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const questions = () => toMe(data().pokes, props.me, activeIds(), now());
+  /** The friend whose gym / walk / anything choice is open. */
+  const [asking, setAsking] = createSignal<string | null>(null);
 
   async function run(a: FriendAction, done?: string) {
     if (!online()) return setNote(copy.needsSignal);
@@ -115,12 +114,6 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
         <div role="alert" class="alert alert-info alert-soft text-base-content">
           <span>{copy.privateNote}</span>
         </div>
-      </Show>
-
-      <Show when={note()}>
-        <p role="status" class="text-sm">
-          {note()}
-        </p>
       </Show>
 
       <Show when={requests().length > 0}>
@@ -148,6 +141,26 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
           </ul>
         </div>
       </Show>
+
+      <Show when={note()}>
+        <p role="status" class="text-sm">
+          {note()}
+        </p>
+      </Show>
+
+      <For each={questions()}>
+        {(q) => (
+          <QuestionCard
+            name={nameOf(q.from_user)}
+            avatar={avatars().get(q.from_user)}
+            question={copy.question(q.kind)}
+            onAnswer={(a) => {
+              setNote(copy.youTold(nameOf(q.from_user), copy.ANSWER_LABELS[a]));
+              void answer(q, a);
+            }}
+          />
+        )}
+      </For>
 
       <Show when={claps().length > 0}>
         <ClapCard me={props.me} claps={claps()} nameOf={nameOf} onDone={(keys) => setSeen((s) => [...s, ...keys])} />
@@ -186,15 +199,6 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
               {copy.noThanks}
             </button>
           </div>
-        </div>
-      </Show>
-
-      <Show when={pokesForMe().length > 0}>
-        <div class="card bg-base-200 p-4" aria-label={copy.pokesTitle}>
-          <h2 class="font-bold">{copy.pokesTitle}</h2>
-          <ul class="mt-2 flex flex-col gap-1">
-            <For each={pokesForMe()}>{(p) => <li>{copy.pokeFrom(nameOf(p.from_user), copy.POKE_LINES[p.line_id] ?? copy.POKE_LINES[0])}</li>}</For>
-          </ul>
         </div>
       </Show>
 
@@ -250,17 +254,14 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
           <ul class="mt-2 flex flex-col gap-3">
             <For each={active()}>
               {(f) => {
-                const free = () => canPoke(data().pokes, props.me, f.user_id, now());
+                const asked = () => askedToday(data().pokes, props.me, f.user_id, now());
                 return (
-                  <li class="flex items-center justify-between gap-2">
-                    <a href={`/friends/${f.user_id}`} class="flex min-w-0 items-center gap-3 py-1">
-                      <Avatar name={f.display_name} avatar={f.avatar} />
-                      <span class="link min-w-0 truncate font-medium">{f.display_name}</span>
-                    </a>
-                    <span class="flex gap-2">
-                      <button type="button" class="btn btn-sm btn-primary" disabled={!free()} aria-label={`${copy.poke} ${f.display_name}`} onClick={() => void poke(props.me, f.user_id, now())}>
-                        {free() ? copy.poke : copy.pokedToday}
-                      </button>
+                  <li class="flex flex-col gap-2">
+                    <span class="flex items-center justify-between gap-2">
+                      <a href={`/friends/${f.user_id}`} class="flex min-w-0 items-center gap-3 py-1">
+                        <Avatar name={f.display_name} avatar={f.avatar} />
+                        <span class="link min-w-0 truncate font-medium">{f.display_name}</span>
+                      </a>
                       <button
                         type="button"
                         class="btn btn-sm btn-ghost"
@@ -274,6 +275,51 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
                         {confirming() === f.friendship_id ? copy.unfriendConfirm : copy.unfriend}
                       </button>
                     </span>
+                    <Show
+                      when={!asked()}
+                      fallback={
+                        <Show
+                          when={asked()?.answer}
+                          fallback={
+                            <button type="button" class="btn w-full" disabled>
+                              {copy.askedToday}
+                            </button>
+                          }
+                        >
+                          {(a) => (
+                            <p role="status" class="rounded-box bg-base-100 p-3 text-center font-bold">
+                              {copy.theyTold(f.display_name, copy.ANSWER_LABELS[a()])}
+                            </p>
+                          )}
+                        </Show>
+                      }
+                    >
+                      <Show
+                        when={asking() === f.user_id}
+                        fallback={
+                          <button type="button" class="btn btn-primary w-full" aria-label={copy.askFriend(f.display_name)} onClick={() => setAsking(f.user_id)}>
+                            {copy.ask}
+                          </button>
+                        }
+                      >
+                        <span class="flex gap-2" role="group" aria-label={copy.askFriend(f.display_name)}>
+                          <For each={ASK_KINDS}>
+                            {(kind) => (
+                              <button
+                                type="button"
+                                class="btn btn-primary flex-1 px-1 whitespace-nowrap"
+                                onClick={() => {
+                                  setAsking(null);
+                                  void ask(props.me, f.user_id, kind, now());
+                                }}
+                              >
+                                {copy.askKinds[kind]}
+                              </button>
+                            )}
+                          </For>
+                        </span>
+                      </Show>
+                    </Show>
                   </li>
                 );
               }}

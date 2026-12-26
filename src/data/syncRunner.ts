@@ -5,7 +5,7 @@ import { list, update } from "./repo";
 import { pullOwn, pullProfile, pullShared, pushOutbox, wasRestored } from "./sync";
 import { deleteAccountOnServer, supabase, supabaseApi, supabaseEstimator } from "./supabase";
 import { estimatePending } from "../features/food/estimate";
-import { announceHighFive, announcePoke } from "../features/notify/push";
+import { announceAnswer, announceHighFive, announceQuestion } from "../features/notify/push";
 import { db, dbNameFor } from "./db";
 import { HIGH_FIVE } from "../domain/friends/highFive";
 
@@ -56,10 +56,10 @@ export async function syncNow(): Promise<void> {
     const pokes = await waitingIn("pokes");
     const cheers = await waitingIn("reactions");
     const { left } = await pushOutbox(api, ctx);
-    // A poke or high five that just reached the server may also be a push, if the friend turned that on.
+    // A question, answer or high five that just reached the server may also be a push, if the friend turned that on.
     const pokesLeft = await waitingIn("pokes");
     const cheersLeft = await waitingIn("reactions");
-    for (const id of pokes) if (!pokesLeft.has(id)) void announcePoke(supabase, id);
+    for (const id of pokes) if (!pokesLeft.has(id)) void ((await db.pokes.get(id))?.to_user === user.id ? announceAnswer : announceQuestion)(supabase, id);
     for (const id of cheers) if (!cheersLeft.has(id) && (await db.reactions.get(id))?.emoji === HIGH_FIVE) void announceHighFive(supabase, id);
     await pullOwn(api, user.id);
     patch({ restored: true });

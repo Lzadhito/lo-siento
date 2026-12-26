@@ -1,9 +1,8 @@
-import { create, list } from "../../data/repo";
+import { create, list, update } from "../../data/repo";
 import { syncNow, syncState } from "../../data/syncRunner";
 import type { FeedItem, Poke, Reaction } from "../../data/types";
 import { HIGH_FIVE } from "../../domain/friends/highFive";
-import { canPoke, jakartaDay, pickLine } from "../../domain/friends/poke";
-import { POKE_LINES } from "./copy";
+import { askedToday, jakartaDay, type Answer, type AskKind } from "../../domain/friends/ask";
 
 /** Sends it right away when there is signal, so a friend isn't left until the next time this app opens. */
 function sent<T>(row: T): T {
@@ -24,10 +23,12 @@ export async function highFiveBack(me: string, got: Pick<Reaction, "from_user" |
   return sent(await create("reactions", { from_user: me, to_user: got.from_user, session_id: got.session_id, emoji: HIGH_FIVE }));
 }
 
-/** Returns null when this friend was already poked today. */
-export async function poke(me: string, friend: string, now = new Date()): Promise<Poke | null> {
-  const mine = await list("pokes", (p) => p.from_user === me);
-  if (!canPoke(mine, me, friend, now)) return null;
-  const day = jakartaDay(now);
-  return sent(await create("pokes", { from_user: me, to_user: friend, day, line_id: pickLine(friend, day, POKE_LINES.length) }));
+/** "Moving today?" Returns null when this friend was already asked today. */
+export async function ask(me: string, friend: string, kind: AskKind, now = new Date()): Promise<Poke | null> {
+  if (askedToday(await list("pokes"), me, friend, now)) return null;
+  return sent(await create("pokes", { from_user: me, to_user: friend, day: jakartaDay(now), kind, line_id: 0 }));
+}
+
+export async function answer(question: Pick<Poke, "id">, a: Answer): Promise<Poke> {
+  return sent(await update("pokes", question.id, { answer: a }));
 }

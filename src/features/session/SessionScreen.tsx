@@ -2,6 +2,7 @@ import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack }
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
+import { syncNow } from "../../data/syncRunner";
 import { useProfile } from "../profile/profileStore";
 import { countedWorkouts, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, weakMusclesNow, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
@@ -134,6 +135,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const sets = t.sets.filter((x) => x.session_id === s.id);
     const ids = [...new Set(sets.map((x) => x.exercise_id))];
     setChanges(await finishSession(props.profile, s.id, soreness, weak));
+    void syncNow(); // so friends see it, and a Together day shows, without opening the app again
     const after = await readTraining(props.profile.id);
     const thisWeek = weeks(countedWorkouts(after), props.profile.sessions_per_week, new Date()).at(-1)!;
     setRecap({

@@ -32,20 +32,22 @@ export function highFivePayload(name: string, back: boolean): PushPayload {
 }
 
 /**
- * F42 poke lines. Fixed, so no free text ever travels. Inviting only: never time away, missed sessions,
- * body, or guilt (CLAUDE.md rule 3). The app shows the same list; a poke stores only the line's number.
+ * FB-049 "Moving today?". Fixed words, so no free text ever travels. Inviting only: never time away, missed sessions,
+ * body, or guilt (CLAUDE.md rule 3). The app shows the same words.
  */
-export const POKE_LINES = [
-  "Gym this week? Come along 💪",
-  "Saving you a spot at the gym.",
-  "Up for a session together?",
-  "Fancy an easy workout this week?",
-  "Thinking of you at the gym. Join me?",
-] as const;
+export const QUESTIONS = { gym: "Gym today?", walk: "Walk today?", any: "Moving today?" } as const;
+export const ANSWER_LABELS = { in: "I'm in 💪", later: "Later today 👍", next: "Next time 👋" } as const;
 
-export const pokeLine = (id: number) => POKE_LINES[id] ?? POKE_LINES[0];
+/** A question from an older app version has no kind. */
+export const question = (kind: string | null | undefined) => QUESTIONS[kind as keyof typeof QUESTIONS] ?? QUESTIONS.any;
 
-export function pokePayload(name: string, lineId: number): PushPayload {
+export function askPayload(name: string, kind: string | null): PushPayload {
   const who = name.trim() || "A friend";
-  return { title: `${who} poked you`, body: pokeLine(lineId), url: "/friends", tag: "friend-poke" };
+  return { title: `${who}: ${question(kind)}`, body: "Tap to answer.", url: "/friends", tag: "friend-question" };
+}
+
+/** Only "I'm in" and "Later today" are pushed; "Next time" waits quietly in the app. */
+export function answerPayload(name: string, answer: string): PushPayload {
+  const who = name.trim() || "A friend";
+  return { title: `${who}: ${ANSWER_LABELS[answer as keyof typeof ANSWER_LABELS] ?? "Answered"}`, body: "They answered your question.", url: "/friends", tag: "friend-answer" };
 }

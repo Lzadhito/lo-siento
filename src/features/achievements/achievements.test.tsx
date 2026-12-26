@@ -7,6 +7,7 @@ import { createAppRouter } from "../../app/router";
 import { db } from "../../data/db";
 import { create } from "../../data/repo";
 import type { Profile } from "../../data/types";
+import { jakartaDay } from "../../domain/friends/ask";
 import { markSeen, readSeen } from "./seen";
 
 const base = {
@@ -43,6 +44,23 @@ describe("achievements screen", () => {
 });
 
 describe("reward moment", () => {
+  test("a Together day is celebrated once, with the friends' names (FB-049)", async () => {
+    markSeen(profile.id, []);
+    const day = jakartaDay(new Date());
+    await db.together_days.bulkPut([{ day, user_id: "bo", display_name: "Bo" }, { day, user_id: "cy", display_name: "Cy" }]);
+    const u = renderAt("/");
+    const dialog = await u.findByRole("dialog", { name: "Reward moment" });
+    expect(dialog.textContent).toContain("Together day with Bo and Cy");
+    expect(dialog.textContent).toContain("You all moved today.");
+    fireEvent.click(u.getByRole("button", { name: "Nice!" }));
+    flush();
+    await waitFor(() => expect(u.queryByRole("dialog", { name: "Reward moment" })).toBeNull());
+    await db.together_days.put({ day, user_id: "di", display_name: "Di" });
+    await new Promise((r) => setTimeout(r, 30));
+    flush();
+    expect(u.queryByRole("dialog", { name: "Reward moment" })).toBeNull();
+  });
+
   test("first look on a phone marks old history as seen, without a moment", async () => {
     await finished(daysAgo(1));
     const u = renderAt("/");

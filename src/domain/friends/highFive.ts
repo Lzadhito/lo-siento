@@ -2,6 +2,7 @@
  * FB-049 high fives: a ✋ on a friend's workout, and a ✋ back. Two hands on the same workout make a clap.
  * Never counts per friend, ranks, or says who hasn't answered (CLAUDE.md rule 3).
  */
+import { newAnswers, toMe, type Ask } from "./ask";
 import { shapeFeed, type FeedItem } from "./feed";
 
 export const HIGH_FIVE = "✋";
@@ -49,10 +50,10 @@ export function newClaps(all: readonly Cheer[], me: string, friends: ReadonlySet
   return out;
 }
 
-export type HomeCard = { kind: "clap"; claps: Clap[] } | { kind: "back"; cheer: Cheer } | { kind: "workout"; item: FeedItem };
+export type HomeCard = { kind: "clap"; claps: Clap[] } | { kind: "question"; ask: Ask } | { kind: "answer"; ask: Ask } | { kind: "back"; cheer: Cheer } | { kind: "workout"; item: FeedItem };
 
-/** The one friends card on Home: a clap first, else the newest thing I can answer, else nothing. */
-export function homeCard(d: { feed: readonly FeedItem[]; cheers: readonly Cheer[]; me: string; friends: ReadonlySet<string>; seen: readonly string[] }, now: Date): { card: HomeCard | null; more: boolean } {
+/** The one friends card on Home: a clap first, then today's questions and answers, else the newest thing I can answer, else nothing. */
+export function homeCard(d: { feed: readonly FeedItem[]; cheers: readonly Cheer[]; asks: readonly Ask[]; me: string; friends: ReadonlySet<string>; seen: readonly string[] }, now: Date): { card: HomeCard | null; more: boolean } {
   const claps = newClaps(d.cheers, d.me, d.friends, d.seen, now);
   const cheered = new Set(d.cheers.filter((r) => !r.deleted_at && r.from_user === d.me).map((r) => r.session_id));
   const open = [
@@ -61,8 +62,13 @@ export function homeCard(d: { feed: readonly FeedItem[]; cheers: readonly Cheer[
       .filter((i) => since(i.finished_at, HOME_FEED_DAYS, now) && !cheered.has(i.session_id))
       .map((item) => ({ at: item.finished_at, card: { kind: "workout", item } as HomeCard })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  if (claps.length) return { card: { kind: "clap", claps }, more: open.length > 0 };
-  return { card: open[0]?.card ?? null, more: open.length > 1 };
+  const cards: HomeCard[] = [
+    ...(claps.length ? [{ kind: "clap", claps } as const] : []),
+    ...toMe(d.asks, d.me, d.friends, now).map((ask) => ({ kind: "question", ask }) as const),
+    ...newAnswers(d.asks, d.me, d.friends, d.seen, now).map((ask) => ({ kind: "answer", ask }) as const),
+    ...open.map((o) => o.card),
+  ];
+  return { card: cards[0] ?? null, more: cards.length > 1 };
 }
 
 /** "Bo", "Bo and Cy", "Bo, Cy and Di". */

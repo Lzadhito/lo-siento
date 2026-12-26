@@ -2,6 +2,7 @@ import { createSignal, Show } from "solid-js";
 import { Portal, type JSX } from "@solidjs/web";
 import { classTypes, findClassType, OTHER_CLASS } from "../../content";
 import type { ClassLog, Profile } from "../../data/types";
+import { syncNow } from "../../data/syncRunner";
 import { BODY_PARTS, checkClass, dayBefore, daysAgo, EFFORTS, togglePart, type BodyPart, type Effort } from "../../domain/classes/classes";
 import { CLASS_NAME_MAX } from "../../domain/constants";
 import { lastLogged, saveClass } from "./actions";
@@ -61,6 +62,7 @@ export function ClassSheet(props: Props) {
     setBusy(true);
     try {
       await saveClass(props.profile, r.entry, old, now);
+      void syncNow(); // friends see it right away
       props.onSaved();
     } finally {
       setBusy(false);
