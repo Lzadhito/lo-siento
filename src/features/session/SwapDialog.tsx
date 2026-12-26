@@ -2,6 +2,7 @@ import { createSignal, For, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { Profile } from "../../data/types";
 import { photosFor, type Exercise } from "../../content";
+import { BackChip } from "./BackChip";
 import type { PlanItem } from "./plan";
 import { offersFor, swapGroups, swapToday } from "./swap";
 import { swapCopy } from "../safety/copy";
@@ -25,7 +26,7 @@ type Props = {
 
 /**
  * F08, FB-014: swap in a bottom sheet, no "why?" question first. The options are a full-width carousel,
- * each with its moving photo. Heavy lifts only show when they are open for this person (RULES.md "Barbell"). Saved with reason "bored",
+ * each with its moving photo. A move that isn't back-safe is offered with a chip (RULES.md "Barbell"). Saved with reason "bored",
  * the plain "want something different" reason, since no reason is asked.
  * FB-031: rendered in a Portal. The exercise card keeps a transform from its pop animation, and a transformed
  * parent traps `position: fixed`, so inside the card the sheet opened over the card instead of the screen.
@@ -36,7 +37,6 @@ export function SwapDialog(props: Props) {
   const limits = () => ({ kneeMode: props.kneeMode, restLegs: props.restLegs, avoid: props.avoid, taken: props.taken });
   const [picked, setPicked] = createSignal<string | null>(null);
   const group = () => picked() ?? current().pattern ?? "";
-  const sameGroup = () => group() === current().pattern;
   const groups = () => swapGroups(props.training, current(), limits());
   const offers = () => offersFor(props.training, group(), current(), limits());
   const [at, setAt] = createSignal(0);
@@ -96,6 +96,7 @@ export function SwapDialog(props: Props) {
                         </Show>
                       </div>
                       <p class="font-semibold">{e.name}</p>
+                      <BackChip exercise={e} />
                       <p class="text-sm opacity-70">{e.why}</p>
                       <button type="button" class="btn btn-primary w-full" aria-label={`Use ${e.name}`} onClick={() => void choose(e)}>
                         Use this
@@ -132,7 +133,7 @@ export function SwapDialog(props: Props) {
               Do another exercise first
             </button>
           </Show>
-          <p class="text-xs opacity-70">{sameGroup() ? swapCopy.painNote : swapCopy.painNoteOtherGroup}</p>
+          <p class="text-xs opacity-70">{swapCopy.painNote}</p>
         </div>
         <button type="button" class="modal-backdrop" aria-label="Close swap" onClick={props.onClose} />
       </div>

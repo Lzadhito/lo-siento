@@ -1,4 +1,5 @@
 import { createEffect, createSignal, For, Show } from "solid-js";
+import { BackChip } from "./BackChip";
 import { mediaCredit, photosFor } from "../../content";
 import type { Exercise } from "../../content/schemas";
 
@@ -61,6 +62,7 @@ export function SessionCarousel(props: { items: CarouselItem[] }) {
                   {item.exercise.name}
                   {item.retryMachine ? <span class="badge badge-info badge-soft badge-sm ml-2">Try finding it again</span> : null}
                 </p>
+                <BackChip exercise={item.exercise} />
                 <p class="text-sm opacity-70">{item.exercise.why}</p>
               </div>
             );

@@ -1,7 +1,6 @@
 import { list } from "../../data/repo";
-import type { ClassLog, ExerciseSetting, GymMachine, PainCheck, Profile, SetLog, Swap, WorkoutSession } from "../../data/types";
-import { levelOf } from "../../domain/profile/level";
-import { handStatusFrom, heavyLifts, isHeavySoreness, kneeModeOn, kneeStatus, type HandStatus, type HeavyLifts, type KneeCheck, type KneeStatus } from "../../domain/safety/safety";
+import type { ClassLog, ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, WorkoutSession } from "../../data/types";
+import { handStatusFrom, isHeavySoreness, kneeModeOn, kneeStatus, type HandStatus, type KneeCheck, type KneeStatus } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { countedTimes } from "../../domain/classes/classes";
 import { findExercise, type Exercise } from "../../content";
@@ -169,24 +168,8 @@ export function sessionCheck(t: Training, s: WorkoutSession): { knee: KneeStatus
 
 export const heavySorenessLast = (t: Training) => isHeavySoreness(finishedSessions(t).at(-1)?.soreness ?? null);
 
-export const hasScreening = (t: Training) => t.pains.some((p) => p.session_id === null && p.area !== BACK_SAFE);
-
-/** FB-019: the back-safe switch is kept as a pain row with no session, next to the screening it starts from. Private, like those. */
-export const BACK_SAFE = "back_safe";
-/** Back-safe moves: the switch when it was ever used, otherwise "Back problems" in the first screening. */
-export function backSafeNow(t: Training): boolean {
-  const last = t.pains.filter((p) => p.session_id === null && (p.area === BACK_SAFE || p.area === "back")).sort(byTime).at(-1);
-  return (last?.score ?? 0) > 0;
-}
-
-export const heavyLiftsNow = (t: Training, profile: Pick<Profile, "level" | "tier" | "is_pregnant_or_breastfeeding">, now: string): HeavyLifts =>
-  heavyLifts({
-    backSafe: backSafeNow(t),
-    pregnant: profile.is_pregnant_or_breastfeeding,
-    experienced: levelOf(profile).fullSetsFromStart,
-    firstSession: finishedSessions(t)[0]?.finished_at ?? null,
-    now,
-  });
+/** "back_safe" rows come from a switch that was in Settings for a short while (FB-019); they are not a screening. */
+export const hasScreening = (t: Training) => t.pains.some((p) => p.session_id === null && p.area !== "back_safe");
 
 /** True when sharp pain stopped this exercise in this session. */
 export const painStoppedExercise = (t: Training, sessionId: string, exerciseId: string) =>
