@@ -7,6 +7,8 @@ import * as copy from "./copy";
 import { readAchievements, type AchievementsData } from "./data";
 import { readProgress, type Progress } from "../progress/data";
 import { Rewards } from "../progress/ProgressCards";
+import { useCrown } from "../quest/useCrown";
+import { CrownShelf } from "./CrownShelf";
 import { PageTitle } from "../../app/PageTitle";
 
 const GROUPS: Group[] = ["training", "weeks", "food"];
@@ -18,6 +20,7 @@ export function AchievementsScreen() {
 
 function AchievementsBody(props: { profile: Profile }) {
   const data = useLiveQuery<AchievementsData | null>(() => readAchievements(props.profile), null);
+  const crown = useCrown(props.profile.id);
   const progress = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   return (
     <section class="flex flex-col gap-4 p-4">
@@ -37,6 +40,7 @@ function AchievementsBody(props: { profile: Profile }) {
                   <p class="text-sm opacity-70">{copy.intro}</p>
                 </div>
               </div>
+              <CrownShelf stage={crown()} />
               <Show when={progress()}>{(pr) => <Rewards profile={props.profile} rewards={pr().rewards} steps={pr().steps} />}</Show>
               <For each={GROUPS}>
                 {(g) => (
@@ -62,10 +66,10 @@ function Tile(props: { item: Status }) {
     <div
       role="listitem"
       aria-label={`${props.item.title}${on() ? ", unlocked" : ""}`}
-      class={`card gap-1 p-3 ${on() ? "bg-primary text-primary-content" : "bg-base-100"}`}
+      class={`card gap-1 p-3 ${on() ? "tile-on" : "bg-base-100"}`}
       data-unlocked={on() ? "true" : "false"}
     >
-      <span class={`text-3xl ${on() ? "" : "opacity-40 grayscale"}`} aria-hidden="true">
+      <span class={`shield ${on() ? "shield-on" : ""}`} aria-hidden="true">
         {props.item.icon}
       </span>
       <p class="font-bold leading-tight">{props.item.title}</p>

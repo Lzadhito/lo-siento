@@ -281,14 +281,127 @@
   box-sizing: content-box;
 }
 /* FB-048: the path's steps get the same ink outline; the latest one bounces in. */
-[data-theme^="arcade"] :is(.path-dot, .walk-phase) {
+[data-theme^="arcade"] .walk-phase {
   border: 2px solid var(--ink);
 }
-[data-theme^="arcade"] .path-dot-now {
+
+/*
+ * FB-054, the king/queen look: a crown on the avatar, the quest path as a road to a castle, shields and gold.
+ * Gold and the road keep their own colors; everything else uses the theme.
+ */
+:root {
+  --gold: oklch(86% 0.135 90);
+  --gold-soft: oklch(94% 0.07 90);
+  --gold-ink: oklch(22% 0.08 262);
+  /* Same navy as the avatars and crowns, which are drawn files. */
+  --art-ink: #1d2550;
+}
+.avatar .avatar-crown {
+  position: absolute;
+  left: 50%;
+  bottom: 75%;
+  width: 72%;
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+/* A crown that isn't earned yet: only its shape. */
+.crown-ahead { filter: brightness(0) opacity(0.18); }
+[data-theme="arcade-dark"] .crown-slot .crown-ahead { filter: brightness(0) invert(1) opacity(0.18); }
+
+.road {
+  --sky: #bfe3f7; --hill-1: #a9d6f2; --hill-2: #c2ecab; --hill-3: #a7e08c;
+  --way: #ffe8c4; --stone: #fff; --tree: #7cc66a; --wall: #fff4e6; --window: var(--art-ink);
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+}
+[data-theme="arcade-dark"] .road {
+  --sky: #26315f; --hill-1: #33508a; --hill-2: #2d5f6b; --hill-3: #357062;
+  --way: #c7b28c; --stone: #8d86a0; --tree: #3f8a6c; --wall: #c9cfe8; --window: #ffd35c;
+}
+.road-sky { fill: var(--sky); }
+.road-hill-1 { fill: var(--hill-1); }
+.road-hill-2 { fill: var(--hill-2); }
+.road-hill-3 { fill: var(--hill-3); }
+.road-line { stroke: var(--art-ink); }
+.road-way { stroke: var(--way); }
+.road-stone { fill: var(--stone); }
+.road-stone-done { fill: #ffcf4d; }
+.road-tree { fill: var(--tree); }
+.road-wall { fill: var(--wall); }
+.road-window { fill: var(--window); }
+:root:not([data-theme="arcade-dark"]) .road-night,
+[data-theme="arcade-dark"] .road-day { display: none; }
+.road-me {
+  position: absolute;
+  transform: translate(-50%, -100%);
   animation: cartoon-boing 320ms var(--pop);
 }
+
+.crowning {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14rem;
+  height: 14rem;
+  padding-top: 2.5rem;
+}
+.crowning .reward-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-conic-gradient(from 0deg, var(--gold) 0 15deg, var(--gold-soft) 15deg 30deg);
+}
+.crowning .avatar-crown { animation: crown-drop 900ms 200ms var(--pop) both; }
+@keyframes crown-drop {
+  from { transform: translate(-50%, -5rem) rotate(-14deg); opacity: 0; }
+}
+
+.crown-slot {
+  display: grid;
+  place-items: center;
+  padding: 0.6rem 0.5rem;
+  border-radius: 1rem;
+  border: 2px solid transparent;
+  background: var(--color-base-300);
+}
+.crown-slot-have { background: var(--gold-soft); border-color: var(--ink); }
+.crown-slot-now { background: repeating-conic-gradient(from 0deg, var(--gold) 0 15deg, var(--gold-soft) 15deg 30deg); }
+
+/* Achievements sit on a shield: navy outline (the element) around a filled one (::before). */
+.shield {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 59px;
+  padding-bottom: 7px;
+  font-size: 1.5rem;
+  background: var(--art-ink);
+  clip-path: path("M27 0C36 6 45 7 54 6V30C54 45 42 54 27 59C12 54 0 45 0 30V6C9 7 18 6 27 0Z");
+}
+.shield::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-base-300);
+  clip-path: path("M27 4C36 9 43 10 50.5 9.5V30C50.5 43 40 51 27 55.5C14 51 3.5 43 3.5 30V9.5C11 10 18 9 27 4Z");
+}
+.shield-on::before { background: linear-gradient(90deg, #8fb0fa 50%, #b7caff 50%); }
+.shield:not(.shield-on) { filter: grayscale(1) opacity(0.45); }
+[data-theme="arcade-dark"] .shield:not(.shield-on) { background: oklch(58% 0.03 262); filter: grayscale(1) opacity(0.75); }
+[data-theme^="arcade"] .tile-on { background: var(--gold-soft); color: var(--gold-ink); }
+
+/* Gold means go: only the page's wide main button. Picked options stay periwinkle. */
+[data-theme^="arcade"] .btn-primary.w-full:not(label, .join-item, [role="radio"], [aria-pressed], [aria-checked]) {
+  --btn-color: var(--gold);
+  --btn-fg: var(--gold-ink);
+}
 @media (prefers-reduced-motion: reduce) {
-  [data-theme^="arcade"] .path-dot-now { animation: none; }
+  .road-me, .crowning .avatar-crown { animation: none; }
 }
 /* Happy motion only: pop and boing. Never a shake (rule 3). */
 @keyframes cartoon-pop {

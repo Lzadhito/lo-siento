@@ -6,10 +6,12 @@ import { fresh, rewardMilestone, unlocked } from "../../domain/achievements/achi
 import { claimReward } from "../progress/actions";
 import { openSession, readTraining } from "../session/history";
 import { PATH_STEPS } from "../../domain/constants";
+import { newCrown } from "../../domain/quest/crown";
 import { stepOnPath } from "../../domain/quest/quest";
 import * as quest from "../quest/copy";
 import { questOf, type Quest } from "../quest/data";
-import { PathDots } from "../quest/PathDots";
+import { Crowning } from "../quest/Crowning";
+import { Road } from "../quest/Road";
 import { markStepsSeen, readStepsSeen } from "../quest/seen";
 import * as copy from "./copy";
 import { readAchievements, type AchievementsData } from "./data";
@@ -91,7 +93,9 @@ export function RewardMoment(props: { profile: Profile }) {
             {(s) => (
               <>
                 <h2 class="text-3xl font-bold">{stepOnPath(s().to) === PATH_STEPS ? quest.pathDone : quest.momentTitle(stepOnPath(s().to))}</h2>
-                <PathDots at={stepOnPath(s().to)} />
+                <Show when={newCrown(s().from, s().to)} fallback={<Road profile={props.profile} steps={s().to} at={stepOnPath(s().to)} />}>
+                  {(stage) => <Crowning profile={props.profile} stage={stage()} />}
+                </Show>
                 <Show when={data()?.quest.doubled}>
                   <p class="font-bold">{quest.welcomeBack}</p>
                 </Show>
