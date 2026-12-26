@@ -51,11 +51,11 @@ export function walkLevel(walks: readonly Walk[], now: Date | string): WalkLevel
 
 export const topLevelDone = (l: WalkLevel) => l.level === WALK_LEVELS.length && l.good >= WALKS_PER_LEVEL;
 
-export type Phase = { kind: "easy" | "brisk"; minutes: number };
+export type Phase = { kind: "warmup" | "brisk" | "cooldown"; minutes: number };
 export const phasesOf = (minutes: number): Phase[] => [
-  { kind: "easy", minutes: WALK_EASY_MINUTES },
+  { kind: "warmup", minutes: WALK_EASY_MINUTES },
   { kind: "brisk", minutes: minutes - 2 * WALK_EASY_MINUTES },
-  { kind: "easy", minutes: WALK_EASY_MINUTES },
+  { kind: "cooldown", minutes: WALK_EASY_MINUTES },
 ];
 
 /** Where the timer is: the running phase and the seconds left in it, or null once the plan is done. */

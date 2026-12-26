@@ -8,7 +8,7 @@ export const homeButton = (minutes: number) => `Walk ${minutes} min`;
 export const resume = "Back to your walk";
 export const level = (l: WalkLevel) => `Level ${l.level}`;
 export const howLong = "How long?";
-export const phase = { easy: "Easy", brisk: "Brisk" } as const;
+export const phase = { warmup: "Warm up", brisk: "Brisk", cooldown: "Cool down" } as const;
 export const brisk = "Brisk: you can talk, not sing.";
 export const stop = "Chest pain, dizzy or short of breath? Stop and rest. Sore knee? Keep it flat and easy.";
 export const start = "Start";

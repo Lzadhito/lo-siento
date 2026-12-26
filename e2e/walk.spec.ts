@@ -43,9 +43,18 @@ test("a 15-minute walk offline counts, moves the path and brings the next reward
   await expect(page.getByRole("tab", { name: "Walk" })).toHaveAttribute("aria-selected", "true");
   await fits();
   await shot("walk");
+  // The longest walk leaves the least room for the warm-up and cool-down labels.
+  await page.getByRole("radio", { name: "30 min" }).check();
+  const plan = page.getByLabel("Plan", { exact: true });
+  for (const box of [plan, ...(await plan.getByRole("listitem").all())]) {
+    expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  }
+  await fits();
+  await shot("walk-30");
+  await page.getByRole("radio", { name: "15 min" }).check();
 
   await page.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Easy");
+  await expect(page.getByRole("status")).toHaveText("Warm up");
   await page.clock.fastForward("06:00");
   await expect(page.getByRole("status")).toHaveText("Brisk");
   await fits();
