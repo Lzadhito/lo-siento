@@ -6,7 +6,6 @@ import type { Template } from "../../domain/session/session";
 import { findExercise } from "../../content";
 import { isBodyweightOnly, isTimed } from "./plan";
 import {
-  BACK_SAFE,
   equipmentKind,
   bestRepsHistory,
   easedSettings,
@@ -47,9 +46,6 @@ export async function saveScreening(profile: Profile, old: { back: boolean; knee
   if (old.back) await savePain(profile, null, "back", { score: 3 });
   if (old.knee) await savePain(profile, null, "knee", { score: 2 });
 }
-
-/** FB-019: the back-safe switch. Each change is a new row, so the latest one counts. */
-export const saveBackSafe = (profile: Profile, on: boolean) => savePain(profile, null, BACK_SAFE, { score: on ? 3 : 0 });
 
 export function savePain(
   profile: Profile,

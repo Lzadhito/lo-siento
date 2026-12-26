@@ -1,12 +1,12 @@
 import { Show } from "solid-js";
-import { mediaCredit, photosFor } from "../../content";
+import { drawingCredit, mediaCredit, photosFor } from "../../content";
 
 const soon = "Photo coming soon";
 
 /**
  * F02, FB-014: the moving photo. The start and end photos cross-fade in a loop, like a GIF, without
- * shipping a heavy GIF. Our only licence-safe source (free-exercise-db) has just these two photos per
- * exercise, so they aren't shown again as separate slides. With reduced motion on, only the start photo shows.
+ * shipping a heavy GIF. Our only licence-safe photo source (free-exercise-db) has just these two photos per
+ * exercise (and we draw two where it has none), so they aren't shown again as separate slides. With reduced motion on, only the start photo shows.
  */
 export function ExercisePhoto(props: { exerciseId: string; name: string; /** In a carousel: off-screen photos load late, and a missing one keeps the photo's height. */ slide?: boolean }) {
   const photos = () => photosFor(props.exerciseId);
@@ -26,7 +26,7 @@ export function ExercisePhoto(props: { exerciseId: string; name: string; /** In 
             <img src={p.start} alt="" class="absolute inset-0 h-full w-full object-cover" loading={props.slide ? "lazy" : "eager"} decoding="async" />
             <img src={p.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-cover" loading={props.slide ? "lazy" : "eager"} decoding="async" />
           </div>
-          <figcaption class="text-xs opacity-60">{mediaCredit}</figcaption>
+          <figcaption class="text-xs opacity-60">{p.drawn ? drawingCredit : mediaCredit}</figcaption>
         </figure>
       )}
     </Show>

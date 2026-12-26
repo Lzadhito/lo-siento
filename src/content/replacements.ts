@@ -1,8 +1,8 @@
 import type { Replacement } from "./schemas";
 
 // Proposed in cp04 for the app owner's review (docs/CONTENT.md, ROADMAP M3, CLAUDE.md rule 5).
-// `back_friendly: false` marks the heavy free-bar lifts: hidden with back-safe moves on, and in the first 4 weeks
-// (docs/RULES.md "Barbell"). Everything else is back-friendly.
+// `back_friendly: false` marks moves that aren't back-safe. They get a "Not safe for back pain" chip wherever they
+// show up (docs/RULES.md "Barbell"). Everything else is back-friendly.
 // start_load values are guesses (assumptions); every replacement calibrates like a new exercise.
 export const replacements: Replacement[] = [
   {
@@ -314,6 +314,95 @@ export const replacements: Replacement[] = [
     loads_back: true,
     cues: ["Hips back, back flat, knees slightly bent", "Pull the bar to your lower ribs", "No swinging, stop when the back gets tired"],
     start_load: { tier_1: 20, tier_2: 10 },
+  },
+  // FB-044 Smith machine: a bar on fixed rails. No `barbell` flag, because its load is the plates only.
+  {
+    id: "smith_shoulder_press",
+    name: "Smith machine shoulder press",
+    replaces: ["shoulder_press"],
+    pattern: "vertical_push",
+    why: "Shoulder press with a bar on rails, and a bench behind your back",
+    muscles: ["shoulders", "triceps"],
+    machine_id: "smith_machine",
+    uses_hands: true,
+    back_friendly: true,
+    knee_friendly: true,
+    loads_back: true,
+    cues: ["Set the safety stops at chin height", "Bench upright, back against the pad", "Bar comes down just in front of your face", "Press up, ribs down, don't arch"],
+    start_load: { tier_1: 10, tier_2: 5 },
+  },
+  {
+    id: "smith_bench_press",
+    name: "Smith machine bench press",
+    replaces: ["chest_press"],
+    pattern: "horizontal_push",
+    why: "A bench press where the rails keep the bar steady",
+    muscles: ["chest", "triceps", "shoulders"],
+    machine_id: "smith_machine",
+    uses_hands: true,
+    back_friendly: true,
+    knee_friendly: true,
+    cues: ["Set the safety stops just above your chest", "Bench placed so the bar meets mid-chest", "Turn the bar to unhook it, lower slowly, press up"],
+    start_load: { tier_1: 10, tier_2: 5 },
+  },
+  {
+    id: "smith_incline_press",
+    name: "Smith machine incline press",
+    replaces: ["chest_press"],
+    pattern: "horizontal_push",
+    why: "Upper chest and front shoulders, with your back on the bench",
+    muscles: ["chest", "shoulders", "triceps"],
+    machine_id: "smith_machine",
+    uses_hands: true,
+    back_friendly: true,
+    knee_friendly: true,
+    cues: ["Set the safety stops just above your chest", "Bench at a low angle, about 30 degrees", "Lower to the upper chest, press up"],
+    start_load: { tier_1: 10, tier_2: 5 },
+  },
+  {
+    id: "smith_squat",
+    name: "Smith machine squat",
+    replaces: ["leg_press", "goblet_squat"],
+    pattern: "squat",
+    why: "A squat with the bar on rails, so balance is easier",
+    muscles: ["quads", "glutes"],
+    machine_id: "smith_machine",
+    uses_hands: true,
+    back_friendly: false,
+    knee_friendly: false,
+    loads_back: true,
+    cues: ["Set the safety stops just below your lowest point", "Bar on the upper back, not the neck", "Feet slightly in front of the bar", "Back keeps its shape, knees track over toes"],
+    start_load: { tier_1: 20, tier_2: 10 },
+  },
+  {
+    id: "smith_romanian_deadlift",
+    name: "Smith machine Romanian deadlift",
+    replaces: ["glute_bridge"],
+    pattern: "hinge",
+    why: "Hamstrings and glutes, with the bar on rails",
+    muscles: ["hamstrings", "glutes"],
+    machine_id: "smith_machine",
+    uses_hands: true,
+    back_friendly: false,
+    knee_friendly: false,
+    loads_back: true,
+    cues: ["Start standing, bar against the thighs", "Push the hips back, knees slightly bent", "Stop when the hamstrings pull or the back wants to round"],
+    start_load: { tier_1: 20, tier_2: 10 },
+  },
+  {
+    id: "smith_row",
+    name: "Smith machine bent-over row",
+    replaces: ["cable_row"],
+    pattern: "horizontal_pull",
+    why: "Upper back rowing with a bar that can't swing",
+    muscles: ["upper back", "lats"],
+    machine_id: "smith_machine",
+    uses_hands: true,
+    back_friendly: false,
+    knee_friendly: true,
+    loads_back: true,
+    cues: ["Hips back, back flat, knees slightly bent", "Pull the bar to your lower ribs", "Stop when the back gets tired"],
+    start_load: { tier_1: 10, tier_2: 5 },
   },
 ];
 

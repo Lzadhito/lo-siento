@@ -43,7 +43,7 @@ const exerciseById = new Map(allExercises.map((e) => [e.id, e]));
 export const findExercise = (id: string) => exerciseById.get(id);
 
 export * from "./schemas";
-export { exerciseMedia, photosFor, mediaCredit, type ExercisePhotos } from "./media";
+export { exerciseMedia, photosFor, mediaCredit, drawingCredit, type ExercisePhotos } from "./media";
 export { patternFocus } from "./focus";
 /** The muscles an exercise mostly works (FB-014), or null for warm-up, core and cardio. */
 export const focusFor = (e: { pattern: string | null }) => (e.pattern ? (patternFocus[e.pattern] ?? null) : null);
