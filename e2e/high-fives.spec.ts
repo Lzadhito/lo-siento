@@ -73,7 +73,7 @@ test("a class gets a high five sent offline, answered with one tap, and both see
   await expect(sam.getByRole("button", { name: "High five back Bo" })).toBeVisible();
   await fits(sam);
   await shot(sam, "4-friends-tab");
-  await sam.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My day" }).click();
+  await sam.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey" }).click();
   await expect(friendsTab(sam)).toHaveAccessibleName("Friends");
   await friendsTab(sam).click();
   await sam.getByRole("button", { name: "High five back Bo" }).click();

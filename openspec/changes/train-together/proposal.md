@@ -10,7 +10,7 @@ Friends exist in the app, but nothing happens between them.
 Everything is one tap. No chat, no typing, no ranking. Three steps, each useful on its own and shipped as its own PR.
 
 ### Step 1: Friends tab and high fives
-1. **Friends gets its own button in a bar at the bottom**, next to My day (Home and Food), and leaves the avatar menu. A small dot shows when someone waits for your answer. What needs an answer comes first on the page, then the feed and your friends; inviting and sharing sit at the bottom.
+1. **Friends gets its own button in a bar at the bottom**, next to Journey (Home and Food), and leaves the avatar menu. A small dot shows when someone waits for your answer. What needs an answer comes first on the page, then the feed and your friends; inviting and sharing sit at the bottom.
 2. A friend finishes a workout and their hand is up on your Home: "Sam finished a workout ✋". Tap it. When Sam taps back, both get a small clap animation. A high five needs two hands, so every cheer invites an answer.
 3. Classes, and walks if `small-wins` is built, reach friends too. A walk looks as good as a gym session, and its minutes are not shown.
 4. Cheers show who sent them. The four existing emoji stay.

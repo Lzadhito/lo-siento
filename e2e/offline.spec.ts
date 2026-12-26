@@ -50,7 +50,7 @@ test("makes no requests to other hosts through a full setup", async ({ page, bas
 
   await page.goto("/");
   await completeSetup(page);
-  const tabs = page.getByRole("navigation", { name: "My day" });
+  const tabs = page.getByRole("navigation", { name: "Journey" });
   await tabs.getByRole("link", { name: "Food" }).click();
   await tabs.getByRole("link", { name: "Home", exact: true }).click();
   await page.getByRole("link", { name: startLink }).click();

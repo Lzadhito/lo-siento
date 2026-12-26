@@ -11,7 +11,7 @@ export function MainTabs() {
   const location = useLocation();
   const active = (href: string) => (href === "/" ? location.pathname === "/" : location.pathname.startsWith(href));
   return (
-    <nav class="tabs tabs-box main-tabs w-full" aria-label="My day">
+    <nav class="tabs tabs-box main-tabs w-full" aria-label="Journey">
       {items.map((item) => (
         <a href={item.href} class={`tab flex-1 gap-2 ${active(item.href) ? "tab-active" : ""}`}>
           <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Mobile-first navigation
-A bottom bar SHALL have two buttons, My day and Friends. My day holds Home and Food, which SHALL keep their tabs right under the title. Touch targets SHALL be large enough for one-handed use at 360 to 430 px width. An avatar with the person's initial SHALL sit at the top right of each screen and open a menu with Profile, Achievements and Settings. The avatar SHALL NOT show during setup or a session. The app is mobile only.
+A bottom bar SHALL have two buttons, Journey and Friends. Journey holds Home and Food, which SHALL keep their tabs right under the title. Touch targets SHALL be large enough for one-handed use at 360 to 430 px width. An avatar with the person's initial SHALL sit at the top right of each screen and open a menu with Profile, Achievements and Settings. The avatar SHALL NOT show during setup or a session. The app is mobile only.
 
 #### Scenario: Navigate between screens
 - **WHEN** the user taps a button in the bar or a tab at 390 px width

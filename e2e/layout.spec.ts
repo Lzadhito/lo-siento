@@ -74,7 +74,7 @@ for (const width of [360, 390, 430]) {
     for (const path of ["/", "/food"]) {
       await page.goto(path);
       const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-      const tabs = (await page.getByRole("navigation", { name: "My day" }).boundingBox())!;
+      const tabs = (await page.getByRole("navigation", { name: "Journey" }).boundingBox())!;
       expect(tabs.y, `${path} tabs sit below the title`).toBeGreaterThanOrEqual(title.y + title.height);
       expect(tabs.y).toBeLessThan(200);
     }

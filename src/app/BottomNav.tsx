@@ -3,7 +3,7 @@ import { useLocation } from "@solidjs/router";
 import { useFriendsWaiting } from "../features/friends/waiting";
 
 const items = [
-  { href: "/", label: "My day", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
+  { href: "/", label: "Journey", icon: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
   { href: "/friends", label: "Friends", icon: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 6M18 14.5a6.5 6.5 0 013.5 5.5" },
 ];
 
@@ -11,7 +11,7 @@ const items = [
 const ownBar = ["/today", "/session"];
 export const hasBottomNav = (path: string): boolean => !ownBar.some((p) => path.startsWith(p));
 
-/** Main nav at the bottom: my own day (Home and Food, which have their tabs at the top) and Friends. */
+/** Main nav at the bottom: the Journey (Home and Food, which have their tabs at the top) and Friends. */
 export function BottomNav() {
   const location = useLocation();
   const waiting = useFriendsWaiting();

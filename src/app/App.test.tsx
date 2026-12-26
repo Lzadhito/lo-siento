@@ -48,10 +48,10 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("Home and Food are top tabs, the bottom bar has My day and Friends, current ones marked", async () => {
+  test("Home and Food are top tabs, the bottom bar has Journey and Friends, current ones marked", async () => {
     const { findByRole } = renderAt("/food");
     const hrefs = (nav: HTMLElement, marked = "") => Array.from(nav.querySelectorAll(`a${marked}`)).map((a) => a.getAttribute("href"));
-    const tabs = await findByRole("navigation", { name: "My day" });
+    const tabs = await findByRole("navigation", { name: "Journey" });
     expect(hrefs(tabs)).toEqual(["/", "/food"]);
     expect(hrefs(tabs, ".tab-active")).toEqual(["/food"]);
     const bar = await findByRole("navigation", { name: "Main" });

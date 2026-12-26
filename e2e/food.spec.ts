@@ -8,7 +8,7 @@ test("food logging and weight work offline at 390 px", async ({ page, context })
   await context.setOffline(true);
   await completeSetup(page);
 
-  await page.getByRole("navigation", { name: "My day" }).getByRole("link", { name: "Food" }).click();
+  await page.getByRole("navigation", { name: "Journey" }).getByRole("link", { name: "Food" }).click();
   await expect(page.getByText("Left today")).toBeVisible();
 
   // Known food: type three letters, pick, confirm the amount. Well under 15 seconds.
@@ -50,7 +50,7 @@ test("warteg plate is built and logged offline at 390 px", async ({ page, contex
   await context.setOffline(true);
   await completeSetup(page);
 
-  await page.getByRole("navigation", { name: "My day" }).getByRole("link", { name: "Food" }).click();
+  await page.getByRole("navigation", { name: "Journey" }).getByRole("link", { name: "Food" }).click();
   await page.getByRole("link", { name: "Warteg mode" }).click();
   await page.getByLabel(/Nasi putih, half/).check();
   await page.getByLabel(/Tempe goreng/).check();
