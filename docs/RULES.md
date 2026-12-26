@@ -65,7 +65,13 @@ Start of a set (FB-016): the reps done in the same set last time when the load i
 Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
-## Weight progress (FB-050)
+## Body weight (FB-050)
+- Asked on Today with every workout, always optional, and saved when the session or a class is saved. It can also be saved on Home and on the Weight page. One value per day: the last one wins.
+- The last weight is only a hint in the field. It is never saved unless the person enters it.
+- 30 to 250 kg, kept to 0.1 kg. The chart has one point per day and names that week's average next to it.
+- A change is a number, never good or bad. It never changes training load; the food allowance reads it ("Daily allowance").
+
+## Lifting progress (FB-050)
 - Every weighted exercise records kg per set, also the glute bridge and the bar row. Those two start at "Body" and the app never adds weight to them; the person can. Warm-up, core holds, cardio and stretches have no weight.
 - The chart has one point per day (Asia/Jakarta): the heaviest set of that exercise. Only finished sessions count.
 - An exercise that never had a weight shows its best reps (seconds for carries). Once it has one, the days before count as 0 kg.

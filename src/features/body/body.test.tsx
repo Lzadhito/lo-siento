@@ -67,10 +67,10 @@ describe("body weight on Home (FB-050)", () => {
     expect(await u.findByRole("img", { name: /^Body weight, kg: .* 77$/ })).toBeTruthy();
     // − starts from the last weight.
     click(u.getByRole("button", { name: "Body lighter" }));
-    click(u.getByRole("button", { name: "Save" }));
+    click(u.getByRole("button", { name: copy.save }));
     await waitFor(async () => expect(await saved()).toContainEqual([today(), 76.9]));
     typeKg(u.getByLabelText("Body weight in kg"), "76.2");
-    click(u.getByRole("button", { name: "Save" }));
+    click(u.getByRole("button", { name: copy.save }));
     await waitFor(async () => expect(await saved()).toContainEqual([today(), 76.2]));
     expect(await saved()).toHaveLength(2);
     expect(await u.findByText(/76.2 kg · week average 76.2 kg/)).toBeTruthy();

@@ -7,3 +7,4 @@ export const one = "First one logged. The line starts with the next one.";
 export const typeHint = "Try a number like 72.5.";
 export const more = "Weeks & waist";
 export const dayDetail = (kg: number, week: number) => `${kg} kg · week average ${week} kg`;
+export const save = "Save weight";

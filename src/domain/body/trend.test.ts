@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { change, weeklyAverages, parseBodyWeight, weightDays } from "./trend";
 
 const m = (date: string, weight_kg: number | null, waist_cm: number | null = null) => ({ date, weight_kg, waist_cm });

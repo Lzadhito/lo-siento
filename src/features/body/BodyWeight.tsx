@@ -114,12 +114,12 @@ export function BodyWeightCard(props: { profile: Profile }) {
             <BodyWeightChart metrics={m()} />
             <p class="mt-1 text-sm font-semibold">{copy.todayTitle}</p>
             <BodyWeightField profile={props.profile} metrics={m()} value={value()} onChange={setValue} />
-            <div class="grid grid-cols-2 gap-2">
+            <div class="mt-1 grid grid-cols-2 gap-2">
               <a href="/weight" class="btn">
                 {copy.more}
               </a>
               <button type="button" class="btn btn-primary" disabled={value() === null} onClick={() => void save()}>
-                Save
+                {copy.save}
               </button>
             </div>
           </>

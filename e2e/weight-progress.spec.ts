@@ -66,7 +66,7 @@ for (const dark of [false, true]) {
     await page.goto("/");
     await celebrate(page, "First session");
 
-    const card = page.getByLabel("Weight progress", { exact: true });
+    const card = page.getByLabel("Lifting progress", { exact: true });
     await expect(card.getByLabel("Exercise")).toHaveValue("leg_press");
     await card.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("home");
@@ -108,3 +108,60 @@ test("a move done without weight takes one, and it is there next to the reps", a
   await page.goto("/lifts?exercise=glute_bridge");
   await expect(page.getByTestId("picked-day")).toContainText("10 kg × 10");
 });
+
+for (const dark of [false, true]) {
+  test(`body weight goes in with the workout and shows on Home (${dark ? "dark" : "light"})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.clock.setFixedTime(new Date("2026-12-14T05:00:00Z"));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await completeSetup(page);
+    if (dark) {
+      await page.goto("/settings");
+      await page.getByLabel("Dark mode").check();
+    }
+    await page.evaluate(async () => {
+      const name = (await indexedDB.databases()).map((d) => d.name!).find((n) => !n.includes("workbox"))!;
+      const db = await new Promise<IDBDatabase>((ok) => {
+        const r = indexedDB.open(name);
+        r.onsuccess = () => ok(r.result);
+      });
+      const tx = db.transaction(["profiles", "body_metrics"], "readwrite");
+      const profile = await new Promise<Record<string, unknown>>((ok) => {
+        const r = tx.objectStore("profiles").getAll();
+        r.onsuccess = () => ok(r.result[0]);
+      });
+      for (const [date, weight_kg] of [["2026-11-09", 77.2], ["2026-11-12", 77.6], ["2026-11-18", 76.9], ["2026-11-25", 76.4], ["2026-12-02", 76.6], ["2026-12-08", 75.9], ["2026-12-11", 76.1]])
+        tx.objectStore("body_metrics").put({ id: crypto.randomUUID(), profile_id: profile["id"], date, weight_kg, waist_cm: null, created_at: `${date}T03:00:00.000Z`, updated_at: `${date}T03:00:00.000Z`, deleted_at: null });
+      await new Promise((ok) => (tx.oncomplete = ok));
+      db.close();
+    });
+    const shot = async (name: string) => {
+      if (!shots) return;
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${shots}/${dark ? "dark" : "light"}-${name}.png` });
+    };
+    const center = (l: ReturnType<Page["locator"]>) => l.evaluate((e) => e.scrollIntoView({ block: "center" }));
+
+    await page.goto("/today");
+    const field = page.getByLabel("Body weight in kg");
+    await expect(field).toHaveAttribute("placeholder", "76.1");
+    await field.fill("75,6");
+    await field.blur();
+    await expect(field).toHaveValue("75.6");
+    await center(page.getByLabel("Body weight today"));
+    await shot("body-today");
+    await page.getByRole("button", { name: "Start session" }).click();
+    await expect(page.getByRole("heading", { name: /^Warm-up/ })).toBeVisible();
+
+    await page.goto("/");
+    const card = page.getByLabel("Body weight", { exact: true });
+    await expect(card.getByTestId("picked-day")).toHaveText("14 Dec · 75.6 kg · week average 75.6 kg");
+    await center(card);
+    await shot("body-home");
+    await page.goto("/weight");
+    await expect(page.getByTestId("picked-day")).toContainText("75.6 kg");
+    await shot("body-page");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
