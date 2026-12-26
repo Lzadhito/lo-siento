@@ -18,7 +18,7 @@ const click = (el: HTMLElement) => {
 };
 /** Queries the whole page, because the avatar sheet opens in a Portal outside the app container. */
 const openProfile = () => {
-  render(() => <App Router={createAppRouter(memoryHistory("/profile"))} />);
+  render(() => <App Router={createAppRouter(memoryHistory("/profile?tab=details"))} />);
   return within(document.body);
 };
 

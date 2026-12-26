@@ -69,10 +69,15 @@ export function lastSetsFor(t: Training, exerciseId: string): SetLog[] | null {
   return last ? setsInSession(t, last.id, exerciseId) : null;
 }
 
-/** Last time's sets in the shape the prefill and the guide read. */
-export function lastTimeFor(t: Training, exerciseId: string): LastSet[] | null {
-  return lastSetsFor(t, exerciseId)?.map((s) => ({ reps: s.reps, reps_in_reserve: s.reps_in_reserve, load: s.weight_kg === null || s.weight_kg === 0 ? "bodyweight" : s.weight_kg })) ?? null;
-}
+/** Logged sets in the shape the load rules read. */
+export const loadedSets = (sets: SetLog[]): LastSet[] =>
+  sets.map((s) => ({ reps: s.reps, reps_in_reserve: s.reps_in_reserve, load: loadFromKg(s.weight_kg) ?? "bodyweight" }));
+
+/** This exercise's sets in each finished session, newest first. */
+export const setHistory = (t: Training, exerciseId: string): LastSet[][] =>
+  sessionsWith(t, exerciseId)
+    .reverse()
+    .map((s) => loadedSets(setsInSession(t, s.id, exerciseId)));
 
 export const equipmentKind = (e: Pick<Exercise, "barbell" | "machine_id">): EquipmentKind => (e.barbell ? "barbell" : e.machine_id ? "machine" : "dumbbell");
 const equipmentKindOf = (exerciseId: string): EquipmentKind => {
@@ -131,13 +136,6 @@ export function easedSettings(t: Training, now: string): { id: string; exerciseI
     const to = easedAfterBreak(load, equipmentKindOf(s.exercise_id), { daysSinceLastSession: days, savedAt: s.updated_at, now });
     return to === load ? [] : [{ id: s.id, exerciseId: s.exercise_id, kg: kgFromLoad(to) }];
   });
-}
-
-/** Best reps of each finished session for this exercise, newest first. */
-export function bestRepsHistory(t: Training, exerciseId: string): number[] {
-  return sessionsWith(t, exerciseId)
-    .reverse()
-    .map((s) => Math.max(...setsInSession(t, s.id, exerciseId).map((x) => x.reps)));
 }
 
 export function daysSinceLastSession(t: Training, now: string): number | null {

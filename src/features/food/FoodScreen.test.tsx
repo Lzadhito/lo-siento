@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { fireEvent, render, waitFor, within } from "@solidjs/testing-library";
 import { memoryHistory } from "@solidjs/router";
 import { flush } from "solid-js";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -161,6 +161,6 @@ describe("weight screen", () => {
     type(await u.findByLabelText("Weight (kg)"), "75.4");
     fireEvent.click(u.getByRole("button", { name: "Save for today" }));
     flush();
-    expect(await u.findByText(/75\.4 kg/)).toBeTruthy();
+    expect(await within(u.getByRole("list", { name: "Weekly averages" })).findByText(/75\.4 kg/)).toBeTruthy();
   });
 });

@@ -40,7 +40,7 @@ test("food logging and weight work offline at 390 px", async ({ page, context })
   await page.getByRole("link", { name: "Weight and waist" }).click();
   await page.getByLabel("Weight (kg)").fill("75.4");
   await page.getByRole("button", { name: "Save for today" }).click();
-  await expect(page.getByText("75.4 kg")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Weekly averages" }).getByText("75.4 kg")).toBeVisible();
 });
 
 test("warteg plate is built and logged offline at 390 px", async ({ page, context }) => {

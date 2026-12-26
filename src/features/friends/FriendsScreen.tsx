@@ -194,10 +194,10 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
                 const free = () => canPoke(data().pokes, props.me, f.user_id, now());
                 return (
                   <li class="flex items-center justify-between gap-2">
-                    <span class="flex min-w-0 items-center gap-3">
+                    <a href={`/friends/${f.user_id}`} class="flex min-w-0 items-center gap-3 py-1">
                       <Avatar name={f.display_name} avatar={f.avatar} />
-                      <span class="min-w-0 font-medium">{f.display_name}</span>
-                    </span>
+                      <span class="link min-w-0 truncate font-medium">{f.display_name}</span>
+                    </a>
                     <span class="flex gap-2">
                       <button type="button" class="btn btn-sm btn-primary" disabled={!free()} aria-label={`${copy.poke} ${f.display_name}`} onClick={() => void poke(props.me, f.user_id, now())}>
                         {free() ? copy.poke : copy.pokedToday}
