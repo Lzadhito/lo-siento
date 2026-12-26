@@ -63,9 +63,13 @@ for (const width of [360, 390, 430]) {
       const box = (await bar.boundingBox())!;
       expect(Math.round(box.y + box.height), `${path}: the bar sits at the bottom`).toBe(780);
       expect(box.width).toBeLessThanOrEqual(width);
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      const last = await page.locator("main > section").evaluate((s) => s.lastElementChild!.getBoundingClientRect().bottom);
-      expect(last, `${path}: the last card ends above the bar`).toBeLessThanOrEqual((await bar.boundingBox())!.y);
+      // Cards fill in from the phone's data, so scroll to the end until the page stops growing.
+      const last = () =>
+        page.locator("main > section").evaluate((s) => {
+          window.scrollTo(0, document.documentElement.scrollHeight);
+          return s.lastElementChild!.getBoundingClientRect().bottom;
+        });
+      await expect.poll(last, `${path}: the last card ends above the bar`).toBeLessThanOrEqual(box.y);
     }
     for (const path of ["/", "/food"]) {
       await page.goto(path);

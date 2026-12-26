@@ -54,7 +54,7 @@ Everything is off until each person turns it on in Settings → Notifications. W
 - Install from Safari/Chrome → Add to Home Screen.
 - Avatar (top right) → Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
 - After signing in once, turn on airplane mode and reopen the app: it should still open and work.
-- Friends tab: invite the other phone's Google email, accept on the other phone. **Friends can see my sessions** is off by default; turn it on, finish a session, then on the other phone tap Sync now and see it in the feed.
+- Friends (bottom bar): invite the other phone's Google email, accept on the other phone. **Friends can see my sessions** is off by default; turn it on, finish a session, then on the other phone tap Sync now and see it in the feed.
 
 ## 7. Run the privacy tests yourself
 `pnpm test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.
