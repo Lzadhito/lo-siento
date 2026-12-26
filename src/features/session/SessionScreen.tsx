@@ -272,7 +272,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
             return (
               <article
                 id={id}
-                class={`card scroll-mt-20 border-2 transition-colors ${done() ? "border-success bg-success/10" : "border-base-300 bg-base-100"}`}
+                class={`card scroll-mt-20 bg-base-100 ${done() ? "card-done" : ""}`}
                 aria-label={sectionLabel(sec())}
               >
                 <div class="card-body gap-3 p-4">

@@ -27,3 +27,10 @@ Until the session is finished, the person SHALL be able to correct the weight an
 #### Scenario: Not a weight
 - **WHEN** the person types something that is not a usable weight and saves
 - **THEN** nothing is saved and a hint shows
+
+### Requirement: Finished sections stand out
+A section of the workout screen that is done SHALL have a green outline, in the light and the dark look.
+
+#### Scenario: Last set
+- **WHEN** the last set of an exercise is checked off
+- **THEN** that exercise's card gets a green outline and the open ones keep theirs
