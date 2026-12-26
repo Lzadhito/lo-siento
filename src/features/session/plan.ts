@@ -93,10 +93,10 @@ const exercise = (id: string) => {
 const pickChoice = <T,>(v: T | { recommended: T }): T =>
   typeof v === "object" && v !== null && "recommended" in v ? (v as { recommended: T }).recommended : (v as T);
 
-/** Bodyweight only: the bridge moves on to the hip thrust, and the bar row gets harder with a lower bar. */
-const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row"]);
-/** Carries are timed and their load is set by hand, so auto progression leaves them alone. */
-export const isTimed = (e: Exercise) => e.pattern === "carry";
+/** Bodyweight only: the bridge moves on to the hip thrust, the bar row gets harder with a lower bar, the rest with more time or reps. */
+const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
+/** Carries and holds are timed and their load is set by hand, so auto progression leaves them alone. */
+export const isTimed = (e: Exercise) => (targetFor(e.id)?.seconds ?? null) !== null;
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 
 export function startLoad(tier: string, item: { start_load: Record<string, unknown> }): Load {
@@ -146,9 +146,11 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
   return "bodyweight";
 }
 
-/** An exercise's own reps or seconds. A replacement takes them from the program exercise it stands in for. */
+/** An exercise's own reps or seconds. A replacement without its own takes them from the program exercise it stands in for. */
 export function targetFor(exerciseId: string): Target | null {
-  const id = replacements.find((r) => r.id === exerciseId)?.replaces[0] ?? exerciseId;
+  const replacement = replacements.find((r) => r.id === exerciseId);
+  if (replacement?.target) return replacement.target;
+  const id = replacement?.replaces[0] ?? exerciseId;
   const items = programs.flatMap((p) => p.items);
   return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target ?? null;
 }
@@ -203,8 +205,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const saved = loadFromKg(eased.get(id) ?? settingFor(training, id)?.current_weight_kg ?? null);
     const load = saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load }));
     const last = lastTimeFor(training, id);
-    // A swap can cross muscle groups (FB-036): a carry counts seconds, the rest reps.
-    const target = (swap ? targetFor(id) : null) ?? item.target;
+    // A swap can cross muscle groups (FB-036), and a stand-in can count reps where the carry counts seconds.
+    const target = (swap || standIn ? targetFor(id) : null) ?? item.target;
     const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
     const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) || caughtUpLastTime(training, profile.sessions_per_week, id, e.pattern) ? 1 : 0 });
     // FB-015: one set on top of the plan for a weak muscle. It never stacks on a set already added.

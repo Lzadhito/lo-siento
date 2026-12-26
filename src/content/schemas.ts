@@ -138,6 +138,8 @@ export const ReplacementSchema = z.strictObject({
   cues: z.array(text).min(1),
   /** Starting load per tier, calibrated like any new exercise (RULES.md). */
   start_load: z.record(z.string().regex(/^tier_\d+$/), z.union([z.number().nonnegative(), z.literal("bodyweight")])),
+  /** Its own reps or seconds. Without one it takes the target of the program exercise it replaces. */
+  target: TargetSchema.optional(),
 }).refine((r) => r.back_friendly || r.loads_back === true, {
   message: "a lift that isn't back-friendly must also be left out on a sore back day (loads_back)",
   path: ["loads_back"],
