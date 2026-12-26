@@ -12,6 +12,8 @@ export class FakeSupabase {
   tables = new Map<string, Map<string, Row>>();
   user = { id: "11111111-1111-4111-8111-111111111111", email: "sam@example.com", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-12-01T00:00:00Z" };
   googleSays: "yes" | "cancel" = "yes";
+  /** What a database function answers; the rest answer with an empty list. */
+  rpc: Record<string, unknown> = {};
   /** Hold every data answer until released, to see the waiting screen. */
   hold: Promise<void> | null = null;
 
@@ -42,7 +44,7 @@ export class FakeSupabase {
     if (url.pathname === "/auth/v1/user") return json(this.user);
     if (url.pathname.startsWith("/auth/")) return json({});
     if (this.hold) await this.hold;
-    if (url.pathname.startsWith("/rest/v1/rpc/")) return json([]);
+    if (url.pathname.startsWith("/rest/v1/rpc/")) return json(this.rpc[url.pathname.split("/").at(-1)!] ?? []);
 
     const table = url.pathname.replace("/rest/v1/", "");
     const store = this.tables.get(table) ?? new Map<string, Row>();

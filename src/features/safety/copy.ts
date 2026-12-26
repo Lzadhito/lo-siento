@@ -1,5 +1,3 @@
-import type { Reason } from "../../domain/progression/progression";
-import type { GuideReason } from "../../domain/progression/guide";
 import type { HandStatus, KneeStatus } from "../../domain/safety/safety";
 
 // Calm and plain. No "failed", "debt", "streak" or "missed", and no red for a shortened or stopped session (CLAUDE.md rule 3).
@@ -65,38 +63,9 @@ export function checkNotes(c: { knee: KneeStatus; kneeMode: boolean; hand: HandS
 export const heavySorenessNote = "You were pretty sore last time, so one set fewer today.";
 export const sessionStopped = "No problem. Nothing is saved for today. Come back whenever you're ready.";
 
-export const loadReason: Record<Reason, string> = {
-  up: "Felt strong, so the weight goes up a little next time.",
-  pain: "Easing the weight so it feels good. Swap options come later.",
-  weak: "Easing the weight so the form stays good.",
-  keep: "Same weight next time.",
-};
-
-/** FB-017: the line under "Last time" on an exercise card. */
-export const guideCopy: Record<GuideReason, string> = {
-  first: "First time on this one. Today finds the right weight.",
-  calibrating: "Still finding the right weight.",
-  up: "Last time felt strong, so it's up. Aim for 10 again.",
-  heavier: "Heavier than last time. Start at 10.",
-  eased: "Eased so the form stays good.",
-  hold_back: "Same weight today, your back comes first.",
-  no_rir: "Same weight. Tap + if it felt easy.",
-  same: "12 reps on every set with 2 left moves it up.",
-  history: "",
-};
-
-/** What "Next time" says about a weight that stays. */
-export const stayedNote = {
-  auto: "Same weight. 12 reps on every set with 2 left moves it up.",
-  calibrating: "Still finding the right weight.",
-  manual: "Same as today.",
-} as const;
-
-export const calibrationMove = {
-  up: "That looked easy. A bit more weight for the next set.",
-  down: "A bit heavy. Easing the weight for the next set.",
-  keep: "Good weight. Keep going.",
-} as const;
+/** FB-045: the goal next to the number of sets. */
+export const goalText = (g: { each: number[] } | { atLeast: number }, unit: "reps" | "sec") =>
+  "each" in g ? `goal ${g.each.join(", ")} ${unit}` : `goal ${g.atLeast} ${unit} or more`;
 
 // Gym adaptation (cp04).
 /** FB-019: bars weigh 10 to 20 kg, so the number has to say what it counts. */

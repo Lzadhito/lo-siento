@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { catchUpNote } from "./copy";
+import { goalText } from "../safety/copy";
 
 describe("shorter week note (FB-039)", () => {
   test("says what today and the next day hold", () => {
@@ -15,4 +16,9 @@ describe("shorter week note (FB-039)", () => {
     for (const pick of ["upper", "legs", null] as const)
       for (const days of [1, 3]) expect(catchUpNote({ pick, days, extra: ["upper"] }, true)).not.toMatch(/miss|behind|debt|fail|catch|make up|should/i);
   });
+});
+
+test("goal (FB-045)", () => {
+  expect(goalText({ each: [11, 11, 10] }, "reps")).toBe("goal 11, 11, 10 reps");
+  expect(goalText({ atLeast: 8 }, "reps")).toBe("goal 8 reps or more");
 });

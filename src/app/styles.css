@@ -101,12 +101,18 @@
   --title-fill: white;
   --backdrop: oklch(90% 0.045 235);
   --stripe: oklch(100% 0 0 / 0.22);
+  /* Deeper than the pastel success fill, which is too light for a line on a white card. */
+  --done-line: oklch(56% 0.14 155);
+  /* Same reason: the primary fill is too light for a chart line. */
+  --chart-line: oklch(52% 0.16 262);
 }
 [data-theme="arcade-dark"] {
   --ink: oklch(10% 0.03 262);
   --title-fill: var(--color-base-content);
   --backdrop: oklch(19% 0.035 262);
   --stripe: oklch(30% 0.04 262 / 0.35);
+  --done-line: oklch(76% 0.14 155);
+  --chart-line: var(--color-primary);
 }
 
 [data-theme^="arcade"] {
@@ -157,6 +163,16 @@
       inset 0 2px 0 oklch(100% 0 0 / 0.45),
       0 1px 0 var(--ink);
   }
+  /* Small round buttons in the set rows (FB-047): a thinner line and drop, so a row of five doesn't look packed. */
+  .btn.btn-step:not(.btn-ghost, .btn-link) {
+    border-width: 2px;
+    padding: 0;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .btn.btn-step:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
   .btn-outline:not(:hover, :active, [aria-checked="true"]) {
     background-color: var(--color-base-100);
   }
@@ -203,6 +219,11 @@
   .collapse {
     border: 3px solid var(--ink);
     box-shadow: 0 5px 0 var(--ink);
+  }
+  /* FB-043: a finished section swaps the ink outline for green. */
+  .card.card-done {
+    border-color: var(--done-line);
+    --card-edge: var(--done-line);
   }
   .card {
     animation: cartoon-pop 340ms var(--pop) both;
@@ -336,7 +357,7 @@
   /* Each top-level card wears a colored stripe along its top edge, taking turns down the page. */
   main > * > :is(.card, .rounded-box.border-base-300, .collapse):not(.bg-primary, .bg-secondary, .bg-accent) {
     --stripe-color: var(--sticker-1);
-    box-shadow: inset 0 10px 0 var(--stripe-color), 0 5px 0 var(--ink);
+    box-shadow: inset 0 10px 0 var(--stripe-color), 0 5px 0 var(--card-edge, var(--ink));
     padding-top: calc(10px + 0.75rem);
     &:nth-child(5n + 2) { --stripe-color: var(--sticker-2); }
     &:nth-child(5n + 3) { --stripe-color: var(--sticker-3); }
