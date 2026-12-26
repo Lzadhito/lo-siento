@@ -64,6 +64,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-045 | 2026-12-26 | idea | Automatically help the weight increment progress (plan like you are 20 years of gym trainer) | session | P1 | in progress | PR 73 (auto-load-increase) | Reps first, then weight, in steps that fit the load. A goal per exercise, set-to-set changes, carries too. Includes PR 70 and PR 72. |
 | FB-046 | 2026-12-26 | tweak | The kg changer should be in each reps | session | P1 | in progress | rest-bar-edit-set | The − kg + moved from the top of the exercise into every set. A change also goes to the sets after it, unless one was changed itself. |
 | FB-047 | 2026-12-26 | tweak | Please make the set editor in horizontal to save space in mobile | session | P1 | in progress | rest-bar-edit-set | Set, kg, reps and ✓ on one line under column headings, also when a checked set is corrected. Fits a 360 px phone. |
+| FB-049 | 2026-12-26 | idea | Add weight progress, thus making every excercise record the weight, and have the weight chart for the user to review it | progress | P1 | in progress | weight-progress | Weight lifted, not body weight. Chart on Home, a page with every exercise, and every workout listed. The glute bridge and bar row now take kg too. Built on PR 73. |
 
 ## Done / Dropped (archive)
 

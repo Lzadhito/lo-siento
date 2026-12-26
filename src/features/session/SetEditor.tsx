@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal } from "solid-js";
 import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
 import { parseLoad, stepDown, stepUp, type EquipmentKind, type Load } from "../../domain/progression/progression";
 
@@ -8,8 +8,6 @@ type Props = {
   reps: number;
   kind: EquipmentKind;
   timed: boolean;
-  /** The exercise never takes a weight, so only the reps can be wrong. */
-  noLoad: boolean;
   onSave: (load: Load, reps: number) => Promise<void>;
   onCancel: () => void;
 };
@@ -41,18 +39,16 @@ export function SetEditor(props: Props) {
     <div class="rounded-box bg-base-200 py-1.5" role="group" aria-label={`Edit set ${props.setNo}`}>
       <div class={setRow}>
         <span class="text-center text-sm font-semibold">{props.setNo}</span>
-        <Show when={!props.noLoad} fallback={<span class="text-center text-sm opacity-70">Body</span>}>
-          <KgStepper
-            of={`Set ${props.setNo}`}
-            text={text()}
-            onLighter={() => step(stepDown)}
-            onHeavier={() => step(stepUp)}
-            onInput={(t) => {
-              setText(t);
-              setHint(false);
-            }}
-          />
-        </Show>
+        <KgStepper
+          of={`Set ${props.setNo}`}
+          text={text()}
+          onLighter={() => step(stepDown)}
+          onHeavier={() => step(stepUp)}
+          onInput={(t) => {
+            setText(t);
+            setHint(false);
+          }}
+        />
         <RepsStepper value={reps()} timed={props.timed} onChange={setReps} />
         <button type="button" class="btn btn-primary h-11 w-11 px-0" aria-label="Save" onClick={save}>
           ✓

@@ -103,6 +103,8 @@
   --stripe: oklch(100% 0 0 / 0.22);
   /* Deeper than the pastel success fill, which is too light for a line on a white card. */
   --done-line: oklch(56% 0.14 155);
+  /* Same reason: the primary fill is too light for a chart line. */
+  --chart-line: oklch(52% 0.16 262);
 }
 [data-theme="arcade-dark"] {
   --ink: oklch(10% 0.03 262);
@@ -110,6 +112,7 @@
   --backdrop: oklch(19% 0.035 262);
   --stripe: oklch(30% 0.04 262 / 0.35);
   --done-line: oklch(76% 0.14 155);
+  --chart-line: var(--color-primary);
 }
 
 [data-theme^="arcade"] {

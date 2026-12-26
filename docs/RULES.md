@@ -65,6 +65,12 @@ Start of a set (FB-016): the reps done in the same set last time when the load i
 Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
+## Weight progress (FB-049)
+- Every weighted exercise records kg per set, also the glute bridge and the bar row. Those two start at "Body" and the app never adds weight to them; the person can. Warm-up, core holds, cardio and stretches have no weight.
+- The chart has one point per day (Asia/Jakarta): the heaviest set of that exercise. Only finished sessions count.
+- An exercise that never had a weight shows its best reps (seconds for carries). Once it has one, the days before count as 0 kg.
+- A lighter day is shown as a number, never commented on.
+
 ## Weak muscles (FB-015) **(assumption)**
 A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
 - Its exercises get 1 set on top of the plan. The extra set never stacks.
@@ -105,7 +111,7 @@ The app has every main barbell lift, and anyone can pick any of them: in Swap, o
 - They are never recommended: sessions A and B and the Barbell session don't have them.
 - On a day when "Back hurts" is tapped, they give way like every move that loads the back ("Back" above). A Powerlifting pick becomes Barbell on a sore back or resting-legs day, and Legs & glutes with a hurt hand.
 - Pregnant or breastfeeding: they are not offered. **(assumption, cautious choice)**
-- Weights count the bar. The hip thrust starts at bodyweight and its first step up is a 10 kg bar. The bar row stays bodyweight: a lower bar makes it harder.
+- Weights count the bar. The hip thrust starts at bodyweight and its first step up is a 10 kg bar. The bar row starts at bodyweight and the app never adds weight to it: a lower bar makes it harder.
 - Smith machine (FB-044): weights count the plates only, and the smallest is 2.5 kg, so an empty bar can't be logged. The seated Smith press has back support, so it has no chip, but like every overhead press it's left out on a sore back day. The Smith squat has the chip: in a small study the lower back muscles worked as much as in a free squat ([Schwanbeck 2009](https://pubmed.ncbi.nlm.nih.gov/19855308/)).
 - Same 10-12 reps as everything else, no low-rep or max attempts.
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { fireEvent, render, waitFor, within } from "@solidjs/testing-library";
 import { memoryHistory } from "@solidjs/router";
 import { flush } from "solid-js";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -136,11 +136,51 @@ describe("progress tab", () => {
     expect(await list("checkins")).toHaveLength(0);
   });
 
-  test("load chart and summary", async () => {
+  test("weight progress card and summary", async () => {
     await finished(daysAgo(3));
     const u = renderAt("/");
-    expect(await u.findByRole("img", { name: "Load: 40 kg" })).toBeTruthy();
+    expect(await u.findByRole("img", { name: /^Leg press, kg: .* 40$/ })).toBeTruthy();
+    expect(u.getByText(copy.liftsOne)).toBeTruthy();
+    expect(u.getByRole("link", { name: copy.liftsAll }).getAttribute("href")).toBe("/lifts");
     expect(u.getByLabelText("Summary").textContent).toContain("Sessions finished");
+  });
+});
+
+describe("weight progress (FB-049)", () => {
+  const set = (session: string, exercise_id: string, set_no: number, weight_kg: number | null, reps: number) =>
+    create("set_logs", { profile_id: profile.id, session_id: session, exercise_id, pattern: null, set_no, weight_kg, reps, reps_in_reserve: null });
+
+  test("lists every exercise, also one done without weight; an unfinished session isn't in yet", async () => {
+    const s = await finished(daysAgo(3));
+    await set(s.id, "glute_bridge", 1, null, 12);
+    const open = await create("workout_sessions", { profile_id: profile.id, template: "B", variant: "full", started_at: daysAgo(0), finished_at: null, soreness: null, back_note: null });
+    await set(open.id, "goblet_squat", 1, 8, 10);
+    const u = renderAt("/lifts");
+    const rows = within(await u.findByRole("list", { name: copy.liftsBack }));
+    expect((await rows.findByRole("link", { name: /Leg press/ })).textContent).toContain("40 kg");
+    expect(rows.getByRole("link", { name: /Glute bridge/ }).textContent).toContain("12 reps");
+    expect(rows.queryByRole("link", { name: /Goblet/ })).toBeNull();
+  });
+
+  test("an exercise opens with its start, last and best, and every workout newest first", async () => {
+    await finished(daysAgo(9));
+    const s = await finished(daysAgo(2), false);
+    await set(s.id, "leg_press", 1, 45, 10);
+    await set(s.id, "leg_press", 2, 42.5, 12);
+    await set(s.id, "leg_press", 3, 42.5, 11);
+    const u = renderAt("/lifts?exercise=leg_press");
+    expect(await u.findByRole("heading", { name: "Leg press" })).toBeTruthy();
+    expect(u.getByText(copy.liftsStats.first).nextElementSibling!.textContent).toBe("40 kg");
+    expect(u.getByText(copy.liftsStats.now).nextElementSibling!.textContent).toBe("45 kg");
+    const items = within(u.getByRole("list", { name: copy.liftsHistory })).getAllByRole("listitem");
+    expect(items.map((i) => i.textContent!.replaceAll("\u00a0", " "))).toEqual([expect.stringContaining("45 kg × 10 · 42.5 kg × 12, 11"), expect.stringContaining("40 kg × 10")]);
+    // The chart starts on the latest day.
+    expect(u.getByTestId("picked-day").textContent!.replaceAll("\u00a0", " ")).toContain("45 kg × 10");
+  });
+
+  test("nothing logged yet", async () => {
+    const u = renderAt("/lifts");
+    expect(await u.findByText(copy.liftsEmpty)).toBeTruthy();
   });
 });
 

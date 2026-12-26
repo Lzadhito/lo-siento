@@ -1,15 +1,14 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
-import { findExercise } from "../../content";
 import type { Profile, Reward } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { list } from "../../data/repo";
 import { isFoodReward } from "../../domain/consistency/consistency";
 import { DEFAULT_MILESTONE_WEEKS } from "../../domain/constants";
-import { finishedSessions, setsInSession } from "../session/history";
 import { saveReward, type Baseline, type MilestoneType } from "./actions";
 import * as copy from "./copy";
 import { readProgress, type Progress } from "./data";
 import { compare, summarize } from "./summary";
+import { WeightProgressCard } from "./WeightProgress";
 
 type Extra = Pick<Parameters<typeof summarize>[0], "logs" | "metrics">;
 
@@ -27,7 +26,7 @@ export function ProgressCards(props: { profile: Profile }) {
     <Show when={data()}>
       {(d) => (
         <>
-          <LoadChart data={d()} />
+          <WeightProgressCard training={d().training} />
           <SummaryCard data={d()} extra={extra()} />
         </>
       )}
@@ -248,49 +247,6 @@ function BaselineCard(props: { data: Progress; answers: Partial<Baseline>; onAns
         </div>
         <Show when={some()}>
           <p class="mt-3 text-sm opacity-70">{copy.quickCheckPartial}</p>
-        </Show>
-      </Show>
-    </div>
-  );
-}
-
-/** Best set weight per finished session, for exercises with a weight. */
-function seriesFor(data: Progress, exerciseId: string): number[] {
-  return finishedSessions(data.training).flatMap((s) => {
-    const sets = setsInSession(data.training, s.id, exerciseId).filter((x) => x.weight_kg !== null);
-    return sets.length ? [Math.max(...sets.map((x) => x.weight_kg!))] : [];
-  });
-}
-
-function LoadChart(props: { data: Progress }) {
-  const ids = createMemo(() => [...new Set(props.data.training.sets.filter((s) => s.weight_kg !== null).map((s) => s.exercise_id))]);
-  const [pick, setPick] = createSignal<string | null>(null);
-  const chosen = () => pick() ?? ids()[0] ?? null;
-  const points = () => (chosen() ? seriesFor(props.data, chosen()!) : []);
-  const W = 300;
-  const H = 100;
-  const path = () => {
-    const p = points();
-    if (p.length === 0) return "";
-    const min = Math.min(...p);
-    const max = Math.max(...p);
-    const span = max - min || 1;
-    return p.map((v, i) => `${p.length === 1 ? W / 2 : (i / (p.length - 1)) * W},${H - 10 - ((v - min) / span) * (H - 20)}`).join(" ");
-  };
-  return (
-    <div class="card bg-base-200 p-4" aria-label="Load over time">
-      <h2 class="font-bold">Load over time</h2>
-      <Show when={ids().length > 0} fallback={<p class="text-sm opacity-70">Finish a session to see your loads here.</p>}>
-        <select class="select mt-2 w-full" aria-label="Exercise" value={chosen() ?? ""} onChange={(e) => setPick(e.currentTarget.value)}>
-          <For each={ids()}>{(id) => <option value={id}>{findExercise(id)?.name ?? id}</option>}</For>
-        </select>
-        <Show when={points().length > 0}>
-          <svg viewBox={`0 0 ${W} ${H}`} class="mt-2 w-full" role="img" aria-label={`Load: ${points().join(", ")} kg`}>
-            <polyline points={path()} fill="none" stroke="currentColor" stroke-width="3" class="text-primary" />
-          </svg>
-          <p class="text-sm opacity-70">
-            {points()[0]} kg to {points().at(-1)} kg
-          </p>
         </Show>
       </Show>
     </div>

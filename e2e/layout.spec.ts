@@ -7,7 +7,7 @@ for (const width of [360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
-    for (const path of ["/", "/food", "/today", "/profile", "/settings"]) {
+    for (const path of ["/", "/food", "/today", "/lifts", "/profile", "/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);

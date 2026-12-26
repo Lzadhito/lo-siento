@@ -317,17 +317,16 @@ export function ExerciseStep(props: Props) {
           {(n: number) => {
             const row = () => logged().find((x) => x.set_no === n);
             const active = () => !done() && !row() && n === setNo();
+            // FB-049: every exercise takes a weight. Moves done without one start at "Body", and only the person adds kilos.
             const kg = () => (
-              <Show when={!isBodyweightOnly(ex().id)} fallback={<span class="text-center text-sm opacity-70">Body</span>}>
-                <KgStepper
-                  of={`Set ${n}`}
-                  text={kgText(n)}
-                  small={!active()}
-                  onLighter={() => changeLoad(n, stepDown(loadOf(n), props.item.kind))}
-                  onHeavier={() => changeLoad(n, stepUp(loadOf(n), props.item.kind))}
-                  onChange={(input) => typeLoad(n, input)}
-                />
-              </Show>
+              <KgStepper
+                of={`Set ${n}`}
+                text={kgText(n)}
+                small={!active()}
+                onLighter={() => changeLoad(n, stepDown(loadOf(n), props.item.kind))}
+                onHeavier={() => changeLoad(n, stepUp(loadOf(n), props.item.kind))}
+                onChange={(input) => typeLoad(n, input)}
+              />
             );
             const step = () => (
               <li class={`rounded-box ${active() ? "bg-base-200 py-1.5" : "py-0.5"}`}>
@@ -397,7 +396,6 @@ export function ExerciseStep(props: Props) {
                         reps={r().reps}
                         kind={props.item.kind}
                         timed={timed()}
-                        noLoad={isBodyweightOnly(ex().id)}
                         onSave={(load, reps) => correct(r(), load, reps)}
                         onCancel={() => setEditing(null)}
                       />

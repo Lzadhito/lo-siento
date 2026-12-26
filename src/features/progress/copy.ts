@@ -60,3 +60,14 @@ export const firstSessionBody = "Light weights to start. We'll guide you through
 // FB-023: Everyday strength is saved by the Start session button, only when all four are answered.
 export const baselineDone = "All four in. They're saved when you start.";
 export const quickCheckPartial = "Answer all four and they're saved when you start. Or skip it.";
+
+// FB-049: weight per exercise. Says what was lifted; a lighter day is just a number.
+export const liftsTitle = "Weight progress";
+export const liftsIntro = "Your heaviest set of each workout.";
+export const liftsEmpty = "Finish a workout and your weights show up here.";
+export const liftsAll = "See all exercises";
+export const liftsBack = "All exercises";
+export const liftsOne = "First one logged. The line starts with your next workout.";
+export const liftsHint = "Tap or slide on the chart to see a day.";
+export const liftsStats = { first: "Started at", now: "Last time", best: "Best" } as const;
+export const liftsHistory = "Every workout";
