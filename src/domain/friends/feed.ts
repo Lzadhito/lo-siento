@@ -4,6 +4,9 @@
  */
 export const FEED_DAYS = 14;
 
+/** Friends learn the kind of a class or walk, nothing else about it (FB-049). */
+export type MoveKind = "class" | "walk" | "bike" | "elliptical";
+
 export type FeedItem = {
   session_id: string;
   user_id: string;
@@ -13,7 +16,14 @@ export type FeedItem = {
   finished_at: string;
   exercises: number;
   sets: number;
+  /** Missing for gym sessions. */
+  kind?: MoveKind;
 };
+
+/** A friend's class or walk, as friend_moves() returns it. */
+export type Move = Pick<FeedItem, "session_id" | "user_id" | "display_name" | "finished_at"> & { kind: MoveKind };
+
+export const fromMove = (m: Move): FeedItem => ({ ...m, template: "", variant: "", exercises: 0, sets: 0 });
 
 /** Newest first, inside the window, only from people who are still friends. */
 export function shapeFeed(items: readonly FeedItem[], friendIds: ReadonlySet<string>, now: Date): FeedItem[] {
@@ -33,8 +43,15 @@ export function whenLabel(at: string, now: Date): string {
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
 
+const KIND_NAMES: Record<MoveKind, string> = { class: "Class", walk: "Walk", bike: "Bike ride", elliptical: "Elliptical" };
+
+/** "a workout", "a walk": the end of "Bo finished …". */
+export const finishedWhat = (i: Pick<FeedItem, "kind">): string =>
+  i.kind === "elliptical" ? "an elliptical ride" : i.kind ? `a ${KIND_NAMES[i.kind].toLowerCase()}` : "a workout";
+
 /** One line per item: what they did, never how heavy. */
-export function feedLine(i: Pick<FeedItem, "template" | "variant" | "exercises" | "sets">): string {
+export function feedLine(i: Pick<FeedItem, "template" | "variant" | "exercises" | "sets" | "kind">): string {
+  if (i.kind) return KIND_NAMES[i.kind];
   const session = `Session ${i.template}${i.variant === "short" ? " (30 min)" : ""}`;
   const ex = `${i.exercises} ${i.exercises === 1 ? "exercise" : "exercises"}`;
   const sets = `${i.sets} ${i.sets === 1 ? "set" : "sets"}`;

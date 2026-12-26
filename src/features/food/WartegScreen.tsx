@@ -88,7 +88,7 @@ function WartegScreenBody(props: { profile: Profile }) {
         </ul>
       </div>
 
-      <div class="card bg-base-200 sticky bottom-16 p-4" aria-label="Your plate">
+      <div class="card bg-base-200 sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] p-4" aria-label="Your plate">
         <p>
           <strong>{total().kcal} kcal</strong> · {total().protein_g} g protein · {rupiah(total().price_idr)}
         </p>

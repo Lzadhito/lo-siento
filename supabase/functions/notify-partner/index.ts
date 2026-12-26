@@ -1,9 +1,10 @@
 // Edge Function (FB-008, F42): "<name> is working out" and pokes. The app calls it when a session starts
-// ({ session_id }) or after a poke reached the server ({ poke_id }).
-// Who gets it is decided by the database (partner_push_targets, friend_push_targets, poke_push_targets):
+// ({ session_id }) or after a poke or high five reached the server ({ poke_id }, { high_five_id }).
+// Who gets it is decided by the database (partner_push_targets, friend_push_targets, poke_push_targets,
+// high_five_push_targets), and claim_friend_push keeps it to two friend pushes a day:
 // both sides opted in, the sender shares, they are friends. The service key never leaves the server.
 import { createClient } from "@supabase/supabase-js";
-import { friendPayload, partnerPayload, pokePayload } from "../_shared/push.ts";
+import { friendPayload, highFivePayload, partnerPayload, pokePayload } from "../_shared/push.ts";
 import { sendAll, setupVapid } from "../_deno/webpush.ts";
 
 const cors = {
@@ -28,7 +29,8 @@ Deno.serve(async (req) => {
   const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
   const session = uuid(body?.session_id);
   const poke = uuid(body?.poke_id);
-  if (!session && !poke) return json(400, { error: "input" });
+  const highFive = uuid(body?.high_five_id);
+  if (!session && !poke && !highFive) return json(400, { error: "input" });
 
   const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!);
   setupVapid(env);
@@ -41,17 +43,32 @@ Deno.serve(async (req) => {
     gone.push(...r.gone);
   };
 
+  type FriendTarget = { user_id: string; endpoint: string; p256dh: string; auth: string };
+  /** Drops people who already had their friend pushes for today. */
+  const withRoom = async (targets: FriendTarget[] | null) => {
+    if (!targets?.length) return [];
+    const { data, error } = await admin.rpc("claim_friend_push", { p_users: [...new Set(targets.map((t) => t.user_id))] });
+    if (error) return [];
+    const ok = new Set<string>(data ?? []);
+    return targets.filter((t) => ok.has(t.user_id));
+  };
+
   if (session) {
     const partner = await admin.rpc("partner_push_targets", { sender: user.user.id, session });
     const friends = await admin.rpc("friend_push_targets", { sender: user.user.id, session });
     if (partner.error || friends.error) return json(500, { error: "targets" });
     await send(partner.data, partnerPayload(partner.data?.[0]?.sender_name ?? ""));
-    await send(friends.data, friendPayload(friends.data?.[0]?.sender_name ?? ""));
+    await send(await withRoom(friends.data), friendPayload(friends.data?.[0]?.sender_name ?? ""));
   }
   if (poke) {
     const r = await admin.rpc("poke_push_targets", { sender: user.user.id, poke });
     if (r.error) return json(500, { error: "targets" });
-    await send(r.data, pokePayload(r.data?.[0]?.sender_name ?? "", r.data?.[0]?.line_id ?? 0));
+    await send(await withRoom(r.data), pokePayload(r.data?.[0]?.sender_name ?? "", r.data?.[0]?.line_id ?? 0));
+  }
+  if (highFive) {
+    const r = await admin.rpc("high_five_push_targets", { sender: user.user.id, reaction: highFive });
+    if (r.error) return json(500, { error: "targets" });
+    await send(await withRoom(r.data), highFivePayload(r.data?.[0]?.sender_name ?? "", r.data?.[0]?.back ?? false));
   }
   if (gone.length) await admin.from("push_subscriptions").delete().in("endpoint", gone);
   return json(200, { sent });

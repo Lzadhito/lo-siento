@@ -3,7 +3,7 @@ import type { Profile } from "../data/types";
 import { useCrown } from "../features/quest/useCrown";
 import { Avatar } from "./Avatar";
 
-/** Avatar at the top right. Tapping it opens a small menu: Profile, Friends, Achievements or Settings. */
+/** Avatar at the top right. Tapping it opens a small menu: Profile, Achievements or Settings. */
 export function AvatarMenu(props: { profile: Profile }) {
   const crown = useCrown(props.profile.id);
   let menu: HTMLDetailsElement | undefined;
@@ -25,11 +25,6 @@ export function AvatarMenu(props: { profile: Profile }) {
         <li>
           <a href="/profile" class="py-3 text-base" onClick={close}>
             Profile
-          </a>
-        </li>
-        <li>
-          <a href="/friends" class="py-3 text-base" onClick={close}>
-            Friends
           </a>
         </li>
         <li>

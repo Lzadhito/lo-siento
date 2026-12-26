@@ -8,6 +8,6 @@ export const offline = "Needs a connection. Try again when you have signal.";
 export const remindHint = "Only on days in your week plan, and not if you've already started that day.";
 export const tellHint = "Friends only hear it if they turned it on too. Just your name, nothing else.";
 export const tellNeedsSharing = "Works while \"Friends can see my sessions\" is on, and only for friends who turned it on too.";
-export const hearHint = "When a friend who turned on telling starts a session, or pokes you.";
+export const hearHint = "When a friend starts a session, pokes you or high fives you. Two a day at most.";
 /** Onboarding: a reminder picked before signing in, offered once signed in. */
 export const pendingTitle = (time: string) => `You asked for reminders at ${time}. Turn them on?`;
