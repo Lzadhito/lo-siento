@@ -320,13 +320,13 @@ for (const theme of ["light", "dark"] as const) {
     await legs.getByRole("button", { name: "Set 3 heavier" }).click();
     await expect(legs.getByLabel("Set 2 weight in kg")).toHaveValue("32.5");
     await expect(legs.getByLabel("Set 3 weight in kg")).toHaveValue("35");
-    // FB-047: kg, reps and ✓ of the current set share one line, with air between the round buttons.
+    // FB-047: kg, reps and ✓ of the current set share one line, with air between the round buttons, most of it between kg and reps.
     const parts = await Promise.all(["Set 2 lighter", "Set 2 heavier", "Fewer reps", "More reps", "Log set 2"].map((name) => legs.getByRole("button", { name, exact: true }).boundingBox()));
     const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
     for (const [i, b] of parts.entries()) {
       expect(Math.abs(middle(b!) - middle(parts[0]!))).toBeLessThanOrEqual(1);
       expect(Math.abs(b!.width - b!.height)).toBeLessThanOrEqual(1);
-      if (i > 0) expect(b!.x - (parts[i - 1]!.x + parts[i - 1]!.width)).toBeGreaterThanOrEqual(i === 2 || i === 4 ? 12 : 16);
+      if (i > 0) expect(b!.x - (parts[i - 1]!.x + parts[i - 1]!.width)).toBeGreaterThanOrEqual(i === 2 ? 28 : i === 4 ? 12 : 16);
     }
     // The tap area is bigger than the circle: a tap 7 px above it still counts.
     const plus = legs.getByRole("button", { name: "More reps" });

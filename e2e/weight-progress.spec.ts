@@ -70,7 +70,7 @@ for (const dark of [false, true]) {
     await page.getByLabel("This week", { exact: true }).evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("home");
     await page.goto("/profile");
-    await expect(page.getByText("7 sessions so far")).toBeVisible();
+    await expect(page.getByText("7 workouts so far")).toBeVisible();
     await shot("profile");
     await page.getByLabel("What friends see here").evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("sharing");
