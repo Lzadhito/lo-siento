@@ -12,6 +12,7 @@
 - **Rack and landmine are listed as machines**, so "not found" works for gyms without a landmine.
 - **Hip thrust takes weight.** It leaves `BODYWEIGHT_ONLY`. It still opens only when the bridge is easy. The first weighted step is a 10 kg bar. This also applies in session A.
 - **Total weight, bar included.** One number to read off. The app says so under the weight, because bars differ (10, 15 or 20 kg).
+- **Smith machine counts plates only.** Published bar weights run from a few kilos to 20 kg depending on the model, so a total would be a guess. That makes it a "machine" for the weight step, not a "barbell".
 - **Bench press safety cue comes first:** use the rack's safety pins, or ask someone to spot. Thumbs around the bar.
 
 ## Safety on sore days

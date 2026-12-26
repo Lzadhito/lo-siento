@@ -69,6 +69,13 @@ export const exerciseMedia: Record<string, string | null> = {
   reverse_wrist_curl: "Seated_Dumbbell_Palms-Down_Wrist_Curl",
   hanging_knee_raise: "Hanging_Leg_Raise",
   ab_wheel: "Ab_Roller",
+  // Smith machine (FB-044). The deadlift photo is the stiff-legged version, with the same hip movement.
+  smith_shoulder_press: "Smith_Machine_Overhead_Shoulder_Press",
+  smith_bench_press: "Smith_Machine_Bench_Press",
+  smith_incline_press: "Smith_Machine_Incline_Bench_Press",
+  smith_squat: "Smith_Machine_Squat",
+  smith_romanian_deadlift: "Smith_Machine_Stiff-Legged_Deadlift",
+  smith_row: "Smith_Machine_Bent_Over_Row",
 };
 
 export type ExercisePhotos = { start: string; end: string };

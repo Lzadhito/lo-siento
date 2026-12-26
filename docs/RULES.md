@@ -65,11 +65,12 @@ It only lasts for that session. Pain spreading down a leg, numbness or weakness 
 ## Barbell (FB-019) **(assumption, needs Dito's safety sign-off)**
 The app has every main barbell lift, and anyone can pick any of them: in Swap, or with the Barbell and Powerlifting sessions (Dito, 26 Dec).
 
-- Moves that aren't back-safe (`back_friendly: false`: back squat, deadlift, Romanian deadlift, barbell shoulder press, bent-over row, hanging knee raise, ab wheel) carry a **"Not safe for back pain"** chip wherever they show up. The person decides.
+- Moves that aren't back-safe (`back_friendly: false`: back squat, deadlift, Romanian deadlift, barbell shoulder press, bent-over row, the Smith machine squat, Romanian deadlift and bent-over row, and the hanging knee raise and ab wheel) carry a **"Not safe for back pain"** chip wherever they show up. The person decides.
 - They are never recommended: sessions A and B and the Barbell session don't have them.
 - On a day when "Back hurts" is tapped, they give way like every move that loads the back ("Back" above). A Powerlifting pick becomes Barbell on a sore back or resting-legs day, and Legs & glutes with a hurt hand.
 - Pregnant or breastfeeding: they are not offered. **(assumption, cautious choice)**
 - Weights count the bar. The hip thrust starts at bodyweight and its first step up is a 10 kg bar. The bar row stays bodyweight: a lower bar makes it harder.
+- Smith machine (FB-044): weights count the plates only, and the smallest is 2.5 kg, so an empty bar can't be logged. The seated Smith press has back support, so it has no chip, but like every overhead press it's left out on a sore back day. The Smith squat has the chip: in a small study the lower back muscles worked as much as in a free squat ([Schwanbeck 2009](https://pubmed.ncbi.nlm.nih.gov/19855308/)).
 - Same 10-12 reps as everything else, no low-rep or max attempts.
 
 ## Hands **(assumption, needs Dito's safety sign-off)**
