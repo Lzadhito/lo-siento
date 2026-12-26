@@ -62,6 +62,16 @@ export const exerciseMedia: Record<string, string | null> = {
   romanian_deadlift: "Romanian_Deadlift",
   overhead_press: "Standing_Military_Press",
   barbell_row: "Bent_Over_Barbell_Row",
+  // Grip and core (FB-040). The hang is one position, so Dead_Hang holds the pull-up's start photo twice.
+  dead_bug: "Dead_Bug",
+  dead_hang: "Dead_Hang",
+  plank: "Plank",
+  plate_pinch: "Plate_Pinch",
+  pallof_press: "Pallof_Press",
+  wrist_curl: "Seated_Dumbbell_Palms-Up_Wrist_Curl",
+  reverse_wrist_curl: "Seated_Dumbbell_Palms-Down_Wrist_Curl",
+  hanging_knee_raise: "Hanging_Leg_Raise",
+  ab_wheel: "Ab_Roller",
   // Smith machine (FB-044). The deadlift photo is the stiff-legged version, with the same hip movement.
   smith_shoulder_press: "Smith_Machine_Overhead_Shoulder_Press",
   smith_bench_press: "Smith_Machine_Bench_Press",

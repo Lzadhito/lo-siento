@@ -92,6 +92,10 @@ describe("focusForToday (FB-024)", () => {
   test("a hurt hand and a stop-legs knee turn every pick into core", () => {
     for (const f of [null, "upper", "chest", "legs", "core", "functional"]) expect(focusForToday(f, "stop_legs", true)).toBe("core");
   });
+  test("Grip & core becomes Core with a hurt hand (FB-040)", () => {
+    expect(focusForToday("grip", "none", true)).toBe("core");
+    expect(focusForToday("grip", "stop_legs")).toBe("grip");
+  });
   test("Powerlifting gives way to Barbell when heavy lifts are off or the legs rest (FB-019)", () => {
     expect(focusForToday("powerlifting", "none")).toBe("powerlifting");
     expect(focusForToday("powerlifting", "none", false, true)).toBe("barbell");

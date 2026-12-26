@@ -3,9 +3,9 @@ import type { Target } from "./schemas";
 // FB-024: ready-made focus sessions (openspec session-focus). The app owner picked fixed lists over free muscle picks (19 Dec).
 // Only exercises already in docs/CONTENT.md (program exercises and approved replacements), CLAUDE.md rule 5.
 // Every focus session keeps the warm-up, the McGill Big 3 core section and zone 2 cardio, like A and B.
-// The Chest and Core lists are assumptions waiting for the app owner's sign-off (docs/LAUNCH.md).
+// The Chest, Core and Grip & core lists are assumptions waiting for the app owner's sign-off (docs/LAUNCH.md).
 
-export const focusIds = ["upper", "chest", "legs", "core", "functional", "barbell", "powerlifting"] as const;
+export const focusIds = ["upper", "chest", "legs", "core", "grip", "functional", "barbell", "powerlifting"] as const;
 export type FocusId = (typeof focusIds)[number];
 
 export type FocusItem = { exercise: string; target: Target };
@@ -14,6 +14,7 @@ export type FocusSession = { id: FocusId; name: string; why: string; items: Focu
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
 const farmer: Target = { reps: null, seconds: 30, per: "hand" };
 const suitcase: Target = { reps: null, seconds: 20, per: "side" };
+const hold: Target = { reps: null, seconds: 20, per: null };
 
 export const focusSessions: FocusSession[] = [
   {
@@ -55,13 +56,28 @@ export const focusSessions: FocusSession[] = [
   },
   {
     id: "core",
-    // Same Big 3 (3 rounds of 10 s holds, McGill): no extra rounds, no loaded crunches. A shorter day. Assumption.
+    // Same Big 3 (3 rounds of 10 s holds, McGill): no extra rounds, no loaded crunches. Every move resists arching, twisting or leaning. Assumption.
     name: "Core",
-    why: "Big 3, bridge and carries: a shorter day",
+    why: "Hold steady against arching, twisting and leaning",
     items: [
       { exercise: "glute_bridge", target: reps },
-      { exercise: "farmer_carry", target: farmer },
+      { exercise: "dead_bug", target: reps },
+      { exercise: "pallof_press", target: reps },
+      { exercise: "plank", target: hold },
       { exercise: "suitcase_carry", target: suitcase },
+    ],
+  },
+  {
+    // FB-040: grip and core take turns, so the hands get a break between the hard holds. Assumption.
+    id: "grip",
+    name: "Grip & core",
+    why: "Stronger hands and a steady middle, taking turns",
+    items: [
+      { exercise: "farmer_carry", target: farmer },
+      { exercise: "dead_bug", target: reps },
+      { exercise: "dead_hang", target: hold },
+      { exercise: "pallof_press", target: reps },
+      { exercise: "wrist_curl", target: reps },
     ],
   },
   {
