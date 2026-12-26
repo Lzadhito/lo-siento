@@ -259,6 +259,16 @@
   padding: 2px 10px;
   box-sizing: content-box;
 }
+/* FB-048: the path's steps get the same ink outline; the latest one bounces in. */
+[data-theme^="arcade"] :is(.path-dot, .walk-phase) {
+  border: 2px solid var(--ink);
+}
+[data-theme^="arcade"] .path-dot-now {
+  animation: cartoon-boing 320ms var(--pop);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme^="arcade"] .path-dot-now { animation: none; }
+}
 /* Happy motion only: pop and boing. Never a shake (rule 3). */
 @keyframes cartoon-pop {
   from { transform: scale(0.92) translateY(10px); opacity: 0; }

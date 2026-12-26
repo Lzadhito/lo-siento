@@ -17,8 +17,16 @@ export const classTypes: ClassType[] = [
   { id: OTHER_CLASS, name: "Other", parts: [] },
 ];
 
+/** FB-048: easy cardio logged as a walk. Stored with the classes, but never offered as one. */
+export const moveTypes = [
+  { id: "walk", name: "Walk" },
+  { id: "bike", name: "Bike" },
+  { id: "elliptical", name: "Elliptical" },
+] as const;
+export const findMove = (id: string | null | undefined) => moveTypes.find((m) => m.id === id);
+
 export const findClassType = (id: string | null | undefined) => classTypes.find((c) => c.id === id);
 
 /** What to call a logged class: its type, or the person's own name for "Other". */
 export const classNameOf = (c: { class_type: string; custom_name: string | null }) =>
-  (c.class_type === OTHER_CLASS ? c.custom_name : findClassType(c.class_type)?.name) || "Class";
+  (c.class_type === OTHER_CLASS ? c.custom_name : (findClassType(c.class_type) ?? findMove(c.class_type))?.name) || "Class";

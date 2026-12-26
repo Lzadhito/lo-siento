@@ -6,6 +6,7 @@ import { calendarMarks, sessionsOn, type DayMark } from "../../domain/week/calen
 import { localDate } from "../../domain/week/week";
 import { finishedSessions, readTraining, type Training } from "../session/history";
 import { ClassDay } from "../classes/ClassDay";
+import { countedWalks } from "../../domain/walk/walk";
 import * as copy from "./copy";
 import { readWeekPlan } from "./weekPlan";
 
@@ -22,7 +23,8 @@ export function CalendarCard(props: { profile: Profile }) {
   const [picked, setPicked] = createSignal(today);
   const finished = createMemo(() => (training() ? finishedSessions(training()!).map((s) => s.finished_at!) : []));
   const classes = () => training()?.classes ?? [];
-  const marks = createMemo(() => calendarMarks(finished(), plan()?.days ?? [], new Date(), classes().map((c) => c.done_on)));
+  const walkDays = () => new Set(training() ? countedWalks(training()!.walks).map((w) => w.done_on) : []);
+  const marks = createMemo(() => calendarMarks(finished(), plan()?.days ?? [], new Date(), [...classes().map((c) => c.done_on), ...walkDays()]));
   // A class day is a done day with an icon on top.
   const partsOf = (m: Map<string, DayMark>, date: Date) => {
     const mark = m.get(date.toISOString().slice(0, 10));
@@ -39,7 +41,7 @@ export function CalendarCard(props: { profile: Profile }) {
     const day = picked();
     const n = sessionsOn(finished(), day);
     if (n > 0) return copy.calendarDone(n);
-    if (marks().get(day) === "class") return copy.calendarClass;
+    if (marks().get(day) === "class") return classes().some((c) => c.done_on === day) ? copy.calendarClass : copy.calendarWalk;
     if (marks().get(day) === "planned") return copy.calendarPlanned;
     return day === today ? copy.calendarToday : "";
   };
@@ -78,7 +80,7 @@ export function CalendarCard(props: { profile: Profile }) {
         </p>
       </div>
       <Show when={training()}>
-        <ClassDay profile={props.profile} day={picked()} classes={classes()} />
+        <ClassDay profile={props.profile} day={picked()} classes={classes()} walks={training()!.walks} />
       </Show>
     </div>
   );

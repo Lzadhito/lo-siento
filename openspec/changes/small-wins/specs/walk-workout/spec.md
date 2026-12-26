@@ -12,14 +12,14 @@ Home SHALL offer a walk next to the gym session, at the person's level: 15, 20, 
 - **THEN** the walk is saved on the phone and today shows as done
 
 ### Requirement: Levels follow real walks
-Three walks of at least the level's minutes and not marked Hard SHALL open the next level. A level SHALL never go down. After a walk marked Hard, or more than 2 weeks off, the app SHALL suggest one level easier.
+Three walks of at least the level's minutes and not marked Tough SHALL open the next level, which becomes the suggested length. The person MAY pick any length. A level SHALL never go down. After a walk marked Tough, or more than 2 weeks off, the app SHALL suggest one level easier.
 
 #### Scenario: Third good walk
-- **WHEN** the person finishes a third 15-minute walk marked Solid
+- **WHEN** the person finishes a third 15-minute walk marked Good
 - **THEN** level 2 opens with 20 minutes
 
 #### Scenario: Hard walk
-- **WHEN** a level 3 walk is marked Hard
+- **WHEN** a level 3 walk is marked Tough
 - **THEN** the next suggestion is 20 minutes and the level stays 3
 
 ### Requirement: Walking counts
@@ -42,14 +42,14 @@ At least 15 minutes of walking, bike or elliptical in one Jakarta day SHALL coun
 - **THEN** the week goes up by one
 
 ### Requirement: A session with only cardio
-When a gym session is finished with no weighted exercise logged, the app SHALL offer to save the cardio as a walk with its minutes.
+At the end of a gym session with no weighted set logged, the app SHALL offer to save the cardio as a walk with its minutes.
 
 #### Scenario: Treadmill only
-- **WHEN** the person opens a session, only walks 20 minutes and taps Finish
+- **WHEN** the person opens a session, only walks 20 minutes
 - **THEN** they can save the walk in one step and it counts
 
 ### Requirement: Strength as the next quest
-Once level 4 has three good walks, the app SHALL offer the 30-minute strength session once a week as optional.
+Once level 4 has three good walks and there was no gym session for a week, Home SHALL offer the 30-minute strength session as optional.
 
 #### Scenario: Not now
 - **WHEN** the person says no

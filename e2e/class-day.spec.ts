@@ -35,7 +35,7 @@ test("log a Spin class offline: it counts, shows on the calendar and shapes the 
   // Everything in the sheet is reachable: Save sits inside the screen and nothing covers it.
   await sheet.getByRole("button", { name: "Save" }).click();
 
-  await celebrate(page, "First session");
+  await celebrate(page, "First workout");
   await expect(page.getByText("1 of 3 this week")).toBeVisible();
   const calendar = page.getByLabel("Calendar");
   await expect(calendar.getByTestId("calendar-note")).toHaveText("Class done ✓");

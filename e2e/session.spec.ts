@@ -80,7 +80,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.getByRole("group", { name: "Soreness" }).getByRole("button", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
-  await celebrate(page, "First session");
+  await celebrate(page, "First workout");
 
   // Next session is B, and the data is still there after a reload with no network.
   await page.getByRole("link", { name: "Back home" }).click();

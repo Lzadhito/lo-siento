@@ -2,7 +2,7 @@
 
 ## Why
 The app pays out too late for people new to exercise.
-- **A walk earns nothing.** A gym session only counts with at least one weighted exercise. Someone who only walks on the treadmill and taps Finish gets a mark on the calendar, but 0 for the week, no achievement and no progress toward their own reward.
+- **A walk earns nothing.** A gym session can only be finished with at least one weighted set. Someone who only walks on the treadmill gets "Stop for today" and nothing is saved.
 - **Rewards are far apart.** At 2 workouts a week, only 5 of the first 10 workouts unlock anything (1st, 2nd, 5th, 8th, 10th). The first own-reward slot is 4 complete weeks away.
 
 ## What Changes

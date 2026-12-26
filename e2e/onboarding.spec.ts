@@ -46,12 +46,16 @@ test("onboarding fits 360 px at every step, resumes offline, and ends on the fir
   await expect(page.getByRole("heading", { name: "Want a reminder?" })).toBeVisible();
   await fits();
   await page.getByRole("button", { name: "Skip" }).click();
+  await page.getByLabel("My treat").fill("New socks");
+  await fits();
+  await next.click();
   await expect(page.getByRole("heading", { name: "You're all set, Sari!" })).toBeVisible();
   await page.getByRole("button", { name: "Let's go" }).click();
 
   const first = page.getByLabel("First session");
   await expect(first.getByRole("link", { name: "Start your first session" })).toBeVisible();
   await fits();
+  await expect(page.getByTestId("path-next")).toHaveText("3 more to: New socks");
   // Onboarding answered the screening, so the session opens with the everyday check only.
   await page.goto("/today");
   await page.getByRole("button", { name: "Start session" }).click();

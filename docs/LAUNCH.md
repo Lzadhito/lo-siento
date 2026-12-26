@@ -21,6 +21,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Sore back (RULES.md "Back"): which exercises count as `loads_back`, leg press staying in, no weight increase that day, and the note wording.
 - [ ] Cooldown (FB-018, CONTENT.md "Cooldown"): check the three stretch cues and hold times against the NHS page.
 - [ ] Weak muscles (FB-015, RULES.md "Weak muscles"): one extra set, at most one added exercise, and which days add nothing.
+- [ ] Walks (FB-048, RULES.md "Walks"): `WALK_LEVELS` 15 to 30 minutes, `WALK_EASY_MINUTES` 5, `WALK_COUNTS_MINUTES` 15, `WALKS_PER_LEVEL` 3, the stop line on the walk screen, `STRENGTH_OFFER_QUIET_DAYS` 28.
+- [ ] Quest path (FB-048, RULES.md "Quest path"): `PATH_STEPS` 12, `PATH_STOPS`, `PATH_REWARD_STEPS`, `COMEBACK_DAYS` 5. Four weeks after it goes live: did workout days go up? If not, change or remove the path.
 - [ ] Shorter week (FB-039, RULES.md "Shorter week"): the upper/legs split, one extra set per main lift, `CATCH_UP_SESSIONS_PER_WORKOUT` 3, and which days add nothing.
 - [ ] `RECOMMENDED_TIER` men tier 1, women tier 2 at setup.
 - [ ] `LEG_PATTERNS`: the glute bridge (hinge) stays on in knee mode.

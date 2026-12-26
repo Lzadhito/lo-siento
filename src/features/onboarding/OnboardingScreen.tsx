@@ -58,7 +58,7 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
   }
 
   function skip() {
-    const current = { ...answers(), remind_hour: null };
+    const current = { ...answers(), ...(step() === "treat" ? { treat: undefined } : { remind_hour: null }) };
     setAnswers(current);
     go(nextStep(step()), current);
   }
@@ -215,6 +215,18 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
             </label>
             <p class="text-sm opacity-70">{copy.reminders.needsAccount}</p>
           </Show>
+        </Show>
+
+        <Show when={is("treat")}>
+          <Title text={copy.treat.title} why={copy.treat.why} />
+          <input
+            class="input input-lg w-full"
+            aria-label={copy.treat.label}
+            placeholder={copy.treat.placeholder}
+            maxlength={80}
+            value={a().treat ?? ""}
+            onInput={(e) => set({ treat: e.currentTarget.value })}
+          />
         </Show>
 
         <Show when={is("done")}>

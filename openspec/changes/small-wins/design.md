@@ -21,13 +21,13 @@
 
 Read from abstracts and summaries. In the gym trial only 8% of programs still had an effect after they ended, so the path keeps going after 12.
 
-Our own coaching picks, not from a study: three walks per level, stops at 1, 3, 6, 9 and 12, and 5 days for the double step.
+Our own coaching picks, not from a study: three walks per level, stops at 1, 3, 6, 9 and 12, and 5 days for the double step. "How did it feel?" left empty is saved as Good.
 
 ## Decisions
 - **D1 A walk is a `class_logs` row** with `class_type` walk, bike or elliptical and body part legs. It reuses sync, privacy, the calendar, edit and delete. Shortest entry stays 10 minutes, and entries on one day add up.
 - **D2 A walk never changes strength training.** It is left out of "rest the legs" suggestions and of what counts as trained in "Shorter week". It does count for the week total.
 - **D3 One per day.** Walking counts once a day, and not on a day that already has a gym session or class.
-- **D4 A gym session finished with no weighted exercise** offers to save the cardio as a walk.
+- **D4 A gym session with no weighted set** offers to save the cardio as a walk.
 - **D5 Levels never go down.** After a hard walk or more than 2 weeks off, the app suggests an easier one; the level stays.
 - **D6 Path and win line are worked out from history.** Same on every phone, offline, no table. Past workouts fill the path quietly on first launch.
 - **D7 One moment at a time.** Step, stop, achievement and own reward share the existing reward dialog.

@@ -2,7 +2,7 @@
 
 export const weekProgress = (count: number, target: number) => `${count} of ${target} this week`;
 export const streak = (n: number) => (n === 0 ? "Your first complete week is close." : n === 1 ? "1 complete week" : `${n} weeks in a row`);
-export const totalSessions = (n: number) => (n === 1 ? "1 session so far" : `${n} sessions so far`);
+export const totalSessions = (n: number) => (n === 1 ? "1 workout so far" : `${n} workouts so far`);
 export const shortOffer = "Short on time? 30-minute version";
 export const freshStart = "New week. A 30-minute session is a great start.";
 export const rewardReached = "You reached a milestone you set a reward for";
@@ -47,6 +47,7 @@ export const planDays = (...names: string[]) => (names.length === 0 ? "Plans cha
 // FB-023: Home calendar. Marks good news and plans only; a day without a session says nothing.
 export const calendarDone = (n: number) => (n === 1 ? "Session done ✓" : `${n} sessions done ✓`);
 export const calendarClass = "Class done ✓";
+export const calendarWalk = "Walk done ✓";
 export const calendarPlanned = "On your plan";
 export const calendarToday = "Today";
 export const calendarLegendDone = "Done";

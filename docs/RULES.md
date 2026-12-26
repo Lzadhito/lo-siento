@@ -96,6 +96,7 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Week = Monday-Sunday, timezone Asia/Jakarta.
 - Complete when completed sessions >= target (Dito 3, wife 2).
 - A logged class counts the same as a gym session (FB-026, Dito 24 Dec).
+- 15 minutes of easy cardio in a day counts too (FB-048, "Walks" below).
 - Short sessions count. A "completed" session = the user presses finish after at least 1 weighted exercise. **(assumption)**
 
 ## Next session
@@ -129,6 +130,23 @@ A class (Muay Thai, yoga, spin, ...) is logged as a whole: type, 10-240 minutes,
 | Core only | Nothing (the Big 3 is fine every day) |
 
 A pick that today's quick check rules out is not suggested.
+
+## Walks (FB-048) **(assumption: the numbers are coaching picks)**
+A walk, bike or elliptical is a workout of its own. Four levels, 5 easy minutes at each end and a brisk part between ("you can talk, not sing"): 15, 20, 25 and 30 minutes.
+- Three walks of at least the level's minutes, not marked Tough, open the next level. A level never goes down. Any length can be picked.
+- After a walk marked Tough, or more than 2 weeks off, the app suggests one level easier.
+- From 15 minutes in one day it counts as a workout, at every level. Short walks on one day add up. Once per day, and not on a day that already has a gym session or class.
+- It never changes loads, sets, the A/B rotation, rest suggestions, "Shorter week" training or food targets. The app shows no calories burned.
+- After three good walks at level 4 with no gym session for a week, the 30-minute session is offered. "Not now" keeps it quiet for 4 weeks.
+
+Why 15 to 30: a [12-week beginner plan](https://howdyhealth.tamu.edu/wp-content/uploads/2023/07/12-week-walking-plan-for-beginners.pdf) starts at 15 minutes in total, and five walks of 30 minutes reach the 150 minutes a week adults should aim for ([WHO 2020](https://bjsm.bmj.com/node/121498.full)).
+
+## Quest path (FB-048) **(assumption)**
+- Every workout that counts is one step on a path of 12, with stops at 1, 3, 6, 9 and 12. Then a new path starts.
+- The first workout after 5 full days without one is a double step. The app never says how long it was.
+- The person's own rewards sit at steps 3, 6 and 12 of each path.
+- After each workout one true thing shows, the first that fits: a new walk level, longest walk, best load, minutes this week, workouts this week, workouts in total. Never a drop, never a comparison with others.
+- Nothing moves the path back except deleting a workout.
 
 ## Session order
 - The warm-up always comes first.

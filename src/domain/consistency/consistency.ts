@@ -51,9 +51,9 @@ export function lastWeekBelowTarget(all: WeekCount[]): boolean {
   return !all[all.length - 2]!.complete;
 }
 
-export type Milestone = { type: "weeks" | "sessions"; value: number };
-export const reached = (m: Milestone, progress: { completeWeeks: number; sessions: number }) =>
-  (m.type === "weeks" ? progress.completeWeeks : progress.sessions) >= m.value;
+export type Milestone = { type: "weeks" | "sessions" | "steps"; value: number };
+export const reached = (m: Milestone, progress: { completeWeeks: number; sessions: number; steps: number }) =>
+  (m.type === "weeks" ? progress.completeWeeks : m.type === "steps" ? progress.steps : progress.sessions) >= m.value;
 
 const FOOD_WORDS = /\b(makan|food|eat|dinner|lunch|cake|kue|ice cream|es krim|pizza|dessert|martabak|boba|burger|ramen|sushi|steak|coklat|chocolate|donut|bakso|seblak|mie|buffet)\b/i;
 /** PRD_DETAIL F22: a food reward gets one gentle line and is still accepted. */
