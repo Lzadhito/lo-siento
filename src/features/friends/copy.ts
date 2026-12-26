@@ -29,7 +29,7 @@ export const cheers = ["👏", "💪", "🔥", "🙌"];
 export const pokeFrom = (name: string, line: string) => `${name}: ${line}`;
 export const ownerLimit = "Good to know: whoever runs the app's server can technically read all data. Sharing settings protect you from other people's apps, not from the server owner.";
 
-// FB-052: progress on a profile.
+// FB-053: progress on a profile.
 export const progressTitle = "What friends see here";
 export const shareProgressLabel = "Friends can see my progress";
 export const shareProgressHelp = "Off by default. When on, friends who open your profile see how many workouts you've done and your lifting charts with weights. Never food, waist, soreness or pain.";

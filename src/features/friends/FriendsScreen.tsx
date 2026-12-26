@@ -10,6 +10,7 @@ import { useProfile } from "../profile/profileStore";
 import { cheer, poke } from "./actions";
 import { ShareToggle } from "./ShareToggle";
 import * as copy from "./copy";
+import { Avatar } from "../../app/Avatar";
 import { PageTitle } from "../../app/PageTitle";
 
 /** F42 friends: a circle like Hevy. Everyone has their own account; this page reads only the phone's caches. */
@@ -72,6 +73,7 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
   const active = () => data().friends.filter((f) => f.status === "active").sort((a, b) => a.display_name.localeCompare(b.display_name));
   const requests = () => data().friends.filter((f) => f.status === "pending");
   const names = () => new Map(data().friends.map((f) => [f.user_id, f.display_name]));
+  const avatars = () => new Map(data().friends.map((f) => [f.user_id, f.avatar]));
   const feed = () => shapeFeed(data().feed, new Set(active().map((f) => f.user_id)), now());
   const myCheer = (sessionId: string) => data().reactions.find((r) => r.from_user === props.me && r.session_id === sessionId)?.emoji;
   const cheersForMe = () => data().reactions.filter((r) => r.to_user === props.me).slice(-10);
@@ -109,7 +111,10 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
             <For each={requests()}>
               {(r) => (
                 <li class="flex items-center justify-between gap-2">
-                  <span class="font-medium">{r.display_name}</span>
+                  <span class="flex min-w-0 items-center gap-3">
+                    <Avatar name={r.display_name} avatar={r.avatar} />
+                    <span class="min-w-0 font-medium">{r.display_name}</span>
+                  </span>
                   <span class="flex gap-2">
                     <button type="button" class="btn btn-primary" onClick={() => void run({ kind: "respond", id: r.friendship_id, accept: true })}>
                       Accept
@@ -140,11 +145,16 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
           <ul class="mt-2 flex flex-col gap-3">
             <For each={feed()}>
               {(item) => (
-                <li class="flex flex-col gap-1">
-                  <span>
-                    <span class="font-medium">{item.display_name}</span> <span class="text-sm opacity-70">· {whenLabel(item.finished_at, now())}</span>
+                <li class="flex flex-col gap-2">
+                  <span class="flex items-center gap-3">
+                    <Avatar name={item.display_name} avatar={avatars().get(item.user_id)} />
+                    <span class="flex min-w-0 flex-col">
+                      <span>
+                        <span class="font-medium">{item.display_name}</span> <span class="text-sm opacity-70">· {whenLabel(item.finished_at, now())}</span>
+                      </span>
+                      <span class="text-sm">{feedLine(item)}</span>
+                    </span>
                   </span>
-                  <span class="text-sm">{feedLine(item)}</span>
                   <Show
                     when={myCheer(item.session_id)}
                     fallback={
@@ -184,8 +194,9 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
                 const free = () => canPoke(data().pokes, props.me, f.user_id, now());
                 return (
                   <li class="flex items-center justify-between gap-2">
-                    <a href={`/friends/${f.user_id}`} class="link min-w-0 truncate py-2 font-medium">
-                      {f.display_name}
+                    <a href={`/friends/${f.user_id}`} class="flex min-w-0 items-center gap-3 py-1">
+                      <Avatar name={f.display_name} avatar={f.avatar} />
+                      <span class="link min-w-0 truncate font-medium">{f.display_name}</span>
                     </a>
                     <span class="flex gap-2">
                       <button type="button" class="btn btn-sm btn-primary" disabled={!free()} aria-label={`${copy.poke} ${f.display_name}`} onClick={() => void poke(props.me, f.user_id, now())}>

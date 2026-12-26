@@ -71,7 +71,7 @@ export const dayHint = "Tap or slide on the chart to see a day.";
 export const liftsStats = { first: "Started at", now: "Last time", best: "Best" } as const;
 export const liftsHistory = "Every workout";
 
-// FB-052: the picture to share.
+// FB-053: the picture to share.
 export const shareOpen = "Share my progress";
 export const sharePick = "What to show";
 export const shareNoChart = "Workouts only";

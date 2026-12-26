@@ -101,7 +101,7 @@ test("cancelling at Google shows a friendly message once", async ({ page, contex
   await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
 });
 
-test("a friend's profile opens from the Friends page, and is gone once they stop sharing (FB-052)", async ({ page, context }) => {
+test("a friend's profile opens from the Friends page, and is gone once they stop sharing (FB-053)", async ({ page, context }) => {
   const server = new FakeSupabase();
   const id = "22222222-2222-4222-8222-222222222222";
   server.rpc["my_friends"] = [{ friendship_id: "f1", user_id: id, display_name: "Sari", status: "active", since: "2026-12-01T00:00:00+00:00" }];

@@ -1,6 +1,6 @@
 import { axisTicks } from "../../domain/progression/weightHistory";
 
-/** FB-052: what goes on the shared picture. No name, food or notes; body weight only when the person picks it. */
+/** FB-053: what goes on the shared picture. No name, food or notes; body weight only when the person picks it. */
 export type ShareCard = {
   /** The big line: "12 workouts so far". */
   headline: string;

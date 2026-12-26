@@ -54,7 +54,7 @@ describe("short version", () => {
 });
 
 describe("this week on Home", () => {
-  test("this week and the short-version link; the map and total are on Profile (FB-052)", async () => {
+  test("this week and the short-version link; the map and total are on Profile (FB-053)", async () => {
     await finished(new Date().toISOString());
     const u = renderAt("/");
     expect(await u.findByText(copy.weekProgress(1, 2))).toBeTruthy();

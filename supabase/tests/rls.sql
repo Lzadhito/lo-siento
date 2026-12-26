@@ -282,11 +282,18 @@ reset role;
 
 select pg_temp.as_user(:A);
 select pg_temp.check((select display_name from my_friends() where status = 'active') = 'Cy', 'A sees C as a friend');
+select pg_temp.check((select avatar from my_friends() where user_id = :C) is null, 'no avatar picked: none shown');
+update profiles set avatar = 'fox' where user_id = :A;
+do $$ begin
+  update profiles set avatar = 'https://example.com/me.png' where user_id = auth.uid();
+  raise exception 'FAIL: an avatar that is not an id was saved';
+exception when check_violation then null; end $$;
 select pg_temp.check((select count(*) from friend_invites where email = 'c@example.com' and deleted_at is null) = 0, 'accepted invite is closed');
 update profiles set share_with_friends = true where user_id = :A;
 reset role;
 
 select pg_temp.as_user(:C);
+select pg_temp.check((select avatar from my_friends() where user_id = :A) = 'fox', 'C sees the avatar A picked');
 select pg_temp.check((select count(*) from friend_feed()) = 1, 'C sees only A finished session in the feed');
 select pg_temp.check((select exercises from friend_feed()) = 2 and (select sets from friend_feed()) = 3, 'feed counts exercises and sets');
 select pg_temp.check((select count(*) from workout_sessions where user_id = :A) = 0, 'friend cannot read raw sessions');
@@ -299,7 +306,7 @@ select pg_temp.check((select count(*) from profiles where user_id = :B) = 0, 'fr
 select pg_temp.check((select count(*) from household_members() where user_id in (:A, :B)) = 0, 'friend does not learn the household');
 select pg_temp.check((select count(*) from friend_feed() where user_id = :B) = 0, 'partner of a friend is never in the feed');
 
--- FB-052: progress on a friend's profile. A shares sessions here, which must not open progress.
+-- FB-053: progress on a friend's profile. A shares sessions here, which must not open progress.
 select pg_temp.check(friend_progress(:A) = '{"display_name": "Ann", "shared": false}'::jsonb, 'sharing sessions does not share progress');
 select pg_temp.check(friend_progress(:B) is null, 'no progress from someone who is not a friend');
 select pg_temp.check(friend_progress(:C) is null, 'friend_progress is not for yourself');

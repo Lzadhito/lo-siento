@@ -12,7 +12,7 @@ import { ClassToast } from "../../features/classes/ClassToast";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
-/** The training side of Home: calendar, the start button, the week plan and this week. Progress is on Profile (FB-052). */
+/** The training side of Home: calendar, the start button, the week plan and this week. Progress is on Profile (FB-053). */
 export function Home() {
   const { profile } = useProfile();
   return (

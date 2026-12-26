@@ -3,7 +3,7 @@ import type { Profile } from "../../data/types";
 import { update } from "../../data/repo";
 import * as copy from "./copy";
 
-/** FB-052: what friends see on your profile. Two choices, both off by default; the database enforces them. */
+/** FB-053: what friends see on your profile. Two choices, both off by default; the database enforces them. */
 export function ProgressSharing(props: { profile: Profile }) {
   const on = () => props.profile.share_progress ?? false;
   const toggle = (label: string, checked: boolean, save: (on: boolean) => void) => (

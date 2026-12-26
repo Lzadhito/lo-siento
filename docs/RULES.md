@@ -77,7 +77,7 @@ Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low 
 - An exercise that never had a weight shows its best reps (seconds for carries). Once it has one, the days before count as 0 kg.
 - A lighter day is shown as a number, never commented on.
 
-## Progress on Profile (FB-052)
+## Progress on Profile (FB-053)
 - Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the calendar, the plan and this week.
 - Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.
 - Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Nobody can see who hasn't trained.

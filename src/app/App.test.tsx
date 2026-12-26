@@ -5,7 +5,7 @@ import { db } from "../data/db";
 import { create, list } from "../data/repo";
 import { startSession } from "../features/session/actions";
 import { App } from "./App";
-import { initial } from "./AvatarMenu";
+import { initial } from "./Avatar";
 import { fireEvent } from "@solidjs/testing-library";
 import { createAppRouter } from "./router";
 

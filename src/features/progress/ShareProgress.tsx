@@ -13,7 +13,7 @@ import { renderCard, type ShareCard } from "./shareCard";
 const NO_CHART = "none";
 const BODY = "body";
 
-/** FB-052: a picture of your progress for the phone's share menu, where Instagram and other apps are listed. */
+/** FB-053: a picture of your progress for the phone's share menu, where Instagram and other apps are listed. */
 export function ShareProgress(props: { profile: Profile; data: Progress }) {
   const [open, setOpen] = createSignal(false);
   return (

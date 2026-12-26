@@ -12,7 +12,7 @@ import { WeightProgressCard } from "./WeightProgress";
 
 type Extra = Pick<Parameters<typeof summarize>[0], "logs" | "metrics">;
 
-/** Lifting and the summary, on Profile (FB-052). */
+/** Lifting and the summary, on Profile (FB-053). */
 export function ProgressCards(props: { profile: Profile }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   const extra = useLiveQuery<Extra>(

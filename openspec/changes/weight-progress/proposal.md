@@ -13,7 +13,7 @@ Weight lifted:
 - The glute bridge and the bar row have no kg field, so extra weight can't be recorded.
 - Past sets can't be looked up anywhere.
 
-FB-052: "Lets move all progress to profile, so frineds can see it and we can share it to instagram as pic."
+FB-053: "Lets move all progress to profile, so frineds can see it and we can share it to instagram as pic."
 - Progress sits on Home, where friends can't get to it, and there is nothing to share but a line of text.
 
 ## What Changes

@@ -10,7 +10,7 @@
 - [x] 1.8 Body weight chart on Home and the Weight page
 - [x] 1.9 Run typecheck, test, build and e2e
 
-Progress on Profile (FB-052):
+Progress on Profile (FB-053):
 - [x] 2.1 Profile tabs, slim week card on Home, old links
 - [x] 2.2 Migration with the two switches and `friend_progress()`, with RLS tests
 - [x] 2.3 A friend's profile page and the switches

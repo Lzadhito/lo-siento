@@ -31,7 +31,7 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/food/warteg", component: WartegScreen },
       { path: "/food/home-menu", component: HomeMenuScreen },
       { path: "/today", component: TodayScreen },
-      // FB-052: Progress lives on Profile; old links and installed shortcuts still land somewhere useful.
+      // FB-053: Progress lives on Profile; old links and installed shortcuts still land somewhere useful.
       { path: "/progress", component: () => <Redirect to="/profile" /> },
       { path: "/friends", component: FriendsScreen },
       { path: "/friends/:id", component: FriendProfileScreen },

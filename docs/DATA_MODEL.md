@@ -9,7 +9,7 @@ Personal data has `user_id`.
 | Table | Key columns |
 |---|---|
 | households | name. One per account, made by the server; no two accounts share one (unique index) |
-| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (default false, F42), share_progress and share_body_weight (default false, FB-052), share_button (default false, cp06) |
+| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (default false, F42), share_progress and share_body_weight (default false, FB-053), share_button (default false, cp06), avatar (id of a ready-made avatar, null for the name's first letter, FB-051; friends see it next to the name) |
 
 | ai_calls | user_id, day (Asia/Jakarta), count. Owner reads. Server only writes |
 | ai_calls_total | day (Asia/Jakarta), count. AI calls by everyone together. Server only |

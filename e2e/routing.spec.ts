@@ -16,7 +16,7 @@ test("deep link reloads to the same screen", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
 });
 
-test("main tabs are Home and Food, and an old Progress link lands on Profile (FB-052)", async ({ page }) => {
+test("main tabs are Home and Food, and an old Progress link lands on Profile (FB-053)", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
   const nav = page.getByRole("navigation", { name: "Main" });

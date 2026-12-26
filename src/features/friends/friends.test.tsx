@@ -56,6 +56,15 @@ describe("friends page", () => {
     await waitFor(async () => expect((await list("profiles"))[0]!.share_with_friends).toBe(true));
   });
 
+  test("friends show the avatar they picked, in the list and the feed (FB-051)", async () => {
+    await db.friend_list.bulkPut([{ ...friend("bo", "Bo"), avatar: "panda" }, friend("cy", "Cy")]);
+    await db.friend_feed.put(item);
+    const { u } = await renderBody();
+    await u.findByText("Cy");
+    await waitFor(() => expect(u.container.querySelectorAll('img[src="/avatars/panda.svg"]').length).toBe(2));
+    expect(u.getByText("C")).toBeTruthy(); // nothing picked: the first letter
+  });
+
   test("feed shows safe facts with soft time, and a cheer is saved offline", async () => {
     await db.friend_list.put(friend("bo", "Bo"));
     await db.friend_feed.put(item);
@@ -137,7 +146,7 @@ test("friends copy never judges or counts time away", () => {
   for (const s of strings) expect(s, s).not.toMatch(banned);
 });
 
-describe("progress on a profile (FB-052)", () => {
+describe("progress on a profile (FB-053)", () => {
   const shared = {
     display_name: "Bo", shared: true as const, workouts: 12,
     lifts: [{ exercise_id: "leg_press", day: "2026-12-01", kg: 40, reps: 10 }, { exercise_id: "leg_press", day: "2026-12-08", kg: 45, reps: 10 }],

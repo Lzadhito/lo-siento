@@ -1,4 +1,4 @@
--- FB-052: friends can open your profile and see your progress.
+-- FB-053: friends can open your profile and see your progress.
 -- Two new choices, both off until the person turns them on. The older share_with_friends only promised
 -- "finished sessions, never weights", so it doesn't open any of this.
 -- Friends still never read raw tables: friend_progress() returns fixed safe facts and checks every choice itself.

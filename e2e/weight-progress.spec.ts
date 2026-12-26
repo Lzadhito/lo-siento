@@ -175,7 +175,7 @@ for (const dark of [false, true]) {
   });
 }
 
-test("a progress picture goes to the phone's share menu, and can be saved (FB-052)", async ({ page }) => {
+test("a progress picture goes to the phone's share menu, and can be saved (FB-053)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.clock.setFixedTime(new Date("2026-12-14T05:00:00Z"));
   // A phone with a share menu: remember what it was given.
