@@ -71,3 +71,14 @@ export const liftsOne = "First one logged. The line starts with your next workou
 export const dayHint = "Tap or slide on the chart to see a day.";
 export const liftsStats = { first: "Started at", now: "Last time", best: "Best" } as const;
 export const liftsHistory = "Every workout";
+
+// FB-051: the picture to share.
+export const shareOpen = "Share my progress";
+export const sharePick = "What to show";
+export const shareNoChart = "Workouts only";
+export const shareBody = "Body weight";
+export const sharePicture = "Your picture";
+export const shareSend = "Share picture";
+export const shareHow = "Pick Instagram, or any other app, in your phone's share menu.";
+export const shareSave = "Save picture";
+export const shareFailed = "Couldn't make the picture on this phone.";

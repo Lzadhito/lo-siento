@@ -6,9 +6,10 @@ import { isTimed } from "../session/plan";
 
 export type Lift = { id: string; name: string; timed: boolean; history: WeightHistory };
 
-/** FB-050: every exercise with logged sets, the last one done first. */
-export function lifts(t: Training): Lift[] {
-  const rows = finishedSessions(t).flatMap((s) => setsInSession(t, s.id).map((x) => ({ id: x.exercise_id, day: localDate(s.finished_at!), kg: x.weight_kg, reps: x.reps })));
+type Row = { id: string; day: string; kg: number | null; reps: number };
+
+/** One entry per exercise, the last one done first. Rows of a day must come in the order they were done. */
+export function liftsFrom(rows: Row[]): Lift[] {
   return [...new Set(rows.map((r) => r.id))]
     .map((id) => {
       const e = findExercise(id);
@@ -16,6 +17,10 @@ export function lifts(t: Training): Lift[] {
     })
     .sort((a, b) => b.history.days.at(-1)!.day.localeCompare(a.history.days.at(-1)!.day) || a.name.localeCompare(b.name));
 }
+
+/** FB-050: every exercise with logged sets in a finished session. */
+export const lifts = (t: Training): Lift[] =>
+  liftsFrom(finishedSessions(t).flatMap((s) => setsInSession(t, s.id).map((x) => ({ id: x.exercise_id, day: localDate(s.finished_at!), kg: x.weight_kg, reps: x.reps }))));
 
 /** The one with the most to show: most days, then the most recent. */
 export const fullestLift = (all: Lift[]): Lift | undefined => all.reduce<Lift | undefined>((best, l) => (!best || l.history.days.length > best.history.days.length ? l : best), undefined);

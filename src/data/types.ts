@@ -38,6 +38,10 @@ export interface Profile extends BaseRow {
   share_with_partner: boolean;
   /** F42: friends see a short feed of finished sessions. Off unless the person turns it on (enforced in the database). */
   share_with_friends?: boolean;
+  /** FB-051: friends can open the profile and see workouts so far and the lifting charts. Off unless turned on (enforced in the database). */
+  share_progress?: boolean;
+  /** FB-051: the body weight chart too. Only counts while `share_progress` is on. */
+  share_body_weight?: boolean;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */
   share_button?: boolean;
 }
@@ -247,3 +251,16 @@ export interface FriendInvite {
 }
 
 export type { FeedItem } from "../domain/friends/feed";
+
+/** FB-051: what friend_progress() returns. Asked each time the page opens and never saved, so turning sharing off works at once. */
+export type FriendProgress =
+  | { display_name: string; shared: false }
+  | {
+      display_name: string;
+      shared: true;
+      workouts: number;
+      /** The heaviest set per exercise and day. */
+      lifts: { exercise_id: string; day: string; kg: number | null; reps: number }[];
+      /** Null when body weight isn't shared. */
+      body: { day: string; kg: number }[] | null;
+    };

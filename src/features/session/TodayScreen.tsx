@@ -145,7 +145,7 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
               fallback={
                 <div class="card bg-base-200 p-4">
                   <p>Pick your level first, so today's session fits you.</p>
-                  <a href="/profile" class="btn btn-primary btn-lg mt-3 w-full">
+                  <a href="/profile?tab=details" class="btn btn-primary btn-lg mt-3 w-full">
                     Open profile
                   </a>
                 </div>

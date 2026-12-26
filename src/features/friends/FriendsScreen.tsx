@@ -184,7 +184,9 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
                 const free = () => canPoke(data().pokes, props.me, f.user_id, now());
                 return (
                   <li class="flex items-center justify-between gap-2">
-                    <span class="font-medium">{f.display_name}</span>
+                    <a href={`/friends/${f.user_id}`} class="link min-w-0 truncate py-2 font-medium">
+                      {f.display_name}
+                    </a>
                     <span class="flex gap-2">
                       <button type="button" class="btn btn-sm btn-primary" disabled={!free()} aria-label={`${copy.poke} ${f.display_name}`} onClick={() => void poke(props.me, f.user_id, now())}>
                         {free() ? copy.poke : copy.pokedToday}

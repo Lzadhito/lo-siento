@@ -15,6 +15,7 @@ import { LoginScreen } from "../features/login/LoginScreen";
 import { Redirect } from "./screens/Redirect";
 import { FriendsScreen } from "../features/friends/FriendsScreen";
 import { LiftsScreen } from "../features/progress/LiftsScreen";
+import { FriendProfileScreen } from "../features/friends/FriendProfileScreen";
 import { AchievementsScreen } from "../features/achievements/AchievementsScreen";
 
 export function createAppRouter(history?: RouterHistory) {
@@ -30,9 +31,10 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/food/warteg", component: WartegScreen },
       { path: "/food/home-menu", component: HomeMenuScreen },
       { path: "/today", component: TodayScreen },
-      // FB-023: Progress moved into Home; old links and installed shortcuts still land somewhere useful.
-      { path: "/progress", component: () => <Redirect to="/" /> },
+      // FB-051: Progress lives on Profile; old links and installed shortcuts still land somewhere useful.
+      { path: "/progress", component: () => <Redirect to="/profile" /> },
       { path: "/friends", component: FriendsScreen },
+      { path: "/friends/:id", component: FriendProfileScreen },
       // F42: the household partner page became Friends; old links and pushes land there.
       { path: "/partner", component: () => <Redirect to="/friends" /> },
       { path: "/achievements", component: AchievementsScreen },

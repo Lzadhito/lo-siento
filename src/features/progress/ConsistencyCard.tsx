@@ -8,8 +8,8 @@ import { readProgress, type Progress } from "./data";
 
 const weekLabel = (monday: string) => new Date(`${monday}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/** F20 + F21 on Home: this week, the map of complete weeks, streak in weeks, total, short version. */
-export function ConsistencyCard(props: { profile: Profile }) {
+/** On Home: a reward that was reached, this week, and the short version. The rest of the progress is on Profile (FB-051). */
+export function ThisWeekCard(props: { profile: Profile }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   return (
     <Show when={data()}>
@@ -31,25 +31,10 @@ export function ConsistencyCard(props: { profile: Profile }) {
                 </div>
               )}
             </For>
-            <div class="card bg-base-200 p-4" aria-label="Consistency">
-              <div class="flex items-baseline justify-between">
-                <p class="text-xl font-bold">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</p>
-                <p class="text-sm opacity-70">{copy.totalSessions(d().sessions)}</p>
-              </div>
-              <div class="mt-3 grid grid-cols-12 gap-1" role="list" aria-label="Recent weeks">
-                <For each={mapWeeks(d().weeks, new Date())}>
-                  {(w) => (
-                    <div
-                      role="listitem"
-                      aria-label={`Week of ${weekLabel(w.week)}: ${w.count} sessions${w.complete ? ", complete" : ""}`}
-                      class={`week-chip h-6 rounded ${w.complete ? "week-chip-full bg-primary" : w.count > 0 ? "week-chip-part bg-primary/30" : "bg-base-300"}`}
-                    />
-                  )}
-                </For>
-              </div>
-              <p class="mt-2 text-sm">{copy.streak(weekStreak(d().weeks))}</p>
+            <div class="card bg-base-200 p-4" aria-label="This week">
+              <p class="text-xl font-bold">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</p>
               <Show when={fresh()}>
-                <p class="mt-2">{copy.freshStart}</p>
+                <p class="mt-1">{copy.freshStart}</p>
               </Show>
               <a href="/today?short=1" class={`btn home-short mt-3 w-full ${fresh() ? "btn-primary btn-lg" : "btn-outline"}`}>
                 {copy.shortOffer}
@@ -59,5 +44,26 @@ export function ConsistencyCard(props: { profile: Profile }) {
         );
       }}
     </Show>
+  );
+}
+
+/** F20 on Profile: the map of complete weeks, the streak in weeks and the total. */
+export function ConsistencyCard(props: { data: Progress }) {
+  return (
+    <div class="card bg-base-200 p-4" aria-label="Consistency">
+      <p class="text-xl font-bold">{copy.totalSessions(props.data.sessions)}</p>
+      <div class="mt-3 grid grid-cols-12 gap-1" role="list" aria-label="Recent weeks">
+        <For each={mapWeeks(props.data.weeks, new Date())}>
+          {(w) => (
+            <div
+              role="listitem"
+              aria-label={`Week of ${weekLabel(w.week)}: ${w.count} sessions${w.complete ? ", complete" : ""}`}
+              class={`week-chip h-6 rounded ${w.complete ? "week-chip-full bg-primary" : w.count > 0 ? "week-chip-part bg-primary/30" : "bg-base-300"}`}
+            />
+          )}
+        </For>
+      </div>
+      <p class="mt-2 text-sm">{copy.streak(weekStreak(props.data.weeks))}</p>
+    </div>
   );
 }

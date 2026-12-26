@@ -6,15 +6,13 @@ import { useProfile } from "../../features/profile/profileStore";
 import { openSession, readTraining, type Training } from "../../features/session/history";
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 import { CalendarCard } from "../../features/progress/CalendarCard";
-import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
-import { BodyWeightCard } from "../../features/body/BodyWeight";
-import { ProgressCards } from "../../features/progress/ProgressCards";
+import { ThisWeekCard } from "../../features/progress/ConsistencyCard";
 import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { ClassToast } from "../../features/classes/ClassToast";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
-/** FB-023: Home and Progress in one page. Calendar first, then the start button, the week plan, consistency, body weight, lifting and summary. */
+/** The training side of Home: calendar, the start button, the week plan and this week. Progress is on Profile (FB-051). */
 export function Home() {
   const { profile } = useProfile();
   return (
@@ -30,9 +28,7 @@ export function Home() {
             <PendingReminderCard />
             <StartButton profile={p()} />
             <WeekPlanCard profile={p()} />
-            <ConsistencyCard profile={p()} />
-            <BodyWeightCard profile={p()} />
-            <ProgressCards profile={p()} />
+            <ThisWeekCard profile={p()} />
           </>
         )}
       </Show>
