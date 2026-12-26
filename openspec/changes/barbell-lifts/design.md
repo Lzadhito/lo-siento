@@ -1,10 +1,10 @@
 # Design
 
 ## Decisions
-- **Everything is in the app, back-safe is personal** (owner's decision, 26 Dec). Heavy lifts carry `heavy_back`, and one check (`heavyLifts`) decides for the plan, the tabs and Swap.
-- **What counts as back-friendly.** Bench press and hip thrust have the back on a bench. In a small lab study of seven men, the row hanging under a bar loaded the lower back least of three rows, and the standing bent-over barbell row loaded it most ([Fenwick 2009](https://pubmed.ncbi.nlm.nih.gov/19197209/)). So the first is for everyone and the second is a heavy lift. The kneeling landmine press makes it harder to arch the lower back than a standing overhead press ([coach's guide](https://www.aol.com/lifestyle/shoulder-injuries-common-presses-safer-181800309.html), not a study). The landmine squat holds the load in front, like the goblet squat already in session B.
-- **Two lists instead of one that changes per person.** Barbell is the same for everyone, so nobody gets a session with holes in it.
-- **The switch is stored like the screening**, as a row in `pain_checks` with no session. It syncs, stays as private as the other pain answers, and needs no migration. The latest row counts.
+- **Label, don't hide** (owner's decision, 26 Dec). `heavy_back` puts the chip on a move in Swap, on Today and in the session. The first version hid these moves behind a personal switch and a 4-week wait; both are gone, because the person looking for a squat found nothing.
+- **What counts as back-friendly.** Bench press and hip thrust have the back on a bench. In a small lab study of seven men, the row hanging under a bar loaded the lower back least of three rows, and the standing bent-over barbell row loaded it most ([Fenwick 2009](https://pubmed.ncbi.nlm.nih.gov/19197209/)). So the second carries the chip. The kneeling landmine press makes it harder to arch the lower back than a standing overhead press ([coach's guide](https://www.aol.com/lifestyle/shoulder-injuries-common-presses-safer-181800309.html), not a study). The landmine squat holds the load in front, like the goblet squat already in session B.
+- **Two lists.** Barbell is back-friendly, Powerlifting is not.
+- **Old switch rows** (`pain_checks`, area `back_safe`) may exist on a phone. Nothing reads them, except that they don't count as the first screening.
 - **Pregnant or breastfeeding: heavy lifts are off.** A cautious pick, not from a source.
 - **Separate picks, plus swaps.** A and B stay as they are, so saved loads and the rotation don't move. Like every focus session, it counts for the week and doesn't change what comes next.
 - **Added as replacements**, so swapping, calibration and saved loads work without new code paths.

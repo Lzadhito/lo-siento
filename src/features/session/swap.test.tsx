@@ -106,7 +106,7 @@ describe("swap to another muscle group (FB-036)", () => {
     expect(offersFor(t, "horizontal_push", ex("leg_press"), { ...free, avoid: { hand: "both", back: false } })).toEqual([]);
   });
 
-  test("heavy lifts are offered only when they are open for the person (FB-019)", async () => {
+  test("moves that are not back-safe are offered to everyone, except when pregnant or breastfeeding (FB-019)", async () => {
     const t = await readTraining(profile.id);
     const off = { ...free, avoid: { hand: "none" as const, back: false, noHeavy: true } };
     expect(ids(offersFor(t, "hinge", ex("glute_bridge"), free))).toEqual(expect.arrayContaining(["deadlift", "romanian_deadlift"]));

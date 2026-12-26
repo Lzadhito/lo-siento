@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { handAreas, heavyLifts, allowedToday, handStatusFrom, restFor, hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeFromChip, kneeModeOn, kneeStatus, setsForToday } from "./safety";
+import { handAreas, allowedToday, handStatusFrom, restFor, hasDangerSign, isHeavySoreness, isKneeClean, isLegExercise, kneeFromChip, kneeModeOn, kneeStatus, setsForToday } from "./safety";
 
 const ok = { score: 0, sharp: false, swelling: false, unstable: false };
 
@@ -78,18 +78,4 @@ test("a sore back rules out spine-loading moves and takes the supported stand-in
   expect(restFor(back, { id: "cable_row", loads_back: true }, [{ id: "db_row" }])).toEqual({ use: "db_row", skipped: false });
   expect(restFor(back, { id: "farmer_carry", loads_back: true }, [])).toEqual({ use: "farmer_carry", skipped: true });
   expect(restFor(back, { id: "leg_press" }, [])).toEqual({ use: "leg_press", skipped: false });
-});
-
-describe("heavyLifts (RULES.md \"Barbell\")", () => {
-  const o = { backSafe: false, pregnant: false, experienced: false, firstSession: "2026-12-01T05:00:00Z", now: "2026-12-29T05:00:00Z" };
-  test("open 4 weeks after the first session, not a day sooner", () => {
-    expect(heavyLifts(o)).toBe("open");
-    expect(heavyLifts({ ...o, now: "2026-12-28T05:00:00Z" })).toBe("too_early");
-    expect(heavyLifts({ ...o, firstSession: null })).toBe("too_early");
-  });
-  test("a regular gym-goer doesn't wait", () => expect(heavyLifts({ ...o, experienced: true, firstSession: null })).toBe("open"));
-  test("back-safe moves and pregnancy win over everything", () => {
-    expect(heavyLifts({ ...o, experienced: true, backSafe: true })).toBe("back_safe");
-    expect(heavyLifts({ ...o, experienced: true, pregnant: true })).toBe("pregnant");
-  });
 });

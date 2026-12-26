@@ -5,7 +5,6 @@ import { AccountCard } from "../partner/AccountCard";
 import { ShareToggle } from "../friends/ShareToggle";
 import { DeleteAccount } from "../login/DeleteAccount";
 import { DownloadData } from "./DownloadData";
-import { BackSafeToggle } from "./BackSafeToggle";
 import { ThemePicker } from "./ThemePicker";
 import { NotifyCard } from "../notify/NotifyCard";
 import type { Profile } from "../../data/types";
@@ -26,7 +25,6 @@ function SettingsBody(props: { profile: Profile }) {
   return (
     <>
       <AccountCard />
-      <BackSafeToggle profile={props.profile} />
       <a href="/friends" class="btn btn-outline">
         Friends
       </a>

@@ -36,7 +36,7 @@ A muscle marked "still feels weak" at the finish gets more work, never less, unt
 - Nothing extra on a low-energy, very sore, sore-back or short day, and nothing extra for the legs while the knee hurts.
 
 ## Levels (FB-003) **(assumption)**
-A level changes the starting load and first-week volume, never the exercises of A and B or the warm-up options (`CONTENT.md` "Levels"). "Going strong" also opens the heavy barbell lifts right away ("Barbell").
+A level changes the starting load and first-week volume, never the exercises of A and B or the warm-up options (`CONTENT.md` "Levels").
 | Level | Starting load | First week |
 |---|---|---|
 | Just starting | Tier 2 (lighter) | 2 sets |
@@ -63,17 +63,12 @@ Knee mode ends after 2 sessions without pain; return gradually.
 It only lasts for that session. Pain spreading down a leg, numbness or weakness are danger signs (below).
 
 ## Barbell (FB-019) **(assumption, needs Dito's safety sign-off)**
-The app has every main barbell lift. Who sees the heavy ones (back squat, deadlift, Romanian deadlift, barbell shoulder press, bent-over row, and the Powerlifting session) depends on the person:
+The app has every main barbell lift, and anyone can pick any of them: in Swap, or with the Barbell and Powerlifting sessions (Dito, 26 Dec).
 
-| Person | Heavy lifts |
-|---|---|
-| Back-safe moves on (Settings, starts on after "Back problems" in the first screening) | Never shown, also not in Swap |
-| Pregnant or breastfeeding | Not shown |
-| Level "Going strong" | Open right away |
-| Everyone else | Open 4 weeks after the first finished session |
-
-- The other barbell moves and the Barbell session are for everyone.
-- Heavy lifts never show on a sore back or hurt hand day. A Powerlifting pick becomes Barbell on a sore back or resting-legs day, and Legs & glutes with a hurt hand.
+- Moves that aren't back-safe (`back_friendly: false`: back squat, deadlift, Romanian deadlift, barbell shoulder press, bent-over row) carry a **"Not safe for back pain"** chip wherever they show up. The person decides.
+- They are never recommended: sessions A and B and the Barbell session don't have them.
+- On a day when "Back hurts" is tapped, they give way like every move that loads the back ("Back" above). A Powerlifting pick becomes Barbell on a sore back or resting-legs day, and Legs & glutes with a hurt hand.
+- Pregnant or breastfeeding: they are not offered. **(assumption, cautious choice)**
 - Weights count the bar. The hip thrust starts at bodyweight and its first step up is a 10 kg bar. The bar row stays bodyweight: a lower bar makes it harder.
 - Same 10-12 reps as everything else, no low-rep or max attempts.
 
@@ -91,7 +86,7 @@ Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only last
 Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusual shortness of breath.
 
 ## Swapping exercises
-- Replacement: same pattern and muscles by default, up to 4 options, prefer `found` machines. Heavy barbell lifts only when they are open for the person ("Barbell").
+- Replacement: same pattern and muscles by default, the whole group, prefer `found` machines. Moves that aren't back-safe are offered with a chip ("Barbell").
 - The user can pick another muscle group for today (FB-036): any program exercise or approved replacement of that group, with its own load and target. Same safety filters: quick check, knee mode, no leg group while the legs rest, never an exercise already in today's session. The hip thrust is not offered; it keeps its own "ready" offer. **(assumption)**
 - Not found for 2 sessions in a row: offer a permanent swap (`absent`), can be undone.
 - Load history attaches to the `pattern`; the load for a new exercise is still calibrated.

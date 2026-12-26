@@ -1,30 +1,27 @@
-import { beforeEach, describe, expect, test } from "vitest";
-import { db } from "../../data/db";
-import { create } from "../../data/repo";
+import { describe, expect, test } from "vitest";
 import type { Profile } from "../../data/types";
-import { saveBackSafe, saveScreening } from "./actions";
-import { backSafeNow, emptyTraining, hasScreening, heavyLiftsNow, readTraining, type Training } from "./history";
+import { emptyTraining, hasScreening, type Training } from "./history";
 import { buildToday } from "./plan";
 
-// FB-019: the barbell sessions, and who sees the heavy lifts.
-const strong = { tier: "tier_1", level: "strong", sex: "M" } as Profile;
-const base = { profile: strong, now: "2026-12-16T05:00:00Z", lowEnergy: false, knee: "none" as const, training: emptyTraining };
+// FB-019: the barbell sessions, and the moves that are not back-safe.
+const person = { tier: "tier_1", level: "starting", sex: "M" } as Profile;
+const base = { profile: person, now: "2026-12-16T05:00:00Z", lowEnergy: false, knee: "none" as const, training: emptyTraining };
 const row = { profile_id: "p", created_at: "2026-12-10T00:00:00Z", updated_at: "2026-12-10T00:00:00Z", deleted_at: null };
 const on = (t: ReturnType<typeof buildToday>) => t.items.filter((i) => !i.skipped).map((i) => i.exercise.id);
-const backSafe: Training = { ...emptyTraining, pains: [{ ...row, id: "b", session_id: null, area: "back_safe", score: 3, sharp: false, swelling: false, unstable: false }] };
+const pregnant = { ...person, sex: "F", is_pregnant_or_breastfeeding: true } as Profile;
 
 describe("barbell sessions", () => {
   test("Powerlifting: the big three plus a press and a row, bar included in the load", () => {
     const t = buildToday({ ...base, focus: "powerlifting" });
     expect(on(t)).toEqual(["back_squat", "barbell_bench_press", "deadlift", "overhead_press", "bar_row"]);
-    expect(t.items.map((i) => i.load)).toEqual([20, 20, 40, 15, "bodyweight"]);
+    expect(t.items.map((i) => i.load)).toEqual([10, 10, 20, 10, "bodyweight"]);
     expect(t.items.every((i) => i.kind === "barbell")).toBe(true);
   });
 
-  test("Barbell is the same with back-safe moves on", () => {
+  test("Barbell is the same while pregnant or breastfeeding", () => {
     const list = ["landmine_squat", "barbell_bench_press", "bar_row", "glute_bridge", "landmine_press"];
     expect(on(buildToday({ ...base, focus: "barbell" }))).toEqual(list);
-    expect(on(buildToday({ ...base, training: backSafe, focus: "barbell" }))).toEqual(list);
+    expect(on(buildToday({ ...base, profile: pregnant, focus: "barbell" }))).toEqual(list);
   });
 
   test("a sore back: supported stand-ins, no landmine press", () => {
@@ -35,16 +32,24 @@ describe("barbell sessions", () => {
     expect(on(buildToday({ ...base, focus: "barbell", knee: "stop_legs" }))).toEqual(["barbell_bench_press", "bar_row", "glute_bridge", "landmine_press"]);
   });
 
-  test("back-safe switched on during a Powerlifting session takes the heavy lifts out", () => {
-    const t = buildToday({ ...base, training: backSafe, focus: "powerlifting" });
+  test("pregnant or breastfeeding: no heavy lifts, even in an open Powerlifting session", () => {
+    const t = buildToday({ ...base, profile: pregnant, focus: "powerlifting" });
     expect(t.items.filter((i) => !i.skipped && i.exercise.heavy_back)).toEqual([]);
   });
 
-  test("a permanent swap to a heavy lift doesn't outlive back-safe moves", () => {
-    const swap = { ...row, id: "s", session_id: null, from_exercise: "leg_press", to_exercise: "back_squat", reason: "not_found", permanent: true } as unknown as Training["swaps"][number];
-    const squat = (t: Training) => buildToday({ ...base, training: { ...t, swaps: [swap] } }).items.find((i) => i.slot === "leg_press")!.exercise;
-    expect(squat(emptyTraining).id).toBe("back_squat");
-    expect(squat(backSafe).heavy_back).toBeUndefined();
+  test("a heavy lift picked in Swap stays in the session, from the first day and with old back problems", () => {
+    const pain = { ...row, id: "b", session_id: null, area: "back", score: 3, sharp: false, swelling: false, unstable: false };
+    const swap = { ...row, id: "w", session_id: "s1", from_exercise: "leg_press", to_exercise: "back_squat", reason: "bored" } as unknown as Training["swaps"][number];
+    const t = buildToday({ ...base, training: { ...emptyTraining, pains: [pain], swaps: [swap] }, sessionId: "s1" });
+    expect(t.items.find((i) => i.slot === "leg_press")).toMatchObject({ skipped: false, exercise: { id: "back_squat", heavy_back: true } });
+    // Pain today still wins: the quick check's "Back hurts" keeps its own rule.
+    const sore = buildToday({ ...base, training: { ...emptyTraining, swaps: [swap] }, sessionId: "s1", back: true });
+    expect(sore.items.find((i) => i.slot === "leg_press")!.exercise.heavy_back).toBeUndefined();
+  });
+
+  test("rows from the old back-safe switch don't count as the first screening", () => {
+    const old = { ...row, id: "o", session_id: null, area: "back_safe", score: 3, sharp: false, swelling: false, unstable: false };
+    expect(hasScreening({ ...emptyTraining, pains: [old] })).toBe(false);
   });
 
   test("the hip thrust carries a bar, but not on a sore back or hand day", () => {
@@ -55,34 +60,5 @@ describe("barbell sessions", () => {
     expect(glute({})).toMatchObject({ kind: "barbell", load: "bodyweight" });
     expect(glute({}).exercise.id).toBe("hip_thrust");
     expect(glute({ back: true }).exercise.id).toBe("glute_bridge");
-  });
-});
-
-describe("back-safe moves", () => {
-  let profile: Profile;
-  beforeEach(async () => {
-    await Promise.all([...db.tables].map((t) => t.clear()));
-    profile = await create("profiles", {
-      user_id: null, household_id: null, display_name: "Sam", sex: "M", birth_year: 1990, height_cm: 170, weight_kg: 70,
-      activity_factor: 1.375, sessions_per_week: 3, tier: "tier_1", level: "strong", is_pregnant_or_breastfeeding: false, share_with_partner: false,
-    });
-  });
-  const pause = () => new Promise((r) => setTimeout(r, 5));
-
-  test("starts from 'Back problems' in the screening, and the switch wins from then on", async () => {
-    expect(heavyLiftsNow(await readTraining(profile.id), profile, new Date().toISOString())).toBe("open");
-    await saveScreening(profile, { back: true, knee: false });
-    expect(heavyLiftsNow(await readTraining(profile.id), profile, new Date().toISOString())).toBe("back_safe");
-    await pause();
-    await saveBackSafe(profile, false);
-    expect(backSafeNow(await readTraining(profile.id))).toBe(false);
-    await pause();
-    await saveBackSafe(profile, true);
-    expect(backSafeNow(await readTraining(profile.id))).toBe(true);
-  });
-
-  test("using the switch doesn't skip the first screening", async () => {
-    await saveBackSafe(profile, true);
-    expect(hasScreening(await readTraining(profile.id))).toBe(false);
   });
 });

@@ -101,12 +101,11 @@ export const calibrationMove = {
 // Gym adaptation (cp04).
 /** FB-019: bars weigh 10 to 20 kg, so the number has to say what it counts. */
 export const barIncluded = "Weight includes the bar.";
-/** Under the session tabs, while Powerlifting is still closed for a newer person. */
-export const heavyTooEarly = "Powerlifting opens after your first 4 weeks.";
+/** The chip on every move that isn't back-safe. */
+export const notBackSafe = "Not safe for back pain";
 
 export const swapCopy = {
-  painNote: "If it's sharp pain, stop this exercise instead. These options go easier on the same muscles.",
-  painNoteOtherGroup: "If it's sharp pain, stop this exercise instead.",
+  painNote: "If it's sharp pain, stop this exercise instead.",
   noOffersInGroup: "Nothing else fits for this muscle group today. Pick another group, or skip this one.",
   permanentOffer: "This machine hasn't turned up two times now. Swap it for good? You can undo it in your profile.",
   noOffers: "No other option fits today. It's fine to skip this one.",
