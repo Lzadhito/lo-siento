@@ -1,10 +1,11 @@
 import { axisTicks } from "../../domain/progression/weightHistory";
 
-/** FB-051: what goes on the shared picture. No name, food or notes; body weight only when the person picks it. */
+/** FB-052: what goes on the shared picture. No name, food or notes; body weight only when the person picks it. */
 export type ShareCard = {
   /** The big line: "12 workouts so far". */
   headline: string;
-  streak: string;
+  /** Left out until there is a complete week to show. */
+  streak: string | null;
   chart: { title: string; unit: string; days: { day: string; value: number; label: string }[] } | null;
 };
 
@@ -34,14 +35,16 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: ShareCard): void {
   ctx.fillText("Side Quest", CARD_W / 2, 400);
 
   const top = 500;
-  const bottom = card.chart ? 1540 : 900;
+  const bottom = card.chart ? 1540 : 850;
   panel(ctx, 80, top, CARD_W - 160, bottom - top);
   ctx.fillStyle = INK;
   fit(ctx, card.headline, 92, DISPLAY, CARD_W - 260);
   ctx.fillText(card.headline, CARD_W / 2, top + 190);
-  fit(ctx, card.streak, 46, TEXT, CARD_W - 260);
-  ctx.fillText(card.streak, CARD_W / 2, top + 275);
-  if (card.chart) chart(ctx, card.chart, top + 400, bottom - 90);
+  if (card.streak) {
+    fit(ctx, card.streak, 46, TEXT, CARD_W - 260);
+    ctx.fillText(card.streak, CARD_W / 2, top + 275);
+  }
+  if (card.chart) chart(ctx, card.chart, top + (card.streak ? 400 : 330), bottom - 90);
 }
 
 function chart(ctx: CanvasRenderingContext2D, c: NonNullable<ShareCard["chart"]>, top: number, bottom: number) {

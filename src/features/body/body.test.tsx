@@ -60,10 +60,10 @@ describe("body weight with a workout (FB-050)", () => {
   });
 });
 
-describe("body weight on Home (FB-050)", () => {
+describe("body weight on Profile (FB-050)", () => {
   test("the chart, and today's weight replaced by a second save", async () => {
     await create("body_metrics", { profile_id: profile.id, date: "2026-01-05", weight_kg: 77, waist_cm: null });
-    const u = renderAt("/");
+    const u = renderAt("/profile");
     expect(await u.findByRole("img", { name: /^Body weight, kg: .* 77$/ })).toBeTruthy();
     // − starts from the last weight.
     click(u.getByRole("button", { name: "Body lighter" }));

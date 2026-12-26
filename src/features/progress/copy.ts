@@ -62,7 +62,7 @@ export const quickCheckPartial = "Answer all four and they're saved when you sta
 
 // FB-050: weight per exercise. Says what was lifted; a lighter day is just a number.
 export const liftsTitle = "Lifting progress";
-export const liftsIntro = "Your heaviest set of each workout.";
+export const liftsIntro = "The heaviest set of each workout.";
 export const liftsEmpty = "Finish a workout and your weights show up here.";
 export const liftsAll = "See all exercises";
 export const liftsBack = "All exercises";
@@ -71,7 +71,7 @@ export const dayHint = "Tap or slide on the chart to see a day.";
 export const liftsStats = { first: "Started at", now: "Last time", best: "Best" } as const;
 export const liftsHistory = "Every workout";
 
-// FB-051: the picture to share.
+// FB-052: the picture to share.
 export const shareOpen = "Share my progress";
 export const sharePick = "What to show";
 export const shareNoChart = "Workouts only";

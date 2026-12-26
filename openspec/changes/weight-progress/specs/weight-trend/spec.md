@@ -14,7 +14,7 @@ Today SHALL offer an optional body weight field, saved when the session starts o
 - **THEN** no body weight is saved
 
 ### Requirement: Body weight chart
-Home and the Weight page SHALL show body weight per day with kg and dates, and picking a day SHALL show its weight and that week's average, in neutral words.
+Profile and the Weight page SHALL show body weight per day with kg and dates, and picking a day SHALL show its weight and that week's average, in neutral words.
 
 #### Scenario: Pick a day
 - **WHEN** the person taps a dot

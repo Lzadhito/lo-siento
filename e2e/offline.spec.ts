@@ -33,6 +33,7 @@ test("profile setup works offline and survives a reload", async ({ page, context
 
   await page.getByRole("button", { name: "Profile and settings" }).click();
   await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page.getByRole("link", { name: "My details" }).click();
   await expect(page.getByLabel("Name")).toHaveValue("Budi");
   await expect(page.getByLabel("Height (cm)")).toHaveValue("167");
   await expect(page.getByLabel("Weight (kg)")).toHaveValue("76");

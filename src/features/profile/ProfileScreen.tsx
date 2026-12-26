@@ -13,7 +13,7 @@ import { PermanentSwaps } from "../session/PermanentSwaps";
 import { useProfile } from "./profileStore";
 import { PageTitle } from "../../app/PageTitle";
 
-/** Profile page, opened from the avatar menu at the top right. FB-051: your progress first, your details (?tab=details) second. */
+/** Profile page, opened from the avatar menu at the top right. FB-052: your progress first, your details (?tab=details) second. */
 export function ProfileScreen() {
   const { profile } = useProfile();
   const location = useLocation();

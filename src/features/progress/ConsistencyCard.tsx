@@ -8,7 +8,7 @@ import { readProgress, type Progress } from "./data";
 
 const weekLabel = (monday: string) => new Date(`${monday}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/** On Home: a reward that was reached, this week, and the short version. The rest of the progress is on Profile (FB-051). */
+/** On Home: a reward that was reached, this week, and the short version. The rest of the progress is on Profile (FB-052). */
 export function ThisWeekCard(props: { profile: Profile }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
   return (
@@ -36,7 +36,7 @@ export function ThisWeekCard(props: { profile: Profile }) {
               <Show when={fresh()}>
                 <p class="mt-1">{copy.freshStart}</p>
               </Show>
-              <a href="/today?short=1" class={`btn home-short mt-3 w-full ${fresh() ? "btn-primary btn-lg" : "btn-outline"}`}>
+              <a href="/today?short=1" class={`btn home-short mt-3 w-full ${fresh() ? "btn-primary" : "btn-outline"}`}>
                 {copy.shortOffer}
               </a>
             </div>

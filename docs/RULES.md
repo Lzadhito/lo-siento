@@ -48,7 +48,7 @@ Reps first, then weight (FB-045). Every number here marked **(assumption)** is a
 - A checked set can be corrected during the session (FB-042). The sets still to log follow a corrected weight only when it was the last logged set and the weight wasn't changed since; the corrected set is judged again. **(assumption)**
 - A change to a set's weight also goes to the sets after it, up to one that was changed itself. **(assumption)**
 
-**Carries**
+**Carries and the plate pinch**
 - Goal: 5 seconds more. 10 seconds over the target on every set, two sessions in a row: up one step, and back to the target time. **(assumption)**
 
 **No increases** (by hand is always possible)
@@ -66,16 +66,22 @@ Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
 ## Body weight (FB-050)
-- Asked on Today with every workout, always optional, and saved when the session or a class is saved. It can also be saved on Home and on the Weight page. One value per day: the last one wins.
+- Asked on Today with every workout, always optional, and saved when the session or a class is saved. It can also be saved on Profile and on the Weight page. One value per day: the last one wins.
 - The last weight is only a hint in the field. It is never saved unless the person enters it.
 - 30 to 250 kg, kept to 0.1 kg. The chart has one point per day and names that week's average next to it.
 - A change is a number, never good or bad. It never changes training load; the food allowance reads it ("Daily allowance").
 
 ## Lifting progress (FB-050)
-- Every weighted exercise records kg per set, also the glute bridge and the bar row. Those two start at "Body" and the app never adds weight to them; the person can. Warm-up, core holds, cardio and stretches have no weight.
+- Every weighted exercise records kg per set, also the glute bridge and the bar row. Those two start at "Body" and the app never adds weight to them; the person can. Warm-up, core holds, the core and hanging moves done on the floor or a bar (plank, dead bug, dead hang, hanging knee raise, ab wheel), cardio and stretches have no weight.
 - The chart has one point per day (Asia/Jakarta): the heaviest set of that exercise. Only finished sessions count.
 - An exercise that never had a weight shows its best reps (seconds for carries). Once it has one, the days before count as 0 kg.
 - A lighter day is shown as a number, never commented on.
+
+## Progress on Profile (FB-052)
+- Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the calendar, the plan and this week.
+- Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.
+- Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Nobody can see who hasn't trained.
+- The shared picture is made on the phone and holds no name. Body weight is on it only when the person picks it.
 
 ## Weak muscles (FB-015) **(assumption)**
 A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
@@ -106,14 +112,14 @@ Knee mode ends after 2 sessions without pain; return gradually.
 "Back hurts" in the quick check, chosen by Claude on Dito's ask (22 Dec). General caution, not medical advice.
 | Condition | Action |
 |---|---|
-| Back hurts | No carries, no overhead press, no standing or unsupported loading. Exercises flagged `loads_back` give way to a supported stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, cable row a chest-supported row), otherwise they are skipped. Leg press, chest press (machine or barbell), lat pulldown, leg curl, glute bridge, core and cardio stay. No hip thrust. Recumbent bike recommended, rowing hidden. Weights don't go up that session |
+| Back hurts | No carries, no overhead press, no standing or unsupported loading. Exercises flagged `loads_back` give way to a supported stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, cable row a chest-supported row, a carry the dead bug), otherwise they are skipped. Leg press, chest press (machine or barbell), lat pulldown, leg curl, wrist curls, glute bridge, core and cardio stay. No hip thrust. Recumbent bike recommended, rowing hidden. Weights don't go up that session |
 
 It only lasts for that session. Pain spreading down a leg, numbness or weakness are danger signs (below).
 
 ## Barbell (FB-019) **(assumption, needs Dito's safety sign-off)**
 The app has every main barbell lift, and anyone can pick any of them: in Swap, or with the Barbell and Powerlifting sessions (Dito, 26 Dec).
 
-- Moves that aren't back-safe (`back_friendly: false`: back squat, deadlift, Romanian deadlift, barbell shoulder press, bent-over row, and the Smith machine squat, Romanian deadlift and bent-over row) carry a **"Not safe for back pain"** chip wherever they show up. The person decides.
+- Moves that aren't back-safe (`back_friendly: false`: back squat, deadlift, Romanian deadlift, barbell shoulder press, bent-over row, the Smith machine squat, Romanian deadlift and bent-over row, and the hanging knee raise and ab wheel) carry a **"Not safe for back pain"** chip wherever they show up. The person decides.
 - They are never recommended: sessions A and B and the Barbell session don't have them.
 - On a day when "Back hurts" is tapped, they give way like every move that loads the back ("Back" above). A Powerlifting pick becomes Barbell on a sore back or resting-legs day, and Legs & glutes with a hurt hand.
 - Pregnant or breastfeeding: they are not offered. **(assumption, cautious choice)**
@@ -125,9 +131,10 @@ The app has every main barbell lift, and anyone can pick any of them: in Swap, o
 The quick check has one "Hand or wrist hurts" chip and doesn't ask which hand (FB-029). It counts as both, and the rule below was already the same for either hand.
 | Condition | Action |
 |---|---|
-| Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
+| Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, a carry the dead bug), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
 | Upper body, Chest, Barbell or Powerlifting pick | Becomes Legs & glutes for today |
-| Knee and hand both hurt | Every pick becomes Core: the bridge, the core section and cardio are what's left |
+| Grip & core pick | Becomes Core for today |
+| Knee and hand both hurt | Every pick becomes Core: the bridge, dead bug, plank, the core section and cardio are what's left |
 
 Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only lasts for that session; there is no hand mode.
 

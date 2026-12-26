@@ -12,6 +12,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Safety: no automatic increase while pregnant or breastfeeding, and none for squat and leg curl moves in knee mode (FB-045).
 - [ ] `STEP_KG` machine 2.5 kg, dumbbell 2 kg (RULES.md allows machine 2.5-5, dumbbell 1-2).
 - [ ] Barbell (FB-019, RULES.md "Barbell"): which moves carry the "Not safe for back pain" chip, off when pregnant or breastfeeding, `STEP_KG` barbell 2.5 kg, `FIRST_BARBELL_KG` 10 kg, the start loads and technique points of the 9 new moves (`src/content/replacements.ts`), the Barbell and Powerlifting lists, and the 6 Smith machine moves (FB-044): start loads, technique points, counting plates only.
+- [ ] Grip and core moves (FB-040, CONTENT.md "Grip and core moves"): start loads, 20-second holds, technique points, the dead bug standing in for carries on a sore back or hurt hand day, and the Core and Grip & core lists.
 - [ ] `FIRST_DUMBBELL_KG` 4 kg: first dumbbell after bodyweight.
 - [ ] `DROP_AFTER_BREAK` 10% after more than 14 days off (RULES.md allows 10-20%).
 - [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 on the optional 0-5 scale counts as heavy (FB-037).
@@ -70,6 +71,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Each person signs in; sharing stays off until they turn it on.
 - [ ] Open sign-up: apply `supabase/migrations/20270105000000_open_signup.sql`, deploy `delete-account`, and publish the Google consent screen (needs the `/privacy` page). Then check that a Google account that isn't a test user can sign in, that a second phone gets the history back, and that "Delete my account" works on a throwaway account.
 - [ ] Friends (F42): apply `supabase/migrations/20270104000000_friends.sql` and redeploy `notify-partner`. Check on two accounts: invite, accept, share on, feed shows the session, cheer, poke, unfriend.
+- [ ] Progress on Profile (FB-052): apply `supabase/migrations/20270109000000_friend_progress.sql` **before** deploying the app version that has it. The profile is sent with the new switches once someone turns one on, and sync stops there if the columns are missing. Check on two accounts: off shows nothing, on shows lifting, body weight only with its own switch.
 - [x] Class day (FB-026), applied 25 Dec: apply `supabase/migrations/20270106000000_class_logs.sql` **before** deploying the app version that has it. Sync asks for this table, so without it a new phone can't get its history back.
 - [ ] Postponed (after launch), notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.
 

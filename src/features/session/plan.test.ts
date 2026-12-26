@@ -43,7 +43,7 @@ describe("buildToday", () => {
   test("a hurt hand: gripping moves skip, the goblet squat turns hands-free, no bird dog or arm bike", () => {
     const a = buildToday({ ...base, training: emptyTraining, hand: "right" });
     expect(a.hand).toBe("right");
-    expect(a.items.filter((i) => !i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press", "glute_bridge"]);
+    expect(a.items.filter((i) => !i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press", "glute_bridge", "dead_bug"]);
     expect(a.core.exercises.map((e) => e.id)).toEqual(["curl_up", "side_plank"]);
     expect(a.warmup.options.map((o) => o.id)).not.toContain("arm_bike");
     expect(a.warmup.options.map((o) => o.id)).toEqual(["bike_warmup", "incline_walk", "recumbent_bike", "flat_walk", "stair_climber"]);
@@ -51,7 +51,8 @@ describe("buildToday", () => {
     const squat = b.items.find((i) => i.slot === "goblet_squat")!;
     expect(squat).toMatchObject({ skipped: false, swappedFrom: "goblet_squat", load: "bodyweight" });
     expect(squat.exercise.id).toBe("bodyweight_box_squat");
-    expect(b.items.find((i) => i.slot === "suitcase_carry")!.skipped).toBe(true);
+    // FB-040: the dead bug stands in for a carry, in reps instead of seconds.
+    expect(b.items.find((i) => i.slot === "suitcase_carry")).toMatchObject({ skipped: false, exercise: { id: "dead_bug" }, target: { seconds: null }, load: "bodyweight", startReps: [10, 10] });
   });
 
   test("warm-ups (FB-002): a sore back hides rowing, a sore knee the stair climber, nothing else", () => {
@@ -127,8 +128,8 @@ describe("buildToday", () => {
       expect(ids.filter((x) => x === "cable_chest_press")).toHaveLength(1);
     });
 
-    test("Core is a shorter list: bridge and two carries", () => {
-      expect(buildToday({ ...base, training: emptyTraining, focus: "core" }).items.map((i) => i.exercise.id)).toEqual(["glute_bridge", "farmer_carry", "suitcase_carry"]);
+    test("Core (FB-040): bridge, then moves that resist arching, twisting and leaning", () => {
+      expect(buildToday({ ...base, training: emptyTraining, focus: "core" }).items.map((i) => i.exercise.id)).toEqual(["glute_bridge", "dead_bug", "pallof_press", "plank", "suitcase_carry"]);
     });
   });
 });

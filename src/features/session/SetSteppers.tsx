@@ -38,7 +38,7 @@ type KgProps = {
   /** Names the set in the labels, such as "Set 2". */
   of: string;
   text: string;
-  /** Shown while empty. */
+  /** A dim hint while empty, instead of "Body". */
   placeholder?: string;
   onLighter: () => void;
   onHeavier: () => void;
@@ -56,7 +56,7 @@ export function KgStepper(props: KgProps) {
         type="text"
         inputmode="decimal"
         autocomplete="off"
-        class="h-9 w-0 min-w-0 flex-1 rounded-md bg-transparent text-center text-base font-bold underline decoration-dotted decoration-1 underline-offset-4 placeholder:text-base-content"
+        class={`h-9 w-0 min-w-0 flex-1 rounded-md bg-transparent text-center text-base font-bold underline decoration-dotted decoration-1 underline-offset-4 ${props.placeholder ? "placeholder:text-base-content/50" : "placeholder:text-base-content"}`}
         aria-label={`${props.of} weight in kg`}
         placeholder={props.placeholder ?? "Body"}
         value={props.text}

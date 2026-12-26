@@ -53,14 +53,17 @@ describe("short version", () => {
   });
 });
 
-describe("home consistency card", () => {
-  test("this week, total and the short-version link", async () => {
+describe("this week on Home", () => {
+  test("this week and the short-version link; the map and total are on Profile (FB-052)", async () => {
     await finished(new Date().toISOString());
     const u = renderAt("/");
     expect(await u.findByText(copy.weekProgress(1, 2))).toBeTruthy();
-    expect(u.getByText(copy.totalSessions(1))).toBeTruthy();
     expect(u.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/today?short=1");
-    expect(u.getAllByRole("listitem", { name: /^Week of/ })).toHaveLength(12);
+    expect(u.queryByText(copy.totalSessions(1))).toBeNull();
+    u.unmount();
+    const p = renderAt("/profile");
+    expect(await p.findByText(copy.totalSessions(1))).toBeTruthy();
+    expect(p.getAllByRole("listitem", { name: /^Week of/ })).toHaveLength(12);
   });
 
   test("a session with no weighted set does not count", async () => {
@@ -138,7 +141,7 @@ describe("progress tab", () => {
 
   test("weight progress card and summary", async () => {
     await finished(daysAgo(3));
-    const u = renderAt("/");
+    const u = renderAt("/profile");
     expect(await u.findByRole("img", { name: /^Leg press, kg: .* 40$/ })).toBeTruthy();
     expect(u.getByText(copy.liftsOne)).toBeTruthy();
     expect(u.getByRole("link", { name: copy.liftsAll }).getAttribute("href")).toBe("/lifts");

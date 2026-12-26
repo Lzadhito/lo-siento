@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { targetFor } from "../features/session/plan";
 import { allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
@@ -171,8 +172,8 @@ describe("foods and replacements (rules 5 and 7)", () => {
     }
   });
 
-  test("only the listed heavy lifts are not back-friendly, and they are flagged everywhere", () => {
-    const heavy = ["back_squat", "barbell_row", "deadlift", "overhead_press", "romanian_deadlift", "smith_romanian_deadlift", "smith_row", "smith_squat"];
+  test("only the listed heavy lifts and hardest core moves are not back-friendly, and they are flagged everywhere", () => {
+    const heavy = ["ab_wheel", "back_squat", "barbell_row", "deadlift", "hanging_knee_raise", "overhead_press", "romanian_deadlift", "smith_romanian_deadlift", "smith_row", "smith_squat"];
     expect(replacements.filter((r) => !r.back_friendly).map((r) => r.id).sort()).toEqual(heavy);
     expect(allExercises.filter((e) => e.heavy_back).map((e) => e.id).sort()).toEqual(heavy);
     for (const e of allExercises) if (e.heavy_back) expect([e.loads_back, e.uses_hands], e.id).toEqual([true, true]);
@@ -234,11 +235,7 @@ describe("focus sessions (FB-024)", () => {
   test("no exercise twice in one list", () => {
     for (const f of focusSessions) expect(new Set(f.items.map((i) => i.exercise)).size, f.id).toBe(f.items.length);
   });
-  test("carries are timed, the rest are 10-12 reps", () => {
-    for (const f of focusSessions)
-      for (const i of f.items) {
-        const carry = allExercises.find((e) => e.id === i.exercise)!.pattern === "carry";
-        expect(carry ? i.target.seconds : i.target.reps, `${f.id}: ${i.exercise}`).toBeTruthy();
-      }
+  test("each target is the exercise's own: seconds for carries and holds, reps for the rest", () => {
+    for (const f of focusSessions) for (const i of f.items) expect(i.target, `${f.id}: ${i.exercise}`).toEqual(targetFor(i.exercise));
   });
 });

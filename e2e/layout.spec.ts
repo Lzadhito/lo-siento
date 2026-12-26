@@ -7,7 +7,7 @@ for (const width of [360, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
-    for (const path of ["/", "/food", "/today", "/lifts", "/profile", "/settings"]) {
+    for (const path of ["/", "/food", "/today", "/lifts", "/profile", "/profile?tab=details", "/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -21,17 +21,17 @@ for (const width of [360, 390, 430]) {
   });
 }
 
-// Button, tab and badge labels stay on one line at phone widths.
+// Button, tab and badge labels stay on one line at phone widths. Round buttons hold one sign and a tap area wider than themselves.
 for (const width of [360, 390, 430]) {
   test(`button labels stay on one line at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
-    for (const path of ["/", "/food", "/food/browse", "/food/warteg", "/food/home-menu", "/today", "/partner", "/profile", "/settings"]) {
+    for (const path of ["/", "/food", "/food/browse", "/food/warteg", "/food/home-menu", "/today", "/partner", "/profile", "/profile?tab=details", "/settings"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const wrapped = await page.evaluate(() =>
-        [...document.querySelectorAll(".btn, .tab, .badge")]
+        [...document.querySelectorAll(".btn:not(.btn-circle), .tab, .badge")]
           .filter((el) => {
             // Text only: an icon next to the label (main tabs) sits at its own height.
             const texts: Text[] = [];

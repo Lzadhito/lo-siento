@@ -12,7 +12,7 @@ import { LiftPicker } from "../progress/WeightProgress";
 import * as body from "../body/copy";
 import * as copy from "./copy";
 
-/** FB-051: a friend's profile. What it shows is decided by the friend's choices, in the database. */
+/** FB-052: a friend's profile. What it shows is decided by the friend's choices, in the database. */
 export function FriendProfileScreen() {
   const params = useParams<{ id: string }>();
   return (

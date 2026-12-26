@@ -160,7 +160,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     expect(tab(u, "Legs & glutes").checked).toBe(true);
     expect(tab(u, "Upper body").disabled).toBe(true);
     expect(tab(u, "Chest").disabled).toBe(true);
-    expect(slides(u)).toEqual(["Leg press", "Bodyweight squat to bench", "Glute bridge", "Seated leg curl"]);
+    expect(slides(u)).toEqual(["Leg press", "Bodyweight squat to bench", "Glute bridge", "Seated leg curl", "Dead bug"]);
     tap(u, "Hand or wrist hurts");
     expect(u.getByTestId("brief-title").textContent).toBe("Upper body");
   });
@@ -172,7 +172,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     tap(u, "Hand or wrist hurts");
     expect(tab(u, "Core").checked).toBe(true);
     expect(tab(u, "Recommended").disabled).toBe(true);
-    expect(slides(u)).toEqual(["Glute bridge"]);
+    expect(slides(u)).toEqual(["Glute bridge", "Dead bug", "Plank"]);
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     expect(await u.findByRole("article", { name: "Glute bridge" })).toBeTruthy();
@@ -185,7 +185,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     fireEvent.click(tab(u, "Functional"));
     flush();
     tap(u, "Back hurts");
-    expect(slides(u)).toEqual(["Bodyweight squat to bench", "Glute bridge", "Chest-supported dumbbell row"]);
+    expect(slides(u)).toEqual(["Bodyweight squat to bench", "Glute bridge", "Chest-supported dumbbell row", "Dead bug"]);
     expect(u.getByTestId("check-notes").textContent).toMatch(/no carries/);
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });

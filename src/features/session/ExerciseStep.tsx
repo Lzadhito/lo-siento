@@ -7,7 +7,7 @@ import { afterSet, applyMove, isCalibrating, kgOf, parseLoad, stepDown, stepUp, 
 import { barIncluded, goalText, platesOnly } from "../safety/copy";
 import { editSet, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
-import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
+import { isBodyweightOnly, isTimed, takesKg, type PlanItem } from "./plan";
 import { loadFromKg, sessionsDoneOn, setsInSession, type Training } from "./history";
 import type { LastSet } from "../../domain/progression/guide";
 import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
@@ -309,15 +309,17 @@ export function ExerciseStep(props: Props) {
           {(n: number) => {
             const row = () => logged().find((x) => x.set_no === n);
             const active = () => !done() && !row() && n === setNo();
-            // FB-050: every exercise takes a weight. Moves done without one start at "Body", and only the person adds kilos.
+            // FB-050: every exercise takes a weight, except core moves and hangs. Moves done without one start at "Body", and only the person adds kilos.
             const kg = () => (
-              <KgStepper
-                of={`Set ${n}`}
-                text={kgText(n)}
-                onLighter={() => changeLoad(n, stepDown(loadOf(n), props.item.kind))}
-                onHeavier={() => changeLoad(n, stepUp(loadOf(n), props.item.kind))}
-                onChange={(input) => typeLoad(n, input)}
-              />
+              <Show when={takesKg(ex().id)} fallback={<span class="text-center text-sm opacity-70">Body</span>}>
+                <KgStepper
+                  of={`Set ${n}`}
+                  text={kgText(n)}
+                  onLighter={() => changeLoad(n, stepDown(loadOf(n), props.item.kind))}
+                  onHeavier={() => changeLoad(n, stepUp(loadOf(n), props.item.kind))}
+                  onChange={(input) => typeLoad(n, input)}
+                />
+              </Show>
             );
             const step = () => (
               <li class={`rounded-box ${active() ? "bg-base-200 py-1" : "py-0.5"}`}>
@@ -382,6 +384,7 @@ export function ExerciseStep(props: Props) {
                       }
                     >
                       <SetEditor
+                        takesKg={takesKg(ex().id)}
                         setNo={n}
                         load={loadFromKg(r().weight_kg) ?? "bodyweight"}
                         reps={r().reps}

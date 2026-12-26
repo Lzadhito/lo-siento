@@ -100,10 +100,13 @@ const exercise = (id: string) => {
 const pickChoice = <T,>(v: T | { recommended: T }): T =>
   typeof v === "object" && v !== null && "recommended" in v ? (v as { recommended: T }).recommended : (v as T);
 
-/** Bodyweight only: the bridge moves on to the hip thrust, and the bar row gets harder with a lower bar. */
-const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row"]);
-/** Carries count seconds: they add time first, then weight (FB-045). */
-export const isTimed = (e: Exercise) => e.pattern === "carry";
+/** Bodyweight only: the bridge moves on to the hip thrust, the bar row gets harder with a lower bar, the rest with more time or reps. */
+const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
+/** Carries and holds count seconds: they add time first, then weight (FB-045). */
+export const isTimed = (e: Exercise) => (targetFor(e.id)?.seconds ?? null) !== null;
+/** Core moves and hangs have no kg field (FB-040). The bridge and the bar row do take a weight (FB-050). */
+const NO_KG = new Set(["dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
+export const takesKg = (id: string) => !NO_KG.has(id);
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 /** Done without weight. The app never adds the first kilos to these by itself; a weight set by hand does continue. */
 const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl"]);
@@ -157,9 +160,11 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
   return "bodyweight";
 }
 
-/** An exercise's own reps or seconds. A replacement takes them from the program exercise it stands in for. */
+/** An exercise's own reps or seconds. A replacement without its own takes them from the program exercise it stands in for. */
 export function targetFor(exerciseId: string): Target | null {
-  const id = replacements.find((r) => r.id === exerciseId)?.replaces[0] ?? exerciseId;
+  const replacement = replacements.find((r) => r.id === exerciseId);
+  if (replacement?.target) return replacement.target;
+  const id = replacement?.replaces[0] ?? exerciseId;
   const items = programs.flatMap((p) => p.items);
   return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target ?? null;
 }
@@ -218,8 +223,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const kind = equipmentKind(e);
     const automatic = automaticLoad(e, load);
     const held = increasesHeld({ lowEnergy, back, kneeRestsThis: kneeMode && isLegExercise(e.pattern), pregnant: profile.is_pregnant_or_breastfeeding });
-    // A swap can cross muscle groups (FB-036): a carry counts seconds, the rest reps.
-    const target = (swap ? targetFor(id) : null) ?? item.target;
+    // A swap can cross muscle groups (FB-036), and a stand-in can count reps where the carry counts seconds.
+    const target = (swap || standIn ? targetFor(id) : null) ?? item.target;
     const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
     const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) || caughtUpLastTime(training, profile.sessions_per_week, id, e.pattern) ? 1 : 0 });
     // FB-015: one set on top of the plan for a weak muscle. It never stacks on a set already added.

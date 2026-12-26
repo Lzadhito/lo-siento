@@ -299,7 +299,7 @@ select pg_temp.check((select count(*) from profiles where user_id = :B) = 0, 'fr
 select pg_temp.check((select count(*) from household_members() where user_id in (:A, :B)) = 0, 'friend does not learn the household');
 select pg_temp.check((select count(*) from friend_feed() where user_id = :B) = 0, 'partner of a friend is never in the feed');
 
--- FB-051: progress on a friend's profile. A shares sessions here, which must not open progress.
+-- FB-052: progress on a friend's profile. A shares sessions here, which must not open progress.
 select pg_temp.check(friend_progress(:A) = '{"display_name": "Ann", "shared": false}'::jsonb, 'sharing sessions does not share progress');
 select pg_temp.check(friend_progress(:B) is null, 'no progress from someone who is not a friend');
 select pg_temp.check(friend_progress(:C) is null, 'friend_progress is not for yourself');

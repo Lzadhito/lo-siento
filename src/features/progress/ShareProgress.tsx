@@ -13,7 +13,7 @@ import { renderCard, type ShareCard } from "./shareCard";
 const NO_CHART = "none";
 const BODY = "body";
 
-/** FB-051: a picture of your progress for the phone's share menu, where Instagram and other apps are listed. */
+/** FB-052: a picture of your progress for the phone's share menu, where Instagram and other apps are listed. */
 export function ShareProgress(props: { profile: Profile; data: Progress }) {
   const [open, setOpen] = createSignal(false);
   return (
@@ -40,7 +40,8 @@ function ShareSheet(props: { profile: Profile; data: Progress; onClose: () => vo
     const l = all().find((x) => x.id === chosen());
     return l ? { title: l.name, unit: unitOf(l.history.metric, l.timed), days: l.history.days.map((d) => ({ day: d.day, value: d.value, label: dayLabel(d.day) })) } : null;
   };
-  const card = createMemo((): ShareCard => ({ headline: copy.totalSessions(props.data.sessions), streak: copy.streak(weekStreak(props.data.weeks)), chart: chart() }));
+  const streak = () => weekStreak(props.data.weeks);
+  const card = createMemo((): ShareCard => ({ headline: copy.totalSessions(props.data.sessions), streak: streak() > 0 ? copy.streak(streak()) : null, chart: chart() }));
 
   let canvas: HTMLCanvasElement | undefined;
   /** Made before the tap: iPhone only opens the share menu straight from a tap, not after waiting for a picture. */

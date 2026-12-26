@@ -65,11 +65,20 @@ for (const dark of [false, true]) {
     };
     await page.goto("/");
     await celebrate(page, "First session");
+    await expect(page.getByLabel("This week", { exact: true })).toContainText("this week");
+    await expect(page.getByLabel("Lifting progress", { exact: true })).toHaveCount(0);
+    await page.getByLabel("This week", { exact: true }).evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await shot("home");
+    await page.goto("/profile");
+    await expect(page.getByText("7 sessions so far")).toBeVisible();
+    await shot("profile");
+    await page.getByLabel("What friends see here").evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await shot("sharing");
 
     const card = page.getByLabel("Lifting progress", { exact: true });
     await expect(card.getByLabel("Exercise")).toHaveValue("leg_press");
     await card.evaluate((e) => e.scrollIntoView({ block: "center" }));
-    await shot("home");
+    await shot("lifting");
     await card.getByLabel("Exercise").selectOption("chest_press");
     await expect(card.getByTestId("picked-day")).toHaveText("4 Dec · 20 kg × 9, 9, 8");
 
@@ -110,7 +119,7 @@ test("a move done without weight takes one, and it is there next to the reps", a
 });
 
 for (const dark of [false, true]) {
-  test(`body weight goes in with the workout and shows on Home (${dark ? "dark" : "light"})`, async ({ page }) => {
+  test(`body weight goes in with the workout and shows on Profile (${dark ? "dark" : "light"})`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.clock.setFixedTime(new Date("2026-12-14T05:00:00Z"));
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -154,14 +163,51 @@ for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Start session" }).click();
     await expect(page.getByRole("heading", { name: /^Warm-up/ })).toBeVisible();
 
-    await page.goto("/");
+    await page.goto("/profile");
     const card = page.getByLabel("Body weight", { exact: true });
     await expect(card.getByTestId("picked-day")).toHaveText("14 Dec · 75.6 kg · week average 75.6 kg");
     await center(card);
-    await shot("body-home");
+    await shot("body-profile");
     await page.goto("/weight");
     await expect(page.getByTestId("picked-day")).toContainText("75.6 kg");
     await shot("body-page");
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+test("a progress picture goes to the phone's share menu, and can be saved (FB-052)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.clock.setFixedTime(new Date("2026-12-14T05:00:00Z"));
+  // A phone with a share menu: remember what it was given.
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      const tapped = navigator.userActivation.isActive;
+      const file = data!.files![0]!;
+      const bitmap = await createImageBitmap(file);
+      Object.assign(window, { shared: { name: file.name, type: file.type, size: [bitmap.width, bitmap.height], tapped } });
+    };
+  });
+  await page.goto("/");
+  await completeSetup(page);
+  await seed(page, workouts);
+  await page.goto("/profile");
+  await celebrate(page, "First session");
+  await page.getByRole("button", { name: "Share my progress" }).click();
+  const sheet = page.getByRole("dialog", { name: "Share my progress" });
+  // Starts on the exercise with the most to show. Body weight isn't offered without any logged.
+  await expect(sheet.getByLabel("What to show")).toHaveValue("leg_press");
+  await expect(sheet.getByRole("option", { name: "Body weight" })).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Share picture" })).toBeInViewport({ ratio: 1 });
+  if (shots) await page.screenshot({ path: `${shots}/light-share.png` });
+  await sheet.getByRole("button", { name: "Share picture" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: object }).shared)).toEqual({ name: "side-quest-progress.png", type: "image/png", size: [1080, 1920], tapped: true });
+  for (const pick of ["leg_press", "none"]) {
+    await sheet.getByLabel("What to show").selectOption(pick);
+    const download = page.waitForEvent("download");
+    await sheet.getByRole("button", { name: "Save picture" }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("side-quest-progress.png");
+    if (shots) await file.saveAs(`${shots}/picture-${pick}.png`);
+  }
+});

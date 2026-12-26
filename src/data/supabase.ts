@@ -81,7 +81,7 @@ export async function friendAction(client: SupabaseClient, a: FriendAction): Pro
   return !r.error;
 }
 
-/** FB-051: a friend's shared progress. Null: not (or no longer) a friend. Throws when it can't be reached. */
+/** FB-052: a friend's shared progress. Null: not (or no longer) a friend. Throws when it can't be reached. */
 export async function friendProgress(client: SupabaseClient, userId: string): Promise<FriendProgress | null> {
   return check(await client.rpc("friend_progress", { p_user: userId }));
 }

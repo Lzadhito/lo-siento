@@ -1,8 +1,10 @@
-import { createSignal } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
 import { parseLoad, stepDown, stepUp, type EquipmentKind, type Load } from "../../domain/progression/progression";
 
 type Props = {
+  /** Core moves and hangs have no weight to fix. */
+  takesKg: boolean;
   setNo: number;
   load: Load;
   reps: number;
@@ -39,16 +41,18 @@ export function SetEditor(props: Props) {
     <div class="rounded-box bg-base-200 pt-1" role="group" aria-label={`Edit set ${props.setNo}`}>
       <div class={setRow}>
         <span class="text-center text-sm font-semibold">{props.setNo}</span>
-        <KgStepper
-          of={`Set ${props.setNo}`}
-          text={text()}
-          onLighter={() => step(stepDown)}
-          onHeavier={() => step(stepUp)}
-          onInput={(t) => {
-            setText(t);
-            setHint(false);
-          }}
-        />
+        <Show when={props.takesKg} fallback={<span class="text-center text-sm opacity-70">Body</span>}>
+          <KgStepper
+            of={`Set ${props.setNo}`}
+            text={text()}
+            onLighter={() => step(stepDown)}
+            onHeavier={() => step(stepUp)}
+            onInput={(t) => {
+              setText(t);
+              setHint(false);
+            }}
+          />
+        </Show>
         <RepsStepper value={reps()} timed={props.timed} onChange={setReps} />
         <button type="button" class="btn btn-circle btn-step btn-primary relative after:absolute after:-inset-2 after:content-[''] size-8 min-h-0 justify-self-center" aria-label="Save" onClick={save}>
           ✓
