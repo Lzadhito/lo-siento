@@ -38,6 +38,8 @@ export interface Profile extends BaseRow {
   share_with_partner: boolean;
   /** F42: friends see a short feed of finished sessions. Off unless the person turns it on (enforced in the database). */
   share_with_friends?: boolean;
+  /** FB-051: id of a ready-made avatar (src/content/avatars.ts). Null or missing: the first letter of the name. */
+  avatar?: string | null;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */
   share_button?: boolean;
 }
@@ -235,6 +237,8 @@ export interface FriendEntry {
   friendship_id: string;
   user_id: string;
   display_name: string;
+  /** FB-051. Missing until the server has the avatar column. */
+  avatar?: string | null;
   status: "pending" | "active";
   since: string;
 }

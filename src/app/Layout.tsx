@@ -39,7 +39,7 @@ export function Layout(props: { children?: JSX.Element }) {
     <div class="relative min-h-dvh pb-16">
       <Show when={showAvatar()}>
         <header class="absolute top-2.5 right-4 z-10">
-          <AvatarMenu name={profile()?.display_name} />
+          <AvatarMenu name={profile()?.display_name} avatar={profile()?.avatar} />
         </header>
       </Show>
       <main>
