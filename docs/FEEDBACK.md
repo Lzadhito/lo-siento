@@ -63,7 +63,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-044 | 2026-12-26 | content | Add barbell machine workouts. Im doing shoulder press with barbell machine | session | P1 | done | PR 72 (barbell-lifts) | Read as the Smith machine (bar on rails). Six moves in Swap: seated shoulder press, bench press, incline press, squat, Romanian deadlift, bent-over row. The weight is the plates only. |
 | FB-045 | 2026-12-26 | idea | Automatically help the weight increment progress (plan like you are 20 years of gym trainer) | session | P1 | in progress | PR 73 (auto-load-increase) | Reps first, then weight, in steps that fit the load. A goal per exercise, set-to-set changes, carries too. Includes PR 70 and PR 72. |
 | FB-046 | 2026-12-26 | tweak | The kg changer should be in each reps | session | P1 | in progress | rest-bar-edit-set | The − kg + moved from the top of the exercise into every set. A change also goes to the sets after it, unless one was changed itself. |
-| FB-047 | 2026-12-26 | tweak | Please make the set editor in horizontal to save space in mobile | session | P1 | in progress | rest-bar-edit-set | Set, kg, reps and ✓ on one line under column headings, also when a checked set is corrected. Fits a 360 px phone. |
+| FB-047 | 2026-12-26 | tweak | Please make the set editor in horizontal to save space in mobile | session | P1 | in progress | rest-bar-edit-set | Set, kg, reps and ✓ on one line under column headings, also when a checked set is corrected. Fits a 360 px phone. Then "too packed, lets size it down and use circle button for -+" (26 Dec): small round buttons, no boxes around the numbers. |
 
 ## Done / Dropped (archive)
 
