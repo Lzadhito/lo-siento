@@ -2,16 +2,16 @@ import type { JSX } from "@solidjs/web";
 
 /**
  * FB-047: every row of the set list uses these columns (set, kg, reps, ✓), so a set fits on one line of a 360 px phone
- * with air between the parts.
+ * with air between the parts. The reps column starts further in, so kg and reps read as two separate things.
  */
-export const setRow = "grid grid-cols-[1rem_minmax(0,1.2fr)_minmax(0,1fr)_2rem] items-center gap-3 px-2";
+export const setRow = "grid grid-cols-[1rem_minmax(0,1.2fr)_minmax(0,1fr)_2rem] items-center gap-3 px-2 [&>:nth-child(3)]:pl-4";
 
-/** A small round − or +. The tap area is bigger than the 26 px circle: 36 px wide and 44 px tall (measured from inside the 2 px border). */
+/** A small round − or +. The tap area is bigger than the 22 px circle: 36 px wide and 44 px tall (measured from inside the 2 px border). */
 function Round(props: { label: string; children: JSX.Element; onClick: () => void }) {
   return (
     <button
       type="button"
-      class="btn btn-circle btn-step relative size-6.5 min-h-0 shrink-0 after:absolute after:-inset-x-[7px] after:-inset-y-[11px] after:content-['']"
+      class="btn btn-circle btn-step relative size-5.5 min-h-0 shrink-0 text-xs after:absolute after:-inset-x-[9px] after:-inset-y-[13px] after:content-['']"
       aria-label={props.label}
       onClick={props.onClick}
     >
