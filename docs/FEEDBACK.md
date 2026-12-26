@@ -59,3 +59,25 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-039 | 2026-12-25 | idea | Change the recommendation when the person not working out for the planned frequency of the week. E.g. I plan to workout 4/week. Last workout is tuesday, and now is already saturday, means that it can only achieve 3 workout this week. Adjust it to reach the goal | session | P1 | done | shorter-week | Too few days left: Upper body and Legs & glutes on alternating days, one extra set per main lift (RULES.md "Shorter week"). |
 | FB-040 | 2026-12-26 | content | Enrich grip core workouts | session | P2 | in progress | grip-core | Read as the "Grip & core" muscle group, which only had two carries. Nine new moves, a Grip & core session and a fuller Core session. |
 | FB-044 | 2026-12-26 | content | Add barbell machine workouts. Im doing shoulder press with barbell machine | session | P1 | done | PR 72 (barbell-lifts) | Read as the Smith machine (bar on rails). Six moves in Swap: seated shoulder press, bench press, incline press, squat, Romanian deadlift, bent-over row. The weight is the plates only. |
+| FB-051 | 2026-12-26 | idea | Add avatar chooser thr kmage from us | profile | P2 | done | avatar-picker | Read as "the image from us": 14 animals we drew, no photo upload. Shown at the top right, on Profile and to friends. Needs the avatars migration first (LAUNCH.md). |
+
+## Done / Dropped (archive)
+
+Move finished rows here to keep the Inbox short. Keep the ID. Audit of 18 Dec: each "done" row was checked against the literal prompt.
+
+| ID | Idea | Outcome | Tracked in |
+|---|---|---|---|
+| FB-002 | add variety to the warm ups, including the availability of the machine, people get bored easily. Clarified 18 Dec: user bisa memilih warm up yang diinginkan. Jangan disaklekkan kepada suatu warm up | built, waiting for Dito to merge: warm-ups (and core) are tabs with a carousel, and all eight warm-ups show at every level (rowing with a form tip). Warm-ups that strain a part that hurts today stay hidden | cp01b-foundation-refinements, cp02, free-warmup-pick |
+| FB-003 | add workout level: newbie, intermidiate, expert  (wordsmith needed). Wordsmith chosen 18 Dec: Beginner / Functional / Monster | reopened: the code still says "Just starting", "Getting steady", "Going strong". Rename to Beginner / Functional / Monster (src/domain/profile/level.ts, tests, copy) | PR #17 |
+| FB-004 | plan to highlight consistencies: remind that consistencies > pushing hard,  on workout level selection, etc (need explore) | done | PR #17 |
+| FB-005 | Download my data | done (prompt text from another session) | PR #17 |
+| FB-006 | select day to workout (optional), people often do not know their schedule, but they prone to inconsistent with different schedule per week | done | PR #17 |
+| FB-007 | notification to workout (very low prior) | done in code; postponed: not set up for launch (needs VAPID keys, functions, cron, SETUP_BACKEND step 5) | PR #17 |
+| FB-008 | friend is working out notif (very low) | done in code; postponed with FB-007 (same push setup) | PR #17 |
+| FB-009 | Next day adjustment for today weight / underweight | reopened: Dito does not understand what was built (18 Dec). Built: a "fuel check" that pauses the calorie deficit when BMI is low or weight drops fast. It never changes training load. Needs a plain explanation, then Dito decides to keep, change or drop it. Safety numbers and copy still need his sign-off in LAUNCH.md | PR #17 |
+| FB-010 | Usually workout plan are chunked by sections such as core, leg, chest, etc. Often the user wants to finish the section not in the suggested order (often because the machine is occupied). Make it flexible for the user to jumble accross section | done: section tabs, jump to any section | PR #17 (reshaped by FB-014, PR #27) |
+| FB-011 | Profile and Settings behind a top-right avatar, three-tab dock | done (prompt text from another session) | PR #14 |
+| FB-012 | cartoonize theme like brawl star + animations | done: bold cartoon look is now the default (FB-012b), calm stays in Settings | PR #17, fb012b PR |
+| FB-013 | Hide scrollbars across the app | done (prompt text from another session) | pushed to master |
+| FB-014 | Workout page too packed: compact set rows (Set N, load, reps, check), smaller "how many more" picker, all sections on one page with a sticky section tab bar, completed sections and tabs highlighted | done: one-page session with sticky section tabs and compact set rows (merged 18 Dec) | PR #27 |
+| FB-021 | Program: add pull-up (example) | dropped: duplicate of FB-022, not a prompt found in the thread | |
