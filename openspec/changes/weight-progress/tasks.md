@@ -17,5 +17,5 @@ Progress on Profile (FB-052):
 - [x] 2.4 Picture for the share menu, with a download as fallback
 - [x] 2.5 RULES, DATA_MODEL, ARCHITECTURE, LAUNCH, FEEDBACK
 - [x] 2.6 typecheck, unit, RLS, build and e2e
-- [ ] 2.7 Apply the migration on the live database (needs Dito's go-ahead)
+- [x] 2.7 Apply the migration on the live database (26 Dec)
 - [ ] 2.8 Try sharing to Instagram on a real phone
