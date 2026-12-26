@@ -60,6 +60,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-040 | 2026-12-26 | content | Enrich grip core workouts | session | P2 | in progress | grip-core | Read as the "Grip & core" muscle group, which only had two carries. Nine new moves, a Grip & core session and a fuller Core session. |
 | FB-044 | 2026-12-26 | content | Add barbell machine workouts. Im doing shoulder press with barbell machine | session | P1 | done | PR 72 (barbell-lifts) | Read as the Smith machine (bar on rails). Six moves in Swap: seated shoulder press, bench press, incline press, squat, Romanian deadlift, bent-over row. The weight is the plates only. |
 | FB-051 | 2026-12-26 | idea | Add avatar chooser thr kmage from us | profile | P2 | done | avatar-picker | Read as "the image from us": 14 animals we drew, no photo upload. Shown at the top right, on Profile and to friends. Needs the avatars migration first (LAUNCH.md). |
+| FB-052 | 2026-12-26 | idea | Setelah workout selesai tanya optional feedback: - apa workout tadi yang kerasa under workout - punya preferensi pilihan tubuh yg mau di workout sesi selanjutnya? | session | P2 | new | | Not looked at yet. Two optional questions after a finished workout: (1) which exercise felt under-worked, (2) which body part to train next session. Related to FB-015 (weak muscles) and the 25 Dec stated line that weak muscles should be pushed more, not excluded. |
 
 ## Done / Dropped (archive)
 
