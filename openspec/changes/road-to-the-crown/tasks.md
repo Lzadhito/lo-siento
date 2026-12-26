@@ -1,8 +1,8 @@
 # Tasks
 
-## 1. App icon (first PR, can ship now)
-- [ ] 1.1 Chosen crown as `icon.svg`, 192, 512 and maskable PNGs, an Apple touch icon and a favicon; check the circle cut
-- [ ] 1.2 Leave the app name and manifest text as they are
+## 1. App icon (PR 78)
+- [x] 1.1 Chosen crown as `icon.svg`, 192, 512 and maskable PNGs, an Apple touch icon and a favicon; check the circle cut
+- [x] 1.2 Leave the app name and manifest text as they are
 
 ## 2. Crown and road (second PR, after `small-wins`)
 - [ ] 2.1 Tests, then `crownStage(steps)` with its thresholds in `constants.ts`; RULES.md
