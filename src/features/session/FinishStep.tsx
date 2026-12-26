@@ -3,6 +3,9 @@ import { lineOfTheDay } from "../../domain/consistency/consistency";
 import { createSignal, For, Show } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
 import { sessionStopped } from "../safety/copy";
+import type { Profile } from "../../data/types";
+import { WalkSheet } from "../walk/WalkSheet";
+import * as walkCopy from "../walk/copy";
 import type { LoadChange } from "./actions";
 import { ScaleRow } from "./ScaleRow";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
@@ -21,7 +24,11 @@ export function FinishStep(props: {
   weakBefore: readonly string[];
   onFinish: (soreness: number | null, weak: string[]) => void;
   onStop: () => void;
+  /** FB-048: the cardio was done and nothing else, so it is saved as a walk. */
+  profile: Profile;
+  onWalkSaved: (message: string) => void;
 }) {
+  const [walking, setWalking] = createSignal(false);
   /** Only what the person tapped; the rest follows what was marked before. */
   const [marks, setMarks] = createSignal<Record<string, boolean>>({});
   const weak = (pattern: string) => marks()[pattern] ?? props.weakBefore.includes(pattern);
@@ -37,6 +44,12 @@ export function FinishStep(props: {
             <button type="button" class="btn btn-primary btn-lg w-full" onClick={props.onStop}>
               Stop for today
             </button>
+            <button type="button" class="btn btn-outline btn-lg w-full" onClick={() => setWalking(true)}>
+              {walkCopy.saveCardio}
+            </button>
+            <Show when={walking()}>
+              <WalkSheet profile={props.profile} onSaved={props.onWalkSaved} onClose={() => setWalking(false)} />
+            </Show>
           </>
         }
       >

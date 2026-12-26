@@ -4,6 +4,7 @@ import { useLiveQuery } from "../../data/useLiveQuery";
 import { list } from "../../data/repo";
 import { isFoodReward } from "../../domain/consistency/consistency";
 import { DEFAULT_MILESTONE_WEEKS } from "../../domain/constants";
+import { rewardSteps, stepOnPath } from "../../domain/quest/quest";
 import { saveReward, type Baseline, type MilestoneType } from "./actions";
 import * as copy from "./copy";
 import { readProgress, type Progress } from "./data";
@@ -34,14 +35,17 @@ export function ProgressCards(props: { profile: Profile }) {
   );
 }
 
-const milestoneLabel = (type: string, value: number) => (type === "weeks" ? `${value} complete weeks` : `${value} sessions`);
+const milestoneLabel = (type: string, value: number) => (type === "weeks" ? `${value} complete weeks` : type === "steps" ? `Step ${stepOnPath(value)}` : `${value} workouts`);
 
 /** "Your rewards": on the Achievements page, under the count. */
-export function Rewards(props: { profile: Profile; rewards: Reward[] }) {
+export function Rewards(props: { profile: Profile; rewards: Reward[]; steps: number }) {
   const slots = createMemo(() => {
-    const defaults = DEFAULT_MILESTONE_WEEKS.map((v) => ({ type: "weeks" as MilestoneType, value: v }));
+    const defaults = [
+      ...rewardSteps(props.steps).map((v) => ({ type: "steps" as MilestoneType, value: v })),
+      ...DEFAULT_MILESTONE_WEEKS.map((v) => ({ type: "weeks" as MilestoneType, value: v })),
+    ];
     const custom = props.rewards
-      .filter((r) => !(r.milestone_type === "weeks" && (DEFAULT_MILESTONE_WEEKS as readonly number[]).includes(r.milestone_value)))
+      .filter((r) => !defaults.some((d) => d.type === r.milestone_type && d.value === r.milestone_value))
       .map((r) => ({ type: r.milestone_type as MilestoneType, value: r.milestone_value }));
     return [...defaults, ...custom];
   });
@@ -132,7 +136,7 @@ export function Rewards(props: { profile: Profile; rewards: Reward[] }) {
           <div class="flex gap-2">
             <input class="input w-24" inputmode="numeric" aria-label="Milestone number" placeholder="25" value={newValue()} onInput={(e) => setNewValue(e.currentTarget.value)} />
             <select class="select" aria-label="Milestone kind" value={newType()} onChange={(e) => setNewType(e.currentTarget.value as MilestoneType)}>
-              <option value="sessions">sessions</option>
+              <option value="sessions">workouts</option>
               <option value="weeks">complete weeks</option>
             </select>
           </div>

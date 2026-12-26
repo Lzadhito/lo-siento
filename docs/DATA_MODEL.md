@@ -20,7 +20,7 @@ On the phone, `sync_meta` (Dexie only) remembers how far each table was restored
 | Table | Key columns |
 |---|---|
 | workout_sessions | user_id, template (A/B), variant (full/short), focus (FB-024 focus session id, null for A/B), started_at, finished_at, soreness (0-5, null when not answered), back_note, low_energy, weak_muscles (FB-015 pattern ids, null when none) |
-| class_logs | user_id, done_on (date, Asia/Jakarta), done_at, class_type (`src/content/class-types.ts`), custom_name (Other only), body_parts (legs/upper/core/full), duration_min (10-240), effort (easy/solid/hard), note. A class as a day's workout (FB-026). Same access as workout_sessions; not in the friends feed |
+| class_logs | user_id, done_on (date, Asia/Jakarta), done_at, class_type (`src/content/class-types.ts`), custom_name (Other only), body_parts (legs/upper/core/full), duration_min (10-240), effort (easy/solid/hard), note. A class as a day's workout (FB-026), or a walk, bike or elliptical (class_type walk/bike/elliptical, FB-048). Same access as workout_sessions; not in the friends feed |
 | set_logs | session_id, user_id, exercise_id, pattern, set_no, weight_kg, reps, reps_in_reserve |
 | exercise_settings | user_id, exercise_id, current_weight_kg, calibrated, seat_note, photo_path |
 | swaps | session_id, user_id, from_exercise, to_exercise, reason (not_found/busy/pain/bored), permanent (swap for good, undo = soft delete) |

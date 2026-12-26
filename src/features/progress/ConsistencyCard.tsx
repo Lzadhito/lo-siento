@@ -2,7 +2,7 @@ import { For, Show } from "solid-js";
 import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { lastWeekBelowTarget, mapWeeks, reached, weekStreak } from "../../domain/consistency/consistency";
-import { claimReward } from "./actions";
+import { claimReward, type MilestoneType } from "./actions";
 import * as copy from "./copy";
 import { readProgress, type Progress } from "./data";
 
@@ -17,7 +17,7 @@ export function ThisWeekCard(props: { profile: Profile }) {
         const thisWeek = () => d().weeks.at(-1)!;
         const fresh = () => lastWeekBelowTarget(d().weeks) && thisWeek().count === 0;
         const due = () =>
-          d().rewards.filter((r) => !r.claimed_at && reached({ type: r.milestone_type as "weeks" | "sessions", value: r.milestone_value }, d()));
+          d().rewards.filter((r) => !r.claimed_at && reached({ type: r.milestone_type as MilestoneType, value: r.milestone_value }, d()));
         return (
           <>
             <For each={due()}>

@@ -3,7 +3,9 @@ import type { ClassLog, ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, Wo
 import { handStatusFrom, isHeavySoreness, kneeModeOn, kneeStatus, type HandStatus, type KneeCheck, type KneeStatus } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { countedTimes } from "../../domain/classes/classes";
-import { findExercise, type Exercise } from "../../content";
+import { findExercise, findMove, type Exercise } from "../../content";
+import { countedWalks } from "../../domain/walk/walk";
+import { localDate } from "../../domain/week/week";
 import { weakNow } from "../../domain/session/weak";
 import { areaOf, catchUp, type Area, type CatchUp, type Workout } from "../../domain/week/catchUp";
 import type { EquipmentKind, Load } from "../../domain/progression/progression";
@@ -20,13 +22,15 @@ export type Training = {
   machines: GymMachine[];
   /** Classes logged as a day's workout (FB-026). */
   classes: ClassLog[];
+  /** Walks and other easy cardio (FB-048): same table, but they never rest or train a muscle. */
+  walks: ClassLog[];
 };
 
-export const emptyTraining: Training = { sessions: [], sets: [], settings: [], pains: [], swaps: [], machines: [], classes: [] };
+export const emptyTraining: Training = { sessions: [], sets: [], settings: [], pains: [], swaps: [], machines: [], classes: [], walks: [] };
 
 export async function readTraining(profileId: string): Promise<Training> {
   const mine = <T extends { profile_id: string }>(r: T) => r.profile_id === profileId;
-  const [sessions, sets, settings, pains, swaps, machines, classes] = await Promise.all([
+  const [sessions, sets, settings, pains, swaps, machines, logs] = await Promise.all([
     list("workout_sessions", mine),
     list("set_logs", mine),
     list("exercise_settings", mine),
@@ -35,7 +39,7 @@ export async function readTraining(profileId: string): Promise<Training> {
     list("gym_machines"),
     list("class_logs", mine),
   ]);
-  return { sessions, sets, settings, pains, swaps, machines, classes };
+  return { sessions, sets, settings, pains, swaps, machines, classes: logs.filter((c) => !findMove(c.class_type)), walks: logs.filter((c) => findMove(c.class_type)) };
 }
 
 const byTime = <T extends { created_at: string }>(a: T, b: T) => a.created_at.localeCompare(b.created_at);
@@ -186,11 +190,15 @@ export function swapFor(t: Training, slot: string, sessionId: string | undefined
   return today ?? permanentSwaps(t).filter((s) => s.from_exercise === slot).at(-1);
 }
 
-/** What counts toward the week and the total: counted gym sessions plus classes (RULES.md "Complete week"). Times, oldest first. */
+/** Walks that count as a workout: 15 minutes in a day that has no gym session or class (RULES.md "Walks"). */
+export const countedWalkRows = (t: Training): ClassLog[] =>
+  countedWalks(t.walks, new Set([...countedSessionRows(t).map((s) => localDate(s.finished_at!)), ...t.classes.map((c) => c.done_on)]));
+
+/** What counts toward the week and the total: counted gym sessions, classes and walks (RULES.md "Complete week"). Times, oldest first. */
 export const countedWorkouts = (t: Training): string[] =>
   countedTimes(
     countedSessionRows(t).map((s) => s.finished_at!),
-    t.classes,
+    [...t.classes, ...countedWalkRows(t)],
   );
 
 /** RULES.md (assumption): a gym session counts once finished with at least one set of a weighted exercise. Oldest first. */

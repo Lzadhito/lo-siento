@@ -1,15 +1,17 @@
 import { createSignal, For, Show } from "solid-js";
-import { classNameOf } from "../../content";
+import { classNameOf, findMove } from "../../content";
 import type { ClassLog, Profile } from "../../data/types";
 import { daysAgo } from "../../domain/classes/classes";
 import { removeClass } from "./actions";
 import { ClassSheet } from "./ClassSheet";
 import { showClassToast } from "./ClassToast";
+import { WalkSheet } from "../walk/WalkSheet";
+import * as walkCopy from "../walk/copy";
 import * as copy from "./copy";
 
-/** FB-026: under the Home calendar, the picked day's classes with Edit and Delete, and a way to add one for today or yesterday. */
-export function ClassDay(props: { profile: Profile; day: string; classes: readonly ClassLog[] }) {
-  const onDay = () => props.classes.filter((c) => c.done_on === props.day).sort((a, b) => a.done_at.localeCompare(b.done_at));
+/** FB-026: under the Home calendar, the picked day's classes and walks with Edit and Delete, and a way to add one for today or yesterday. */
+export function ClassDay(props: { profile: Profile; day: string; classes: readonly ClassLog[]; walks: readonly ClassLog[] }) {
+  const onDay = () => [...props.classes, ...props.walks].filter((c) => c.done_on === props.day).sort((a, b) => a.done_at.localeCompare(b.done_at));
   /** What the sheet is open for: a class to change, or "new". */
   const [sheet, setSheet] = createSignal<ClassLog | "new" | null>(null);
   const [confirming, setConfirming] = createSignal<string | null>(null);
@@ -19,7 +21,7 @@ export function ClassDay(props: { profile: Profile; day: string; classes: readon
     if (confirming() !== c.id) return void setConfirming(c.id);
     setConfirming(null);
     await removeClass(c);
-    showClassToast(copy.removed);
+    showClassToast(findMove(c.class_type) ? walkCopy.removed : copy.removed);
   }
 
   return (
@@ -30,7 +32,7 @@ export function ClassDay(props: { profile: Profile; day: string; classes: readon
             {(c) => (
               <li>
                 <p class="font-semibold">{classNameOf(c)}</p>
-                <p class="text-sm opacity-70">{copy.details(c)}</p>
+                <p class="text-sm opacity-70">{findMove(c.class_type) ? walkCopy.details(c) : copy.details(c)}</p>
                 <div class="mt-1 flex gap-2">
                   <button type="button" class="btn btn-sm" aria-label={`Edit ${classNameOf(c)}`} onClick={() => setSheet(c)}>
                     Edit
@@ -50,7 +52,18 @@ export function ClassDay(props: { profile: Profile; day: string; classes: readon
         </button>
       </Show>
       <Show when={sheet()} keyed>
-        {(s) => (
+        {(s) =>
+          s !== "new" && findMove(s.class_type) ? (
+            <WalkSheet
+              profile={props.profile}
+              editing={s}
+              onSaved={(message) => {
+                setSheet(null);
+                showClassToast(message);
+              }}
+              onClose={() => setSheet(null)}
+            />
+          ) : (
           <ClassSheet
             profile={props.profile}
             classes={props.classes}
@@ -62,7 +75,8 @@ export function ClassDay(props: { profile: Profile; day: string; classes: readon
             }}
             onClose={() => setSheet(null)}
           />
-        )}
+          )
+        }
       </Show>
     </>
   );

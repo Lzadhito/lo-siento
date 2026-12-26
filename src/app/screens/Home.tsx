@@ -9,6 +9,8 @@ import { CalendarCard } from "../../features/progress/CalendarCard";
 import { ThisWeekCard } from "../../features/progress/ConsistencyCard";
 import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { ClassToast } from "../../features/classes/ClassToast";
+import { WalkButton } from "../../features/walk/WalkButton";
+import { QuestCard } from "../../features/quest/QuestCard";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
@@ -27,6 +29,8 @@ export function Home() {
             <CalendarCard profile={p()} />
             <PendingReminderCard />
             <StartButton profile={p()} />
+            <WalkButton profile={p()} />
+            <QuestCard profile={p()} />
             <WeekPlanCard profile={p()} />
             <ThisWeekCard profile={p()} />
           </>

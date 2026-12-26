@@ -37,7 +37,7 @@ function AchievementsBody(props: { profile: Profile }) {
                   <p class="text-sm opacity-70">{copy.intro}</p>
                 </div>
               </div>
-              <Show when={progress()}>{(pr) => <Rewards profile={props.profile} rewards={pr().rewards} />}</Show>
+              <Show when={progress()}>{(pr) => <Rewards profile={props.profile} rewards={pr().rewards} steps={pr().steps} />}</Show>
               <For each={GROUPS}>
                 {(g) => (
                   <div class="flex flex-col gap-2" role="list" aria-label={copy.groups[g]}>
