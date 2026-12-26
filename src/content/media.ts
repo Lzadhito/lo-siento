@@ -49,6 +49,16 @@ export const exerciseMedia: Record<string, string | null> = {
   machine_row: "Leverage_Iso_Row",
   lying_leg_curl: "Lying_Leg_Curls",
   ball_leg_curl: "Ball_Leg_Curl",
+  // Barbell (FB-019). No photo shows a two-hand landmine squat or a half-kneeling landmine press.
+  barbell_bench_press: "Barbell_Bench_Press_-_Medium_Grip",
+  bar_row: "Inverted_Row",
+  landmine_squat: null,
+  landmine_press: null,
+  back_squat: "Barbell_Squat",
+  deadlift: "Barbell_Deadlift",
+  romanian_deadlift: "Romanian_Deadlift",
+  overhead_press: "Standing_Military_Press",
+  barbell_row: "Bent_Over_Barbell_Row",
 };
 
 export type ExercisePhotos = { start: string; end: string };

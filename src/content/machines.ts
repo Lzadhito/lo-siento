@@ -15,6 +15,10 @@ export const machines: Machine[] = [
   { id: "glute_drive_machine", name_id: "Glute drive", aliases: ["Hip thrust machine"], body_group: "legs", image: null, exercise_ids: ["glute_drive_machine"] },
   { id: "row_machine", name_id: "Seated row machine", aliases: ["Chest-supported row"], body_group: "back", image: null, exercise_ids: ["machine_row"] },
   { id: "lying_leg_curl_machine", name_id: "Lying leg curl", aliases: [], body_group: "legs", image: null, exercise_ids: ["lying_leg_curl"] },
+  // FB-019 barbell stations. Deadlifts and rows from the floor only need a bar, so they have none.
+  { id: "bench_rack", name_id: "Bench press rack", aliases: ["Bench press"], body_group: "chest", image: null, exercise_ids: ["barbell_bench_press"] },
+  { id: "squat_rack", name_id: "Squat rack", aliases: ["Power rack"], body_group: "legs", image: null, exercise_ids: ["back_squat", "overhead_press", "bar_row"] },
+  { id: "landmine", name_id: "Landmine", aliases: ["T-bar"], body_group: "legs", image: null, exercise_ids: ["landmine_squat", "landmine_press"] },
   { id: "stationary_bike", name_id: "Stationary bike", aliases: [], body_group: "cardio", image: null, exercise_ids: ["bike_warmup"] },
   { id: "treadmill", name_id: "Treadmill", aliases: [], body_group: "cardio", image: null, exercise_ids: ["incline_walk", "flat_walk"] },
   { id: "recumbent_bike", name_id: "Recumbent bike", aliases: [], body_group: "cardio", image: null, exercise_ids: ["recumbent_bike"] },

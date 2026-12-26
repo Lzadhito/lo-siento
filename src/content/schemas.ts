@@ -23,6 +23,10 @@ export const ExerciseSchema = z
     uses_hands: z.literal(true).optional(),
     /** Loads the spine standing, unsupported or overhead: left out while the back hurts (quick check). */
     loads_back: z.literal(true).optional(),
+    /** A heavy free-bar lift (squat, deadlift...): off with back-safe moves on, and in the first weeks (RULES.md "Barbell"). */
+    heavy_back: z.literal(true).optional(),
+    /** Done with a barbell. Decides the weight step, and says the bar is counted in the weight. */
+    barbell: z.literal(true).optional(),
   })
   .refine((e) => e.kind !== "load" || (e.cues.length > 0 && e.why !== null), {
     message: "a load exercise needs cues and a why line",
@@ -122,8 +126,10 @@ export const ReplacementSchema = z.strictObject({
   why: text,
   muscles: z.array(text).min(1),
   machine_id: id.nullable(),
-  /** Only back-friendly replacements may exist (CLAUDE.md rule 5). */
-  back_friendly: z.literal(true),
+  /** False for heavy free-bar lifts: never shown to someone with back-safe moves on (CLAUDE.md rule 5). */
+  back_friendly: z.boolean(),
+  /** Done with a barbell. */
+  barbell: z.literal(true).optional(),
   knee_friendly: z.boolean(),
   /** Grips a handle or weight, or leans on the hands: left out while a hand hurts (quick check). */
   uses_hands: z.literal(true).optional(),
@@ -132,6 +138,9 @@ export const ReplacementSchema = z.strictObject({
   cues: z.array(text).min(1),
   /** Starting load per tier, calibrated like any new exercise (RULES.md). */
   start_load: z.record(z.string().regex(/^tier_\d+$/), z.union([z.number().nonnegative(), z.literal("bodyweight")])),
+}).refine((r) => r.back_friendly || r.loads_back === true, {
+  message: "a lift that isn't back-friendly must also be left out on a sore back day (loads_back)",
+  path: ["loads_back"],
 });
 
 export const foodPlaces = ["warteg", "minimarket", "kaki_lima", "padang", "ojol", "rumah"] as const;

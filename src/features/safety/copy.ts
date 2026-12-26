@@ -99,6 +99,11 @@ export const calibrationMove = {
 } as const;
 
 // Gym adaptation (cp04).
+/** FB-019: bars weigh 10 to 20 kg, so the number has to say what it counts. */
+export const barIncluded = "Weight includes the bar.";
+/** Under the session tabs, while Powerlifting is still closed for a newer person. */
+export const heavyTooEarly = "Powerlifting opens after your first 4 weeks.";
+
 export const swapCopy = {
   painNote: "If it's sharp pain, stop this exercise instead. These options go easier on the same muscles.",
   painNoteOtherGroup: "If it's sharp pain, stop this exercise instead.",

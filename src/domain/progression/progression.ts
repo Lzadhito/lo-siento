@@ -6,6 +6,7 @@ import {
   DROP_AFTER_PAIN,
   DROP_AFTER_WEAK_SESSIONS,
   BOTTOM_REPS,
+  FIRST_BARBELL_KG,
   FIRST_DUMBBELL_KG,
   LOAD_MAX_KG,
   STEP_KG,
@@ -14,7 +15,7 @@ import { readyToStepUp, type SetResult } from "../session/session";
 
 /** "bodyweight" means no added load. */
 export type Load = number | "bodyweight";
-export type EquipmentKind = "machine" | "dumbbell";
+export type EquipmentKind = "machine" | "dumbbell" | "barbell";
 
 export type CalibrationInput = { reps: number; reps_in_reserve: number | null; formBroke: boolean };
 export type Move = "up" | "keep" | "down";
@@ -44,19 +45,19 @@ export function parseLoad(text: string, kind: EquipmentKind): Load | null {
   if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return null;
   const kg = roundKg(Number(t));
   if (kg > LOAD_MAX_KG) return null;
-  if (kg === 0) return kind === "dumbbell" ? "bodyweight" : null;
+  if (kg === 0) return kind !== "machine" ? "bodyweight" : null;
   return kg;
 }
 
 export function stepUp(load: Load, kind: EquipmentKind): Load {
-  if (load === "bodyweight") return kind === "dumbbell" ? FIRST_DUMBBELL_KG : "bodyweight";
+  if (load === "bodyweight") return kind === "machine" ? "bodyweight" : kind === "barbell" ? FIRST_BARBELL_KG : FIRST_DUMBBELL_KG;
   return roundKg(load + STEP_KG[kind]);
 }
 
 export function stepDown(load: Load, kind: EquipmentKind): Load {
   if (load === "bodyweight") return "bodyweight";
   const next = roundKg(load - STEP_KG[kind]);
-  return next <= 0 ? (kind === "dumbbell" ? "bodyweight" : load) : next;
+  return next <= 0 ? (kind !== "machine" ? "bodyweight" : load) : next;
 }
 
 /** Cut a load by a fraction and round to the equipment's step so it can be set on the machine. */
@@ -65,7 +66,7 @@ export function dropBy(load: Load, fraction: number, kind: EquipmentKind): Load 
   const step = STEP_KG[kind];
   const rounded = Math.round((load * (1 - fraction)) / step) * step;
   if (rounded >= load) return stepDown(load, kind);
-  return rounded <= 0 ? (kind === "dumbbell" ? "bodyweight" : step) : rounded;
+  return rounded <= 0 ? (kind !== "machine" ? "bodyweight" : step) : rounded;
 }
 
 export type Reason = "up" | "pain" | "weak" | "keep";

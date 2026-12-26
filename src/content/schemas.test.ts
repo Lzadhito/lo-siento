@@ -199,8 +199,9 @@ describe("ReplacementSchema", () => {
     expect(ReplacementSchema.safeParse(replacement).success).toBe(true);
   });
 
-  test("rejects a replacement that is not back-friendly", () => {
+  test("a replacement that is not back-friendly must be left out on a sore back day", () => {
     expect(ReplacementSchema.safeParse({ ...replacement, back_friendly: false }).success).toBe(false);
+    expect(ReplacementSchema.safeParse({ ...replacement, back_friendly: false, loads_back: true }).success).toBe(true);
   });
 });
 

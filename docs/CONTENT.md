@@ -13,7 +13,7 @@ Dito: A-B-A, then B-A-B. Wife: A, then B.
 Starting loads are per **tier**, not per person: Tier 1 is the heavier column, Tier 2 the lighter one.
 
 ## Levels
-A person picks a level in their profile (FB-003); the level picks the tier. Exercises are the same at every level.
+A person picks a level in their profile (FB-003); the level picks the tier. A and B are the same at every level; only the heavy barbell lifts open sooner for "Going strong" (`RULES.md` "Barbell").
 - **Just starting**: Tier 2, 2 sets in the first week.
 - **Getting steady**: Tier 1, 2 sets in the first week.
 - **Going strong**: Tier 1, 3 sets from the first week.
@@ -110,16 +110,38 @@ Picked on the Today page instead of the recommended A or B (Recommended stays th
 | Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, suitcase carry |
 | Core **(assumption)** | Glute bridge, farmer carry, suitcase carry (Big 3 as usual, no extra rounds): a shorter day |
 | Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
+| Barbell (FB-019) | Landmine squat, bench press, bar row, glute bridge (hip thrust offer), landmine press |
+| Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. Not for everyone: `RULES.md` "Barbell" |
 
 When the knee check says stop legs, a Legs & glutes pick becomes Upper body for that day (RULES.md "Knees").
 
 ## Not allowed in the first 4 weeks
-Loaded sit-ups/crunches, Russian twists, deadlifts, back squats, barbell good mornings, loaded back extensions, RDLs.
+Deadlifts, back squats, RDLs and the other heavy barbell lifts below. They open later (`RULES.md` "Barbell").
+
+Not in the app at all: loaded sit-ups/crunches, Russian twists, barbell good mornings, loaded back extensions.
+
+## Barbell moves (FB-019)
+In `src/content/replacements.ts`, so each one also shows up in Swap. Start loads count the bar and are **assumptions**.
+
+| Move | Muscles | Tier 1 start | Tier 2 start | Heavy lift |
+|---|---|---|---|---|
+| Barbell bench press | Chest | 20 kg | 10 kg | |
+| Bar row (hanging under a racked bar) | Upper back | bodyweight | bodyweight | |
+| Landmine squat to bench | Legs | 20 kg | 10 kg | |
+| Half-kneeling landmine press | Shoulders | 20 kg | 10 kg | |
+| Hip thrust, can carry a bar | Glutes & hamstrings | bodyweight | bodyweight | |
+| Barbell back squat | Legs | 20 kg | 10 kg | yes |
+| Barbell deadlift | Glutes & hamstrings | 40 kg | 20 kg | yes |
+| Romanian deadlift | Glutes & hamstrings | 20 kg | 10 kg | yes |
+| Barbell shoulder press | Shoulders | 15 kg | 10 kg | yes |
+| Bent-over barbell row | Upper back | 20 kg | 10 kg | yes |
+
+The technique points are common coaching cues, not checked with a trainer. The bench press always starts with the safety pins or a spotter.
 
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:
 `pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[]`. Photos for every exercise and replacement are mapped in `src/content/media.ts` (see Media below).
-Only `back_friendly: true`. Include at least one that needs no machine.
+`back_friendly: false` only for the heavy lifts in "Barbell moves". Include at least one that needs no machine.
 **Proposed in cp04** (`src/content/replacements.ts`, table in `openspec/changes/cp04-gym-adaptation/design.md`): 12 new back-friendly exercises plus swaps between program exercises. Waiting for Dito's review; start loads are assumptions.
 
 ## Machines
@@ -156,4 +178,4 @@ Report the difference per item. Pass threshold: median difference <= 25% **(assu
 ## Media (cp09)
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 1 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when no photo shows the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
-No photo yet (shows "Photo coming soon"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, chest-supported dumbbell row. Close matches worth a look: glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees).
+No photo yet (shows "Photo coming soon"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, chest-supported dumbbell row, landmine squat, landmine press. Close matches worth a look: glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees).

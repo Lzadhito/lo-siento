@@ -3,7 +3,7 @@ import type { Profile } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
 import { isCalibrating, parseLoad, stepDown, stepUp, type Load } from "../../domain/progression/progression";
-import { calibrationMove, guideCopy } from "../safety/copy";
+import { barIncluded, calibrationMove, guideCopy } from "../safety/copy";
 import { calibrateAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
@@ -248,6 +248,9 @@ export function ExerciseStep(props: Props) {
           </div>
         </Show>
       </div>
+      <Show when={props.item.kind === "barbell" && !isBodyweightOnly(ex().id) && load() !== "bodyweight"}>
+        <p class="-mt-2 text-right text-xs opacity-70">{barIncluded}</p>
+      </Show>
       <Show when={loadHint()}>
         <p class="-mt-2 text-right text-sm" role="status">
           {loadHint()}

@@ -21,6 +21,10 @@ describe("steps", () => {
     expect(stepUp(40, "machine")).toBe(42.5);
     expect(stepUp(8, "dumbbell")).toBe(10);
     expect(stepUp("bodyweight", "dumbbell")).toBe(4);
+    expect(stepUp("bodyweight", "barbell")).toBe(10);
+    expect(stepUp(20, "barbell")).toBe(22.5);
+    expect(stepDown(20, "barbell")).toBe(17.5);
+    expect(dropBy(40, 0.1, "barbell")).toBe(35);
     expect(stepUp("bodyweight", "machine")).toBe("bodyweight");
   });
   test("down never goes below the smallest load", () => {

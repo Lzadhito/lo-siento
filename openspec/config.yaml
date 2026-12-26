@@ -9,7 +9,7 @@ context: |
   - Offline-first: gym actions and food logging work without signal; UI reads from Dexie.
   - No judgment: no "failed", debt, daily streaks, red for missed sessions.
   - AI only estimates calories/protein from free text; keys stay server-side.
-  - Back-friendly: no exercises beyond docs/CONTENT.md.
+  - Back-friendly by choice: heavy lifts never show with back-safe moves on (docs/RULES.md "Barbell"); no exercises beyond docs/CONTENT.md.
   - Never invent nutrition numbers; unsourced foods get verified: false.
   - Pure logic goes in src/domain/ with unit tests.
 
@@ -21,7 +21,7 @@ context: |
   Everything before cp07 is local-first: Dexie + outbox, no network calls.
   Features F26-F44 (docs/PRD_LANJUTAN.md) are out of scope for these changes.
   Never break the 8 rules in CLAUDE.md (privacy via RLS, offline-first, no judgment,
-  AI only for food estimates, back-friendly exercises only, no made-up nutrition).
+  AI only for food estimates, back-safe moves respected, no made-up nutrition).
   Body safety or privacy unclear: ask, don't guess.
 
 rules:

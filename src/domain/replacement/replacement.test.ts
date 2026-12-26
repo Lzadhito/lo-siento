@@ -8,8 +8,9 @@ describe("swapOffers", () => {
   const list = [c("a", "m_unknown"), c("b", null), c("c", "m_found"), c("d", "m_absent"), c("e", "m_nf")];
   const s = status({ m_found: "found", m_absent: "absent", m_nf: "not_found_yet" });
 
-  test("found machines first, then no machine, never absent, max 3", () => {
-    expect(swapOffers(list, s, { kneeMode: false }).map((x) => x.id)).toEqual(["c", "b", "a"]);
+  test("found machines first, then no machine, never absent, max 4", () => {
+    expect(swapOffers(list, s, { kneeMode: false }).map((x) => x.id)).toEqual(["c", "b", "a", "e"]);
+    expect(swapOffers([...list, c("f", null)], s, { kneeMode: false })).toHaveLength(4);
   });
   test("knee mode keeps knee-friendly only", () => {
     expect(swapOffers([c("x", null, false), c("y", null)], s, { kneeMode: true }).map((x) => x.id)).toEqual(["y"]);
