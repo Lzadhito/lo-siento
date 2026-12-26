@@ -1,5 +1,5 @@
 import { createSignal, Show } from "solid-js";
-import { KgStepper } from "./KgStepper";
+import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
 import { parseLoad, stepDown, stepUp, type EquipmentKind, type Load } from "../../domain/progression/progression";
 
 type Props = {
@@ -38,50 +38,32 @@ export function SetEditor(props: Props) {
   };
 
   return (
-    <div class="flex flex-col gap-3 rounded-box bg-base-200 p-3" role="group" aria-label={`Edit set ${props.setNo}`}>
-      <p class="text-sm font-semibold">Edit set {props.setNo}</p>
-      <Show when={!props.noLoad}>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-sm">Weight</span>
-          <div class="w-48">
-            <KgStepper
-              of={`Set ${props.setNo}`}
-              text={text()}
-              onLighter={() => step(stepDown)}
-              onHeavier={() => step(stepUp)}
-              onInput={(t) => {
-                setText(t);
-                setHint(false);
-              }}
-            />
-          </div>
-        </div>
-        <Show when={hint()}>
-          <p class="text-right text-sm" role="status">
-            Try a number like 7.5.
-          </p>
+    <div class="rounded-box bg-base-200 py-1.5" role="group" aria-label={`Edit set ${props.setNo}`}>
+      <div class={setRow}>
+        <span class="text-center text-sm font-semibold">{props.setNo}</span>
+        <Show when={!props.noLoad} fallback={<span class="text-center text-sm opacity-70">Body</span>}>
+          <KgStepper
+            of={`Set ${props.setNo}`}
+            text={text()}
+            onLighter={() => step(stepDown)}
+            onHeavier={() => step(stepUp)}
+            onInput={(t) => {
+              setText(t);
+              setHint(false);
+            }}
+          />
         </Show>
-      </Show>
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-sm">{props.timed ? "Seconds" : "Reps"}</span>
-        <div class="join">
-          <button type="button" class="btn btn-square join-item" aria-label={props.timed ? "Fewer seconds" : "Fewer reps"} onClick={() => setReps(Math.max(1, reps() - 1))}>
-            −
-          </button>
-          <strong class="join-item flex w-28 items-center justify-center border border-base-300 bg-base-100" aria-live="polite">
-            {reps()}
-          </strong>
-          <button type="button" class="btn btn-square join-item" aria-label={props.timed ? "More seconds" : "More reps"} onClick={() => setReps(reps() + 1)}>
-            +
-          </button>
-        </div>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" class="btn btn-ghost flex-1" onClick={props.onCancel}>
-          Cancel
+        <RepsStepper value={reps()} timed={props.timed} onChange={setReps} />
+        <button type="button" class="btn btn-primary h-11 w-11 px-0" aria-label="Save" onClick={save}>
+          ✓
         </button>
-        <button type="button" class="btn btn-primary flex-1" onClick={save}>
-          Save
+      </div>
+      <div class="flex items-center justify-between gap-2 pl-3">
+        <p class="text-sm" role={hint() ? "status" : undefined}>
+          {hint() ? "Try a number like 7.5." : `Fix set ${props.setNo}, then tap ✓`}
+        </p>
+        <button type="button" class="btn btn-ghost btn-sm" onClick={props.onCancel}>
+          Cancel
         </button>
       </div>
     </div>

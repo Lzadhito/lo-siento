@@ -193,7 +193,7 @@ describe("swap on the exercise screen", () => {
     expect(c.getByText("2 sets")).toBeTruthy();
     click(c, "Add a set");
     expect(c.getByText("3 sets")).toBeTruthy();
-    expect(c.getByText("Set 3")).toBeTruthy();
+    expect(c.getByLabelText("Set 3 weight in kg")).toBeTruthy();
   });
 
   test("− Set takes a set off for today, down to one", async () => {
@@ -201,7 +201,7 @@ describe("swap on the exercise screen", () => {
     const c = await toLegPress(u);
     click(c, "Remove a set");
     expect(c.getByText("1 set")).toBeTruthy();
-    expect(c.queryByText("Set 2")).toBeNull();
+    expect(c.queryByLabelText("Set 2 weight in kg")).toBeNull();
     expect(c.getByRole("button", { name: "Remove a set" })).toHaveProperty("disabled", true);
   });
 

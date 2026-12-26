@@ -45,3 +45,10 @@ Every set still to log SHALL have its own weight control. A changed weight SHALL
 #### Scenario: One weight for all
 - **WHEN** the person changes set 1 and no other set was changed
 - **THEN** all sets after it get the same weight
+
+### Requirement: One line per set
+The set number, weight, reps and check of a set SHALL sit on one line on a 360 px wide screen, also while a checked set is corrected.
+
+#### Scenario: Long weight
+- **WHEN** the current set has a weight like 122.5 kg on a 360 px wide screen
+- **THEN** the whole number is visible and all buttons are on the same line

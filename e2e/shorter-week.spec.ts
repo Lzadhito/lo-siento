@@ -63,6 +63,6 @@ for (const dark of [false, true]) {
 
     await page.getByRole("button", { name: "Start session" }).click();
     await expect(page.getByRole("heading", { name: "Upper body", exact: true })).toBeVisible();
-    await expect(page.getByRole("article", { name: "Machine chest press", exact: true }).getByText(/^Set 4/)).toBeAttached();
+    await expect(page.getByRole("article", { name: "Machine chest press", exact: true }).getByLabel("Set 4 weight in kg")).toBeAttached();
   });
 }
