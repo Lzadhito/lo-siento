@@ -306,6 +306,36 @@ select pg_temp.check((select count(*) from profiles where user_id = :B) = 0, 'fr
 select pg_temp.check((select count(*) from household_members() where user_id in (:A, :B)) = 0, 'friend does not learn the household');
 select pg_temp.check((select count(*) from friend_feed() where user_id = :B) = 0, 'partner of a friend is never in the feed');
 
+-- FB-053: progress on a friend's profile. A shares sessions here, which must not open progress.
+select pg_temp.check(friend_progress(:A) = '{"display_name": "Ann", "shared": false}'::jsonb, 'sharing sessions does not share progress');
+select pg_temp.check(friend_progress(:B) is null, 'no progress from someone who is not a friend');
+select pg_temp.check(friend_progress(:C) is null, 'friend_progress is not for yourself');
+reset role;
+select pg_temp.as_user(:A);
+update profiles set share_body_weight = true where user_id = :A;
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check(not (friend_progress(:A) ? 'body'), 'body weight alone shares nothing');
+reset role;
+select pg_temp.as_user(:A);
+update profiles set share_progress = true, share_body_weight = false where user_id = :A;
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((friend_progress(:A) ->> 'shared')::boolean and jsonb_array_length(friend_progress(:A) -> 'lifts') = 2, 'progress shared: one row per exercise and day');
+select pg_temp.check(friend_progress(:A) -> 'body' = 'null'::jsonb, 'body weight stays hidden until its own switch is on');
+select pg_temp.check((select array_agg(k order by k) from jsonb_object_keys(friend_progress(:A)) k) = '{body,display_name,lifts,shared,workouts}', 'progress has only the safe parts');
+select pg_temp.check((friend_progress(:A) ->> 'workouts')::int = 2, 'workouts count finished sessions with sets, and classes');
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check(friend_progress(:A) is null, 'the old household partner is not a friend: no progress');
+reset role;
+select pg_temp.as_user(:A);
+update profiles set share_body_weight = true where user_id = :A;
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((friend_progress(:A) -> 'body' -> 0 ->> 'kg')::numeric = 65, 'body weight once its switch is on');
+select pg_temp.check((select count(*) from body_metrics where user_id = :A) = 0, 'the raw body rows stay closed');
+
 insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
 values (gen_random_uuid(), :C, :A, 'a0000000-0000-0000-0000-000000000001', '💪', now(), now());
 select pg_temp.check(true, 'friend can cheer a feed session');
@@ -371,6 +401,7 @@ select pg_temp.check((select count(*) from my_friends()) = 1, 'declining is sile
 -- Unfriend: access ends at once, both ways.
 select unfriend((select friendship_id from my_friends()));
 select pg_temp.check((select count(*) from friend_feed()) = 0, 'after unfriend the feed is empty');
+select pg_temp.check(friend_progress(:A) is null, 'after unfriend the profile is closed');
 do $$ begin
   insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
   values (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', '🔥', now(), now());

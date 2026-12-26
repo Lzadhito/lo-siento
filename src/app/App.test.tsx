@@ -39,7 +39,7 @@ describe("with a profile", () => {
   test.each([
     ["/", "Side Quest"],
     ["/today", "Today's session"],
-    ["/progress", "Side Quest"],
+    ["/progress", "Profile"],
     ["/profile", "Profile"],
     ["/settings", "Settings"],
     ["/nope/nothing", "Nothing here"],
@@ -48,7 +48,7 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("main tabs: Home and Food (Progress lives on Home), current one marked", async () => {
+  test("main tabs: Home and Food (Progress lives on Profile), current one marked", async () => {
     const { findByRole } = renderAt("/food");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));

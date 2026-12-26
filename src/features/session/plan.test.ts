@@ -182,13 +182,13 @@ describe("last time (FB-016, FB-017)", () => {
   const leg = (o: Partial<Parameters<typeof buildToday>[0]> = {}) => buildToday({ ...base, training, focus: "legs", ...o }).items[0]!;
 
   test("reps and an added set start from last time", () => {
-    expect(leg()).toMatchObject({ sets: 4, startReps: [12, 11, 10, 10], guide: "calibrating", load: 40 });
+    expect(leg()).toMatchObject({ sets: 4, startReps: [12, 11, 10, 10], load: 40 });
   });
   test("low energy uses the planned count", () => {
     expect(leg({ lowEnergy: true }).sets).toBe(1);
   });
   test("over 2 weeks off eases the saved load and starts at 10", () => {
-    expect(leg({ now: "2027-01-05T05:00:00Z" })).toMatchObject({ load: 35, guide: "eased", startReps: [10, 10, 10, 10] });
+    expect(leg({ now: "2027-01-05T05:00:00Z" })).toMatchObject({ load: 35, startReps: [10, 10, 10, 10] });
   });
   test("a swapped-in exercise has its own history", () => {
     const swapped = { ...training, swaps: [{ ...row, id: "w", session_id: "o", from_exercise: "leg_press", to_exercise: "goblet_squat", reason: "busy" as const }] };

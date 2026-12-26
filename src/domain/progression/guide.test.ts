@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { easedAfterBreak, loadGuide, prefill, type LastSet } from "./guide";
+import { easedAfterBreak, prefill, type LastSet } from "./guide";
 
 const sets = (load: number, reps: number[], rir: number | null = 2): LastSet[] => reps.map((r) => ({ load, reps: r, reps_in_reserve: rir }));
 const base = { bottom: 10, plannedSets: 3, reduced: false };
@@ -24,18 +24,10 @@ describe("prefill", () => {
   });
 });
 
-describe("loadGuide", () => {
-  const g = { calibrating: false, automatic: true, soreBack: false };
-  test("reasons", () => {
-    expect(loadGuide({ ...g, lastSets: null, load: 20 })).toBe("first");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 12]), load: 22.5 })).toBe("up");
-    expect(loadGuide({ ...g, lastSets: sets(20, [10, 10]), load: 22.5 })).toBe("heavier");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 11]), load: 20 })).toBe("same");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 11]), load: 17.5 })).toBe("eased");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 11], null), load: 20 })).toBe("no_rir");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 12]), load: 20, soreBack: true })).toBe("hold_back");
-    expect(loadGuide({ ...g, lastSets: sets(20, [10]), load: 20, calibrating: true })).toBe("calibrating");
-    expect(loadGuide({ ...g, lastSets: sets(10, [30]), load: 10, automatic: false })).toBe("history");
+describe("prefill with a weight per set (FB-046)", () => {
+  test("a lighter last set doesn't lend its reps to today's weight", () => {
+    const lastSets = [...sets(20, [11, 10]), ...sets(15, [14])];
+    expect(prefill({ ...base, lastSets, load: 20 })).toEqual({ sets: 3, reps: [11, 10, 10] });
   });
 });
 

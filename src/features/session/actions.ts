@@ -1,19 +1,23 @@
 import { create, softDelete, update } from "../../data/repo";
 import type { PainCheck, Profile, SetLog, WorkoutSession } from "../../data/types";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
-import { calibrate, nextLoad, stepDown, stepUp, type EquipmentKind, type Load, type Reason } from "../../domain/progression/progression";
+import { increasesHeld, nextLoad, workingLoad, type Load, type Reason } from "../../domain/progression/progression";
 import type { Template } from "../../domain/session/session";
 import { findExercise } from "../../content";
-import { isBodyweightOnly, isTimed } from "./plan";
+import { automaticLoad, targetFor } from "./plan";
+import { isLegExercise } from "../../domain/safety/safety";
 import {
   equipmentKind,
-  bestRepsHistory,
   easedSettings,
   kgFromLoad,
+  kneeModeNow,
+  loadedSets,
   loadFromKg,
   painStoppedExercise,
   readTraining,
+  sessionCheck,
   sessionsDoneOn,
+  setHistory,
   settingFor,
   setsInSession,
 } from "./history";
@@ -90,6 +94,10 @@ export function logSet(
   });
 }
 
+/** FB-042: corrects a set that was already checked off. Reps left stays as it was answered. */
+export const editSet = (setId: string, load: Load, reps: number): Promise<SetLog> =>
+  update("set_logs", setId, { weight_kg: load === "bodyweight" ? null : load, reps });
+
 /** Saves the person's current load for an exercise (0 kg means bodyweight). */
 export async function saveLoad(profile: Profile, exerciseId: string, load: Load, calibrated: boolean): Promise<void> {
   const t = await readTraining(profile.id);
@@ -106,26 +114,10 @@ export async function saveSeatNote(profile: Profile, exerciseId: string, note: s
   else await create("exercise_settings", { profile_id: profile.id, exercise_id: exerciseId, current_weight_kg: null, calibrated: false, seat_note: note || null, photo_path: null });
 }
 
-/** During calibration, set 1 tells us whether the guess was right (RULES.md "Calibration"). */
-export async function calibrateAfterSet1(
-  profile: Profile,
-  exerciseId: string,
-  load: Load,
-  kind: EquipmentKind,
-  set1: { reps: number; rir: number | null; formBroke: boolean },
-): Promise<Load> {
-  if (isBodyweightOnly(exerciseId)) return load;
-  const move = calibrate({ reps: set1.reps, reps_in_reserve: set1.rir, formBroke: set1.formBroke });
-  const next = move === "up" ? stepUp(load, kind) : move === "down" ? stepDown(load, kind) : load;
-  if (next !== load) await saveLoad(profile, exerciseId, next, false);
-  return next;
-}
-
-export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason; calibrating: boolean; automatic: boolean };
+export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason; automatic: boolean };
 
 /**
  * Finishes the session: next loads from what was logged, then marks it finished.
- * Calibration sessions keep the load that set 1 settled on.
  */
 export async function finishSession(profile: Profile, sessionId: string, soreness: number | null, weakMuscles: string[] = []): Promise<LoadChange[]> {
   const now = new Date().toISOString();
@@ -133,31 +125,30 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
   const session = t.sessions.find((s) => s.id === sessionId);
   const changes: LoadChange[] = [];
   const done = [...new Set(t.sets.filter((s) => s.session_id === sessionId).map((s) => s.exercise_id))];
-  // A sore-back day is not a day to add weight (RULES.md "Back").
-  const soreBack = t.pains.some((p) => p.session_id === sessionId && p.area === "back");
+  const check = session ? sessionCheck(t, session) : null;
+  const roughDay = !!check && (check.lowEnergy || check.back);
+  const kneeMode = kneeModeNow(t);
 
   for (const id of done) {
     const ex = findExercise(id);
     if (!ex || ex.kind !== "load") continue;
-    const sets = setsInSession(t, sessionId, id);
-    const used = sets.at(-1)!.weight_kg === null ? "bodyweight" : sets.at(-1)!.weight_kg!;
-    const calibrating = sessionsDoneOn(t, id) < CALIBRATION_SESSIONS;
-    const doneAfter = sessionsDoneOn(t, id) + 1;
-    let to: Load = used;
-    let reason: Reason = "keep";
-    if (!calibrating && !isBodyweightOnly(id) && !isTimed(ex) && !session?.low_energy && !soreBack) {
-      const r = nextLoad({
-        current: used,
-        kind: equipmentKind(ex),
-        sets: sets.map((s) => ({ reps: s.reps, reps_in_reserve: s.reps_in_reserve })),
-        recentBestReps: [Math.max(...sets.map((s) => s.reps)), ...bestRepsHistory(t, id)],
-        painStopped: painStoppedExercise(t, sessionId, id),
-      });
-      to = r.load;
-      reason = r.reason;
-    }
-    await saveLoad(profile, id, to, doneAfter >= CALIBRATION_SESSIONS);
-    changes.push({ exerciseId: id, name: ex.name, from: used, to, reason, calibrating, automatic: !isBodyweightOnly(id) && !isTimed(ex) });
+    const sets = loadedSets(setsInSession(t, sessionId, id));
+    const before = sessionsDoneOn(t, id);
+    const automatic = automaticLoad(ex, workingLoad(sets));
+    const next = automatic
+      ? nextLoad({
+          kind: equipmentKind(ex),
+          history: [sets, ...setHistory(t, id)],
+          calibrating: before < CALIBRATION_SESSIONS,
+          painStopped: painStoppedExercise(t, sessionId, id),
+          roughDay,
+          held: increasesHeld({ lowEnergy: check?.lowEnergy ?? false, back: check?.back ?? false, kneeRestsThis: kneeMode && isLegExercise(ex.pattern), pregnant: profile.is_pregnant_or_breastfeeding }),
+          needsAnswer: ex.heavy_back === true,
+          seconds: targetFor(id)?.seconds ?? null,
+        })
+      : { from: workingLoad(sets), load: workingLoad(sets), reason: "keep" as const };
+    await saveLoad(profile, id, next.load, before + 1 >= CALIBRATION_SESSIONS);
+    changes.push({ exerciseId: id, name: ex.name, from: next.from, to: next.load, reason: next.reason, automatic });
   }
   // Every weighted exercise is listed, so "Next time" also says what stayed (FB-017).
   await update("workout_sessions", sessionId, { finished_at: now, soreness, ...(weakMuscles.length ? { weak_muscles: weakMuscles } : {}) });

@@ -1,12 +1,13 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { BodyMetric, Profile } from "../../data/types";
-import { change, weeklyAverages } from "../../domain/body/trend";
+import { change, parseBodyWeight, weeklyAverages } from "../../domain/body/trend";
 import { localDate } from "../../domain/week/week";
 import { list } from "../../data/repo";
 import { useProfile } from "../profile/profileStore";
 import { saveBodyMetric } from "../food/actions";
 import { weightIntro } from "../food/copy";
+import { BodyWeightChart } from "./BodyWeight";
 
 export function WeightScreen() {
   const { profile } = useProfile();
@@ -26,10 +27,10 @@ function WeightFlow(props: { profile: Profile }) {
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    const w = num(weight());
+    const w = weight().trim() === "" ? null : parseBodyWeight(weight());
     const c = num(waist());
-    if (w === null && c === null) return setError("Add a weight or a waist size.");
-    if ((w !== null && (w < 30 || w > 250)) || (c !== null && (c < 40 || c > 200))) return setError("Check the number.");
+    if (weight().trim() === "" && c === null) return setError("Add a weight or a waist size.");
+    if ((weight().trim() !== "" && w === null) || (c !== null && (c < 40 || c > 200))) return setError("Check the number.");
     setError("");
     setWeight("");
     setWaist("");
@@ -56,6 +57,11 @@ function WeightFlow(props: { profile: Profile }) {
           Save for today
         </button>
       </form>
+      <Show when={metrics().some((m) => m.weight_kg !== null)}>
+        <div class="card bg-base-200 p-4">
+          <BodyWeightChart metrics={metrics()} />
+        </div>
+      </Show>
       <ul class="list rounded-box bg-base-200" aria-label="Weekly averages">
         <For each={[...weeks()].reverse()} fallback={<li class="list-row opacity-70">No entries yet.</li>}>
           {(w, i) => {

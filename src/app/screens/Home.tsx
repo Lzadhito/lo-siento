@@ -6,8 +6,7 @@ import { useProfile } from "../../features/profile/profileStore";
 import { openSession, readTraining, type Training } from "../../features/session/history";
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 import { CalendarCard } from "../../features/progress/CalendarCard";
-import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
-import { ProgressCards } from "../../features/progress/ProgressCards";
+import { ThisWeekCard } from "../../features/progress/ConsistencyCard";
 import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { ClassToast } from "../../features/classes/ClassToast";
 import { WalkButton } from "../../features/walk/WalkButton";
@@ -15,7 +14,7 @@ import { QuestCard } from "../../features/quest/QuestCard";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
-/** FB-023: Home and Progress in one page. Calendar first, then the start button, the week plan, consistency, load and summary. */
+/** The training side of Home: calendar, the start button, the week plan and this week. Progress is on Profile (FB-053). */
 export function Home() {
   const { profile } = useProfile();
   return (
@@ -33,8 +32,7 @@ export function Home() {
             <WalkButton profile={p()} />
             <QuestCard profile={p()} />
             <WeekPlanCard profile={p()} />
-            <ConsistencyCard profile={p()} />
-            <ProgressCards profile={p()} />
+            <ThisWeekCard profile={p()} />
           </>
         )}
       </Show>

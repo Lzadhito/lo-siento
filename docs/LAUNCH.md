@@ -8,7 +8,8 @@ Each line is a number nobody has confirmed. Change it in the file named, or tick
 All app numbers live in `src/domain/constants.ts` unless another file is named.
 
 ### Training
-- [ ] `CALIBRATION_KEEP_MAX_RIR` 4: 2-4 reps left on set 1 keeps the load.
+- [ ] Automatic weight (FB-045, RULES.md "Load"): `STEP_SHARE` 5%, `LIGHT_DUMBBELL_STEP_KG` 1 kg under `LIGHT_DUMBBELL_BELOW_KG` 10 kg, `TOP_REPS_BY_STEP` 12/15/20/25 reps, `BODYWEIGHT_TOP_REPS` 15, two sessions when reps left isn't answered, `LANDING_REPS` 8, `MIN_SETS_FOR_UP` 2, `GOAL_SETS` 2, carries: `CARRY_GOAL_S` 5 and `CARRY_TOP_EXTRA_S` 10 seconds before more weight.
+- [ ] Safety: no automatic increase while pregnant or breastfeeding, and none for squat and leg curl moves in knee mode (FB-045).
 - [ ] `STEP_KG` machine 2.5 kg, dumbbell 2 kg (RULES.md allows machine 2.5-5, dumbbell 1-2).
 - [ ] Barbell (FB-019, RULES.md "Barbell"): which moves carry the "Not safe for back pain" chip, off when pregnant or breastfeeding, `STEP_KG` barbell 2.5 kg, `FIRST_BARBELL_KG` 10 kg, the start loads and technique points of the 9 new moves (`src/content/replacements.ts`), the Barbell and Powerlifting lists, and the 6 Smith machine moves (FB-044): start loads, technique points, counting plates only.
 - [ ] Grip and core moves (FB-040, CONTENT.md "Grip and core moves"): start loads, 20-second holds, technique points, the dead bug standing in for carries on a sore back or hurt hand day, and the Core and Grip & core lists.
@@ -25,6 +26,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Walks (FB-048, RULES.md "Walks"): `WALK_LEVELS` 15 to 30 minutes, `WALK_EASY_MINUTES` 5, `WALK_COUNTS_MINUTES` 15, `WALKS_PER_LEVEL` 3, the stop line on the walk screen, `STRENGTH_OFFER_QUIET_DAYS` 28.
 - [ ] Quest path (FB-048, RULES.md "Quest path"): `PATH_STEPS` 12, `PATH_STOPS`, `PATH_REWARD_STEPS`, `COMEBACK_DAYS` 5. Four weeks after it goes live: did workout days go up? If not, change or remove the path.
 - [ ] Shorter week (FB-039, RULES.md "Shorter week"): the upper/legs split, one extra set per main lift, `CATCH_UP_SESSIONS_PER_WORKOUT` 3, and which days add nothing.
+- [ ] Corrected set (FB-042, RULES.md "Up"): when the sets still to log follow a corrected weight. Same for a weight changed per set (FB-046).
 - [ ] `RECOMMENDED_TIER` men tier 1, women tier 2 at setup.
 - [ ] `LEG_PATTERNS`: the glute bridge (hinge) stays on in knee mode.
 - [ ] Start loads per tier for the 12 replacements (`src/content/replacements.ts`).
@@ -71,6 +73,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Each person signs in; sharing stays off until they turn it on.
 - [ ] Open sign-up: apply `supabase/migrations/20270105000000_open_signup.sql`, deploy `delete-account`, and publish the Google consent screen (needs the `/privacy` page). Then check that a Google account that isn't a test user can sign in, that a second phone gets the history back, and that "Delete my account" works on a throwaway account.
 - [ ] Friends (F42): apply `supabase/migrations/20270104000000_friends.sql` and redeploy `notify-partner`. Check on two accounts: invite, accept, share on, feed shows the session, cheer, poke, unfriend.
+- [ ] Progress on Profile (FB-053), migration applied 26 Dec: apply `supabase/migrations/20270109000000_friend_progress.sql` **before** deploying the app version that has it. The profile is sent with the new switches once someone turns one on, and sync stops there if the columns are missing. Check on two accounts: off shows nothing, on shows lifting, body weight only with its own switch.
 - [x] Class day (FB-026), applied 25 Dec: apply `supabase/migrations/20270106000000_class_logs.sql` **before** deploying the app version that has it. Sync asks for this table, so without it a new phone can't get its history back.
 - [x] Avatars (FB-051), applied 26 Dec: apply `supabase/migrations/20270108000000_avatars.sql` **before** deploying the app version that has it. Without the column, sync stops for anyone who picks an avatar.
 - [ ] Postponed (after launch), notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.

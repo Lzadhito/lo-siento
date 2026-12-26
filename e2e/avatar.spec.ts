@@ -5,7 +5,7 @@ test("pick a ready-made avatar on Profile; it shows at the top right, also offli
   await page.goto("/");
   await completeSetup(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.goto("/profile");
+  await page.goto("/profile?tab=details");
   await page.getByRole("button", { name: "Change avatar" }).click();
   const sheet = page.getByRole("dialog", { name: "Pick your avatar" });
   await expect(sheet.locator("img")).toHaveCount(14);
