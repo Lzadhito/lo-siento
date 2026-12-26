@@ -17,4 +17,4 @@
 
 ## 4. In every PR
 - [x] 4.1 No text changes; FEEDBACK.md FB-054
-- [ ] 4.2 Run typecheck, test, build and e2e
+- [x] 4.2 Run typecheck, test, build and e2e
