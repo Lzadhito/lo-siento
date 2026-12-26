@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { completeSetup } from "./helpers";
 
-test("Friends opens from the avatar menu and fits a phone (F42)", async ({ page }) => {
+test("Friends is a main tab and fits a phone (F42)", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
-  await page.getByRole("button", { name: "Profile and settings" }).click();
-  await page.getByRole("link", { name: "Friends" }).click();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Friends" }).click();
   await expect(page.getByRole("heading", { name: "Friends" })).toBeVisible();
   // This build has no server, so it explains instead of showing friends.
   await expect(page.getByText("Friends aren't set up in this version")).toBeVisible();

@@ -131,6 +131,13 @@ A class (Muay Thai, yoga, spin, ...) is logged as a whole: type, 10-240 minutes,
 
 A pick that today's quick check rules out is not suggested.
 
+## Friends (FB-049) **(assumption)**
+Product picks, not from a study. In `src/domain/friends/highFive.ts` and `claim_friend_push`.
+- Home shows at most one friends card: a clap first, else the newest thing to answer. A friend's workout shows there for 2 days, a high five to answer for 7 days, a clap for 3 days and once per phone.
+- The dot on the Friends tab means a high five or friend request waits. No number, and opening the page clears it.
+- At most two friend notifications per person per day (starts, pokes and high fives together).
+- Never shown: who hasn't answered, counts per friend, rankings, time away.
+
 ## Session order
 - The warm-up always comes first.
 - After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**

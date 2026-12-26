@@ -10,6 +10,7 @@ import { ConsistencyCard } from "../../features/progress/ConsistencyCard";
 import { ProgressCards } from "../../features/progress/ProgressCards";
 import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { ClassToast } from "../../features/classes/ClassToast";
+import { FriendsCard } from "../../features/friends/FriendsCard";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
 
@@ -25,6 +26,7 @@ export function Home() {
         {(p) => (
           <>
             <LowEnergyCard profile={p()} />
+            <FriendsCard />
             <CalendarCard profile={p()} />
             <PendingReminderCard />
             <StartButton profile={p()} />

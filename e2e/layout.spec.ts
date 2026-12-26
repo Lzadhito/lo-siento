@@ -53,13 +53,13 @@ for (const width of [360, 390, 430]) {
 }
 
 // Netlify's free plan pins a "Powered by Netlify" badge to the bottom right of every page.
-// The main tabs sit right under the title of Home and Food, so the badge never covers a tab.
+// The main tabs sit right under the title of Home, Food and Friends, so the badge never covers a tab.
 for (const width of [360, 390, 430]) {
   test(`main tabs sit under the title, clear of the Netlify badge, at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await completeSetup(page);
-    for (const path of ["/", "/food"]) {
+    for (const path of ["/", "/food", "/friends"]) {
       await page.goto(path);
       const title = await page.getByRole("heading", { level: 1 }).boundingBox();
       const box = await page.getByRole("navigation", { name: "Main" }).boundingBox();

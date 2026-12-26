@@ -11,7 +11,7 @@ Read from search summaries, not the full papers. In the gym study the friends we
 
 ## Decisions
 - **D1 A high five is a `reactions` row** with ✋. The hand back is a second row on the same session. The insert policy gets one new case: the owner may answer someone who already cheered that session. Alternative: a new table, which repeats the same access rules.
-- **D2 Friends see kinds, not details.** `friend_feed()` returns "Class" or "Walk", the name and the time. Never the class name (it can be typed by hand), body parts, effort, notes, minutes or how it felt.
+- **D2 Friends see kinds, not details.** A new function, `friend_moves()`, sits next to `friend_feed()`, so older app versions keep working. It returns "Class" or "Walk", the name and the time. Never the class name (it can be typed by hand), body parts, effort, notes, minutes or how it felt.
 - **D3 Ask again before showing more.** People who already share agreed to gym sessions only. Classes and walks stay hidden until they say yes to a one-time question. New sharers see the full list in the switch text.
 - **D4 Together days are worked out on the server**, from days with a counted workout, because one phone can't see the other's data. Both must be sharing. At most one bonus per person per day. The day is the Asia/Jakarta day the app already uses.
 - **D5 Crew steps are given by the server.** `min(workout days this week, weekly target)` per member, so nobody can carry the crew alone and nobody has to. A Together day adds one step for the crew, at most one a day. The path is twice the sum of the members' weekly targets when it starts, so about two good weeks. Leaving a crew keeps the steps; someone joining later adds theirs without making the path longer.

@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import { AvatarPicker } from "./AvatarPicker";
 import { ProfileForm } from "./ProfileForm";
 import { PermanentSwaps } from "../session/PermanentSwaps";
 import { useProfile } from "./profileStore";
@@ -20,6 +21,7 @@ export function ProfileScreen() {
       <Show when={profile()}>
         {(p) => (
           <>
+            <AvatarPicker profile={p()} />
             <ProfileForm initial={p()} submitLabel="Save" onSaved={() => setSaved(true)} />
             <PermanentSwaps profile={p()} />
           </>

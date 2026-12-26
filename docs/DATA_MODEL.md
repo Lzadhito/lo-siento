@@ -9,7 +9,7 @@ Personal data has `user_id`.
 | Table | Key columns |
 |---|---|
 | households | name. One per account, made by the server; no two accounts share one (unique index) |
-| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (default false, F42), share_button (default false, cp06) |
+| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (default false, F42), share_classes_with_friends (null = not asked yet = no, FB-049), share_button (default false, cp06), avatar (id of a ready-made avatar, null for the name's first letter, FB-051; friends see it next to the name) |
 
 | ai_calls | user_id, day (Asia/Jakarta), count. Owner reads. Server only writes |
 | ai_calls_total | day (Asia/Jakarta), count. AI calls by everyone together. Server only |
@@ -41,7 +41,7 @@ On the phone, `sync_meta` (Dexie only) remembers how far each table was restored
 |---|---|
 | rewards | user_id, milestone_type, milestone_value, text, shared, claimed_at |
 | week_plans | user_id, week (Monday, Asia/Jakarta), days (0 = Mon ... 6 = Sun). Optional (FB-006). Owner only, never shared, even while sharing is on |
-| reactions | from_user, to_user, session_id, emoji |
+| reactions | from_user, to_user, session_id (a session or a class log), emoji. ✋ is a high five; the hand back is a second row on the same session_id (FB-049). Receiver and session can't change afterwards |
 
 ## Notifications (FB-007, FB-008)
 | Table | Key columns |
@@ -56,6 +56,7 @@ Everyone has their own account; nobody shares a household. Friends are a circle 
 | friendships | user_a < user_b, requested_by, status (pending/active), deleted_at. Read by the two people; written only through `invite_friend`, `respond_friend`, `unfriend`, `cancel_invite` |
 | friend_invites | invited_by, email, expires_at (14 days). Read only by the inviter. Max 20 open |
 | pokes | from_user, to_user, line_id (fixed line, no free text), day (Asia/Jakarta). Once per friend per day. Read by sender and receiver |
+| friend_push_counts | user_id, day (Asia/Jakarta), sent. At most two friend pushes per person per day. Server only (FB-049) |
 
 On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `friend_invites` are caches replaced on every fetch (never exported, never sent back).
 
@@ -69,12 +70,13 @@ exercises, programs, machines, replacements, foods, warteg_packs, menus.
 | rewards | read + write | read only if `shared` |
 | gym_machines | both read + write | |
 | doubts | write | read + reply (sending a "doubt" = deliberately sharing that item) |
-| reactions | read | send only if the session is visible (partner) or in the friend feed |
+| reactions | read | send only if the session is visible (partner) or in the friend feed; the owner may send ✋ back to a friend who high fived it |
 
 | Data | Owner | Friend (active, both accepted) |
 |---|---|---|
 | Raw personal tables (sessions, sets, food, body, ...) | read + write | never |
 | `friend_feed()`: name, session name, finish time, exercise and set counts, last 14 days | | only if `share_with_friends` |
+| `friend_moves()`: name, finish time and kind (class, walk, bike, elliptical) of classes and walks, last 14 days | | only if `share_with_friends` and `share_classes_with_friends` |
 | Profile | read + write | display name only, through `my_friends()` / `friend_feed()` |
 | Household, partner | | never |
 

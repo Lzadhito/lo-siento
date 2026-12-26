@@ -34,12 +34,12 @@ export function Layout(props: { children?: JSX.Element }) {
   // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
   const showAvatar = () => showNav() && !location.pathname.startsWith("/session");
   // The avatar sits in the title row of each screen, so it takes no extra height.
-  // The Home and Food tabs live under those two screens' titles (MainTabs).
+  // The Home, Food and Friends tabs live under those three screens' titles (MainTabs).
   return (
     <div class="relative min-h-dvh pb-16">
       <Show when={showAvatar()}>
         <header class="absolute top-2.5 right-4 z-10">
-          <AvatarMenu name={profile()?.display_name} />
+          <AvatarMenu name={profile()?.display_name} avatar={profile()?.avatar} />
         </header>
       </Show>
       <main>

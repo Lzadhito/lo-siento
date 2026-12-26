@@ -70,6 +70,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Open sign-up: apply `supabase/migrations/20270105000000_open_signup.sql`, deploy `delete-account`, and publish the Google consent screen (needs the `/privacy` page). Then check that a Google account that isn't a test user can sign in, that a second phone gets the history back, and that "Delete my account" works on a throwaway account.
 - [ ] Friends (F42): apply `supabase/migrations/20270104000000_friends.sql` and redeploy `notify-partner`. Check on two accounts: invite, accept, share on, feed shows the session, cheer, poke, unfriend.
 - [x] Class day (FB-026), applied 25 Dec: apply `supabase/migrations/20270106000000_class_logs.sql` **before** deploying the app version that has it. Sync asks for this table, so without it a new phone can't get its history back.
+- [x] Avatars (FB-051), applied 26 Dec: apply `supabase/migrations/20270108000000_avatars.sql` **before** deploying the app version that has it. Without the column, sync stops for anyone who picks an avatar.
+- [ ] High fives (FB-049): apply `supabase/migrations/20270110000000_high_fives.sql` **before** deploying the app version that has it. Without the new column, sync stops for anyone who turns on sharing or answers the question about classes. Check on two accounts: log a class, high five, high five back, both see the clap. Sign off the numbers in RULES.md "Friends".
 - [ ] Postponed (after launch), notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.
 
 ## 5. Gym dry run

@@ -5,7 +5,7 @@ import { db } from "../data/db";
 import { create, list } from "../data/repo";
 import { startSession } from "../features/session/actions";
 import { App } from "./App";
-import { initial } from "./AvatarMenu";
+import { initial } from "./Avatar";
 import { fireEvent } from "@solidjs/testing-library";
 import { createAppRouter } from "./router";
 
@@ -48,11 +48,11 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("main tabs: Home and Food (Progress lives on Home), current one marked", async () => {
+  test("main tabs: Home, Food and Friends (Progress lives on Home), current one marked", async () => {
     const { findByRole } = renderAt("/food");
     const nav = await findByRole("navigation", { name: "Main" });
     const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/food"]);
+    expect(links).toEqual(["/", "/food", "/friends"]);
     expect(nav.querySelector("a.tab-active")?.getAttribute("href")).toBe("/food");
   });
 
