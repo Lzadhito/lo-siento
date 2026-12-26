@@ -6,23 +6,57 @@ All of these become pure functions in `src/domain/` with unit tests.
 Items marked **(assumption)** have not yet been decided by Dito.
 
 ## Load
-**Calibration** (first 2 sessions of each exercise, including replacement exercises)
-- Set 1: 10 reps with a guessed load.
-- 5+ reps left in reserve: go up one step.
-- 2-4 reps left in reserve: keep it. **(assumption for the number 4)**
-- Failed before 8 reps or form breaks: go down one step.
-- Reps left not answered (it is optional, FB-033): keep it. **(assumption)**
+Reps first, then weight (FB-045). Every number here marked **(assumption)** is a coaching pick.
 
-**Up** (10-12 rep range)
-- All sets reach 12 reps with 2+ left in reserve: go up one step (machine 2.5-5 kg; dumbbell 1-2 kg; barbell 2.5 kg in total **(assumption)**), target goes back to 10.
-- Reps left is optional (FB-033). A set without an answer is saved as "not answered" and never raises the load. **(assumption, cautious choice)**
-- A checked set can be corrected during the session (FB-042). The sets still to log follow a corrected weight only when it was the last logged set and the weight wasn't changed since; in a calibration session set 1 is judged again on the corrected numbers. **(assumption)**
-- Every set has its own weight (FB-046). A change also goes to the sets after it, up to one that was changed itself. A weight set by hand for set 2 is kept in a calibration session, so set 1 doesn't move it. **(assumption)**
-- The user can type any weight (FB-035); steps up and down continue from it.
+**Calibration** (first 2 sessions of each exercise, including replacement exercises)
+- Start with a guessed load, 10 reps.
+- After any set but the last: 10 or more reps with 5+ left goes up one step for the next set, under 8 reps or broken form goes down one step, anything else keeps it. When a step is more than 15% of the load, it goes up at most once a day. **(assumption)**
+
+**Goal**
+- Same weight as last time: 1 more rep on up to 2 sets that are below the top. **(assumption)**
+- After an increase: 8 reps or more. After the weight went down: 10 or more.
+- The goal is only text. The set rows start at last time's reps, so nothing is logged that wasn't done.
+
+**Up**
+- The top depends on the size of the next step, so about 8 reps are left after the jump (Epley estimate) **(assumption)**:
+
+| Next step is | Top reps on every set |
+|---|---|
+| up to 15% of the load | 12 |
+| up to 25% | 15 |
+| up to 40% | 20 |
+| more | 25 |
+| first weight on a bodyweight move | 15 |
+
+- Every set at the top with 2+ left: up one step next session.
+- Every set at the top, but reps left not answered on some (it is optional, FB-033): up after two such sessions in a row at the same weight. **(assumption)**
+- Every set at the top with 0-1 left on one: same weight.
+- Moves that aren't back-safe only go up when reps left was answered. **(assumption, cautious choice)**
+- At least 2 sets at that weight. The app never adds the first kilos to the incline push-up, band pulldown or ball leg curl.
+
+**Steps**
+- About 5% of the load, rounded to the smallest step, and at least one of them: machine 2.5 kg, barbell 2.5 kg in total, dumbbell 1 kg under 10 kg and 2 kg from there **(assumption)**. ACSM's 2009 position stand gives 2-10%.
+- The - and + buttons move by the smallest step. Any weight can be typed (FB-035); steps continue from it.
+
+**Set to set** (after the first 2 sessions)
+- Under 8 reps: the next set goes down one step.
+- Top reps with 5+ left: up one step, once per exercise per day.
+- A weight set by hand is never changed that day; the app only gives a hint.
+
+**Which weight counts** (every set has its own, FB-046)
+- The heaviest one used for at least 2 sets, otherwise the last set's. A lighter last set doesn't lower the next session. While calibrating, a heavier last set counts. **(assumption)**
+- A checked set can be corrected during the session (FB-042). The sets still to log follow a corrected weight only when it was the last logged set and the weight wasn't changed since; the corrected set is judged again. **(assumption)**
+- A change to a set's weight also goes to the sets after it, up to one that was changed itself. **(assumption)**
+
+**Carries**
+- Goal: 5 seconds more. 10 seconds over the target on every set, two sessions in a row: up one step, and back to the target time. **(assumption)**
+
+**No increases** (by hand is always possible)
+- Low energy, sore back, squat and leg curl moves while knee mode is on, an exercise stopped for pain, and while pregnant or breastfeeding **(assumption, needs Dito's safety sign-off)**.
 
 **Down**
-- Sharp pain: stop the exercise; next session goes down 20% or swap it.
-- Two sessions in a row not reaching 10 reps: go down 10%.
+- Sharp pain: stop the exercise; next session goes down 20% or swap it. Also in the first 2 sessions and on a low-energy or sore-back day.
+- Best set under 8 reps, two sessions in a row: go down 10%. Not on a low-energy or sore-back day.
 - Low energy / poor sleep: load stays the same, remove 1 set.
 - Skipped > 2 weeks: go down 10-20%. Applied when the first session back starts, to every saved load, once. The person can change it back.
 

@@ -2,7 +2,7 @@ import { shareText, steadyAfterUp, steadyLines, weekProgress } from "../progress
 import { lineOfTheDay } from "../../domain/consistency/consistency";
 import { createSignal, For, Show } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
-import { loadReason, sessionStopped, stayedNote } from "../safety/copy";
+import { loadReason, loadReasonTimed, sessionStopped, stayedManual } from "../safety/copy";
 import type { LoadChange } from "./actions";
 import { ScaleRow } from "./ScaleRow";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
@@ -123,7 +123,7 @@ export function DoneScreen(props: { changes: LoadChange[]; recap?: SessionRecap 
             {props.changes.map((c) => (
               <li>
                 <strong>{c.name}</strong>: {c.from === c.to ? loadLabel(c.to) : `${loadLabel(c.from)} to ${loadLabel(c.to)}`}.{" "}
-                <span class="opacity-70">{c.reason !== "keep" ? loadReason[c.reason] : !c.automatic ? stayedNote.manual : c.calibrating ? stayedNote.calibrating : stayedNote.auto}</span>
+                <span class="opacity-70">{!c.automatic ? stayedManual : ((c.timed ? loadReasonTimed[c.reason] : undefined) ?? loadReason[c.reason])}</span>
               </li>
             ))}
           </ul>

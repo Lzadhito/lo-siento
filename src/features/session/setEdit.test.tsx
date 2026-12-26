@@ -148,6 +148,34 @@ describe("each set has its own weight (FB-046)", () => {
   });
 });
 
+describe("set to set (FB-045)", () => {
+  const ready = async () => {
+    const x = await openWith([]);
+    await waitFor(() => expect(x.legs.getByRole("button", { name: "Log set 1" })).toHaveProperty("disabled", false));
+    return x;
+  };
+  const reps = (legs: Q, to: number) => {
+    for (let i = 10; i > to; i--) press(legs, "Fewer reps");
+  };
+
+  test("under 8 reps eases the next set and says why", async () => {
+    const { legs } = await ready();
+    reps(legs, 6);
+    press(legs, "Log set 1");
+    await waitFor(() => expect(kgOf(legs, 2)).toBe("37.5"));
+    expect(legs.getByText(/Easing the weight for the next set/)).toBeTruthy();
+  });
+
+  test("a weight set by hand is never changed, only a hint", async () => {
+    const { legs } = await ready();
+    press(legs, "Set 1 heavier");
+    reps(legs, 6);
+    press(legs, "Log set 1");
+    expect(await legs.findByText(/Tap − to ease it/)).toBeTruthy();
+    expect(kgOf(legs, 2)).toBe("42.5");
+  });
+});
+
 describe("the rest bar (FB-041)", () => {
   const bar = () => within(document.body).queryByRole("timer", { name: "Rest" });
 

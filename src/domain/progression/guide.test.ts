@@ -24,18 +24,32 @@ describe("prefill", () => {
   });
 });
 
+describe("prefill with a weight per set (FB-046)", () => {
+  test("a lighter last set doesn't lend its reps to today's weight", () => {
+    const lastSets = [...sets(20, [11, 10]), ...sets(15, [14])];
+    expect(prefill({ ...base, lastSets, load: 20 })).toEqual({ sets: 3, reps: [11, 10, 10] });
+  });
+});
+
 describe("loadGuide", () => {
-  const g = { calibrating: false, automatic: true, soreBack: false };
+  const g = { calibrating: false, automatic: true, soreBack: false, kind: "machine" as const, held: false, needsAnswer: false, seconds: null };
+  const why = (last: LastSet[], load: number, o: object = {}) => loadGuide({ ...g, history: [last], load, ...o });
   test("reasons", () => {
-    expect(loadGuide({ ...g, lastSets: null, load: 20 })).toBe("first");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 12]), load: 22.5 })).toBe("up");
-    expect(loadGuide({ ...g, lastSets: sets(20, [10, 10]), load: 22.5 })).toBe("heavier");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 11]), load: 20 })).toBe("same");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 11]), load: 17.5 })).toBe("eased");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 11], null), load: 20 })).toBe("no_rir");
-    expect(loadGuide({ ...g, lastSets: sets(20, [12, 12]), load: 20, soreBack: true })).toBe("hold_back");
-    expect(loadGuide({ ...g, lastSets: sets(20, [10]), load: 20, calibrating: true })).toBe("calibrating");
-    expect(loadGuide({ ...g, lastSets: sets(10, [30]), load: 10, automatic: false })).toBe("history");
+    expect(loadGuide({ ...g, history: [], load: 20 })).toBe("first");
+    expect(why(sets(20, [12, 12]), 22.5)).toBe("up");
+    expect(why(sets(20, [10, 10]), 22.5)).toBe("heavier");
+    expect(why(sets(20, [12, 11]), 20)).toBe("same");
+    expect(why(sets(20, [12, 11]), 17.5)).toBe("eased");
+    expect(why(sets(20, [12, 12], null), 20)).toBe("once_more");
+    expect(why(sets(20, [12, 12], 1), 20)).toBe("hard");
+    expect(why(sets(20, [12, 12], null), 20, { needsAnswer: true })).toBe("needs_answer");
+    expect(why(sets(20, [12, 12]), 20, { soreBack: true, held: true })).toBe("hold_back");
+    expect(why(sets(20, [12, 12]), 20, { held: true })).toBe("held");
+    expect(why(sets(20, [10]), 20, { calibrating: true })).toBe("calibrating");
+    expect(why(sets(10, [10]), 10, { automatic: false })).toBe("history");
+  });
+  test("up after two sessions without an answer", () => {
+    expect(loadGuide({ ...g, history: [sets(20, [12, 12], null), sets(20, [12, 12], null)], load: 22.5 })).toBe("up");
   });
 });
 

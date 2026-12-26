@@ -49,6 +49,8 @@ describe("last time on the card (FB-016, FB-017)", () => {
     const guide = card.getByTestId("load-guide").textContent;
     expect(guide).toContain("Last time: 20 kg, 12, 11 reps");
     expect(guide).toContain("Today: 20 kg.");
+    // FB-045: one more rep, in words only. The row still starts at last time's 12.
+    expect(card.getByText("· goal 12, 12 reps")).toBeTruthy();
     tap(card.getByRole("button", { name: "Log set 1" }));
     await waitFor(() => expect(card.getByRole("button", { name: "Log set 2" })).toBeTruthy());
     tap(card.getByRole("button", { name: "More reps" }));

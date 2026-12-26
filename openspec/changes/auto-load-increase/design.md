@@ -1,7 +1,7 @@
 # Design
 
 ## The rules in one table
-"Top" is 12 reps, or 15 when the next step is more than 15% of the load.
+"Top" is 12 reps when the next step is up to 15% of the load, 15 up to 25%, 20 up to 40%, and 25 above that.
 
 | What happened | Next |
 |---|---|
@@ -17,14 +17,14 @@ Within a workout, after a set:
 
 | Set | Next set |
 |---|---|
-| Under 8 reps, or form broke | Down one step |
-| Top reps with 5+ left (first 2 sessions: 10 reps with 5+ left) | Up one step, once per exercise per workout after the first 2 sessions |
+| Under 8 reps, or form broke (asked in the first 2 sessions) | Down one step |
+| Top reps with 5+ left (first 2 sessions: 10 reps with 5+ left) | Up one step, once per exercise per workout, except in the first 2 sessions when the step is up to 15% |
 | Anything else, or not answered | Same |
 
 ## Decisions
 - **Reps first, then weight.** Adding reps and adding weight work about equally well over 8 weeks ([trial, 43 trained adults](https://peerj.com/articles/14142)), so beginners get many small wins before a jump. The trial did not test the two combined.
 - **About 5% a step.** The [2009 ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/19204579/) gives 2-10% once someone does 1-2 reps over the target. The 2026 update still recommends progressive training; whether it keeps that percentage could not be checked.
-- **15% and 15 reps are arithmetic.** With the common Epley estimate, 12 reps with 2 left supports about 8 reps at 16% more weight, and 15 reps with 2 left about 8 reps at 24% more. That fits 2.5 kg at 10 kg and 1 kg at 4 kg (25%), just about.
+- **The top reps are arithmetic.** With the common Epley estimate, 12 reps with 2 left supports about 8 reps at 16% more weight, and 15 reps with 2 left about 8 reps at 24% more. The plan stopped at 15 reps, but a simulated 12 weeks on a 5 kg machine kept jumping up and falling back, because 5 to 7.5 kg is 50%. Hence 20 and 25 for the biggest jumps.
 - **Without an answer, wait one more session.** Two sessions at the top is evidence that doesn't need a tap. People also tend to guess too few reps left ([pooled studies](https://sportrxiv.org/index.php/server/preprint/view/67), preprint), so an answer of 2 is on the cautious side. Moves that aren't back-safe never go up without an answer.
 - **The goal is text, not the prefilled number.** The rows still start at last time's reps (FB-016). Prefilling the goal would log reps nobody did when ✓ is tapped quickly.
 - **Working weight with per-set kg.** The heaviest weight used for at least 2 sets, otherwise the last set's. Only sets at that weight decide "up", and there must be 2, so a lighter last set doesn't pull the weight down and one lucky heavy set doesn't push it up.

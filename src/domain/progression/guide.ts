@@ -1,9 +1,8 @@
 import { BREAK_DAYS, DROP_AFTER_BREAK } from "../constants";
-import { readyToStepUp, type SetResult } from "../session/session";
-import { dropBy, type EquipmentKind, type Load } from "./progression";
+import { dropBy, kgOf, nextLoad, workingLoad, type EquipmentKind, type Load, type LoadedSet, type NextLoadInput } from "./progression";
 
 /** A set from last time: what was lifted, how often, and how much was left. */
-export type LastSet = SetResult & { load: Load };
+export type LastSet = LoadedSet;
 
 export type PrefillInput = {
   lastSets: LastSet[] | null;
@@ -21,33 +20,39 @@ export type PrefillInput = {
 /** Where each set starts (FB-016). Nothing is logged until the person confirms it. */
 export function prefill({ lastSets, load, bottom, plannedSets, reduced, bonusLast = 0 }: PrefillInput): { sets: number; reps: number[] } {
   const sets = reduced || !lastSets ? plannedSets : Math.max(plannedSets, lastSets.length - bonusLast);
-  const same = !!lastSets?.length && lastSets.at(-1)!.load === load;
-  const reps = Array.from({ length: sets }, (_, i) => (same ? (lastSets![i] ?? lastSets!.at(-1)!).reps : bottom));
+  // Only sets at today's weight say anything about today's reps: a lighter last set (FB-046) is left out.
+  const at = lastSets?.length && workingLoad(lastSets) === load ? lastSets.filter((s) => s.load === load) : [];
+  const reps = Array.from({ length: sets }, (_, i) => {
+    const own = lastSets?.[i]?.load === load ? lastSets[i] : undefined;
+    return at.length ? (own ?? at.at(-1)!).reps : bottom;
+  });
   return { sets, reps };
 }
 
-export type GuideReason = "first" | "calibrating" | "up" | "heavier" | "eased" | "hold_back" | "no_rir" | "same" | "history";
+export type GuideReason = "first" | "calibrating" | "up" | "heavier" | "eased" | "hold_back" | "held" | "once_more" | "hard" | "needs_answer" | "same" | "history";
 
-export type GuideInput = {
-  lastSets: LastSet[] | null;
+export type GuideInput = Pick<NextLoadInput, "kind" | "held" | "needsAnswer" | "seconds"> & {
+  /** Earlier sessions of this exercise, newest first. */
+  history: LastSet[][];
   load: Load;
   calibrating: boolean;
-  /** Carries and the bodyweight bridge have no automatic load, so no advice. */
+  /** Moves without weight have no automatic load, so no advice. */
   automatic: boolean;
   soreBack: boolean;
 };
 
-/** Why today's load is what it is, compared with last time (FB-017). */
-export function loadGuide({ lastSets, load, calibrating, automatic, soreBack }: GuideInput): GuideReason {
-  if (!lastSets?.length) return "first";
+/** Why today's load is what it is, compared with last time (FB-017). It reads last time with the same rule that set the load. */
+export function loadGuide({ history, load, calibrating, automatic, soreBack, ...rule }: GuideInput): GuideReason {
+  const last = history[0];
+  if (!last?.length) return "first";
   if (!automatic) return "history";
-  const before = lastSets.at(-1)!.load;
-  const kg = (l: Load) => (l === "bodyweight" ? 0 : l);
-  if (kg(load) < kg(before)) return "eased";
-  if (kg(load) > kg(before)) return readyToStepUp(lastSets) ? "up" : "heavier";
+  const then = nextLoad({ ...rule, history, held: false, calibrating: false, painStopped: false, roughDay: false });
+  if (kgOf(load) < kgOf(then.from)) return "eased";
+  if (kgOf(load) > kgOf(then.from)) return then.reason === "up" ? "up" : "heavier";
   if (soreBack) return "hold_back";
-  if (calibrating) return "calibrating";
-  return lastSets.some((s) => s.reps_in_reserve === null) ? "no_rir" : "same";
+  if (rule.held) return "held";
+  if (then.reason === "once_more" || then.reason === "hard" || then.reason === "needs_answer") return then.reason;
+  return calibrating ? "calibrating" : "same";
 }
 
 const DAY_MS = 86_400_000;

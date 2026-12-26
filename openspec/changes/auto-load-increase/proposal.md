@@ -15,7 +15,7 @@ Reps first, then weight:
 1. **A goal on every exercise.** "Today: 20 kg. Goal: 11, 11, 10", one or two reps more than last time.
 2. **The weight goes up without extra taps.** Top reps with 2 or more left: next session. Top reps without an answer: after two sessions in a row.
 3. **Steps that fit the weight.** About 5%, rounded to what the equipment allows. Light dumbbells move by 1 kg.
-4. **A big jump is earned.** When the smallest step is more than 15%, the top is 15 reps instead of 12.
+4. **A big jump is earned.** The bigger the step compared with the weight, the more reps first: 12, 15, 20 or 25.
 5. **Room to land.** After an increase, 8 reps is fine. Only under 8 reps twice in a row eases the weight.
 6. **Set to set.** Clearly too light or too heavy: the next set changes by one step, says why, and can be changed back.
 7. **Carries progress too.** More seconds first, then more weight.

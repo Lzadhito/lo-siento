@@ -6,7 +6,7 @@ import { glutePick, nextTemplate, shortItems, warmupChoices, type Template } fro
 import { pushToday } from "../../domain/session/weak";
 import { KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
-import { isCalibrating, type EquipmentKind, type Load } from "../../domain/progression/progression";
+import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
 import { loadGuide, prefill, type GuideReason, type LastSet } from "../../domain/progression/guide";
 import { areaOf, type CatchUp } from "../../domain/week/catchUp";
 import {
@@ -18,11 +18,11 @@ import {
   heavySorenessLast,
   kneeModeNow,
   lastSetsFor,
-  lastTimeFor,
   loadFromKg,
   machineStatus,
   pushedLastTime,
   sessionsDoneOn,
+  setHistory,
   settingFor,
   swapFor,
   weakMusclesNow,
@@ -39,6 +39,14 @@ export type PlanItem = {
   /** FB-017: last time's sets and why today's load is what it is. */
   last: LastSet[] | null;
   guide: GuideReason;
+  /** FB-045: what to aim for today, or null when there is nothing to push for. */
+  goal: Goal | null;
+  /** FB-045: the reps that move the weight up. */
+  top: number;
+  /** FB-045: the weight doesn't go up by itself today. */
+  held: boolean;
+  /** FB-045: the app moves this weight by itself. */
+  automatic: boolean;
   load: Load;
   kind: EquipmentKind;
   /** The glute slot: the hip thrust is on offer. */
@@ -95,9 +103,13 @@ const pickChoice = <T,>(v: T | { recommended: T }): T =>
 
 /** Bodyweight only: the bridge moves on to the hip thrust, and the bar row gets harder with a lower bar. */
 const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row"]);
-/** Carries are timed and their load is set by hand, so auto progression leaves them alone. */
+/** Carries count seconds: they add time first, then weight (FB-045). */
 export const isTimed = (e: Exercise) => e.pattern === "carry";
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
+/** Done without weight. The app never adds the first kilos to these by itself; a weight set by hand does continue. */
+const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl"]);
+/** FB-045: whether the app moves this exercise's weight by itself. */
+export const automaticLoad = (e: Exercise, load: Load) => !isBodyweightOnly(e.id) && !(load === "bodyweight" && NO_ADDED_WEIGHT.has(e.id));
 
 export function startLoad(tier: string, item: { start_load: Record<string, unknown> }): Load {
   const raw = item.start_load[tier] ?? item.start_load["tier_2"];
@@ -202,7 +214,11 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const standIn = id !== (swap?.to_exercise ?? programId);
     const saved = loadFromKg(eased.get(id) ?? settingFor(training, id)?.current_weight_kg ?? null);
     const load = saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load }));
-    const last = lastTimeFor(training, id);
+    const history = setHistory(training, id);
+    const last = history[0] ?? null;
+    const kind = equipmentKind(e);
+    const automatic = automaticLoad(e, load);
+    const held = increasesHeld({ lowEnergy, back, kneeRestsThis: kneeMode && isLegExercise(e.pattern), pregnant: profile.is_pregnant_or_breastfeeding });
     // A swap can cross muscle groups (FB-036): a carry counts seconds, the rest reps.
     const target = (swap ? targetFor(id) : null) ?? item.target;
     const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
@@ -222,14 +238,22 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       extra,
       last,
       guide: loadGuide({
-        lastSets: last,
+        history,
+        kind,
         load,
         calibrating: isCalibrating(sessionsDoneOn(training, id)),
-        automatic: !isTimed(e) && !isBodyweightOnly(id),
+        automatic,
         soreBack: back,
+        held,
+        needsAnswer: e.heavy_back === true,
+        seconds: target.seconds ?? null,
       }),
+      goal: automatic ? goalFor({ last, load, kind, startReps, seconds: target.seconds ?? null, held }) : null,
+      top: topReps(load, kind),
+      held,
+      automatic,
       load,
-      kind: equipmentKind(e),
+      kind,
       offerThrust: !back && hand === "none" && !swap && !standIn && (glute?.offerThrust ?? false),
       skipped: (knee === "stop_legs" && isLegExercise(e.pattern)) || rest.skipped,
       slot: rec,

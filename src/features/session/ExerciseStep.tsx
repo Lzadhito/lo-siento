@@ -3,12 +3,13 @@ import { Portal } from "@solidjs/web";
 import type { Profile, SetLog } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { restRemaining } from "../../domain/session/session";
-import { isCalibrating, parseLoad, stepDown, stepUp, type Load } from "../../domain/progression/progression";
-import { barIncluded, calibrationMove, guideCopy, platesOnly } from "../safety/copy";
-import { calibrateAfterSet1, editSet, loadAfterSet1, logSet, saveLoad, stopExerciseForPain } from "./actions";
+import { afterSet, applyMove, isCalibrating, kgOf, parseLoad, stepDown, stepUp, type Load, type Move } from "../../domain/progression/progression";
+import { barIncluded, calibrationMove, goalText, guideCopy, ownWeightHint, platesOnly } from "../safety/copy";
+import { editSet, logSet, saveLoad, stopExerciseForPain } from "./actions";
 import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
 import { loadFromKg, sessionsDoneOn, setsInSession, type Training } from "./history";
+import type { LastSet } from "../../domain/progression/guide";
 import { KgStepper } from "./KgStepper";
 import { SetEditor } from "./SetEditor";
 import { ScaleRow } from "./ScaleRow";
@@ -42,6 +43,9 @@ type Props = {
   /** The set count for today changed ("+ Set" or "− Set"), so the section may be done, or not any more. */
   onSetsChange?: (sets: number) => void;
 };
+
+/** Exercises whose weight was set by hand, per session. Outside the card, so leaving the page and coming back keeps it. */
+const ownWeight = new Set<string>();
 
 const RIR = [0, 1, 2, 3, 4, 5];
 
@@ -81,6 +85,8 @@ export function ExerciseStep(props: Props) {
   };
   /** The weight of the set to do now. */
   const load = () => loadOf(setNo());
+  const [own, setOwn] = createSignal(false);
+  const ownKey = () => `${props.sessionId}:${ex().id}`;
   const [loadHint, setLoadHint] = createSignal<{ set: number; text: string } | null>(null);
   let saving: Promise<unknown> = Promise.resolve();
   /** The last set number sent to be saved, so a double tap on ✓ can't log the same set twice. */
@@ -106,9 +112,8 @@ export function ExerciseStep(props: Props) {
     sent = n;
     const reps = count();
     const used = load();
-    // A weight set by hand for set 2 stays, so there is nothing to work out from set 1.
-    const calibrate = n === 1 && calibrating() && picks()[2] === undefined;
     const planned = loadOf(n + 1);
+    const move = n < total() ? moveAfter(n, used, reps, rir, formBroke()) : null;
     try {
       await logSet(props.profile, props.sessionId, ex().id, ex().pattern, n, used, reps, rir);
     } catch (e) {
@@ -116,12 +121,15 @@ export function ExerciseStep(props: Props) {
       throw e;
     }
     setMessage(null);
-    if (calibrate) {
-      await saving;
-      const next = await calibrateAfterSet1(props.profile, ex().id, used, props.item.kind, { reps, rir, formBroke: formBroke() });
-      if (next !== used) setPicks({ ...picks(), 2: next });
-      setMessage(next === used ? calibrationMove.keep : next === "bodyweight" || (typeof next === "number" && typeof used === "number" && next > used) ? calibrationMove.up : calibrationMove.down);
-    } else if (n < total() && planned !== used) save(planned);
+    const next = move ? applyMove(used, props.item.kind, move) : used;
+    if (move && isOwn()) {
+      if (move !== "keep" && planned === used && next !== used) setMessage(ownWeightHint[move]);
+      if (planned !== used) save(planned);
+    } else if (next !== used) {
+      setPicks({ ...picks(), [n + 1]: next });
+      save(next);
+      setMessage(calibrationMove[move!]);
+    } else if (move && calibrating() && n === 1) setMessage(calibrationMove.keep);
     setFormBroke(false);
     setRir(null);
     // With history each set has its own start; without it, what was picked carries on to the next set.
@@ -132,9 +140,17 @@ export function ExerciseStep(props: Props) {
     props.onRest(n < total() ? Date.now() + REST_MIN_S * 1000 : null);
   }
 
-  /** What the weight goes to after a set: the same, except after the first set of a calibration session. */
-  const loadAfter = (s: SetLog, used: Load, reps: number): Load =>
-    s.set_no === 1 && calibrating() ? loadAfterSet1(ex().id, used, props.item.kind, { reps, rir: s.reps_in_reserve, formBroke: false }) : used;
+  /** FB-045: a set that was clearly too heavy or too light moves the next one. Null when the app leaves this weight alone. */
+  function moveAfter(n: number, load: Load, reps: number, rir: number | null, broke: boolean): Move | null {
+    if (!props.item.automatic || timed()) return null;
+    const earlier = logged().filter((s) => s.set_no < n).map((s) => s.weight_kg ?? 0);
+    const raised = earlier.some((kg) => kg < Math.max(kgOf(load), ...earlier));
+    return afterSet({ load, kind: props.item.kind, reps, rir, formBroke: broke, calibrating: calibrating(), raised, held: props.item.held });
+  }
+  const loadAfter = (s: SetLog, used: Load, reps: number): Load => {
+    const move = isOwn() ? null : moveAfter(s.set_no, used, reps, s.reps_in_reserve, false);
+    return move ? applyMove(used, props.item.kind, move) : used;
+  };
 
   /**
    * FB-042: a wrong kg or reps in the last logged set also gave the sets still to log their weight, so they follow the
@@ -146,7 +162,7 @@ export function ExerciseStep(props: Props) {
     const next = loadAfter(row, to, reps);
     await editSet(row.id, to, reps);
     if (follows && next !== load()) {
-      changeLoad(row.set_no + 1, next);
+      setLoad(row.set_no + 1, next);
       // What was said about the weight was based on the wrong numbers.
       setMessage(null);
     }
@@ -158,9 +174,16 @@ export function ExerciseStep(props: Props) {
     const id = ex().id;
     saving = saving.then(() => saveLoad(props.profile, id, to, false));
   };
+  /** FB-045: once the person picks a weight for this exercise today, no set changes it. */
+  const isOwn = () => own() || ownWeight.has(ownKey());
   const changeLoad = (n: number, to: Load) => {
     setLoadHint(null);
     if (to === loadOf(n)) return;
+    ownWeight.add(ownKey());
+    setOwn(true);
+    setLoad(n, to);
+  };
+  const setLoad = (n: number, to: Load) => {
     setPicks({ ...picks(), [n]: to });
     // A later set's weight is saved once that set is up.
     if (n === setNo()) save(to);
@@ -190,7 +213,12 @@ export function ExerciseStep(props: Props) {
     props.onStopped?.();
   }
 
-  const aim = () => (timed() ? `${target().seconds} seconds` : `${target().reps?.min} to ${target().reps?.max} reps`);
+  const aim = () => {
+    const g = props.item.goal;
+    if (g) return goalText("each" in g ? { each: setNos().map((n) => g.each[n - 1] ?? g.each.at(-1)!) } : g, unit());
+    if (timed()) return `aim for ${target().seconds} seconds`;
+    return `aim for ${target().reps?.min} to ${props.item.automatic ? props.item.top : target().reps?.max} reps`;
+  };
   const unit = () => (timed() ? "sec" : "reps");
   const setNos = () => Array.from({ length: Math.max(total(), logged().length) }, (_, i) => i + 1);
   // Sets are saved against the open session, so wait until it has loaded.
@@ -265,7 +293,7 @@ export function ExerciseStep(props: Props) {
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
       <p class="text-sm">
         <span class="font-semibold">{total()} {total() === 1 ? "set" : "sets"}</span>
-        <span class="opacity-70"> · aim for {aim()}</span>
+        <span class="opacity-70"> · {aim()}</span>
       </p>
       <Show when={props.item.kind === "barbell" && !isBodyweightOnly(ex().id) && load() !== "bodyweight"}>
         <p class="-mt-2 text-xs opacity-70">{barIncluded}</p>
@@ -406,7 +434,7 @@ export function ExerciseStep(props: Props) {
             </p>
             <ScaleRow label="Reps left" numbers={RIR} value={rir()} onPick={setRir} text={(n) => (n === 5 ? "5+" : String(n))} />
           </div>
-          <Show when={calibrating() && setNo() === 1}>
+          <Show when={calibrating()}>
             <label class="label flex w-full cursor-pointer justify-between text-sm">
               <span>My form broke down</span>
               <input type="checkbox" class="toggle toggle-sm" checked={formBroke()} onChange={(e) => setFormBroke(e.currentTarget.checked)} />
@@ -459,10 +487,21 @@ function RestBar(props: { left: number; exercise: string; next: string; onSkip: 
   );
 }
 
+/** "20 kg, 12, 11", or "20 kg, 12, 12 · 17.5 kg, 10" when the sets had different weights (FB-046). */
+function lastTime(sets: LastSet[]): string {
+  const groups: { load: Load; reps: number[] }[] = [];
+  for (const s of sets) {
+    const g = groups.at(-1);
+    if (g?.load === s.load) g.reps.push(s.reps);
+    else groups.push({ load: s.load, reps: [s.reps] });
+  }
+  return groups.map((g) => `${loadLabel(g.load)}, ${g.reps.join(", ")}`).join(" · ");
+}
+
 /** FB-017: what was done last time, today's weight, and why. */
 function LoadGuide(props: { item: PlanItem; load: Load }) {
   const timed = () => isTimed(props.item.exercise);
-  // Carries and the bridge have no automatic weight, so a first time has nothing to say.
+  // A first carry starts at its own weight, and the bridge has none, so there is nothing to say.
   const silent = () => props.item.guide === "first" && (timed() || isBodyweightOnly(props.item.exercise.id));
   return (
     <Show when={!silent()}>
@@ -470,7 +509,7 @@ function LoadGuide(props: { item: PlanItem; load: Load }) {
         <Show when={props.item.last}>
           {(last) => (
             <p>
-              <span class="font-semibold">Last time:</span> {loadLabel(last().at(-1)!.load)}, {last().map((s) => s.reps).join(", ")} {timed() ? "sec" : "reps"}
+              <span class="font-semibold">Last time:</span> {lastTime(last())} {timed() ? "sec" : "reps"}
             </p>
           )}
         </Show>

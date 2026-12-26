@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../../data/db";
 import { create } from "../../data/repo";
 import type { Profile } from "../../data/types";
-import { calibrateAfterSet1, dropSession, finishSession, logSet, saveSeatNote, startSession, stopExerciseForPain } from "./actions";
+import { dropSession, finishSession, logSet, savePain, saveSeatNote, startSession, stopExerciseForPain } from "./actions";
 import { finishedSessions, openSession, readTraining, settingFor } from "./history";
 
 let profile: Profile;
@@ -28,15 +28,9 @@ describe("sessions", () => {
     expect(t.sets).toHaveLength(1);
   });
 
-  test("calibration: easy first set goes up one step and is saved", async () => {
-    const next = await calibrateAfterSet1(profile, "leg_press", 40, "machine", { reps: 10, rir: 5, formBroke: false });
-    expect(next).toBe(42.5);
-    expect(settingFor(await readTraining(profile.id), "leg_press")?.current_weight_kg).toBe(42.5);
-  });
-
   test("finishing a calibration session keeps the load and counts the session", async () => {
     const s = await session([[10, 3], [10, 3]], 42.5);
-    expect(await finishSession(profile, s.id, 2)).toMatchObject([{ from: 42.5, to: 42.5, reason: "keep" }]);
+    expect(await finishSession(profile, s.id, 2)).toMatchObject([{ from: 42.5, to: 42.5, reason: "calibrating" }]);
     const t = await readTraining(profile.id);
     expect(finishedSessions(t)).toHaveLength(1);
     expect(settingFor(t, "leg_press")).toMatchObject({ current_weight_kg: 42.5, calibrated: false });
@@ -62,7 +56,7 @@ describe("sessions", () => {
     for (let n = 0; n < 2; n++) await finishSession(profile, (await session([[10, 3]], 40)).id, 1);
     const s = await startSession(profile, "A", true);
     for (let i = 1; i <= 3; i++) await logSet(profile, s.id, "leg_press", "squat", i, 40, 12, 3);
-    expect(await finishSession(profile, s.id, 1)).toMatchObject([{ from: 40, to: 40, reason: "keep" }]);
+    expect(await finishSession(profile, s.id, 1)).toMatchObject([{ from: 40, to: 40, reason: "held" }]);
   });
 
   test("a dropped session leaves no trace in the history", async () => {
@@ -74,5 +68,48 @@ describe("sessions", () => {
   test("seat notes are saved per exercise", async () => {
     await saveSeatNote(profile, "leg_press", "Seat 4, back pad 3");
     expect(settingFor(await readTraining(profile.id), "leg_press")?.seat_note).toBe("Seat 4, back pad 3");
+  });
+
+  test("FB-045: never answering reps left still moves the weight, after two sessions at the top", async () => {
+    const log = async () => {
+      const s = await startSession(profile, "A", false);
+      for (let i = 1; i <= 3; i++) await logSet(profile, s.id, "leg_press", "squat", i, 40, 12, null);
+      return finishSession(profile, s.id, null);
+    };
+    expect(await log()).toMatchObject([{ to: 40, reason: "once_more" }]);
+    expect(await log()).toMatchObject([{ to: 42.5, reason: "up" }]);
+  });
+
+  test("FB-045: a lighter last set doesn't lower the next session", async () => {
+    const s = await startSession(profile, "A", false);
+    for (const [i, kg] of [40, 40, 32.5].entries()) await logSet(profile, s.id, "leg_press", "squat", i + 1, kg, 10, 2);
+    expect(await finishSession(profile, s.id, null)).toMatchObject([{ from: 40, to: 40 }]);
+  });
+
+  test("FB-045: no automatic increase while pregnant, but a push-up never gets kilos either way", async () => {
+    const s = await startSession({ ...profile, is_pregnant_or_breastfeeding: true }, "A", false);
+    for (let i = 1; i <= 2; i++) await logSet(profile, s.id, "leg_press", "squat", i, 40, 12, 3);
+    expect(await finishSession({ ...profile, is_pregnant_or_breastfeeding: true }, s.id, null)).toMatchObject([{ to: 40, reason: "held" }]);
+    const p = await startSession(profile, "A", false);
+    for (let i = 1; i <= 3; i++) await logSet(profile, p.id, "incline_pushup", "horizontal_push", i, "bodyweight", 20, 3);
+    expect(await finishSession(profile, p.id, null)).toMatchObject([{ to: "bodyweight", automatic: false }]);
+  });
+
+  test("FB-045: knee mode holds the legs, not the arms", async () => {
+    const s = await startSession(profile, "A", false);
+    await savePain(profile, s.id, "knee", { score: 2 });
+    for (const [id, pattern] of [["leg_press", "squat"], ["chest_press", "horizontal_push"]] as const)
+      for (let i = 1; i <= 2; i++) await logSet(profile, s.id, id, pattern, i, 40, 12, 3);
+    expect(await finishSession(profile, s.id, null)).toMatchObject([{ exerciseId: "leg_press", to: 40, reason: "held" }, { exerciseId: "chest_press", to: 42.5, reason: "up" }]);
+  });
+
+  test("FB-045: carries go up after two long sessions", async () => {
+    const log = async () => {
+      const s = await startSession(profile, "A", false);
+      for (let i = 1; i <= 2; i++) await logSet(profile, s.id, "farmer_carry", "carry", i, 10, 40, null);
+      return finishSession(profile, s.id, null);
+    };
+    expect(await log()).toMatchObject([{ to: 10, reason: "once_more" }]);
+    expect(await log()).toMatchObject([{ to: 12, reason: "up" }]);
   });
 });

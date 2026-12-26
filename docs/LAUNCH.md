@@ -8,7 +8,8 @@ Each line is a number nobody has confirmed. Change it in the file named, or tick
 All app numbers live in `src/domain/constants.ts` unless another file is named.
 
 ### Training
-- [ ] `CALIBRATION_KEEP_MAX_RIR` 4: 2-4 reps left on set 1 keeps the load.
+- [ ] Automatic weight (FB-045, RULES.md "Load"): `STEP_SHARE` 5%, `LIGHT_DUMBBELL_STEP_KG` 1 kg under `LIGHT_DUMBBELL_BELOW_KG` 10 kg, `TOP_REPS_BY_STEP` 12/15/20/25 reps, `BODYWEIGHT_TOP_REPS` 15, two sessions when reps left isn't answered, `LANDING_REPS` 8, `MIN_SETS_FOR_UP` 2, `GOAL_SETS` 2, carries: `CARRY_GOAL_S` 5 and `CARRY_TOP_EXTRA_S` 10 seconds before more weight.
+- [ ] Safety: no automatic increase while pregnant or breastfeeding, and none for squat and leg curl moves in knee mode (FB-045).
 - [ ] `STEP_KG` machine 2.5 kg, dumbbell 2 kg (RULES.md allows machine 2.5-5, dumbbell 1-2).
 - [ ] Barbell (FB-019, RULES.md "Barbell"): which moves carry the "Not safe for back pain" chip, off when pregnant or breastfeeding, `STEP_KG` barbell 2.5 kg, `FIRST_BARBELL_KG` 10 kg, the start loads and technique points of the 9 new moves (`src/content/replacements.ts`), the Barbell and Powerlifting lists, and the 6 Smith machine moves (FB-044): start loads, technique points, counting plates only.
 - [ ] `FIRST_DUMBBELL_KG` 4 kg: first dumbbell after bodyweight.
