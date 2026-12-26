@@ -10,6 +10,10 @@ import type { Profile } from "../../data/types";
 import { FriendProfileBody } from "./FriendProfileScreen";
 import { FriendsBody } from "./FriendsScreen";
 import * as copy from "./copy";
+import { FriendsCardBody } from "./FriendsCard";
+import { waitingIds } from "./waiting";
+import { seenIds } from "./seen";
+import { highFivePayload } from "../../../supabase/functions/_shared/push";
 
 const base = {
   user_id: "me", household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 167, weight_kg: 76,
@@ -30,6 +34,7 @@ async function renderBody(over: Partial<Profile> = {}, act = vi.fn(async () => t
 }
 
 beforeEach(async () => {
+  localStorage.clear();
   await Promise.all([...db.tables].map((t) => t.clear()));
 });
 
@@ -140,8 +145,87 @@ describe("friends page", () => {
   });
 });
 
+const hand = (id: string, from_user: string, to_user: string, session_id = "mine", emoji = "✋") => ({ id, from_user, to_user, session_id, emoji, created_at: "2026-12-20T03:00:00Z", updated_at: "x", deleted_at: null });
+
+describe("high fives (FB-049)", () => {
+  test("a high five is answered with one tap, both hands clap once", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.reactions.put(hand("r1", "bo", "me"));
+    const { u } = await renderBody();
+    click(await u.findByRole("button", { name: "High five back Bo" }));
+    expect(await u.findByText("High five with Bo!")).toBeTruthy();
+    expect((await list("reactions")).find((r) => r.from_user === "me")).toMatchObject({ to_user: "bo", session_id: "mine", emoji: "✋" });
+    expect(u.queryByLabelText(copy.highFivesTitle)).toBeNull();
+    click(u.getByRole("button", { name: copy.clapDone }));
+    await waitFor(() => expect(u.queryByText("High five with Bo!")).toBeNull());
+    u.unmount();
+    const again = render(() => <FriendsCardBody me="me" now={now} />);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(again.container.textContent).toBe("");
+  });
+
+  test("cheers say who sent them", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.reactions.put(hand("r1", "bo", "me", "mine", "🔥"));
+    const { u } = await renderBody();
+    expect((await u.findByLabelText(copy.cheersTitle)).textContent).toMatch(/🔥\s*Bo/);
+  });
+
+  test("opening the page counts requests and high fives as seen, which clears the dot", async () => {
+    await db.friend_list.bulkPut([friend("bo", "Bo"), friend("cy", "Cy", "pending")]);
+    await db.reactions.put(hand("r1", "bo", "me"));
+    expect(waitingIds(await db.friend_list.toArray(), await db.reactions.toArray(), "me", now()).sort()).toEqual(["f-cy", "r1"]);
+    await renderBody();
+    await waitFor(() => expect(seenIds("me").sort()).toEqual(["f-cy", "r1"]));
+  });
+
+  test("people who already shared are asked about classes once; a no is kept", async () => {
+    const { u, p } = await renderBody({ share_with_friends: true });
+    expect(await u.findByText(copy.askClasses)).toBeTruthy();
+    click(u.getByRole("button", { name: copy.noThanks }));
+    await waitFor(async () => expect((await list("profiles"))[0]!.share_classes_with_friends).toBe(false));
+    u.unmount();
+    const again = render(() => <FriendsBody me="me" profile={{ ...p, share_classes_with_friends: false }} act={async () => true} now={now} />);
+    expect(again.queryByText(copy.askClasses)).toBeNull();
+    expect((again.getByRole("checkbox", { name: copy.shareClassesLabel }) as HTMLInputElement).checked).toBe(false);
+  });
+
+  test("turning sharing on for the first time covers classes and walks", async () => {
+    const { u } = await renderBody();
+    click(await u.findByRole("checkbox", { name: copy.shareLabel }));
+    await waitFor(async () => expect((await list("profiles"))[0]).toMatchObject({ share_with_friends: true, share_classes_with_friends: true }));
+  });
+
+  test("Home: one card for the newest workout, sent offline, then the next", async () => {
+    await db.friend_list.bulkPut([friend("bo", "Bo"), friend("cy", "Cy")]);
+    await db.friend_feed.bulkPut([item, { ...item, session_id: "w", user_id: "cy", display_name: "Cy", kind: "walk", finished_at: "2026-12-20T04:00:00Z" }]);
+    const u = render(() => <FriendsCardBody me="me" now={now} />);
+    expect(await u.findByText("Cy finished a walk")).toBeTruthy();
+    expect(u.queryByText(/Bo finished/)).toBeNull();
+    expect(u.getByRole("link", { name: copy.seeRest }).getAttribute("href")).toBe("/friends");
+    click(u.getByRole("button", { name: copy.highFive }));
+    expect(await u.findByText("Bo finished a workout")).toBeTruthy();
+    expect((await db.outbox.toArray()).some((o) => o.table === "reactions")).toBe(true);
+    click(u.getByRole("button", { name: "Cheer 🔥" }));
+    expect(await u.findByText(copy.sentHighFive("Bo"))).toBeTruthy();
+  });
+
+  test("Home: answering from the card claps there", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.reactions.put(hand("r1", "bo", "me"));
+    const u = render(() => <FriendsCardBody me="me" now={now} />);
+    expect(await u.findByText(copy.gotHighFive("Bo"))).toBeTruthy();
+    click(u.getByRole("button", { name: copy.highFiveBack }));
+    expect(await u.findByText("High five with Bo!")).toBeTruthy();
+  });
+
+  test("the push carries only the name", () => {
+    expect([highFivePayload("Bo", false).title, highFivePayload("Bo", true).title, highFivePayload(" ", false).title]).toEqual(["Bo high fived your workout ✋", "Bo high fived you back ✋", "A friend high fived your workout ✋"]);
+  });
+});
+
 test("friends copy never judges or counts time away", () => {
-  const banned = /\b(fail|failed|debt|missed|lazy|behind|slacking|streak|skip|excuse|ago)\b/i;
+  const banned = /\b(fail|failed|debt|missed|lazy|behind|slacking|streak|skip|excuse|ago|yet to|waiting|more than|most|least|rank|times|\d+)\b/i;
   const strings = Object.values(copy).flatMap((v) => (typeof v === "string" ? [v] : Array.isArray(v) ? v : typeof v === "function" ? [String((v as (a: string, b: string) => string)("Bo", "hi"))] : []));
   for (const s of strings) expect(s, s).not.toMatch(banned);
 });

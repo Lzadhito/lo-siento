@@ -2,6 +2,7 @@ import { createEffect, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useProfile } from "../features/profile/profileStore";
+import { BottomNav, hasBottomNav } from "./BottomNav";
 import { AvatarMenu } from "./AvatarMenu";
 import { cameBackFromGoogle, signInProblem } from "../data/authReturn";
 import { awaitingRestore, syncState } from "../data/syncRunner";
@@ -33,10 +34,11 @@ export function Layout(props: { children?: JSX.Element }) {
   const showNav = () => ready() && !fullScreen();
   // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
   const showAvatar = () => showNav() && !location.pathname.startsWith("/session");
+  const showBottomNav = () => showNav() && hasBottomNav(location.pathname);
   // The avatar sits in the title row of each screen, so it takes no extra height.
   // The Home and Food tabs live under those two screens' titles (MainTabs).
   return (
-    <div class="relative min-h-dvh pb-16">
+    <div class={`relative min-h-dvh ${showBottomNav() ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))]" : "pb-16"}`}>
       <Show when={showAvatar() ? profile() : undefined}>
         {(p) => (
           <header class="absolute top-3.5 right-4 z-10">
@@ -47,6 +49,9 @@ export function Layout(props: { children?: JSX.Element }) {
       <main>
         <Show when={ready()}>{props.children}</Show>
       </main>
+      <Show when={showBottomNav()}>
+        <BottomNav />
+      </Show>
       <Show when={showNav() ? profile() : undefined}>{(p) => <RewardMoment profile={p()} />}</Show>
     </div>
   );

@@ -38,6 +38,8 @@ export interface Profile extends BaseRow {
   share_with_partner: boolean;
   /** F42: friends see a short feed of finished sessions. Off unless the person turns it on (enforced in the database). */
   share_with_friends?: boolean;
+  /** FB-049: classes and walks reach friends too. Null or missing: not asked yet, which the database treats as no. */
+  share_classes_with_friends?: boolean | null;
   /** FB-053: friends can open the profile and see workouts so far and the lifting charts. Off unless turned on (enforced in the database). */
   share_progress?: boolean;
   /** FB-053: the body weight chart too. Only counts while `share_progress` is on. */
@@ -254,7 +256,7 @@ export interface FriendInvite {
   expires_at: string;
 }
 
-export type { FeedItem } from "../domain/friends/feed";
+export type { FeedItem, Move } from "../domain/friends/feed";
 
 /** FB-053: what friend_progress() returns. Asked each time the page opens and never saved, so turning sharing off works at once. */
 export type FriendProgress =

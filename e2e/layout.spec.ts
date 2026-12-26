@@ -52,20 +52,38 @@ for (const width of [360, 390, 430]) {
   });
 }
 
-// Netlify's free plan pins a "Powered by Netlify" badge to the bottom right of every page.
-// The main tabs sit right under the title of Home and Food, so the badge never covers a tab.
 for (const width of [360, 390, 430]) {
-  test(`main tabs sit under the title, clear of the Netlify badge, at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
+  test(`top tabs sit under the title and the bottom bar covers nothing, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 780 });
     await page.goto("/");
     await completeSetup(page);
+    const bar = page.getByRole("navigation", { name: "Main" });
+    for (const path of ["/", "/food", "/friends", "/profile", "/settings"]) {
+      await page.goto(path);
+      const box = (await bar.boundingBox())!;
+      expect(Math.round(box.y + box.height), `${path}: the bar sits at the bottom`).toBe(780);
+      expect(box.width).toBeLessThanOrEqual(width);
+      // Cards fill in from the phone's data, so scroll to the end until the page stops growing.
+      const last = () =>
+        page.locator("main > section").evaluate((s) => {
+          window.scrollTo(0, document.documentElement.scrollHeight);
+          return s.lastElementChild!.getBoundingClientRect().bottom;
+        });
+      await expect.poll(last, `${path}: the last card ends above the bar`).toBeLessThanOrEqual(box.y);
+    }
     for (const path of ["/", "/food"]) {
       await page.goto(path);
-      const title = await page.getByRole("heading", { level: 1 }).boundingBox();
-      const box = await page.getByRole("navigation", { name: "Main" }).boundingBox();
-      expect(box!.y, `${path} tabs sit below the title`).toBeGreaterThanOrEqual(title!.y + title!.height);
-      expect(box!.y).toBeLessThan(200);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+      const title = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+      const tabs = (await page.getByRole("navigation", { name: "Journey" }).boundingBox())!;
+      expect(tabs.y, `${path} tabs sit below the title`).toBeGreaterThanOrEqual(title.y + title.height);
+      expect(tabs.y).toBeLessThan(200);
     }
+    // These have their own bar at the bottom: the Start button and the rest bar.
+    await page.goto("/today");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(bar).toHaveCount(0);
+    await page.goto("/session");
+    await expect(page.locator("main > section")).toBeVisible();
+    await expect(bar).toHaveCount(0);
   });
 }

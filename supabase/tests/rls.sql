@@ -383,6 +383,85 @@ insert into notify_prefs (user_id, hear_friends) values (:A, true) on conflict (
 select pg_temp.check((select count(*) from poke_push_targets(:C, 'e0000000-0000-0000-0000-000000000001')) = 1, 'poke push when the receiver opted in');
 select pg_temp.check((select count(*) from poke_push_targets(:A, 'e0000000-0000-0000-0000-000000000001')) = 0, 'poke push only for the sender of the poke');
 
+-- High fives (FB-049). A has shared sessions since before the question about classes, and logs a class and a walk.
+select pg_temp.as_user(:A);
+insert into class_logs (id, user_id, done_on, done_at, class_type, custom_name, body_parts, duration_min, effort, note, created_at, updated_at) values
+  ('ac000000-0000-0000-0000-000000000001', :A, current_date, now(), 'other', 'Rehab with Dr. X', '{core}', 20, 'hard', 'sore', now(), now()),
+  ('ac000000-0000-0000-0000-000000000002', :A, current_date, now(), 'walk', null, '{legs}', 15, 'easy', null, now(), now());
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_moves()) = 0, 'classes stay hidden from friends until the owner says yes');
+do $$ begin
+  insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+  values (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'ac000000-0000-0000-0000-000000000002', '✋', now(), now());
+  raise exception 'FAIL: cheered a hidden walk';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select pg_temp.as_user(:A);
+update profiles set share_classes_with_friends = true where user_id = :A;
+select pg_temp.check((select count(*) from friend_moves()) = 0, 'my own classes are not in my feed');
+do $$ begin
+  insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+  values (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'ac000000-0000-0000-0000-000000000002', '✋', now(), now());
+  raise exception 'FAIL: high five back to someone who never sent one';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+  values (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'cccccccc-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', '✋', now(), now());
+  raise exception 'FAIL: high five back to a cheer that was not a high five';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select array_agg(distinct kind order by kind) from friend_moves()) = array['class', 'walk'], 'a friend sees the kind, never the class name');
+select pg_temp.check((select count(*) from class_logs where user_id = :A) = 0, 'friend still cannot read the classes themselves');
+insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+values ('f5000000-0000-0000-0000-000000000001', :C, :A, 'ac000000-0000-0000-0000-000000000002', '✋', now(), now());
+update reactions set to_user = :B, session_id = 'b0000000-0000-0000-0000-000000000001' where id = 'f5000000-0000-0000-0000-000000000001';
+select pg_temp.check((select to_user from reactions where id = 'f5000000-0000-0000-0000-000000000001') = :A, 'a cheer cannot be moved to someone else');
+do $$ begin
+  perform * from high_five_push_targets('cccccccc-0000-0000-0000-000000000003', 'f5000000-0000-0000-0000-000000000001');
+  raise exception 'FAIL: app called high_five_push_targets';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform * from claim_friend_push(array['cccccccc-0000-0000-0000-000000000003'::uuid]);
+  raise exception 'FAIL: app called claim_friend_push';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform * from friend_push_counts;
+  raise exception 'FAIL: app read the push counts';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from friend_moves()) = 0, 'partner is not a friend, sees no classes there');
+do $$ begin
+  insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+  values (gen_random_uuid(), 'bbbbbbbb-0000-0000-0000-000000000002', 'cccccccc-0000-0000-0000-000000000003', 'ac000000-0000-0000-0000-000000000002', '✋', now(), now());
+  raise exception 'FAIL: someone else answered the high five';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select pg_temp.as_user(:A);
+insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)
+values ('f5000000-0000-0000-0000-000000000002', :A, :C, 'ac000000-0000-0000-0000-000000000002', '✋', now(), now());
+select pg_temp.check(true, 'the owner can high five back');
+reset role;
+select pg_temp.check((select back from high_five_push_targets(:C, 'f5000000-0000-0000-0000-000000000001')) = false, 'high five push when the receiver opted in');
+select pg_temp.check((select back from high_five_push_targets(:A, 'f5000000-0000-0000-0000-000000000002')) = true, 'the push knows a hand back');
+select pg_temp.check((select count(*) from high_five_push_targets(:B, 'f5000000-0000-0000-0000-000000000001')) = 0, 'high five push only for its sender');
+select pg_temp.check((select count(*) from claim_friend_push(array[:A, :A, :C]::uuid[])) = 2, 'first friend push of the day');
+select pg_temp.check((select count(*) from claim_friend_push(array[:A]::uuid[])) = 1, 'second friend push of the day');
+select pg_temp.check((select count(*) from claim_friend_push(array[:A, :C]::uuid[])) = 1, 'no third friend push the same day');
+update friend_push_counts set day = day - 1 where user_id = :A;
+select pg_temp.check((select count(*) from claim_friend_push(array[:A]::uuid[])) = 1, 'a new day starts the count again');
+select pg_temp.as_user(:A);
+update profiles set share_with_friends = false where user_id = :A;
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_moves()) = 0, 'sharing off hides classes and walks too');
+reset role;
+select pg_temp.as_user(:A);
+update profiles set share_with_friends = true where user_id = :A;
+reset role;
+
 -- Someone invited before they have an account gets the request when they join.
 insert into auth.users values (:D, 'd@example.com');
 select pg_temp.as_user(:C);

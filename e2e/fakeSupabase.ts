@@ -4,15 +4,21 @@ type Row = Record<string, unknown> & { id: string; user_id?: string; updated_at:
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 const TIMES = /_at$/;
 
+type User = { id: string; email: string; aud: string; role: string; app_metadata: object; user_metadata: object; created_at: string };
+const account = (id: string, email: string): User => ({ id, email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-12-01T00:00:00Z" });
+
 /**
  * Just enough of Supabase for sign-in and sync: Google always says yes (or cancels), rows live in memory and can be
  * shared by several browsers. Like the real one it allows one profile per account and writes times as "+00:00".
  */
 export class FakeSupabase {
   tables = new Map<string, Map<string, Row>>();
-  user = { id: "11111111-1111-4111-8111-111111111111", email: "sam@example.com", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-12-01T00:00:00Z" };
+  user = account("11111111-1111-4111-8111-111111111111", "sam@example.com");
+  /** A second account for the friends tests. With `friends` on, the two are friends. */
+  other = account("22222222-2222-4222-8222-222222222222", "bo@example.com");
+  friends = false;
   googleSays: "yes" | "cancel" = "yes";
-  /** What a database function answers; the rest answer with an empty list. */
+  /** What a database function answers; the rest answer from the two accounts, or with an empty list. */
   rpc: Record<string, unknown> = {};
   /** Hold every data answer until released, to see the waiting screen. */
   hold: Promise<void> | null = null;
@@ -21,11 +27,27 @@ export class FakeSupabase {
     return [...(this.tables.get(table)?.values() ?? [])];
   }
 
-  async attach(context: BrowserContext): Promise<void> {
-    await context.route("https://supabase.test/**", (route) => this.answer(route));
+  /** `user`: who signs in on this phone. */
+  async attach(context: BrowserContext, user: User = this.user): Promise<void> {
+    await context.route("https://supabase.test/**", (route) => this.answer(route, user));
   }
 
-  private async answer(route: Route): Promise<void> {
+  /** What the friend functions return to `me`: the same rules as the database, checked for real in supabase/tests/rls.sql. */
+  private friendAnswer(name: string, me: User): unknown[] {
+    const friend = me.id === this.user.id ? this.other : this.user;
+    const profile = this.rows("profiles").find((p) => p.user_id === friend.id);
+    if (!this.friends || !profile) return [];
+    const who = { user_id: friend.id, display_name: profile.display_name };
+    if (name === "my_friends") return [{ ...who, friendship_id: "f1", avatar: profile.avatar ?? null, status: "active", since: profile.created_at }];
+    if (name === "friend_moves" && profile.share_with_friends && profile.share_classes_with_friends) {
+      return this.rows("class_logs")
+        .filter((c) => c.user_id === friend.id && !c.deleted_at)
+        .map((c) => ({ ...who, session_id: c.id, kind: ["walk", "bike", "elliptical"].includes(String(c.class_type)) ? c.class_type : "class", finished_at: c.done_at }));
+    }
+    return [];
+  }
+
+  private async answer(route: Route, user: User): Promise<void> {
     const req = route.request();
     const url = new URL(req.url());
     const json = (body: unknown, status = 200) => route.fulfill({ status, headers: cors, contentType: "application/json", body: JSON.stringify(body) });
@@ -35,16 +57,19 @@ export class FakeSupabase {
       const back = url.searchParams.get("redirect_to")!;
       const now = Math.floor(Date.now() / 1000);
       const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
-      const token = `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: this.user.id, exp: now + 3600, iat: now, aud: "authenticated" })}.${part({})}`;
+      const token = `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: user.id, exp: now + 3600, iat: now, aud: "authenticated" })}.${part({})}`;
       const to = this.googleSays === "yes"
         ? `${back}#access_token=${token}&expires_in=3600&expires_at=${now + 3600}&refresh_token=r&token_type=bearer`
         : `${back}?error=access_denied&error_description=The+user+denied+access`;
       return route.fulfill({ contentType: "text/html", body: `<script>location.replace(${JSON.stringify(to)})</script>` });
     }
-    if (url.pathname === "/auth/v1/user") return json(this.user);
+    if (url.pathname === "/auth/v1/user") return json(user);
     if (url.pathname.startsWith("/auth/")) return json({});
     if (this.hold) await this.hold;
-    if (url.pathname.startsWith("/rest/v1/rpc/")) return json(this.rpc[url.pathname.split("/").at(-1)!] ?? []);
+    if (url.pathname.startsWith("/rest/v1/rpc/")) {
+      const name = url.pathname.split("/").at(-1)!;
+      return json(this.rpc[name] ?? this.friendAnswer(name, user));
+    }
 
     const table = url.pathname.replace("/rest/v1/", "");
     const store = this.tables.get(table) ?? new Map<string, Row>();

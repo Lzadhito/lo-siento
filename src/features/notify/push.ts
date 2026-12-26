@@ -72,6 +72,15 @@ export async function announcePoke(client: SupabaseClient, pokeId: string): Prom
   }
 }
 
+/** FB-049: after a high five (or a hand back) reaches the server. The server checks the friend opted in. */
+export async function announceHighFive(client: SupabaseClient, reactionId: string): Promise<void> {
+  try {
+    await client.functions.invoke("notify-partner", { body: { high_five_id: reactionId } });
+  } catch {
+    // Offline or not deployed: they still see it in the app.
+  }
+}
+
 /** FB-008 / F42: after a session starts. The server checks both opt-ins; any failure (offline) is ignored. */
 export async function announceStart(client: SupabaseClient, sessionId: string): Promise<void> {
   try {

@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const SIGNIN = "**/signin.spec.ts";
+const SIGNIN = ["**/signin.spec.ts", "**/high-fives.spec.ts"];
 
 export default defineConfig({
   testDir: "e2e",

@@ -1,24 +1,29 @@
-import { createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { db } from "../../data/db";
 import { friendAction, supabase, type FriendAction } from "../../data/supabase";
 import { syncNow, syncState } from "../../data/syncRunner";
 import type { FeedItem, FriendEntry, FriendInvite, Poke, Profile, Reaction } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { feedLine, shapeFeed, whenLabel } from "../../domain/friends/feed";
+import { HIGH_FIVE, newClaps, toAnswer } from "../../domain/friends/highFive";
 import { canPoke } from "../../domain/friends/poke";
+import { update } from "../../data/repo";
 import { useProfile } from "../profile/profileStore";
-import { cheer, poke } from "./actions";
+import { cheer, highFiveBack, poke } from "./actions";
 import { ShareToggle } from "./ShareToggle";
 import * as copy from "./copy";
 import { Avatar } from "../../app/Avatar";
-import { PageTitle } from "../../app/PageTitle";
+import { ClapCard } from "./ClapCard";
+import { CheerButtons } from "./CheerButtons";
+import { markSeen, seenIds } from "./seen";
+import { waitingIds } from "./waiting";
 
 /** F42 friends: a circle like Hevy. Everyone has their own account; this page reads only the phone's caches. */
 export function FriendsScreen() {
   const { profile } = useProfile();
   return (
     <section class="flex flex-col gap-4 p-4">
-      <PageTitle>{copy.title}</PageTitle>
+      <h1 class="text-2xl font-bold">{copy.title}</h1>
       <Show when={supabase} fallback={<p>{copy.notConfigured}</p>}>
         <Show
           when={syncState().signedIn && syncState().userId}
@@ -74,9 +79,23 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
   const requests = () => data().friends.filter((f) => f.status === "pending");
   const names = () => new Map(data().friends.map((f) => [f.user_id, f.display_name]));
   const avatars = () => new Map(data().friends.map((f) => [f.user_id, f.avatar]));
-  const feed = () => shapeFeed(data().feed, new Set(active().map((f) => f.user_id)), now());
+  const feed = () => shapeFeed(data().feed, activeIds(), now());
   const myCheer = (sessionId: string) => data().reactions.find((r) => r.from_user === props.me && r.session_id === sessionId)?.emoji;
-  const cheersForMe = () => data().reactions.filter((r) => r.to_user === props.me).slice(-10);
+  const activeIds = () => new Set(active().map((f) => f.user_id));
+  const nameOf = (id: string) => names().get(id) ?? copy.aFriend;
+  const hands = () => toAnswer(data().reactions, props.me, activeIds(), now());
+  const cheersForMe = () =>
+    data()
+      .reactions.filter((r) => r.to_user === props.me && r.emoji !== HIGH_FIVE && activeIds().has(r.from_user))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, 10);
+  const [seen, setSeen] = createSignal<readonly string[]>(seenIds(props.me));
+  const claps = () => newClaps(data().reactions, props.me, activeIds(), seen(), now());
+  // Opening the page takes the dot off the tab.
+  createEffect(
+    () => waitingIds(data().friends, data().reactions, props.me, now()),
+    (ids) => markSeen(props.me, ids),
+  );
   const weekAgo = () => now().getTime() - 7 * 24 * 60 * 60 * 1000;
   const pokesForMe = () =>
     data()
@@ -130,11 +149,51 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
         </div>
       </Show>
 
+      <Show when={claps().length > 0}>
+        <ClapCard me={props.me} claps={claps()} nameOf={nameOf} onDone={(keys) => setSeen((s) => [...s, ...keys])} />
+      </Show>
+
+      <Show when={hands().length > 0}>
+        <div class="card bg-base-200 p-4" aria-label={copy.highFivesTitle}>
+          <h2 class="font-bold">{copy.highFivesTitle}</h2>
+          <ul class="mt-2 flex flex-col gap-3">
+            <For each={hands()}>
+              {(r) => (
+                <li class="flex items-center justify-between gap-2">
+                  <span class="flex min-w-0 items-center gap-3">
+                    <Avatar name={nameOf(r.from_user)} avatar={avatars().get(r.from_user)} />
+                    <span class="min-w-0 font-medium">{nameOf(r.from_user)}</span>
+                  </span>
+                  <button type="button" class="btn btn-primary" aria-label={`${copy.highFiveBack} ${nameOf(r.from_user)}`} onClick={() => void highFiveBack(props.me, r)}>
+                    <span aria-hidden="true">{HIGH_FIVE}</span> {copy.highFiveBack}
+                  </button>
+                </li>
+              )}
+            </For>
+          </ul>
+        </div>
+      </Show>
+
+      <Show when={props.profile.share_with_friends && props.profile.share_classes_with_friends == null}>
+        <div class="card bg-base-200 gap-3 p-4" aria-label={copy.askClasses}>
+          <h2 class="font-bold">{copy.askClasses}</h2>
+          <p class="text-sm">{copy.askClassesHelp}</p>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-primary flex-1" onClick={() => void update("profiles", props.profile.id, { share_classes_with_friends: true })}>
+              {copy.yes}
+            </button>
+            <button type="button" class="btn flex-1" onClick={() => void update("profiles", props.profile.id, { share_classes_with_friends: false })}>
+              {copy.noThanks}
+            </button>
+          </div>
+        </div>
+      </Show>
+
       <Show when={pokesForMe().length > 0}>
         <div class="card bg-base-200 p-4" aria-label={copy.pokesTitle}>
           <h2 class="font-bold">{copy.pokesTitle}</h2>
           <ul class="mt-2 flex flex-col gap-1">
-            <For each={pokesForMe()}>{(p) => <li>{copy.pokeFrom(names().get(p.from_user) ?? "A friend", copy.POKE_LINES[p.line_id] ?? copy.POKE_LINES[0])}</li>}</For>
+            <For each={pokesForMe()}>{(p) => <li>{copy.pokeFrom(nameOf(p.from_user), copy.POKE_LINES[p.line_id] ?? copy.POKE_LINES[0])}</li>}</For>
           </ul>
         </div>
       </Show>
@@ -158,15 +217,7 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
                   <Show
                     when={myCheer(item.session_id)}
                     fallback={
-                      <span class="join">
-                        <For each={copy.cheers}>
-                          {(emoji) => (
-                            <button type="button" class="btn btn-sm join-item" aria-label={`Cheer ${emoji}`} onClick={() => void cheer(props.me, item, emoji)}>
-                              {emoji}
-                            </button>
-                          )}
-                        </For>
-                      </span>
+                      <CheerButtons onCheer={(emoji) => void cheer(props.me, item, emoji)} />
                     }
                   >
                     {(emoji) => <span aria-label="Your cheer">{emoji()}</span>}
@@ -181,7 +232,15 @@ export function FriendsBody(props: { me: string; profile: Profile; act: (a: Frie
       <Show when={cheersForMe().length > 0}>
         <div class="card bg-base-200 p-4" aria-label={copy.cheersTitle}>
           <h2 class="font-bold">{copy.cheersTitle}</h2>
-          <p class="text-2xl">{cheersForMe().map((c) => c.emoji).join(" ")}</p>
+          <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+            <For each={cheersForMe()}>
+              {(c) => (
+                <li>
+                  <span class="text-xl">{c.emoji}</span> {nameOf(c.from_user)}
+                </li>
+              )}
+            </For>
+          </ul>
         </div>
       </Show>
 

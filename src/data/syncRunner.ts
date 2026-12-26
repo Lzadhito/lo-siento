@@ -5,8 +5,9 @@ import { list, update } from "./repo";
 import { pullOwn, pullProfile, pullShared, pushOutbox, wasRestored } from "./sync";
 import { deleteAccountOnServer, supabase, supabaseApi, supabaseEstimator } from "./supabase";
 import { estimatePending } from "../features/food/estimate";
-import { announcePoke } from "../features/notify/push";
+import { announceHighFive, announcePoke } from "../features/notify/push";
 import { db, dbNameFor } from "./db";
+import { HIGH_FIVE } from "../domain/friends/highFive";
 
 export type SyncState = {
   /** False until we know whether someone is signed in. */
@@ -28,12 +29,18 @@ export const syncState = state;
 export const awaitingRestore = () => !!supabase && (state().signedIn || activeAccount() !== null) && !state().restored;
 
 let running = false;
+/** Something was saved while a sync was under way: run once more, so a high five doesn't wait for the next open. */
+let again = false;
 /** Set while an account is being deleted, so a sync can't put rows back. */
 let stopped = false;
 
 /** Push then pull. Runs on open, on return to the foreground and when back online (no Background Sync: iOS). */
 export async function syncNow(): Promise<void> {
-  if (!supabase || running || stopped || !navigator.onLine) return;
+  if (!supabase || stopped || !navigator.onLine) return;
+  if (running) {
+    again = true;
+    return;
+  }
   running = true;
   try {
     const { data } = await supabase.auth.getSession();
@@ -45,11 +52,15 @@ export async function syncNow(): Promise<void> {
     const ctx = { userId: user.id, ...(await pullProfile(api, user.id)) };
     const profile = (await list("profiles"))[0];
     if (profile && profile.user_id !== user.id) await update("profiles", profile.id, { user_id: user.id });
-    const pokesWaiting = (await db.outbox.where("table").equals("pokes").toArray()).map((e) => e.row_id);
+    const waitingIn = async (table: "pokes" | "reactions") => new Set((await db.outbox.where("table").equals(table).toArray()).map((e) => e.row_id));
+    const pokes = await waitingIn("pokes");
+    const cheers = await waitingIn("reactions");
     const { left } = await pushOutbox(api, ctx);
-    // F42: a poke that just reached the server may also be a push, if the friend turned that on.
-    const stillWaiting = new Set((await db.outbox.where("table").equals("pokes").toArray()).map((e) => e.row_id));
-    for (const id of new Set(pokesWaiting)) if (!stillWaiting.has(id)) void announcePoke(supabase, id);
+    // A poke or high five that just reached the server may also be a push, if the friend turned that on.
+    const pokesLeft = await waitingIn("pokes");
+    const cheersLeft = await waitingIn("reactions");
+    for (const id of pokes) if (!pokesLeft.has(id)) void announcePoke(supabase, id);
+    for (const id of cheers) if (!cheersLeft.has(id) && (await db.reactions.get(id))?.emoji === HIGH_FIVE) void announceHighFive(supabase, id);
     await pullOwn(api, user.id);
     patch({ restored: true });
     // The first push creates the profile; ask again for the household it was placed in.
@@ -62,6 +73,10 @@ export async function syncNow(): Promise<void> {
     patch({ error: e instanceof Error ? e.message : String(e) });
   } finally {
     running = false;
+    if (again) {
+      again = false;
+      void syncNow();
+    }
   }
 }
 

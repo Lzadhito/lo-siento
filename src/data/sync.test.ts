@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db, SideQuestDB } from "./db";
 import { create, update } from "./repo";
-import { collapse, fromServer, pullOwn, pullProfile, pullShared, pushOutbox, toServer, wasRestored, type SyncApi } from "./sync";
+import { collapse, fromServer, pullOwn, pullProfile, pullShared, pushOutbox, RefusedError, toServer, wasRestored, type SyncApi } from "./sync";
 import { moveLocalData } from "./account";
 import type { FeedItem, FriendEntry, TableName } from "./types";
 
@@ -18,6 +18,7 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     machines: async () => [],
     friends: async () => [],
     friendFeed: async () => [],
+    friendMoves: async () => [],
     friendInvites: async () => [],
     pokes: async () => [],
     myDoubtReplies: async () => [],
@@ -176,6 +177,27 @@ describe("pushOutbox", () => {
     expect(await pushOutbox(api, ctx)).toEqual({ sent: 0, left: 1 });
   });
 
+  test("a cheer the server refuses is dropped, so the rest still goes (FB-049)", async () => {
+    const cheer = (session_id: string) => create("reactions", { from_user: "user-a", to_user: "user-b", session_id, emoji: "✋" });
+    await cheer("gone");
+    await cheer("ok");
+    const arrived: unknown[] = [];
+    const { api } = fakeApi({
+      upsert: async (_t, rows) => {
+        if (rows.some((r) => r.session_id === "gone")) throw new RefusedError("row-level security");
+        arrived.push(...rows);
+      },
+    });
+    expect((await pushOutbox(api, ctx)).left).toBe(0);
+    expect(arrived).toMatchObject([{ session_id: "ok" }]);
+  });
+
+  test("offline keeps a cheer for later", async () => {
+    await create("reactions", { from_user: "user-a", to_user: "user-b", session_id: "s", emoji: "✋" });
+    const { api } = fakeApi({ upsert: async () => Promise.reject(new Error("offline")) });
+    expect((await pushOutbox(api, ctx)).left).toBe(1);
+  });
+
   test("machines wait until the household is known", async () => {
     await create("gym_machines", { machine_id: "leg_press_machine", status: "found", miss_count: 0, photo_path: null });
     const { api, sent } = fakeApi();
@@ -187,6 +209,12 @@ describe("pushOutbox", () => {
 describe("pullShared", () => {
   const friend = (status: FriendEntry["status"] = "active"): FriendEntry => ({ friendship_id: "f1", user_id: "user-b", display_name: "Bo", status, since: "x" });
   const item: FeedItem = { session_id: "s1", user_id: "user-b", display_name: "Bo", template: "A", variant: "full", finished_at: "2026-12-14T05:00:00Z", exercises: 4, sets: 12 };
+
+  test("friends' classes and walks join the feed, only as a kind (FB-049)", async () => {
+    const move = { session_id: "w1", user_id: "user-b", display_name: "Bo", kind: "walk" as const, finished_at: "2026-12-14T06:00:00Z" };
+    await pullShared(fakeApi({ friends: async () => [friend()], friendFeed: async () => [item], friendMoves: async () => [move] }).api, ctx);
+    expect((await db.friend_feed.toArray()).map((f) => [f.session_id, f.kind])).toEqual([["s1", undefined], ["w1", "walk"]]);
+  });
 
   test("friend feed is cached, and gone as soon as they unfriend or stop sharing", async () => {
     await pullShared(fakeApi({ friends: async () => [friend()], friendFeed: async () => [item] }).api, ctx);

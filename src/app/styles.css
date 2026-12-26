@@ -271,6 +271,13 @@
     animation: cartoon-boing 320ms var(--pop);
   }
 }
+/* Bottom bar: a plank with a thick top edge, like the cards. */
+[data-theme^="arcade"] .dock {
+  border-top: 3px solid var(--ink);
+  background-color: var(--color-base-100);
+}
+[data-theme^="arcade"] .dock-label { font-family: var(--font-display); }
+[data-theme^="arcade"] .dock .dock-active::after { display: none; }
 /* Pastel colors are too light for a thin icon on the dock, so Arcade shows the active tab as an ink icon on a peach pill. */
 [data-theme^="arcade"] .dock a[aria-current="page"] svg {
   color: var(--color-secondary-content);
@@ -506,6 +513,23 @@
   .btn.home-short.btn-outline { background-color: var(--color-secondary); color: var(--color-secondary-content); }
   .lo-calendar ::part(today) { background: var(--color-secondary); color: var(--color-secondary-content); box-shadow: inset 0 0 0 3px var(--ink); }
   .lo-calendar ::part(today done) { background: var(--color-success); }
+}
+
+/* FB-049: two hands meet once. Reduced motion shows them already together. */
+@keyframes clap-left {
+  0% { transform: translateX(-60px) rotate(-20deg); }
+  55% { transform: translateX(6px) rotate(8deg); }
+  100% { transform: rotate(8deg); }
+}
+@keyframes clap-right {
+  0% { transform: translateX(60px) scaleX(-1) rotate(-20deg); }
+  55% { transform: translateX(-6px) scaleX(-1) rotate(8deg); }
+  100% { transform: scaleX(-1) rotate(8deg); }
+}
+.clap-left { display: inline-block; transform: rotate(8deg); animation: clap-left 700ms ease-out; }
+.clap-right { display: inline-block; margin-left: -0.35em; transform: scaleX(-1) rotate(8deg); animation: clap-right 700ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .clap-left, .clap-right { animation: none; }
 }
 
 /* cp11 reward moment: a sunburst behind the icon that slowly turns, and a happy pop. Reduced motion keeps it still. */

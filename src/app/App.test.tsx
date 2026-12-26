@@ -48,12 +48,15 @@ describe("with a profile", () => {
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
   });
 
-  test("main tabs: Home and Food (Progress lives on Profile), current one marked", async () => {
+  test("Home and Food are top tabs, the bottom bar has Journey and Friends, current ones marked", async () => {
     const { findByRole } = renderAt("/food");
-    const nav = await findByRole("navigation", { name: "Main" });
-    const links = Array.from(nav.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/food"]);
-    expect(nav.querySelector("a.tab-active")?.getAttribute("href")).toBe("/food");
+    const hrefs = (nav: HTMLElement, marked = "") => Array.from(nav.querySelectorAll(`a${marked}`)).map((a) => a.getAttribute("href"));
+    const tabs = await findByRole("navigation", { name: "Journey" });
+    expect(hrefs(tabs)).toEqual(["/", "/food"]);
+    expect(hrefs(tabs, ".tab-active")).toEqual(["/food"]);
+    const bar = await findByRole("navigation", { name: "Main" });
+    expect(hrefs(bar)).toEqual(["/", "/friends"]);
+    expect(hrefs(bar, "[aria-current]")).toEqual(["/"]);
   });
 
   test("the avatar shows the first letter and opens a menu with Profile and Settings", async () => {
