@@ -32,7 +32,7 @@ Use the latest stable versions when scaffolding, then pin them in the lockfile. 
 2. **Offline-first.** All actions at the gym and food logging must work without signal. The UI reads from Dexie, not directly from Supabase.
 3. **No judgment.** No "failed", "debt", daily streaks, red color for missed sessions, or exercise as punishment.
 4. **AI is only for calorie/protein estimates** from free-text input. Keys stay on the server only. Send only the food description and the reference list.
-5. **Back-friendly by choice.** Heavy lifts are in the app for everyone, but never shown to someone with back-safe moves on (`docs/RULES.md` "Barbell"). Don't add exercises beyond `docs/CONTENT.md`.
+5. **Back-friendly by choice.** Every lift is pickable, and one that isn't back-safe carries a "Not safe for back pain" chip (`docs/RULES.md` "Barbell"). Recommended sessions stay back-friendly. Don't add exercises beyond `docs/CONTENT.md`.
 6. **No manual steps outside the app.** No spreadsheets. Content lives in `src/content/`.
 7. **Don't make up nutrition numbers.** Every food item has a `source`; if none exists yet, mark it `verified: false`.
 8. **Don't design components from scratch** when daisyUI already has them.

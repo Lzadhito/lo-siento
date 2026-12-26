@@ -79,7 +79,7 @@ export function focusForToday<F extends string>(
   if (handHurts && picked === "grip") return "core";
   // A hurt hand skips every press, pull and carry, so an Upper body or Chest pick becomes Legs & glutes.
   if (handHurts && (picked === "upper" || picked === "chest" || picked === "barbell" || picked === "powerlifting")) return "legs";
-  // Heavy lifts off, a sore back or resting legs: the back-friendly Barbell session stands in (RULES.md "Barbell").
+  // Pregnant or breastfeeding, a sore back or resting legs: the back-friendly Barbell session stands in (RULES.md "Barbell").
   if (picked === "powerlifting" && (noHeavy || knee === "stop_legs")) return "barbell";
   return picked;
 }

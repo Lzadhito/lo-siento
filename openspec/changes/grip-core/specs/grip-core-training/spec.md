@@ -19,12 +19,12 @@ Carries, dead hang, plank and plate pinch SHALL be logged in seconds. The other 
 - **WHEN** the person swaps the farmer carry for the wrist curl
 - **THEN** the sets ask for 10 to 12 reps
 
-### Requirement: Hard core moves depend on the person
-The hanging knee raise and the ab wheel SHALL be hidden and shown by the same rule as the heavy barbell lifts.
+### Requirement: Hard core moves carry the back chip
+The hanging knee raise and the ab wheel SHALL be offered in Swap with the "Not safe for back pain" chip, and SHALL NOT be offered on a sore back day or when pregnant or breastfeeding.
 
-#### Scenario: Back-safe on
-- **WHEN** back-safe moves are on
-- **THEN** Swap offers neither of them
+#### Scenario: Swap a carry
+- **WHEN** the person opens Swap on a carry on a normal day
+- **THEN** both moves can be picked and show the chip
 
 ### Requirement: Grip and core on sore days
 On a sore back or hurt hand day the dead bug SHALL stand in for a carry. With a hurt hand, a Grip & core pick SHALL become Core.

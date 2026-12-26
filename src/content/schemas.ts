@@ -23,7 +23,7 @@ export const ExerciseSchema = z
     uses_hands: z.literal(true).optional(),
     /** Loads the spine standing, unsupported or overhead: left out while the back hurts (quick check). */
     loads_back: z.literal(true).optional(),
-    /** Hard on the lower back (heavy free-bar lifts, hanging knee raise, ab wheel): off with back-safe moves on, and in the first weeks (RULES.md "Barbell"). */
+    /** Not back-safe (squat, deadlift...): anyone can pick it, and it carries a "Not safe for back pain" chip (RULES.md "Barbell"). */
     heavy_back: z.literal(true).optional(),
     /** Done with a barbell. Decides the weight step, and says the bar is counted in the weight. */
     barbell: z.literal(true).optional(),
@@ -126,7 +126,7 @@ export const ReplacementSchema = z.strictObject({
   why: text,
   muscles: z.array(text).min(1),
   machine_id: id.nullable(),
-  /** False for moves that are hard on the lower back: never shown to someone with back-safe moves on (CLAUDE.md rule 5). */
+  /** False for moves that aren't back-safe: shown with a chip that says so (CLAUDE.md rule 5). */
   back_friendly: z.boolean(),
   /** Done with a barbell. */
   barbell: z.literal(true).optional(),

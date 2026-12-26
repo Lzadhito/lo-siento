@@ -1,4 +1,4 @@
-import { HEAVY_LIFTS_AFTER_DAYS, KNEE_CLEAN_SESSIONS, KNEE_STOP_SCORE, LEG_PATTERNS, MIN_SETS, SORENESS_HEAVY_MIN } from "../constants";
+import { KNEE_CLEAN_SESSIONS, KNEE_STOP_SCORE, LEG_PATTERNS, MIN_SETS, SORENESS_HEAVY_MIN } from "../constants";
 
 /** RULES.md "Danger signs": the app tells the user to stop and see a doctor. */
 export const DANGER_SIGNS = [
@@ -69,24 +69,9 @@ export function handStatusFrom(areas: readonly string[]): HandStatus {
 export type Avoid = {
   hand: HandStatus;
   back: boolean;
-  /** Heavy free-bar lifts are off: back-safe moves, or too early (heavyLifts). */
+  /** Moves that aren't back-safe are off: pregnant or breastfeeding (RULES.md "Barbell"). */
   noHeavy?: boolean;
 };
-
-export type HeavyLifts = "open" | "back_safe" | "pregnant" | "too_early";
-
-/**
- * RULES.md "Barbell": may this person see the heavy free-bar lifts? Back-safe moves and pregnancy or breastfeeding
- * switch them off. Otherwise they open HEAVY_LIFTS_AFTER_DAYS after the first finished session, or right away for a
- * regular gym-goer (level "Going strong").
- */
-export function heavyLifts(o: { backSafe: boolean; pregnant: boolean; experienced: boolean; firstSession: string | null; now: string }): HeavyLifts {
-  if (o.pregnant) return "pregnant";
-  if (o.backSafe) return "back_safe";
-  if (o.experienced) return "open";
-  const days = o.firstSession === null ? 0 : (Date.parse(o.now) - Date.parse(o.firstSession)) / 86_400_000;
-  return days >= HEAVY_LIFTS_AFTER_DAYS ? "open" : "too_early";
-}
 
 type RestFlags = { id: string; uses_hands?: true; loads_back?: true; heavy_back?: true };
 

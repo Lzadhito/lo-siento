@@ -13,7 +13,7 @@ Dito: A-B-A, then B-A-B. Wife: A, then B.
 Starting loads are per **tier**, not per person: Tier 1 is the heavier column, Tier 2 the lighter one.
 
 ## Levels
-A person picks a level in their profile (FB-003); the level picks the tier. A and B are the same at every level; only the heavy barbell lifts open sooner for "Going strong" (`RULES.md` "Barbell").
+A person picks a level in their profile (FB-003); the level picks the tier. A and B are the same at every level.
 - **Just starting**: Tier 2, 2 sets in the first week.
 - **Getting steady**: Tier 1, 2 sets in the first week.
 - **Going strong**: Tier 1, 3 sets from the first week.
@@ -112,19 +112,17 @@ Picked on the Today page instead of the recommended A or B (Recommended stays th
 | Grip & core (FB-040) **(assumption)** | Farmer carry, dead bug, dead hang, Pallof press, wrist curl: grip and core take turns |
 | Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
 | Barbell (FB-019) | Landmine squat, bench press, bar row, glute bridge (hip thrust offer), landmine press |
-| Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. Not for everyone: `RULES.md` "Barbell" |
+| Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. |
 
 When the knee check says stop legs, a Legs & glutes pick becomes Upper body for that day (RULES.md "Knees").
 
-## Not allowed in the first 4 weeks
-Deadlifts, back squats, RDLs and the other heavy barbell lifts below. They open later (`RULES.md` "Barbell"), together with the hanging knee raise and the ab wheel.
-
-Not in the app at all: loaded sit-ups/crunches, Russian twists, barbell good mornings, loaded back extensions.
+## Not in the app
+Loaded sit-ups/crunches, Russian twists, barbell good mornings, loaded back extensions.
 
 ## Barbell moves (FB-019)
 In `src/content/replacements.ts`, so each one also shows up in Swap. Start loads count the bar and are **assumptions**.
 
-| Move | Muscles | Tier 1 start | Tier 2 start | Heavy lift |
+| Move | Muscles | Tier 1 start | Tier 2 start | Not back-safe (chip) |
 |---|---|---|---|---|
 | Barbell bench press | Chest | 20 kg | 10 kg | |
 | Bar row (hanging under a racked bar) | Upper back | bodyweight | bodyweight | |
@@ -142,7 +140,7 @@ The technique points are common coaching cues, not checked with a trainer. The b
 ## Grip and core moves (FB-040)
 In `src/content/replacements.ts`, muscle group "Grip & core", so each one also shows up in Swap on the carries. Start loads and targets are **assumptions**.
 
-| Move | Works | Target | Tier 1 start | Tier 2 start | Hard on the lower back |
+| Move | Works | Target | Tier 1 start | Tier 2 start | Not back-safe (chip) |
 |---|---|---|---|---|---|
 | Dead bug | Core | 10-12 reps | bodyweight | bodyweight | |
 | Plank | Core | 20 s | bodyweight | bodyweight | |
@@ -154,12 +152,12 @@ In `src/content/replacements.ts`, muscle group "Grip & core", so each one also s
 | Wrist curl | Grip | 10-12 reps | 4 kg | 2 kg | |
 | Reverse wrist curl | Grip | 10-12 reps | 2 kg | 1 kg | |
 
-Bodyweight moves get harder with more seconds or reps. The technique points are common coaching cues, not checked with a trainer. The 20-second holds are the low end of what [fitness sites](https://www.bodyspec.com/blog/post/grip_strength_exercises_beginner_to_advanced_guide) give beginners; no guideline was found. The hanging straight-leg raise puts about 3000 N on the spine ([2015 study](https://researchers.mq.edu.au/en/publications/muscle-activity-and-spine-load-during-anterior-chain-whole-body-l/), read in a search summary), so its bent-knee version is treated as a hard one. The ab wheel is a cautious pick.
+Bodyweight moves get harder with more seconds or reps. The technique points are common coaching cues, not checked with a trainer. The 20-second holds are the low end of what [fitness sites](https://www.bodyspec.com/blog/post/grip_strength_exercises_beginner_to_advanced_guide) give beginners; no guideline was found. The hanging straight-leg raise puts about 3000 N on the spine ([2015 study](https://researchers.mq.edu.au/en/publications/muscle-activity-and-spine-load-during-anterior-chain-whole-body-l/), read in a search summary), so its bent-knee version gets the chip too. The ab wheel is a cautious pick.
 
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:
 `pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[]`. Photos for every exercise and replacement are mapped in `src/content/media.ts` (see Media below).
-`back_friendly: false` only for the heavy lifts in "Barbell moves" and the two marked in "Grip and core moves". Include at least one that needs no machine.
+`back_friendly: false` only for the moves marked "Not back-safe" in "Barbell moves" and "Grip and core moves". Include at least one that needs no machine.
 **Proposed in cp04** (`src/content/replacements.ts`, table in `openspec/changes/cp04-gym-adaptation/design.md`): 12 new back-friendly exercises plus swaps between program exercises. Waiting for Dito's review; start loads are assumptions.
 
 ## Machines

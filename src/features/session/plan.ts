@@ -15,7 +15,6 @@ import {
   finishedSessions,
   easedSettings,
   equipmentKind,
-  heavyLiftsNow,
   heavySorenessLast,
   kneeModeNow,
   lastSetsFor,
@@ -74,7 +73,7 @@ export type Today = {
   restLegs: boolean;
   /** Quick check: a hurt hand. Gripping exercises give way to a hands-free stand-in or are skipped. */
   hand: HandStatus;
-  /** Heavy free-bar lifts are off for this person (RULES.md "Barbell"). */
+  /** Moves that aren't back-safe are off for this person (RULES.md "Barbell"). */
   noHeavy: boolean;
   /** Quick check: a sore back. Exercises that load the spine give way to a supported stand-in or are skipped. */
   back: boolean;
@@ -157,7 +156,7 @@ export function targetFor(exerciseId: string): Target | null {
 }
 
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
-  const noHeavy = heavyLiftsNow(training, profile, now) !== "open";
+  const noHeavy = profile.is_pregnant_or_breastfeeding === true;
   const avoid: Avoid = { hand, back, noHeavy };
   const finished = finishedSessions(training);
   const template = nextTemplate(

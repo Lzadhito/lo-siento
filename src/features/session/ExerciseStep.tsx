@@ -9,6 +9,7 @@ import { loadLabel } from "./FinishStep";
 import { isBodyweightOnly, isTimed, type PlanItem } from "./plan";
 import { sessionsDoneOn, setsInSession, type Training } from "./history";
 import { ScaleRow } from "./ScaleRow";
+import { BackChip } from "./BackChip";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
 import { focusFor } from "../../content";
@@ -163,6 +164,7 @@ export function ExerciseStep(props: Props) {
             </button>
           </Show>
         </div>
+        <BackChip exercise={ex()} />
         <Show when={props.item.machineName}>
           <p class="text-sm opacity-70">Machine: {props.item.machineName}</p>
         </Show>

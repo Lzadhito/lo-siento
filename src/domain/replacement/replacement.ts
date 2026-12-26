@@ -13,8 +13,8 @@ function rank(c: Candidate, statusOf: (machineId: string) => MachineStatus): num
 }
 
 /**
- * RULES.md "Swapping exercises": same pattern (the candidates), back-friendly (content rule),
- * prefer found machines. Never an absent machine; knee-friendly only in knee mode. No limit since FB-040, so no move is cut off.
+ * RULES.md "Swapping exercises": everything with the same pattern (the candidates),
+ * prefer found machines. Never an absent machine; knee-friendly only in knee mode.
  */
 export function swapOffers(
   candidates: Candidate[],

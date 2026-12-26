@@ -106,7 +106,7 @@ export const focusSessions: FocusSession[] = [
     ],
   },
   {
-    // The bar row keeps a pull in without loading the back a third time. Off with back-safe moves on (RULES.md).
+    // The bar row keeps a pull in without loading the back a third time. Its heavy lifts carry the back pain chip (RULES.md).
     id: "powerlifting",
     name: "Powerlifting",
     why: "Squat, bench and deadlift, plus a shoulder press and a row",

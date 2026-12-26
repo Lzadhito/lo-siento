@@ -38,8 +38,12 @@ test("pick Grip & core, log a hold, swap a carry for a wrist move (FB-040)", asy
   await farmer.getByRole("button", { name: "Swap" }).click();
   const sheet = page.getByRole("dialog", { name: "Swap Farmer carry" });
   await expect(sheet.getByRole("button", { name: "Use Plate pinch" })).toBeAttached();
-  await expect(sheet.getByRole("button", { name: "Use Ab wheel, from the knees" })).toHaveCount(0);
+  // Not back-safe moves stay pickable, with a chip (FB-019).
+  await expect(sheet.getByRole("button", { name: "Use Ab wheel, from the knees" })).toBeAttached();
+  await expect(sheet.getByText("Not safe for back pain")).toHaveCount(2);
   await shot(page, "swap");
+  await sheet.getByRole("button", { name: "Show Ab wheel, from the knees" }).click();
+  await shot(page, "chip");
   await sheet.getByRole("button", { name: "Use Reverse wrist curl" }).click();
   const curl = page.getByRole("article", { name: "Reverse wrist curl", exact: true });
   await expect(curl.getByText("aim for 10 to 12 reps")).toBeVisible();

@@ -2,7 +2,7 @@ import { RECOMMENDED_TIER } from "../constants";
 
 /**
  * FB-003: workout levels. A level picks the starting-load column (tier) and the volume of the first week.
- * It never changes which exercises are in A and B; "Going strong" opens the heavy barbell lifts right away (RULES.md "Barbell"). Names avoid a ranking feel (rule 3).
+ * It never changes which exercises are in A and B. Names avoid a ranking feel (rule 3).
  */
 export const LEVELS = [
   {

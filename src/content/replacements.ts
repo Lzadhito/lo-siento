@@ -4,8 +4,8 @@ const reps = (min: number, max: number): Target => ({ reps: { min, max }, second
 const hold = (seconds: number, per: Target["per"] = null): Target => ({ reps: null, seconds, per });
 
 // Proposed in cp04 for the app owner's review (docs/CONTENT.md, ROADMAP M3, CLAUDE.md rule 5).
-// `back_friendly: false` marks the heavy free-bar lifts and the two hardest core moves: hidden with back-safe moves on, and in the first 4 weeks
-// (docs/RULES.md "Barbell"). Everything else is back-friendly.
+// `back_friendly: false` marks moves that aren't back-safe. They get a "Not safe for back pain" chip wherever they
+// show up (docs/RULES.md "Barbell"). Everything else is back-friendly.
 // start_load values are guesses (assumptions); every replacement calibrates like a new exercise.
 export const replacements: Replacement[] = [
   {

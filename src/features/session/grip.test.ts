@@ -35,7 +35,7 @@ describe("grip and core", () => {
     for (const id of ["wrist_curl", "reverse_wrist_curl", "pallof_press", "plate_pinch"]) expect(isBodyweightOnly(id), id).toBe(false);
   });
 
-  test("Swap shows the whole group, and hides the hardest two when they are off", () => {
+  test("Swap shows the whole group, the two that are not back-safe too, except when pregnant or breastfeeding", () => {
     const all = ["suitcase_carry", "dead_bug", "dead_hang", "plank", "plate_pinch", "pallof_press", "wrist_curl", "reverse_wrist_curl"];
     expect(offers().sort()).toEqual([...all, "hanging_knee_raise", "ab_wheel"].sort());
     expect(offers({ noHeavy: true }).sort()).toEqual([...all].sort());

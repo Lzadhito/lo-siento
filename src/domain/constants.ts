@@ -19,8 +19,6 @@ export const MIN_RIR_FOR_UP = 2;
 export const STEP_KG = { machine: 2.5, dumbbell: 2, barbell: 2.5 } as const;
 /** ASSUMPTION (FB-019): the first bar after bodyweight (hip thrust), a light fixed bar. */
 export const FIRST_BARBELL_KG = 10;
-/** CONTENT.md "Not allowed in the first 4 weeks": heavy free-bar lifts open this many days after the first session. */
-export const HEAVY_LIFTS_AFTER_DAYS = 28;
 /** ASSUMPTION: first dumbbell load after bodyweight. CONTENT.md lists 4 kg as the alternative for the goblet squat. */
 export const FIRST_DUMBBELL_KG = 4;
 /** ASSUMPTION (FB-035): the heaviest weight that can be typed. A guard against typos, not a target. */
