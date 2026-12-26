@@ -63,12 +63,21 @@ export async function savePrefs(client: SupabaseClient, userId: string, prefs: N
   return !error;
 }
 
-/** F42: after a poke reaches the server. The server checks the friend opted in; any failure is ignored. */
-export async function announcePoke(client: SupabaseClient, pokeId: string): Promise<void> {
+/** FB-049: after a question reaches the server. The server checks the friend opted in; any failure is ignored. */
+export async function announceQuestion(client: SupabaseClient, pokeId: string): Promise<void> {
   try {
     await client.functions.invoke("notify-partner", { body: { poke_id: pokeId } });
   } catch {
     // Offline or not deployed: they still see it on their Friends page.
+  }
+}
+
+/** FB-049: after an answer reaches the server, for whoever asked. */
+export async function announceAnswer(client: SupabaseClient, pokeId: string): Promise<void> {
+  try {
+    await client.functions.invoke("notify-partner", { body: { answer_id: pokeId } });
+  } catch {
+    // Offline or not deployed: they still see it in the app.
   }
 }
 

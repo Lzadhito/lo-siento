@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { friendPayload, isGone, partnerPayload, POKE_LINES, pokePayload, reminderPayload } from "./push";
+import { ANSWER_LABELS, answerPayload, askPayload, friendPayload, isGone, partnerPayload, QUESTIONS, reminderPayload } from "./push";
 
 const banned = /\b(fail|failed|debt|missed|lazy|behind|lost|streak|should have|don't forget)\b/i;
 
@@ -32,13 +32,12 @@ describe("friend push copy (F42)", () => {
     expect(`${p.title} ${p.body}`).not.toMatch(/kg|kcal|weight|food/i);
     expect(friendPayload("").title).toBe("A friend is working out");
   });
-  test("every poke line is an invitation, never guilt or time away", () => {
-    for (const line of POKE_LINES) {
+  test("questions and answers are fixed words, never guilt or time away", () => {
+    for (const line of [...Object.values(QUESTIONS), ...Object.values(ANSWER_LABELS), askPayload("Cy", "gym").body, answerPayload("Cy", "in").body]) {
       expect(line).not.toMatch(pokeBanned);
       expect(line).not.toMatch(banned);
       expect(line).not.toMatch(/\d/);
     }
-    expect(pokePayload("Cy", 2).body).toBe(POKE_LINES[2]);
-    expect(pokePayload("Cy", 99).body).toBe(POKE_LINES[0]);
+    expect([askPayload("Cy", "walk").title, askPayload("", null).title, answerPayload("Cy", "in").title]).toEqual(["Cy: Walk today?", "A friend: Moving today?", "Cy: I'm in 💪"]);
   });
 });

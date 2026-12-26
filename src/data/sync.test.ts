@@ -21,6 +21,8 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     friendMoves: async () => [],
     friendInvites: async () => [],
     pokes: async () => [],
+    answerPoke: async () => {},
+    togetherDays: async () => [],
     myDoubtReplies: async () => [],
     reactions: async () => [],
     ownRows: async () => [],
@@ -192,6 +194,18 @@ describe("pushOutbox", () => {
     expect(arrived).toMatchObject([{ session_id: "ok" }]);
   });
 
+  test("an answer goes up as an answer, my own question as a row", async () => {
+    const stamps = { created_at: "2026-12-20T01:00:00Z", updated_at: "2026-12-20T01:00:00Z", deleted_at: null };
+    await db.pokes.put({ id: "k1", from_user: "user-b", to_user: "user-a", line_id: 0, day: "2026-12-20", kind: "gym", ...stamps });
+    await update("pokes", "k1", { answer: "later" });
+    await create("pokes", { from_user: "user-a", to_user: "user-b", line_id: 0, day: "2026-12-20", kind: "walk" });
+    const answers: unknown[] = [];
+    const { api, sent } = fakeApi({ answerPoke: async (...a) => void answers.push(a) });
+    expect((await pushOutbox(api, ctx)).left).toBe(0);
+    expect(answers).toEqual([["k1", "later"]]);
+    expect(sent.flatMap((s) => s.rows)).toMatchObject([{ to_user: "user-b", kind: "walk" }]);
+  });
+
   test("offline keeps a cheer for later", async () => {
     await create("reactions", { from_user: "user-a", to_user: "user-b", session_id: "s", emoji: "✋" });
     const { api } = fakeApi({ upsert: async () => Promise.reject(new Error("offline")) });
@@ -243,6 +257,14 @@ describe("pullShared", () => {
     expect(await db.friend_invites.count()).toBe(1);
     await pullShared(fakeApi().api, ctx);
     expect(await db.friend_invites.count()).toBe(0);
+  });
+
+  test("Together days are replaced on every fetch, and only kept for active friends", async () => {
+    const day = { day: "2026-12-20", user_id: "user-b", display_name: "Bo" };
+    await pullShared(fakeApi({ friends: async () => [friend()], togetherDays: async () => [day, { ...day, user_id: "zed" }] }).api, ctx);
+    expect(await db.together_days.toArray()).toEqual([day]);
+    await pullShared(fakeApi().api, ctx);
+    expect(await db.together_days.count()).toBe(0);
   });
 
   test("shared machines: the newer change wins and takes the server id", async () => {

@@ -37,12 +37,19 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
       // The function isn't on this server yet: nothing to show, and the rest of the sync goes on.
       return r.error?.code === "PGRST202" ? [] : check(r);
     },
+    async togetherDays() {
+      const r = await client.rpc("together_days");
+      return r.error?.code === "PGRST202" ? [] : check(r); // not on this server yet, as above
+    },
     async friendInvites() {
       return check(await client.from("friend_invites").select("id, email, created_at, expires_at").is("deleted_at", null).gt("expires_at", new Date().toISOString()));
     },
     async pokes(userId) {
       const since = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
       return check(await client.from("pokes").select("*").or(`from_user.eq.${userId},to_user.eq.${userId}`).gt("created_at", since).is("deleted_at", null));
+    },
+    async answerPoke(id, answer) {
+      check(await client.rpc("answer_poke", { p_poke: id, p_answer: answer }));
     },
     async myDoubtReplies(userId) {
       return check(await client.from("doubts").select("id, reply, replied_at, updated_at").eq("user_id", userId).not("reply", "is", null));

@@ -89,7 +89,7 @@ function NotifyBody(props: { client: SupabaseClient; userId: string; vapid: stri
                 </label>
               </Show>
               {toggle("Tell my friends when I start", props.profile.share_with_friends ? copy.tellHint : copy.tellNeedsSharing, "tell_friends")}
-              {toggle("Friends' starts, pokes and high fives", copy.hearHint, "hear_friends")}
+              {toggle("Friends' starts, questions and high fives", copy.hearHint, "hear_friends")}
             </>
           )}
         </Show>

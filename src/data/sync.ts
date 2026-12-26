@@ -1,8 +1,9 @@
 import { db } from "./db";
 import { list, softDelete } from "./repo";
 import { extraRows, pulledUpTo, pullSince, rowsToWrite } from "../domain/sync/merge";
+import type { Answer } from "../domain/friends/ask";
 import { fromMove } from "../domain/friends/feed";
-import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, FriendInvite, GymMachine, Move, OutboxEntry, Profile, TableName, WeekPlan } from "./types";
+import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, FriendInvite, GymMachine, Move, OutboxEntry, Profile, TableName, TogetherDay, WeekPlan } from "./types";
 
 /**
  * What sync needs from the server. The real one wraps Supabase (supabaseApi.ts); tests pass a fake.
@@ -16,8 +17,12 @@ export interface SyncApi {
   friendFeed(): Promise<FeedItem[]>;
   /** FB-049: friends' classes and walks, only the kind. */
   friendMoves(): Promise<Move[]>;
+  /** FB-049: today and yesterday, where a friend and I both trained. */
+  togetherDays(): Promise<TogetherDay[]>;
   friendInvites(): Promise<FriendInvite[]>;
   pokes(userId: string): Promise<Record<string, unknown>[]>;
+  /** My answer to a friend's question. The server ignores one that comes too late. */
+  answerPoke(id: string, answer: Answer): Promise<void>;
   myDoubtReplies(userId: string): Promise<{ id: string; reply: string | null; replied_at: string | null; updated_at: string }[]>;
   /** Cheers I sent and cheers sent to me. */
   reactions(userId: string): Promise<Record<string, unknown>[]>;
@@ -90,11 +95,13 @@ export function collapse(entries: OutboxEntry[]): Map<TableName, { ids: string[]
  */
 const TO_FRIENDS = new Set<TableName>(["reactions", "pokes"]);
 
-async function sendRows(api: SyncApi, table: TableName, rows: Record<string, unknown>[]): Promise<void> {
+async function sendRows(api: SyncApi, table: TableName, rows: Record<string, unknown>[], me: string): Promise<void> {
   if (!TO_FRIENDS.has(table)) return api.upsert(table, rows);
   for (const row of rows) {
     try {
-      await api.upsert(table, [row]);
+      // A question from a friend is their row: only my answer goes up.
+      if (table === "pokes" && row.to_user === me) await api.answerPoke(row.id as string, row.answer as Answer);
+      else await api.upsert(table, [row]);
     } catch (e) {
       if (!(e instanceof RefusedError)) throw e;
     }
@@ -119,7 +126,7 @@ export async function pushOutbox(api: SyncApi, ctx: SyncContext): Promise<{ sent
     const rows = group.rows.map((r) => toServer(table, r, ctx)).filter((r): r is Record<string, unknown> => r !== null);
     if (table === "gym_machines" && !ctx.householdId) continue;
     try {
-      if (rows.length) await sendRows(api, table, rows);
+      if (rows.length) await sendRows(api, table, rows, ctx.userId);
     } catch {
       break;
     }
@@ -140,18 +147,21 @@ export const newer = (a: { updated_at: string }, b: { updated_at: string } | und
 export async function pullShared(api: SyncApi, ctx: SyncContext): Promise<void> {
   const friends = await api.friends();
   const feed = [...(await api.friendFeed()), ...(await api.friendMoves()).map(fromMove)];
+  const together = await api.togetherDays();
   const invites = await api.friendInvites();
   const active = new Set(friends.filter((f) => f.status === "active").map((f) => f.user_id));
-  await db.transaction("rw", [db.friend_list, db.friend_feed, db.friend_invites], async () => {
+  await db.transaction("rw", [db.friend_list, db.friend_feed, db.friend_invites, db.together_days], async () => {
     await db.friend_list.clear();
     await db.friend_list.bulkPut(friends);
     await db.friend_feed.clear();
     await db.friend_feed.bulkPut(feed.filter((i) => active.has(i.user_id)));
+    await db.together_days.clear();
+    await db.together_days.bulkPut(together.filter((t) => active.has(t.user_id)));
     await db.friend_invites.clear();
     await db.friend_invites.bulkPut(invites);
   });
 
-  // Pokes: mine come back as sent, theirs as received. Not put in the outbox (they came from the server).
+  // Questions: mine come back with their answers, theirs as received. Not put in the outbox (they came from the server).
   for (const remote of await api.pokes(ctx.userId)) {
     const local = await db.pokes.get(remote.id as string);
     if (!local || newer(remote as { updated_at: string }, local)) await db.pokes.put(remote as never);

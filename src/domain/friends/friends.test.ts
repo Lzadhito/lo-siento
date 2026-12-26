@@ -1,30 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { canPoke, jakartaDay, pickLine } from "./poke";
 import { feedLine, finishedWhat, fromMove, shapeFeed, whenLabel, type FeedItem } from "./feed";
-
-describe("pokes", () => {
-  test("Jakarta day turns at 17:00 UTC", () => {
-    expect(jakartaDay("2026-12-20T16:59:00Z")).toBe("2026-12-20");
-    expect(jakartaDay("2026-12-20T17:00:00Z")).toBe("2026-12-21");
-  });
-
-  test("one poke per friend per Jakarta day", () => {
-    const pokes = [{ from_user: "me", to_user: "f", day: "2026-12-20" }];
-    expect(canPoke(pokes, "me", "f", new Date("2026-12-20T10:00:00Z"))).toBe(false);
-    expect(canPoke(pokes, "me", "g", new Date("2026-12-20T10:00:00Z"))).toBe(true);
-    expect(canPoke(pokes, "me", "f", new Date("2026-12-20T17:30:00Z"))).toBe(true); // already the 21st in Jakarta
-    expect(canPoke(pokes, "f", "me", new Date("2026-12-20T10:00:00Z"))).toBe(true); // their poke doesn't use mine
-    expect(canPoke([{ ...pokes[0]!, deleted_at: "x" }], "me", "f", new Date("2026-12-20T10:00:00Z"))).toBe(true);
-  });
-
-  test("line pick is stable and in range", () => {
-    const a = pickLine("friend", "2026-12-20", 5);
-    expect(a).toBe(pickLine("friend", "2026-12-20", 5));
-    expect(a).toBeGreaterThanOrEqual(0);
-    expect(a).toBeLessThan(5);
-    expect(pickLine("x", "y", 0)).toBe(0);
-  });
-});
 
 describe("feed", () => {
   const now = new Date("2026-12-20T12:00:00Z");
