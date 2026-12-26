@@ -44,7 +44,7 @@ for (const dark of [false, true]) {
     }
     await seed(page, ["2026-12-09", "2026-12-11"]);
     await page.goto("/today");
-    await celebrate(page, "First session");
+    await celebrate(page, "First workout");
     await page.getByRole("button", { name: "Start session" }).click();
     const shot = async (name: string, at: ReturnType<Page["locator"]>) => {
       if (!shots) return;
