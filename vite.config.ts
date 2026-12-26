@@ -28,7 +28,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Shell and content are bundled JS/CSS/HTML; exercise photos are public/media/**/*.webp (about 1 MB).
+        // Shell and content are bundled JS/CSS/HTML; exercise photos are public/media/**/*.webp (about 1.5 MB), drawings are *.svg.
         globPatterns: ["**/*.{js,css,html,svg,png,webp,webmanifest,woff2}"],
         navigateFallback: "/index.html",
         // FB-007 / FB-008: push and notification-click handlers.

@@ -3,7 +3,7 @@ import { allExercises, exerciseMedia, photosFor } from "./index";
 
 // Files under public/ are served from "/", so "/public/media/x" is served as "/media/x".
 const onDisk = new Set(
-  Object.keys(import.meta.glob("/public/media/exercises/*/*.webp")).map((f) => f.replace(/^\/public/, "")),
+  Object.keys(import.meta.glob("/public/media/exercises/*/*.{webp,svg}")).map((f) => f.replace(/^\/public/, "")),
 );
 
 describe("exercise media", () => {
@@ -34,11 +34,21 @@ describe("exercise media", () => {
     for (const f of onDisk) expect(used.has(f.split("/")[3]!), f).toBe(true);
   });
 
-  test("photosFor gives null when there is no photo", () => {
-    expect(photosFor("bird_dog")).toBeNull();
+  test("no exercise is left without a picture", () => {
+    expect(allExercises.filter((e) => !photosFor(e.id)).map((e) => e.id)).toEqual([]);
+  });
+
+  test("photosFor gives a photo pair, a marked drawing pair, or null", () => {
+    expect(photosFor("no_such_exercise")).toBeNull();
     expect(photosFor("leg_press")).toEqual({
       start: "/media/exercises/Leg_Press/0.webp",
       end: "/media/exercises/Leg_Press/1.webp",
+      drawn: false,
+    });
+    expect(photosFor("bird_dog")).toEqual({
+      start: "/media/exercises/Drawing_Bird_Dog/0.svg",
+      end: "/media/exercises/Drawing_Bird_Dog/1.svg",
+      drawn: true,
     });
   });
 });
