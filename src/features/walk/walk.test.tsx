@@ -102,7 +102,7 @@ describe("the walk screen", () => {
     saveTimer(profile.id, { startedAt: new Date(Date.now() - 16 * 60_000).toISOString(), plan: 20, move: "bike" });
     const u = renderAt("/walk");
     expect(await u.findByText(copy.counts)).toBeTruthy();
-    expect(u.getByRole("status").textContent).toBe("Easy");
+    expect(u.getByRole("status").textContent).toBe("Cool down");
     click(u.getByRole("button", { name: copy.finish }));
     expect((u.getByLabelText("Minutes") as HTMLInputElement).value).toBe("16");
     click(u.getByRole("radio", { name: "Tough" }));

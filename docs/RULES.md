@@ -187,7 +187,7 @@ A class (Muay Thai, yoga, spin, ...) is logged as a whole: type, 10-240 minutes,
 A pick that today's quick check rules out is not suggested.
 
 ## Walks (FB-048) **(assumption: the numbers are coaching picks)**
-A walk, bike or elliptical is a workout of its own. Four levels, 5 easy minutes at each end and a brisk part between ("you can talk, not sing"): 15, 20, 25 and 30 minutes.
+A walk, bike or elliptical is a workout of its own. Four levels, a 5-minute easy warm-up, a brisk part and a 5-minute easy cool-down ("you can talk, not sing"): 15, 20, 25 and 30 minutes.
 - Three walks of at least the level's minutes, not marked Tough, open the next level. A level never goes down. Any length can be picked.
 - After a walk marked Tough, or more than 2 weeks off, the app suggests one level easier.
 - From 15 minutes in one day it counts as a workout, at every level. Short walks on one day add up. Once per day, and not on a day that already has a gym session or class.

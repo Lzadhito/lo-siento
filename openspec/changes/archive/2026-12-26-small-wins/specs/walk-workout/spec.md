@@ -5,7 +5,7 @@ Home SHALL offer a walk next to the gym session, at the person's level: 15, 20, 
 
 #### Scenario: First walk
 - **WHEN** a new person starts a walk
-- **THEN** the timer shows 5 easy, 5 brisk, 5 easy
+- **THEN** the timer shows Warm up 5, Brisk 5, Cool down 5
 
 #### Scenario: Pick with pictures
 - **WHEN** the person swipes the picture carousel, or taps a tab, to Bike

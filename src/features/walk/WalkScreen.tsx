@@ -115,10 +115,10 @@ function PhaseBar(props: { minutes: number; at: number | null }) {
           <div
             role="listitem"
             aria-current={props.at === i() ? "step" : undefined}
-            class={`walk-phase min-w-16 rounded-full px-1 py-2 text-center text-sm ${props.at === null ? (p.kind === "brisk" ? "bg-secondary text-secondary-content" : "bg-base-100") : props.at === i() ? "bg-secondary text-secondary-content" : props.at > i() ? "bg-success text-success-content" : "bg-base-100"}`}
+            class={`walk-phase min-w-20 whitespace-nowrap rounded-2xl px-1 py-1.5 text-center text-sm ${props.at === null ? (p.kind === "brisk" ? "bg-secondary text-secondary-content" : "bg-base-100") : props.at === i() ? "bg-secondary text-secondary-content" : props.at > i() ? "bg-success text-success-content" : "bg-base-100"}`}
             style={{ "flex-grow": p.minutes, "flex-basis": "0" }}
           >
-            {copy.phase[p.kind]} {p.minutes}
+            {copy.phase[p.kind]} <span class="block font-bold">{p.minutes} min</span>
           </div>
         )}
       </For>
