@@ -1,0 +1,34 @@
+# Design
+
+## What the research says, and what we take from it
+| Finding | Used for |
+|---|---|
+| 774 gym members were paid per visit, either alone or only when they came with a friend. The friend group went about 35% more often, and the partner who trained less before gained the most ([Gershon, Cryder and Milkman, 2025](https://ideas.repec.org/a/inm/ormnsc/v71y2025i1p584-594.html)) | Together days, and asking before the workout instead of only cheering after it |
+| 602 adults in a 24-week step game: support added 689 steps a day, collaboration 637 and competition 920. Only competition still had an effect 12 weeks after the game ended ([STEP UP, 2019](https://pubmed.ncbi.nlm.nih.gov/31498375/)) | A shared goal helps while it runs, so it must keep going. We still leave ranking out (D7) |
+| Duolingo reports that people with a shared streak are 22% more likely to do their daily lesson ([Duolingo](https://blog.duolingo.com/friend-streak/)). Company data, not a trial | Something that belongs to both people, without the streak |
+
+Read from search summaries, not the full papers. In the gym study the friends went together and were paid; Together days also count apart and pay nothing, so expect a smaller effect. The numbers below (2 to 6 people, one bonus a day, two notifications a day) are product picks, not from a study.
+
+## Decisions
+- **D1 A high five is a `reactions` row** with ✋. The hand back is a second row on the same session. The insert policy gets one new case: the owner may answer someone who already cheered that session. Alternative: a new table, which repeats the same access rules.
+- **D2 Friends see kinds, not details.** `friend_feed()` returns "Class" or "Walk", the name and the time. Never the class name (it can be typed by hand), body parts, effort, notes, minutes or how it felt.
+- **D3 Ask again before showing more.** People who already share agreed to gym sessions only. Classes and walks stay hidden until they say yes to a one-time question. New sharers see the full list in the switch text.
+- **D4 Together days are worked out on the server**, from days with a counted workout, because one phone can't see the other's data. Both must be sharing. At most one bonus per person per day. The day is the Asia/Jakarta day the app already uses.
+- **D5 Tiles are given by the server.** `min(workout days this week, weekly target)` per member, so nobody can carry the crew alone and nobody has to. Picture size is the sum of the members' weekly targets when it starts, with at least 4 tiles. Leaving a crew keeps the tiles; someone joining later adds theirs without making the picture bigger.
+- **D6 Faces only on today's tiles.** Older tiles are anonymous, so the picture never turns into a count per person. In a crew of two, people can still work out who added what. The join screen says so.
+- **D7 No ranking.** Competition did best in the trial above, but it rewards whoever is already ahead, which is wrong for beginners, and the owner ruled out leaderboards.
+- **D8 Crews need their own table.** Friendship is between two people, and two of my friends may not know each other. The invite shows who is in the crew before joining. Members see only names and the picture; the feed still needs friendship.
+- **D9 Offline first.** High fives, questions and answers are saved on the phone and sent later. The picture and crew are caches, readable without signal. Creating or joining a crew needs a connection, like friend invites today.
+
+## Guardrails
+- Sharing stays off by default and is enforced in the database (rule 1). Turning it off removes the person's items and stops new tiles.
+- Nothing ever says who hasn't trained, who hasn't answered or how many tiles are missing because of someone (rule 3).
+- "Next time" is shown as warmly as "I'm in".
+- Pain, weights, body numbers and food never travel. A question can be ignored without a trace.
+- Treats are things to do together, never food earned by exercise.
+- At most two friend notifications a day, both sides opted in, and none that compares: never "Sam trained, you didn't".
+
+## Risks
+- With only two or three active friends it can go quiet. Step 1 is small, so check after 4 weeks whether people answer high fives before building step 3.
+- People could log fake walks for tiles. The weekly cap limits it, and among friends that is fine.
+- A shared goal can still feel like pressure. No deadline, no names on gaps, and leaving is silent.
