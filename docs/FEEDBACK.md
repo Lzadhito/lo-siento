@@ -59,6 +59,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-039 | 2026-12-25 | idea | Change the recommendation when the person not working out for the planned frequency of the week. E.g. I plan to workout 4/week. Last workout is tuesday, and now is already saturday, means that it can only achieve 3 workout this week. Adjust it to reach the goal | session | P1 | done | shorter-week | Too few days left: Upper body and Legs & glutes on alternating days, one extra set per main lift (RULES.md "Shorter week"). |
 | FB-040 | 2026-12-26 | content | Enrich grip core workouts | session | P2 | in progress | grip-core | Read as the "Grip & core" muscle group, which only had two carries. Nine new moves, a Grip & core session and a fuller Core session. |
 | FB-044 | 2026-12-26 | content | Add barbell machine workouts. Im doing shoulder press with barbell machine | session | P1 | done | PR 72 (barbell-lifts) | Read as the Smith machine (bar on rails). Six moves in Swap: seated shoulder press, bench press, incline press, squat, Romanian deadlift, bent-over row. The weight is the plates only. |
+| FB-051 | 2026-12-26 | idea | Add avatar chooser thr kmage from us | profile | P2 | done | avatar-picker | Read as "the image from us": 14 animals we drew, no photo upload. Shown at the top right, on Profile and to friends. Needs the avatars migration first (LAUNCH.md). |
 
 ## Done / Dropped (archive)
 

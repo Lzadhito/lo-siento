@@ -55,6 +55,15 @@ describe("friends page", () => {
     await waitFor(async () => expect((await list("profiles"))[0]!.share_with_friends).toBe(true));
   });
 
+  test("friends show the avatar they picked, in the list and the feed (FB-051)", async () => {
+    await db.friend_list.bulkPut([{ ...friend("bo", "Bo"), avatar: "panda" }, friend("cy", "Cy")]);
+    await db.friend_feed.put(item);
+    const { u } = await renderBody();
+    await u.findByText("Cy");
+    await waitFor(() => expect(u.container.querySelectorAll('img[src="/avatars/panda.svg"]').length).toBe(2));
+    expect(u.getByText("C")).toBeTruthy(); // nothing picked: the first letter
+  });
+
   test("feed shows safe facts with soft time, and a cheer is saved offline", async () => {
     await db.friend_list.put(friend("bo", "Bo"));
     await db.friend_feed.put(item);
