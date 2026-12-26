@@ -6,3 +6,4 @@
 - [x] 4. Avatars in friend requests, friends list and feed; component test
 - [x] 5. e2e on a phone width, offline included
 - [x] 6. Apply the migration on the live database, before the app version ships
+- [x] 7. Redraw all 14 faceless (FB-055)
