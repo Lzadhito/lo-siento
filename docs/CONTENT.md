@@ -98,7 +98,7 @@ The stretches follow the NHS "how to stretch after exercising" routine. **The cu
 
 ## Muscle focus titles (FB-014)
 Each exercise card is titled by the muscles its movement pattern mostly works, from `src/content/focus.ts`:
-squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · horizontal push: Chest · vertical push: Shoulders · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core.
+squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · horizontal push: Chest · vertical push: Shoulders · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core (carries, holds and the moves in "Grip and core moves").
 
 ## Focus sessions (FB-024)
 Picked on the Today page instead of the recommended A or B (Recommended stays the default). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
@@ -108,7 +108,8 @@ Picked on the Today page instead of the recommended A or B (Recommended stays th
 | Upper body | Chest press, lat pulldown, shoulder press, cable row, farmer carry |
 | Chest **(assumption)** | Chest press, incline push-up, standing cable chest press, lat pulldown, cable row (two pulls keep the balance) |
 | Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, suitcase carry |
-| Core **(assumption)** | Glute bridge, farmer carry, suitcase carry (Big 3 as usual, no extra rounds): a shorter day |
+| Core **(assumption)** | Glute bridge, dead bug, Pallof press, plank, suitcase carry (Big 3 as usual, no extra rounds) |
+| Grip & core (FB-040) **(assumption)** | Farmer carry, dead bug, dead hang, Pallof press, wrist curl: grip and core take turns |
 | Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
 | Barbell (FB-019) | Landmine squat, bench press, bar row, glute bridge (hip thrust offer), landmine press |
 | Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. |
@@ -148,10 +149,27 @@ The bar runs on rails. Bars weigh very different amounts from brand to brand, so
 
 The technique points are common coaching cues, not checked with a trainer. The bench press always starts with the safety pins or a spotter.
 
+## Grip and core moves (FB-040)
+In `src/content/replacements.ts`, muscle group "Grip & core", so each one also shows up in Swap on the carries. Start loads and targets are **assumptions**.
+
+| Move | Works | Target | Tier 1 start | Tier 2 start | Not back-safe (chip) |
+|---|---|---|---|---|---|
+| Dead bug | Core | 10-12 reps | bodyweight | bodyweight | |
+| Plank | Core | 20 s | bodyweight | bodyweight | |
+| Pallof press | Core | 10-12 reps per side | 5 kg | 2.5 kg | |
+| Ab wheel, from the knees | Core | 6-10 reps | bodyweight | bodyweight | yes |
+| Hanging knee raise | Grip and core | 6-10 reps | bodyweight | bodyweight | yes |
+| Dead hang | Grip | 20 s | bodyweight | bodyweight | |
+| Plate pinch | Grip | 20 s per hand | 5 kg | 2.5 kg | |
+| Wrist curl | Grip | 10-12 reps | 4 kg | 2 kg | |
+| Reverse wrist curl | Grip | 10-12 reps | 2 kg | 1 kg | |
+
+Bodyweight moves get harder with more seconds or reps. The technique points are common coaching cues, not checked with a trainer. The 20-second holds are the low end of what [fitness sites](https://www.bodyspec.com/blog/post/grip_strength_exercises_beginner_to_advanced_guide) give beginners; no guideline was found. The hanging straight-leg raise puts about 3000 N on the spine ([2015 study](https://researchers.mq.edu.au/en/publications/muscle-activity-and-spine-load-during-anterior-chain-whole-body-l/), read in a search summary), so its bent-knee version gets the chip too. The ab wheel is a cautious pick.
+
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:
 `pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[]`. Photos for every exercise and replacement are mapped in `src/content/media.ts` (see Media below).
-`back_friendly: false` only for the moves marked "Not back-safe" in "Barbell moves" and "Smith machine". Include at least one that needs no machine.
+`back_friendly: false` only for the moves marked "Not back-safe" in "Barbell moves", "Smith machine" and "Grip and core moves". Include at least one that needs no machine.
 **Proposed in cp04** (`src/content/replacements.ts`, table in `openspec/changes/cp04-gym-adaptation/design.md`): 12 new back-friendly exercises plus swaps between program exercises. Waiting for Dito's review; start loads are assumptions.
 
 ## Machines
@@ -186,8 +204,8 @@ Plate guide: half vegetables, a quarter protein, a quarter rice.
 Report the difference per item. Pass threshold: median difference <= 25% **(assumption)**.
 
 ## Media (cp09)
-Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 1 MB in total).
+Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when there is no picture of the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
 Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
-Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees).
+Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).
