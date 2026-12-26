@@ -8,14 +8,14 @@ import { baselineQuestions, resumeToday, steadyLines } from "../progress/copy";
 import { EverydayStrengthCard } from "../progress/ProgressCards";
 import { allGood, PreSessionCheck, type CheckAnswers } from "../safety/PreSessionCheck";
 import { DangerStop } from "../safety/DangerStop";
-import { checkNotes, heavyTooEarly } from "../safety/copy";
+import { checkNotes } from "../safety/copy";
 import { useProfile } from "../profile/profileStore";
 import { classSuggestion, daysAgo } from "../../domain/classes/classes";
 import { ClassSheet } from "../classes/ClassSheet";
 import { showClassToast } from "../classes/ClassToast";
 import * as classCopy from "../classes/copy";
 import { catchUpNote } from "./copy";
-import { catchUpAt, finishedSessions, hasScreening, heavyLiftsNow, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
+import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
@@ -71,10 +71,9 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
     };
   };
   const danger = () => !open() && hasDangerSign(checked().danger);
-  /** FB-019: whether this person gets the heavy barbell lifts (RULES.md "Barbell"). */
-  const heavy = (t: Training) => heavyLiftsNow(t, props.profile, new Date().toISOString());
+  const pregnant = () => props.profile.is_pregnant_or_breastfeeding;
   /** What a pick turns into with today's check (RULES.md "Knees" and "Hands"). The person's own pick is kept underneath. */
-  const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none", heavy(t) !== "open" || check(t).back);
+  const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none", pregnant() || check(t).back);
   /** The session on today: the person's pick, or the recommendation, which a shorter week can change (FB-039). */
   const chosen = (t: Training) => {
     const week = picked() || isShort() ? null : catchUpAt(t, props.profile.sessions_per_week, new Date().toISOString());
@@ -166,12 +165,9 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                     <SessionTabs
                       picked={fitted(t(), picked())}
                       fits={(id) => fitted(t(), id) === id}
-                      hidden={heavy(t()) === "back_safe" || heavy(t()) === "pregnant" ? ["powerlifting"] : []}
+                      hidden={pregnant() ? ["powerlifting"] : []}
                       onPick={setPicked}
                     />
-                    <Show when={heavy(t()) === "too_early"}>
-                      <p class="-mt-1 mb-3 text-sm opacity-70">{heavyTooEarly}</p>
-                    </Show>
                   </Show>
                   <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
                   <p class="text-sm opacity-70">
@@ -256,7 +252,7 @@ const pickWhy = (f: { id: string } | null | undefined) => {
  */
 function SessionTabs(props: { picked: string | null; fits: (id: string | null) => boolean; hidden: string[]; onPick: (id: string | null) => void }) {
   const all = [{ id: null as string | null, name: recommended.name }, ...focusSessions.map((f) => ({ id: f.id as string | null, name: f.name }))];
-  // Not on this person's list at all (back-safe moves), so there is no switched-off tab to wonder about.
+  // Not on this person's list at all (pregnant or breastfeeding), so there is no switched-off tab to wonder about.
   const choices = () => all.filter((c) => c.id === null || !props.hidden.includes(c.id));
   let row: HTMLDivElement | undefined;
   // The quick check can move the pick to a tab that is off screen: bring it into view, sideways only.

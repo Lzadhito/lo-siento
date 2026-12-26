@@ -172,7 +172,7 @@ describe("foods and replacements (rules 5 and 7)", () => {
   });
 
   test("only the listed heavy lifts are not back-friendly, and they are flagged everywhere", () => {
-    const heavy = ["back_squat", "barbell_row", "deadlift", "overhead_press", "romanian_deadlift"];
+    const heavy = ["back_squat", "barbell_row", "deadlift", "overhead_press", "romanian_deadlift", "smith_romanian_deadlift", "smith_row", "smith_squat"];
     expect(replacements.filter((r) => !r.back_friendly).map((r) => r.id).sort()).toEqual(heavy);
     expect(allExercises.filter((e) => e.heavy_back).map((e) => e.id).sort()).toEqual(heavy);
     for (const e of allExercises) if (e.heavy_back) expect([e.loads_back, e.uses_hands], e.id).toEqual([true, true]);
