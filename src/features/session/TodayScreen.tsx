@@ -14,12 +14,12 @@ import { classSuggestion, daysAgo } from "../../domain/classes/classes";
 import { ClassSheet } from "../classes/ClassSheet";
 import { showClassToast } from "../classes/ClassToast";
 import * as classCopy from "../classes/copy";
-import { catchUpNote } from "./copy";
-import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, readTraining, sessionCheck, type Training } from "./history";
+import { catchUpNote, pickedNote } from "./copy";
+import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, pickedNext, readTraining, sessionCheck, type Training } from "./history";
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
-import { focusSessions, patternFocus } from "../../content";
+import { findFocus, focusSessions, patternFocus } from "../../content";
 import { focusForToday } from "../../domain/session/session";
 import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/safety";
 import { BodyWeightToday, logBodyWeight } from "../body/BodyWeight";
@@ -63,8 +63,13 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
   const [checked, setChecked] = createSignal<CheckAnswers>(allGood);
   const open = () => (training() ? openSession(training()!) : undefined);
   const isShort = () => (open() ? open()!.variant === "short" : props.short);
-  /** FB-024: the picked focus session; null is the recommended A or B. An open session keeps its own. */
-  const [picked, setPicked] = createSignal<string | null>(null);
+  /** FB-024: the tab tapped here; null is the recommended A or B, undefined is no tap yet. An open session keeps its own. */
+  const [tapped, setPicked] = createSignal<string | null | undefined>(undefined);
+  /** Until a tab is tapped, the body part picked after the last workout is selected (FB-052). */
+  const picked = () => {
+    const tap = tapped();
+    return tap !== undefined ? tap : (findFocus(training() ? pickedNext(training()!) : null)?.id ?? null);
+  };
   /** The quick check as the plan reads it: an open session's saved answers, otherwise the chips tapped so far. */
   const check = (t: Training) => {
     const s = openSession(t);
@@ -185,6 +190,14 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                     {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
                   </p>
                   <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
+                  {/* FB-052: the pick made after the last workout. */}
+                  <Show when={!open() && tapped() === undefined && picked() !== null && today().focus?.id === picked() && today().focus}>
+                    {(f) => (
+                      <p class="mt-2 text-sm" data-testid="picked-note">
+                        {pickedNote(f().name)}
+                      </p>
+                    )}
+                  </Show>
                   {/* FB-039: why the recommendation changed, looking forward only. */}
                   <Show when={catchUpNote(today().catchUp, today().items.some((i) => i.extra && !i.skipped))}>
                     {(note) => (

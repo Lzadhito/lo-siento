@@ -207,6 +207,19 @@ export function nextLoad(i: NextLoadInput): { from: Load; load: Load; reason: Re
   return to(from, i.calibrating ? "calibrating" : "keep");
 }
 
+/**
+ * FB-052: the next weight when the person says the exercise felt too easy, or null when its weight stays and it gets
+ * one more set instead (RULES.md "Too easy").
+ */
+export function tooEasyLoad(i: Pick<NextLoadInput, "kind" | "calibrating" | "held" | "needsAnswer" | "seconds"> & { sets: LoadedSet[] }): Load | null {
+  const from = workingLoad(i.sets, i.calibrating);
+  if (i.held || i.seconds !== null || topReps(from, i.kind) !== TOP_REPS) return null;
+  const work = i.sets.filter((s) => s.load === from);
+  if (work.length < MIN_SETS_FOR_UP || work.some((s) => s.reps < BOTTOM_REPS)) return null;
+  if (work.some((s) => (s.reps_in_reserve === null ? i.needsAnswer : s.reps_in_reserve < MIN_RIR_FOR_UP))) return null;
+  return increase(from, i.kind);
+}
+
 export type GoalInput = { last: LoadedSet[] | null; load: Load; kind: EquipmentKind; startReps: number[]; seconds: number | null; held: boolean };
 /** What to aim for per set, or one floor for every set after the weight changed. */
 export type Goal = { each: number[] } | { atLeast: number };

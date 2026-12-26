@@ -1,7 +1,7 @@
 import { create, softDelete, update } from "../../data/repo";
 import type { PainCheck, Profile, SetLog, WorkoutSession } from "../../data/types";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
-import { increasesHeld, nextLoad, workingLoad, type Load, type Reason } from "../../domain/progression/progression";
+import { increasesHeld, kgOf, nextLoad, tooEasyLoad, workingLoad, type Load, type Reason } from "../../domain/progression/progression";
 import type { Template } from "../../domain/session/session";
 import { findExercise } from "../../content";
 import { automaticLoad, targetFor } from "./plan";
@@ -114,7 +114,18 @@ export async function saveSeatNote(profile: Profile, exerciseId: string, note: s
   else await create("exercise_settings", { profile_id: profile.id, exercise_id: exerciseId, current_weight_kg: null, calibrated: false, seat_note: note || null, photo_path: null });
 }
 
-export type LoadChange = { exerciseId: string; name: string; from: Load; to: Load; reason: Reason; automatic: boolean };
+export type LoadChange = {
+  exerciseId: string;
+  name: string;
+  from: Load;
+  to: Load;
+  reason: Reason;
+  automatic: boolean;
+  /** FB-052: what "too easy" does: a new weight, or one more set. Null when it isn't asked (pain, or a weight going down) or adds nothing (already going up). */
+  ifTooEasy: { load: Load } | "set" | null;
+  /** FB-052: on the "too easy" list. */
+  askTooEasy: boolean;
+};
 
 /**
  * Finishes the session: next loads from what was logged, then marks it finished.
@@ -135,25 +146,38 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
     const sets = loadedSets(setsInSession(t, sessionId, id));
     const before = sessionsDoneOn(t, id);
     const automatic = automaticLoad(ex, workingLoad(sets));
+    const painStopped = painStoppedExercise(t, sessionId, id);
+    const rules = {
+      kind: equipmentKind(ex),
+      calibrating: before < CALIBRATION_SESSIONS,
+      held: increasesHeld({ lowEnergy: check?.lowEnergy ?? false, back: check?.back ?? false, kneeRestsThis: kneeMode && isLegExercise(ex.pattern), pregnant: profile.is_pregnant_or_breastfeeding }),
+      needsAnswer: ex.heavy_back === true,
+      seconds: targetFor(id)?.seconds ?? null,
+    };
     const next = automatic
-      ? nextLoad({
-          kind: equipmentKind(ex),
-          history: [sets, ...setHistory(t, id)],
-          calibrating: before < CALIBRATION_SESSIONS,
-          painStopped: painStoppedExercise(t, sessionId, id),
-          roughDay,
-          held: increasesHeld({ lowEnergy: check?.lowEnergy ?? false, back: check?.back ?? false, kneeRestsThis: kneeMode && isLegExercise(ex.pattern), pregnant: profile.is_pregnant_or_breastfeeding }),
-          needsAnswer: ex.heavy_back === true,
-          seconds: targetFor(id)?.seconds ?? null,
-        })
+      ? nextLoad({ ...rules, history: [sets, ...setHistory(t, id)], painStopped, roughDay })
       : { from: workingLoad(sets), load: workingLoad(sets), reason: "keep" as const };
     await saveLoad(profile, id, next.load, before + 1 >= CALIBRATION_SESSIONS);
-    changes.push({ exerciseId: id, name: ex.name, from: next.from, to: next.load, reason: next.reason, automatic });
+    const askTooEasy = !painStopped && kgOf(next.load) >= kgOf(next.from);
+    const easier = automatic ? tooEasyLoad({ ...rules, sets }) : null;
+    const ifTooEasy = !askTooEasy || next.load !== next.from ? null : easier === null ? ("set" as const) : { load: easier };
+    changes.push({ exerciseId: id, name: ex.name, from: next.from, to: next.load, reason: next.reason, automatic, ifTooEasy, askTooEasy });
   }
   // Every weighted exercise is listed, so "Next time" also says what stayed (FB-017).
   await update("workout_sessions", sessionId, { finished_at: now, soreness, ...(weakMuscles.length ? { weak_muscles: weakMuscles } : {}) });
   return changes;
 }
+
+/** FB-052: marks an exercise as too easy, or takes it back. The next weight follows; an extra set is read from the mark. */
+export async function markTooEasy(profile: Profile, sessionId: string, all: readonly string[], change: LoadChange, on: boolean): Promise<void> {
+  await update("workout_sessions", sessionId, { too_easy: [...all] });
+  if (!change.ifTooEasy || change.ifTooEasy === "set") return;
+  const setting = settingFor(await readTraining(profile.id), change.exerciseId);
+  if (setting) await update("exercise_settings", setting.id, { current_weight_kg: kgFromLoad(on ? change.ifTooEasy.load : change.to) });
+}
+
+/** FB-052: the body part to open Today with next time, or null to take it back. */
+export const pickNext = (sessionId: string, focus: string | null) => update("workout_sessions", sessionId, { next_focus: focus });
 
 /** First session after a long break: ease every stale saved load once, so the person can still change it (FB-017). */
 export async function easeAfterBreak(profile: Profile, now: string): Promise<void> {

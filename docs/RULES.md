@@ -83,6 +83,16 @@ Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low 
 - Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Nobody can see who hasn't trained.
 - The shared picture is made on the phone and holds no name. Body weight is on it only when the person picks it.
 
+## Too easy (FB-052) **(assumption)**
+After a workout the person can mark exercises that felt too easy. It counts once, for the next time that exercise is done.
+- Up one step when every set at the working weight had 10 or more reps, with at least 2 such sets and a step of at most 15% of the load.
+- Otherwise one more set: bigger steps, carries, holds, and moves the app never adds weight to.
+- "No increases" still holds the weight. A set with 0-1 reps left, or an unanswered one on a move that isn't back-safe, keeps it too. These get the set instead.
+- The set follows the safe days of "Weak muscles" below and never stacks with another extra set.
+- Not asked for an exercise stopped for pain or going down in weight. Nothing on top when the weight already goes up.
+
+"What do you want to train next?" (Upper body, Chest, Legs & glutes, Core) opens Today on that session, once. It counts as the person's own pick: the quick check can still change it, and it doesn't move the A/B rotation.
+
 ## Weak muscles (FB-015) **(assumption)**
 A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
 - Its exercises get 1 set on top of the plan. The extra set never stacks.

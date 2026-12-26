@@ -8,7 +8,7 @@ import { countedWalks } from "../../domain/walk/walk";
 import { localDate } from "../../domain/week/week";
 import { weakNow } from "../../domain/session/weak";
 import { areaOf, catchUp, type Area, type CatchUp, type Workout } from "../../domain/week/catchUp";
-import type { EquipmentKind, Load } from "../../domain/progression/progression";
+import { workingLoad, type EquipmentKind, type Load } from "../../domain/progression/progression";
 import { easedAfterBreak, type LastSet } from "../../domain/progression/guide";
 
 export type Training = {
@@ -105,6 +105,20 @@ export function pushedLastTime(t: Training, exerciseId: string, pattern: string 
   if (!last || pattern === null) return false;
   return weakMusclesNow({ ...t, sessions: t.sessions.filter((s) => s.finished_at !== null && s.finished_at < last.finished_at!) }).includes(pattern);
 }
+
+/** FB-052: marked too easy last time with the weight left as it was, so it gets one more set. */
+export function tooEasyLastTime(t: Training, exerciseId: string, load: Load): boolean {
+  const done = sessionsWith(t, exerciseId);
+  const last = done.at(-1);
+  if (!last?.too_easy?.includes(exerciseId)) return false;
+  return workingLoad(loadedSets(setsInSession(t, last.id, exerciseId)), done.length <= CALIBRATION_SESSIONS) === load;
+}
+
+/** True when the last session with this exercise had that extra set, so it doesn't come back. */
+export const tooEasyBefore = (t: Training, exerciseId: string): boolean => sessionsWith(t, exerciseId).at(-2)?.too_easy?.includes(exerciseId) ?? false;
+
+/** FB-052: the body part picked after the last finished session. */
+export const pickedNext = (t: Training): string | null => finishedSessions(t).at(-1)?.next_focus ?? null;
 
 /** FB-039: how a week with too few days left changes the recommendation, as it stood at `at`. */
 export function catchUpAt(t: Training, target: number, at: string): CatchUp | null {
