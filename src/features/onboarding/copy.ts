@@ -25,6 +25,12 @@ export const reminders = {
   toggle: "Remind me on my days",
   needsAccount: "Reminders turn on once you sign in, so we can reach your phone. On iPhone, add Side Quest to your Home Screen too.",
 };
+export const treat = {
+  title: "Pick a treat for your 3rd workout",
+  why: "Something you'd really like. Only you see it.",
+  label: "My treat",
+  placeholder: "e.g. foot massage, new socks",
+};
 export const done = {
   title: (n: string) => `You're all set, ${n}!`,
   body: "Your first session is ready. Start light, and come back when you can.",

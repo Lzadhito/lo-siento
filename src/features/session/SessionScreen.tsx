@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
-import { useLocation } from "@solidjs/router";
+import { useLocation, useNavigate } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { useProfile } from "../profile/profileStore";
@@ -11,6 +11,7 @@ import { dropSession, finishSession, type LoadChange } from "./actions";
 import { moveLater } from "../../domain/replacement/replacement";
 import { ExerciseStep } from "./ExerciseStep";
 import { WarmupStep, CoreStep, CardioStep, CooldownStep } from "./SimpleSteps";
+import { showClassToast } from "../classes/ClassToast";
 import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
 import { findExercise, patternFocus } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
@@ -28,6 +29,7 @@ type Phase = "auto" | "run" | "done";
 
 function SessionFlow(props: { profile: Profile; short: boolean }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
+  const navigate = useNavigate();
   const [phase, setPhase] = createSignal<Phase>("auto");
   const [chosen, setChosen] = createSignal<Record<string, string>>({});
   const [changes, setChanges] = createSignal<LoadChange[]>([]);
@@ -296,6 +298,13 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                           onStop={async () => {
                             await dropSession(sessionId()!);
                             setPhase("auto");
+                          }}
+                          profile={props.profile}
+                          onWalkSaved={async (message) => {
+                            const id = sessionId()!;
+                            showClassToast(message);
+                            navigate("/");
+                            await dropSession(id);
                           }}
                         />
                       );

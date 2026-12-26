@@ -23,6 +23,8 @@ export async function completeSetup(page: Page) {
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.getByRole("heading", { name: "Where are you starting?" })).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Skip" }).click(); // reminders
+  await expect(page.getByRole("heading", { name: /Pick a treat/ })).toBeVisible();
   await page.getByRole("button", { name: "Skip" }).click();
   await page.getByRole("button", { name: "Let's go" }).click();
   await expect(page.getByRole("heading", { name: "Side Quest" })).toBeVisible();

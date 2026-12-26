@@ -5,21 +5,30 @@ import { useLiveQuery } from "../../data/useLiveQuery";
 import { fresh, rewardMilestone, unlocked } from "../../domain/achievements/achievements";
 import { claimReward } from "../progress/actions";
 import { openSession, readTraining } from "../session/history";
+import { PATH_STEPS } from "../../domain/constants";
+import { newCrown } from "../../domain/quest/crown";
+import { stepOnPath } from "../../domain/quest/quest";
+import * as quest from "../quest/copy";
+import { questOf, type Quest } from "../quest/data";
+import { Crowning } from "../quest/Crowning";
+import { Road } from "../quest/Road";
+import { markStepsSeen, readStepsSeen } from "../quest/seen";
 import * as copy from "./copy";
 import { readAchievements, type AchievementsData } from "./data";
 import { markSeen, readSeen } from "./seen";
 
-type Data = AchievementsData & { inSession: boolean };
+type Data = AchievementsData & { inSession: boolean; quest: Quest };
 
 /**
- * cp11 reward moment: a short celebration when something new unlocks. Waits until no session is open,
+ * cp11 reward moment: a short celebration after every workout (FB-048: the step, one true win) and when something new
+ * unlocks, all in one dialog. Waits until no session is open,
  * so it never interrupts sets; right after "Finish session" it shows over the done screen.
  */
 export function RewardMoment(props: { profile: Profile }) {
   const location = useLocation();
   const data = useLiveQuery<Data | null>(async () => {
     const [d, t] = await Promise.all([readAchievements(props.profile), readTraining(props.profile.id)]);
-    return { ...d, inSession: !!openSession(t) };
+    return { ...d, inSession: !!openSession(t), quest: questOf(t) };
   }, null);
   // localStorage isn't reactive; bump this after writing to it.
   const [tick, setTick] = createSignal(0);
@@ -39,18 +48,30 @@ export function RewardMoment(props: { profile: Profile }) {
     }
     return fresh(d.all, seen);
   });
-  const show = () => items().length > 0 && !data()?.inSession && !location.pathname.startsWith("/setup");
-  const rewards = () =>
-    items().flatMap((x) => {
+  /** Steps this phone hasn't celebrated. The first look, or a deleted workout, only moves the mark. */
+  const newSteps = createMemo(() => {
+    tick();
+    const d = data();
+    if (!d) return null;
+    const seen = readStepsSeen(props.profile.id);
+    if (seen === null || d.quest.steps < seen) markStepsSeen(props.profile.id, d.quest.steps);
+    return seen !== null && d.quest.steps > seen ? { from: seen, to: d.quest.steps } : null;
+  });
+  const show = () => (items().length > 0 || newSteps() !== null) && !data()?.inSession && !location.pathname.startsWith("/setup");
+  const rewards = () => [
+    ...(newSteps() ? data()!.rewards.filter((r) => r.milestone_type === "steps" && !r.claimed_at && r.milestone_value > newSteps()!.from && r.milestone_value <= newSteps()!.to) : []),
+    ...items().flatMap((x) => {
       const m = rewardMilestone(x);
       const r = m && data()?.rewards.find((r) => r.milestone_type === m.type && r.milestone_value === m.value && !r.claimed_at);
       return r ? [r] : [];
-    });
+    }),
+  ];
   const close = () => {
     markSeen(
       props.profile.id,
       items().map((x) => x.id),
     );
+    if (data()) markStepsSeen(props.profile.id, data()!.quest.steps);
     setTick((n) => n + 1);
   };
 
@@ -58,10 +79,30 @@ export function RewardMoment(props: { profile: Profile }) {
     <Show when={show()}>
       <div class="modal modal-open" role="dialog" aria-modal="true" aria-label="Reward moment">
         <div class="modal-box reward-moment flex flex-col items-center gap-3 text-center">
-          <div class="reward-burst" aria-hidden="true">
-            <span class="text-6xl">{items().at(-1)!.icon}</span>
-          </div>
-          <h2 class="text-3xl font-bold">{copy.momentHeading(items().length)}</h2>
+          <Show
+            when={newSteps()}
+            fallback={
+              <>
+                <div class="reward-burst" aria-hidden="true">
+                  <span class="text-6xl">{items().at(-1)?.icon}</span>
+                </div>
+                <h2 class="text-3xl font-bold">{copy.momentHeading(items().length)}</h2>
+              </>
+            }
+          >
+            {(s) => (
+              <>
+                <h2 class="text-3xl font-bold">{stepOnPath(s().to) === PATH_STEPS ? quest.pathDone : quest.momentTitle(stepOnPath(s().to))}</h2>
+                <Show when={newCrown(s().from, s().to)} fallback={<Road profile={props.profile} steps={s().to} at={stepOnPath(s().to)} />}>
+                  {(stage) => <Crowning profile={props.profile} stage={stage()} />}
+                </Show>
+                <Show when={data()?.quest.doubled}>
+                  <p class="font-bold">{quest.welcomeBack}</p>
+                </Show>
+                <Show when={data()?.quest.win}>{(w) => <p class="text-xl font-bold">{quest.win(w())}</p>}</Show>
+              </>
+            )}
+          </Show>
           <ul class="flex w-full flex-col gap-2">
             <For each={items()}>
               {(x) => (

@@ -38,8 +38,8 @@ test("mapWeeks: 12 weeks ending this week", () => {
 });
 
 test("milestones", () => {
-  expect(reached({ type: "weeks", value: 4 }, { completeWeeks: 4, sessions: 9 })).toBe(true);
-  expect(reached({ type: "sessions", value: 25 }, { completeWeeks: 8, sessions: 24 })).toBe(false);
+  expect(reached({ type: "weeks", value: 4 }, { completeWeeks: 4, sessions: 9, steps: 0 })).toBe(true);
+  expect(reached({ type: "sessions", value: 25 }, { completeWeeks: 8, sessions: 24, steps: 0 })).toBe(false);
 });
 
 test("food rewards", () => {

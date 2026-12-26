@@ -7,9 +7,9 @@ const items = [
   { href: "/friends", label: "Friends", icon: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 6M18 14.5a6.5 6.5 0 013.5 5.5" },
 ];
 
-/** Screens with their own bar at the bottom: the Start button on Today and the rest bar in a workout (FB-041). */
-const ownBar = ["/today", "/session"];
-export const hasBottomNav = (path: string): boolean => !ownBar.some((p) => path.startsWith(p));
+/** No bar here: Today has its Start button at the bottom, a workout its rest bar (FB-041), and a walk stays free of it too. */
+const noBar = ["/today", "/session", "/walk"];
+export const hasBottomNav = (path: string): boolean => !noBar.some((p) => path.startsWith(p));
 
 /** Main nav at the bottom: the Journey (Home and Food, which have their tabs at the top) and Friends. */
 export function BottomNav() {

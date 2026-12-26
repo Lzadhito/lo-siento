@@ -50,6 +50,7 @@ function walk(u: Utils, opts: { sex?: "Male" | "Female"; remind?: boolean } = {}
     flush();
     click(u, "Next");
   } else click(u, "Skip");
+  click(u, "Skip"); // the treat
 }
 
 describe("onboarding", () => {
@@ -97,7 +98,7 @@ describe("onboarding", () => {
   test("week needs at least one day", () => {
     const u = render(() => <OnboardingScreen />);
     walk(u);
-    for (let i = 0; i < 3; i++) click(u, "Back");
+    for (let i = 0; i < 4; i++) click(u, "Back");
     expect(heading(u)).toBe("Your week");
     click(u, "Mon");
     click(u, "Thu");
@@ -133,6 +134,7 @@ describe("onboarding", () => {
   test("recommended level is preselected for the picked sex", () => {
     const u = render(() => <OnboardingScreen />);
     walk(u, { sex: "Male" });
+    click(u, "Back");
     click(u, "Back");
     click(u, "Back");
     expect(heading(u)).toBe("Where are you starting?");

@@ -38,15 +38,15 @@ const a = (id: string, group: Group, icon: string, title: string, how: string, k
 
 /** The list, in the order the screen shows it. Session and week counts match F21/F30 milestones. */
 export const ACHIEVEMENTS: readonly Achievement[] = [
-  a("first-session", "training", "🎉", "First session", "Finish your first session", "sessions", 1),
-  a("sessions-5", "training", "🖐️", "High five", "Finish 5 sessions", "sessions", 5),
-  a("sessions-10", "training", "🔟", "Ten in", "Finish 10 sessions", "sessions", 10),
-  a("sessions-25", "training", "🏅", "Regular", "Finish 25 sessions", "sessions", 25),
-  a("sessions-50", "training", "🏆", "Fifty strong", "Finish 50 sessions", "sessions", 50),
+  a("first-session", "training", "🎉", "First workout", "Finish your first workout", "sessions", 1),
+  a("sessions-5", "training", "🖐️", "High five", "Finish 5 workouts", "sessions", 5),
+  a("sessions-10", "training", "🔟", "Ten in", "Finish 10 workouts", "sessions", 10),
+  a("sessions-25", "training", "🏅", "Regular", "Finish 25 workouts", "sessions", 25),
+  a("sessions-50", "training", "🏆", "Fifty strong", "Finish 50 workouts", "sessions", 50),
   a("short-session", "training", "⏱️", "Short still counts", "Finish a 30-minute session", "shortSessions", 1),
   a("first-load-up", "training", "📈", "Going up", "Your load goes up on any exercise", "loadUps", 1),
   a("load-ups-5", "training", "💪", "Stronger all round", "Load goes up on 5 different exercises", "loadUps", 5),
-  a("weeks-1", "weeks", "⭐", "First full week", "Reach your sessions for one week", "completeWeeks", 1),
+  a("weeks-1", "weeks", "⭐", "First full week", "Reach your workouts for one week", "completeWeeks", 1),
   a("weeks-4", "weeks", "🌱", "Four weeks", "Any 4 complete weeks", "completeWeeks", 4),
   a("weeks-8", "weeks", "🌿", "Eight weeks", "Any 8 complete weeks", "completeWeeks", 8),
   a("weeks-12", "weeks", "🌳", "Twelve weeks", "Any 12 complete weeks", "completeWeeks", 12),
@@ -128,7 +128,7 @@ export function foodEvents(eatenAt: string[]): { foodDays: string[]; fullFoodWee
 export function buildEvents(o: { sessions: SessionIn[]; classTimes?: string[]; sets: SetIn[]; completeWeeks: string[]; foodEatenAt: string[] }): Events {
   const sorted = [...o.sessions].sort((x, y) => x.finished_at.localeCompare(y.finished_at));
   return {
-    // Classes count as sessions, never for loads or short sessions (FB-026).
+    // Classes and walks count as sessions, never for loads or short sessions (FB-026).
     sessions: [...sorted.map((s) => s.finished_at), ...(o.classTimes ?? [])].sort(),
     shortSessions: sorted.filter((s) => s.variant === "short").map((s) => s.finished_at),
     completeWeeks: [...o.completeWeeks].sort(),

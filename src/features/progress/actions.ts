@@ -2,7 +2,7 @@ import { create, softDelete, update } from "../../data/repo";
 import type { Checkin, Profile, Reward } from "../../data/types";
 import { localDate } from "../../domain/week/week";
 
-export type MilestoneType = "weeks" | "sessions";
+export type MilestoneType = "weeks" | "sessions" | "steps";
 
 /** Creates or edits the reward for a milestone. Empty text removes it. Private unless shared later (CLAUDE.md rule 1). */
 export async function saveReward(profile: Profile, type: MilestoneType, value: number, text: string, existing: Reward[]): Promise<void> {

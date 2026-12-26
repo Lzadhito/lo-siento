@@ -1,8 +1,11 @@
 import { onCleanup } from "solid-js";
+import type { Profile } from "../data/types";
+import { useCrown } from "../features/quest/useCrown";
 import { Avatar } from "./Avatar";
 
 /** Avatar at the top right. Tapping it opens a small menu: Profile, Achievements or Settings. */
-export function AvatarMenu(props: { name: string | undefined; avatar: string | null | undefined }) {
+export function AvatarMenu(props: { profile: Profile }) {
+  const crown = useCrown(props.profile.id);
   let menu: HTMLDetailsElement | undefined;
   const close = () => menu?.removeAttribute("open");
 
@@ -16,7 +19,7 @@ export function AvatarMenu(props: { name: string | undefined; avatar: string | n
   return (
     <details ref={menu} class="dropdown dropdown-end">
       <summary role="button" class="cursor-pointer list-none" aria-label="Profile and settings">
-        <Avatar name={props.name} avatar={props.avatar} />
+        <Avatar name={props.profile.display_name} avatar={props.profile.avatar} crown={crown()} />
       </summary>
       <ul class="menu dropdown-content z-20 mt-2 w-48 rounded-box bg-base-100 p-2 shadow-lg">
         <li>

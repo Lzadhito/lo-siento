@@ -44,7 +44,7 @@ for (const dark of [false, true]) {
     }
     await seed(page, ["2026-12-08", "2026-12-15"]);
     await page.goto("/today");
-    await celebrate(page, "First session"); // the seeded history unlocks it
+    await celebrate(page, "First workout"); // the seeded history unlocks it
     await expect(page.getByTestId("session-picker").getByRole("radio", { name: "Recommended" })).toBeChecked();
     await expect(page.getByTestId("brief-title")).toHaveText("Upper body");
     const note = page.getByTestId("catch-up-note");

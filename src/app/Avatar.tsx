@@ -1,15 +1,23 @@
 import { Show } from "solid-js";
 import { avatarSrc } from "../content/avatars";
+import { crownOf } from "../content/crowns";
 
-/** A person's round avatar: the ready-made image they picked, or the first letter of their name. Always sits next to the name or a label, so it is hidden from screen readers. */
-export function Avatar(props: { name: string | undefined; avatar: string | null | undefined; large?: boolean }) {
+const SIZES = { small: { box: "w-8", letter: "text-sm" }, normal: { box: "w-11", letter: "text-lg font-bold" }, large: { box: "w-24", letter: "text-4xl" } };
+
+/**
+ * A person's round avatar: the ready-made image they picked, or the first letter of their name. `crown` (0 to 6, FB-054) is
+ * passed only for the person themselves, never for a friend. Always sits next to the name or a label, so it is hidden from screen readers.
+ */
+export function Avatar(props: { name: string | undefined; avatar: string | null | undefined; size?: keyof typeof SIZES; crown?: number }) {
+  const size = () => SIZES[props.size ?? "normal"];
   return (
-    <span class="avatar avatar-placeholder shrink-0" aria-hidden="true">
-      <div class={`rounded-full bg-neutral text-neutral-content ${props.large ? "w-24" : "w-11"}`}>
-        <Show when={avatarSrc(props.avatar)} fallback={<span class={props.large ? "text-4xl" : "text-lg font-bold"}>{initial(props.name)}</span>}>
+    <span class="avatar avatar-placeholder relative shrink-0" aria-hidden="true">
+      <div class={`rounded-full bg-neutral text-neutral-content ${size().box}`}>
+        <Show when={avatarSrc(props.avatar)} fallback={<span class={size().letter}>{initial(props.name)}</span>}>
           {(src) => <img src={src()} alt="" />}
         </Show>
       </div>
+      <Show when={crownOf(props.crown ?? 0)}>{(c) => <img src={c().src} alt="" class="avatar-crown" data-crown={c().id} />}</Show>
     </span>
   );
 }

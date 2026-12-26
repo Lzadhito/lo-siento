@@ -2,7 +2,7 @@ import { list } from "../../data/repo";
 import type { Profile, Reward } from "../../data/types";
 import { buildEvents, statuses, type Status } from "../../domain/achievements/achievements";
 import { weeks } from "../../domain/consistency/consistency";
-import { countedSessionRows, countedWorkouts, readTraining } from "../session/history";
+import { countedSessionRows, countedWalkRows, countedWorkouts, readTraining } from "../session/history";
 
 export type AchievementsData = { all: Status[]; rewards: Reward[] };
 
@@ -14,7 +14,7 @@ export async function readAchievements(profile: Profile, now: Date = new Date())
   const w = weeks(countedWorkouts(training), profile.sessions_per_week, now);
   const events = buildEvents({
     sessions: counted.map((s) => ({ id: s.id, finished_at: s.finished_at!, variant: s.variant })),
-    classTimes: training.classes.map((c) => c.done_at),
+    classTimes: [...training.classes, ...countedWalkRows(training)].map((c) => c.done_at),
     sets: training.sets,
     completeWeeks: w.filter((x) => x.complete).map((x) => x.week),
     foodEatenAt: logs.map((l) => l.eaten_at),

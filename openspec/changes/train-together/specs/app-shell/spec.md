@@ -20,7 +20,7 @@ A bottom bar SHALL have two buttons, Journey and Friends. Journey holds Home and
 - **THEN** the bar and the tabs are not covered by the system bars
 
 #### Scenario: Screens with their own bottom bar
-- **WHEN** Today or a session is open
+- **WHEN** Today, a session or a walk is open
 - **THEN** the bar is hidden, so it never covers the Start button or the rest bar
 
 ## ADDED Requirements

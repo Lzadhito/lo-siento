@@ -2,27 +2,27 @@ import { describe, expect, test } from "vitest";
 import { finishAnswers, nextStep, prevStep, progressOf, resumeStep, STEPS, stepErrors, type Answers } from "./steps";
 
 describe("step order", () => {
-  test("ten steps in the agreed order", () => {
-    expect(STEPS.map((s) => s.id)).toEqual(["welcome", "name", "sex", "birth_year", "body", "check", "week", "level", "reminders", "done"]);
+  test("eleven steps in the agreed order", () => {
+    expect(STEPS.map((s) => s.id)).toEqual(["welcome", "name", "sex", "birth_year", "body", "check", "week", "level", "reminders", "treat", "done"]);
   });
 
   test("next and previous walk the list and stop at the ends", () => {
     expect(nextStep("welcome")).toBe("name");
-    expect(nextStep("reminders")).toBe("done");
+    expect(nextStep("treat")).toBe("done");
     expect(nextStep("done")).toBe("done");
     expect(prevStep("birth_year")).toBe("sex");
     expect(prevStep("welcome")).toBe("welcome");
   });
 
-  test("only reminders can be skipped", () => {
-    expect(STEPS.filter((s) => s.skippable).map((s) => s.id)).toEqual(["reminders"]);
+  test("only reminders and the treat can be skipped", () => {
+    expect(STEPS.filter((s) => s.skippable).map((s) => s.id)).toEqual(["reminders", "treat"]);
   });
 
   test("progress counts the questions between Welcome and Done", () => {
-    expect(progressOf("welcome")).toEqual({ at: 0, of: 8 });
-    expect(progressOf("name")).toEqual({ at: 1, of: 8 });
-    expect(progressOf("reminders")).toEqual({ at: 8, of: 8 });
-    expect(progressOf("done")).toEqual({ at: 8, of: 8 });
+    expect(progressOf("welcome")).toEqual({ at: 0, of: 9 });
+    expect(progressOf("name")).toEqual({ at: 1, of: 9 });
+    expect(progressOf("treat")).toEqual({ at: 9, of: 9 });
+    expect(progressOf("done")).toEqual({ at: 9, of: 9 });
   });
 });
 
@@ -56,7 +56,7 @@ describe("errors per step", () => {
   });
 
   test("steps with no profile fields never block", () => {
-    for (const id of ["welcome", "check", "reminders", "done"] as const) expect(stepErrors(id, issues)).toEqual({});
+    for (const id of ["welcome", "check", "reminders", "treat", "done"] as const) expect(stepErrors(id, issues)).toEqual({});
   });
 });
 

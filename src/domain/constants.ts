@@ -125,3 +125,22 @@ export const FUEL_LOW_BMI = 18.5;
 /** ASSUMPTION: weekly average dropping by more than this share of body weight, FUEL_FAST_DROP_WEEKS weeks in a row, turns the deficit off. */
 export const FUEL_FAST_DROP_SHARE = 0.01;
 export const FUEL_FAST_DROP_WEEKS = 2;
+
+// Walks and the quest path (FB-048). RULES.md "Walks" and "Quest path". ASSUMPTIONS: coaching picks.
+/** Total minutes per level: 5 easy at each end, brisk between. */
+export const WALK_LEVELS = [15, 20, 25, 30] as const;
+export const WALK_EASY_MINUTES = 5;
+/** Easy cardio in one day that counts as a workout, at every level. */
+export const WALK_COUNTS_MINUTES = 15;
+/** Walks at a level, not marked Hard, that open the next. */
+export const WALKS_PER_LEVEL = 3;
+export const PATH_STEPS = 12;
+export const PATH_STOPS = [1, 3, 6, 9, 12] as const;
+/** Stops where the person's own reward sits. */
+export const PATH_REWARD_STEPS = [3, 6, 12] as const;
+/** FB-054: total steps where each of the six crowns is earned (docs/RULES.md "Crowns"). */
+export const CROWN_STEPS = [1, 6, 12, 24, 48, 96] as const;
+/** Full days without a workout before the next one is a double step. */
+export const COMEBACK_DAYS = 5;
+/** Days "Not now" keeps the light strength offer away. */
+export const STRENGTH_OFFER_QUIET_DAYS = 28;

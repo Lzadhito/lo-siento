@@ -35,7 +35,7 @@ describe("achievements screen", () => {
     await finished(daysAgo(3), { kg: 40 });
     await finished(daysAgo(1), { kg: 42.5 });
     const u = renderAt("/achievements");
-    expect(await u.findByRole("listitem", { name: "First session, unlocked" })).toBeTruthy();
+    expect(await u.findByRole("listitem", { name: "First workout, unlocked" })).toBeTruthy();
     expect(u.getByRole("listitem", { name: "Going up, unlocked" })).toBeTruthy();
     expect(u.getByRole("listitem", { name: "High five" })).toBeTruthy();
     expect(u.getByText("2 of 5")).toBeTruthy();
@@ -56,7 +56,7 @@ describe("reward moment", () => {
     await finished(daysAgo(1));
     const u = renderAt("/");
     const dialog = await u.findByRole("dialog", { name: "Reward moment" });
-    expect(dialog.textContent).toContain("First session");
+    expect(dialog.textContent).toContain("First workout");
     expect(dialog.textContent).toContain("new gym shoes");
     fireEvent.click(u.getByRole("button", { name: "Nice!" }));
     flush();

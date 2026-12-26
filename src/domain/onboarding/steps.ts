@@ -15,6 +15,7 @@ const STEP_LIST = [
   { id: "week", fields: ["sessions_per_week"] },
   { id: "level", fields: ["level"] },
   { id: "reminders", fields: [], skippable: true },
+  { id: "treat", fields: [], skippable: true },
   { id: "done", fields: [] },
 ] as const satisfies readonly Step[];
 
@@ -55,6 +56,8 @@ export type Answers = {
   level?: "starting" | "steady" | "strong";
   /** Null or missing: reminders off or skipped. */
   remind_hour?: number | null;
+  /** FB-048: the person's own reward at step 3. Empty or missing: none. */
+  treat?: string;
 };
 
 export type Draft = { step: StepId; answers: Answers };
@@ -99,5 +102,6 @@ export function finishAnswers(a: Answers) {
     screening: { back: a.old_back ?? false, knee: a.old_knee ?? false },
     days,
     reminderHour: a.remind_hour ?? null,
+    treat: a.treat?.trim() ?? "",
   };
 }

@@ -64,13 +64,13 @@ for (const dark of [false, true]) {
       await page.screenshot({ path: `${shots}/${dark ? "dark" : "light"}-${name}.png` });
     };
     await page.goto("/");
-    await celebrate(page, "First session");
+    await celebrate(page, "First workout");
     await expect(page.getByLabel("This week", { exact: true })).toContainText("this week");
     await expect(page.getByLabel("Lifting progress", { exact: true })).toHaveCount(0);
     await page.getByLabel("This week", { exact: true }).evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("home");
     await page.goto("/profile");
-    await expect(page.getByText("7 sessions so far")).toBeVisible();
+    await expect(page.getByText("7 workouts so far")).toBeVisible();
     await shot("profile");
     await page.getByLabel("What friends see here").evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("sharing");
@@ -192,7 +192,7 @@ test("a progress picture goes to the phone's share menu, and can be saved (FB-05
   await completeSetup(page);
   await seed(page, workouts);
   await page.goto("/profile");
-  await celebrate(page, "First session");
+  await celebrate(page, "First workout");
   await page.getByRole("button", { name: "Share my progress" }).click();
   const sheet = page.getByRole("dialog", { name: "Share my progress" });
   // Starts on the exercise with the most to show. Body weight isn't offered without any logged.
