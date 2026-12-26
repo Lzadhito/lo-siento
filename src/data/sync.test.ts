@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { db, SideQuestDB } from "./db";
-import { create, update } from "./repo";
+import { clock, create, update } from "./repo";
 import { collapse, fromServer, pullOwn, pullProfile, pullShared, pushOutbox, RefusedError, toServer, wasRestored, type SyncApi } from "./sync";
 import { moveLocalData } from "./account";
 import type { FeedItem, FriendEntry, TableName } from "./types";
@@ -21,6 +21,8 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     friendMoves: async () => [],
     friendInvites: async () => [],
     pokes: async () => [],
+    answerPoke: async () => {},
+    togetherDays: async () => [],
     myDoubtReplies: async () => [],
     reactions: async () => [],
     ownRows: async () => [],
@@ -171,6 +173,16 @@ describe("pushOutbox", () => {
     expect(sent[0]!.rows[0]).toMatchObject({ display_name: "Sammy", user_id: "user-a" });
   });
 
+  test("the last of many changes in the same millisecond is the one that goes out", async () => {
+    const frozen = vi.spyOn(clock, "now").mockReturnValue("2026-12-20T01:00:00.000Z");
+    const p = await create("profiles", profile);
+    for (let i = 0; i < 20; i++) await update("profiles", p.id, { display_name: `Sam ${i}` });
+    frozen.mockRestore();
+    const { api, sent } = fakeApi();
+    await pushOutbox(api, ctx);
+    expect(sent[0]!.rows).toMatchObject([{ display_name: "Sam 19" }]);
+  });
+
   test("offline or a server error keeps everything for later", async () => {
     await create("profiles", profile);
     const { api } = fakeApi({ upsert: async () => Promise.reject(new Error("offline")) });
@@ -190,6 +202,18 @@ describe("pushOutbox", () => {
     });
     expect((await pushOutbox(api, ctx)).left).toBe(0);
     expect(arrived).toMatchObject([{ session_id: "ok" }]);
+  });
+
+  test("an answer goes up as an answer, my own question as a row", async () => {
+    const stamps = { created_at: "2026-12-20T01:00:00Z", updated_at: "2026-12-20T01:00:00Z", deleted_at: null };
+    await db.pokes.put({ id: "k1", from_user: "user-b", to_user: "user-a", line_id: 0, day: "2026-12-20", kind: "gym", ...stamps });
+    await update("pokes", "k1", { answer: "later" });
+    await create("pokes", { from_user: "user-a", to_user: "user-b", line_id: 0, day: "2026-12-20", kind: "walk" });
+    const answers: unknown[] = [];
+    const { api, sent } = fakeApi({ answerPoke: async (...a) => void answers.push(a) });
+    expect((await pushOutbox(api, ctx)).left).toBe(0);
+    expect(answers).toEqual([["k1", "later"]]);
+    expect(sent.flatMap((s) => s.rows)).toMatchObject([{ to_user: "user-b", kind: "walk" }]);
   });
 
   test("offline keeps a cheer for later", async () => {
@@ -243,6 +267,14 @@ describe("pullShared", () => {
     expect(await db.friend_invites.count()).toBe(1);
     await pullShared(fakeApi().api, ctx);
     expect(await db.friend_invites.count()).toBe(0);
+  });
+
+  test("Together days are replaced on every fetch, and only kept for active friends", async () => {
+    const day = { day: "2026-12-20", user_id: "user-b", display_name: "Bo" };
+    await pullShared(fakeApi({ friends: async () => [friend()], togetherDays: async () => [day, { ...day, user_id: "zed" }] }).api, ctx);
+    expect(await db.together_days.toArray()).toEqual([day]);
+    await pullShared(fakeApi().api, ctx);
+    expect(await db.together_days.count()).toBe(0);
   });
 
   test("shared machines: the newer change wins and takes the server id", async () => {

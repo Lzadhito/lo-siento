@@ -211,10 +211,12 @@ Why 15 to 30: a [12-week beginner plan](https://howdyhealth.tamu.edu/wp-content/
 - A crown is private: friends see the avatar without it.
 
 ## Friends (FB-049) **(assumption)**
-Product picks, not from a study. In `src/domain/friends/highFive.ts` and `claim_friend_push`.
-- Home shows at most one friends card: a clap first, else the newest thing to answer. A friend's workout shows there for 2 days, a high five to answer for 7 days, a clap for 3 days and once per phone.
-- The dot on Friends in the bottom bar means a high five or friend request waits. No number, and opening the page clears it.
-- At most two friend notifications per person per day (starts, pokes and high fives together).
+Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` and `together_days`.
+- Home shows at most one friends card: a clap first, then a question for today, then an answer to mine, else the newest thing to cheer or answer. A friend's workout shows there for 2 days, a high five to answer for 7 days, a clap for 3 days and once per phone.
+- The dot on Friends in the bottom bar means a question, high five or friend request waits. No number, and opening the page clears it.
+- "Moving today?": at most one question per friend per Asia/Jakarta day (gym, walk or anything), with three answers (I'm in, Later today, Next time). It ends with the day. No answer shows nothing to the asker.
+- Together day: two friends who share each have a workout that counts on the same Asia/Jakarta day. One celebration per person per day, also a day later, never older. A class or walk only counts here if its owner shares those; a gym session counts with at least one logged set.
+- At most two friend notifications per person per day (starts, questions, answers and high fives together). "Next time" sends none.
 - Never shown: who hasn't answered, counts per friend, rankings, time away.
 
 ## Session order

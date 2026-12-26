@@ -1,5 +1,5 @@
 // F42 friends copy. Casual and short. Never judges, counts, ranks or mentions time away (CLAUDE.md rule 3).
-export { POKE_LINES } from "../../../supabase/functions/_shared/push";
+export { ANSWER_LABELS, question } from "../../../supabase/functions/_shared/push";
 
 export const title = "Friends";
 export const needsAccount = "Friends need an account. Sign in from Settings, then invite people you train with.";
@@ -18,7 +18,20 @@ export const feedEmpty = "Nothing new from friends yet.";
 export const friendsTitle = "Your friends";
 export const friendsEmpty = "No friends yet. Invite someone you'd like to train with.";
 export const requestsTitle = "Friend requests";
-export const pokesTitle = "Pokes for you";
+export const ask = "Moving today?";
+export const askedToday = "Asked today";
+export const askKinds = { gym: "🏋️ Gym", walk: "🚶 Walk", any: "✨ Anything" };
+export const askFriend = (name: string) => `Ask ${name}: moving today?`;
+export const questionFrom = (name: string) => `${name} asks`;
+export const youTold = (name: string, answer: string) => `You told ${name}: ${answer}`;
+export const theyTold = (name: string, answer: string) => `${name}: ${answer}`;
+export const answerSeen = "Got it";
+export const togetherTitle = "Together day!";
+export const togetherWith = (names: string) => `Together day with ${names}`;
+export const togetherToday = "You both moved today.";
+export const togetherYesterday = "You both moved yesterday.";
+export const togetherManyToday = "You all moved today.";
+export const togetherManyYesterday = "You all moved yesterday.";
 export const highFivesTitle = "High fives for you";
 export const highFive = "High five";
 export const highFiveBack = "High five back";
@@ -36,12 +49,9 @@ export const invitedTitle = "Invited";
 export const invited = "Invite sent. They'll see it when they sign in.";
 export const inviteError = "Couldn't send that invite. Check the email and try again.";
 export const needsSignal = "Needs a connection. Try again when you have signal.";
-export const poke = "Poke";
-export const pokedToday = "Poked today";
 export const unfriend = "Unfriend";
 export const unfriendConfirm = "Tap again to unfriend";
 export const cheers = ["👏", "💪", "🔥", "🙌"];
-export const pokeFrom = (name: string, line: string) => `${name}: ${line}`;
 export const ownerLimit = "Good to know: whoever runs the app's server can technically read all data. Sharing settings protect you from other people's apps, not from the server owner.";
 
 // FB-053: progress on a profile.

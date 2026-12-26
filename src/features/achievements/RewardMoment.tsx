@@ -1,8 +1,13 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { useLocation } from "@solidjs/router";
-import type { Profile } from "../../data/types";
+import { db } from "../../data/db";
+import type { Profile, TogetherDay } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { fresh, rewardMilestone, unlocked } from "../../domain/achievements/achievements";
+import { newTogether } from "../../domain/friends/ask";
+import { nameList } from "../../domain/friends/highFive";
+import * as friends from "../friends/copy";
+import { markSeen as markFriendsSeen, seenIds } from "../friends/seen";
 import { claimReward } from "../progress/actions";
 import { openSession, readTraining } from "../session/history";
 import { PATH_STEPS } from "../../domain/constants";
@@ -17,18 +22,18 @@ import * as copy from "./copy";
 import { readAchievements, type AchievementsData } from "./data";
 import { markSeen, readSeen } from "./seen";
 
-type Data = AchievementsData & { inSession: boolean; quest: Quest };
+type Data = AchievementsData & { inSession: boolean; quest: Quest; together: TogetherDay[] };
 
 /**
  * cp11 reward moment: a short celebration after every workout (FB-048: the step, one true win) and when something new
- * unlocks, all in one dialog. Waits until no session is open,
+ * unlocks or a friend trained the same day (FB-049), all in one dialog. Waits until no session is open,
  * so it never interrupts sets; right after "Finish session" it shows over the done screen.
  */
 export function RewardMoment(props: { profile: Profile }) {
   const location = useLocation();
   const data = useLiveQuery<Data | null>(async () => {
     const [d, t] = await Promise.all([readAchievements(props.profile), readTraining(props.profile.id)]);
-    return { ...d, inSession: !!openSession(t), quest: questOf(t) };
+    return { ...d, inSession: !!openSession(t), quest: questOf(t), together: await db.together_days.toArray() };
   }, null);
   // localStorage isn't reactive; bump this after writing to it.
   const [tick, setTick] = createSignal(0);
@@ -57,7 +62,13 @@ export function RewardMoment(props: { profile: Profile }) {
     if (seen === null || d.quest.steps < seen) markStepsSeen(props.profile.id, d.quest.steps);
     return seen !== null && d.quest.steps > seen ? { from: seen, to: d.quest.steps } : null;
   });
-  const show = () => (items().length > 0 || newSteps() !== null) && !data()?.inSession && !location.pathname.startsWith("/setup");
+  const me = () => props.profile.user_id ?? "";
+  const together = createMemo(() => {
+    tick();
+    const t = newTogether(data()?.together ?? [], seenIds(me()), new Date());
+    return t && { ...t, line: t.names.length > 1 ? (t.today ? friends.togetherManyToday : friends.togetherManyYesterday) : t.today ? friends.togetherToday : friends.togetherYesterday };
+  });
+  const show = () => (items().length > 0 || newSteps() !== null || together() !== null) && !data()?.inSession && !location.pathname.startsWith("/setup");
   const rewards = () => [
     ...(newSteps() ? data()!.rewards.filter((r) => r.milestone_type === "steps" && !r.claimed_at && r.milestone_value > newSteps()!.from && r.milestone_value <= newSteps()!.to) : []),
     ...items().flatMap((x) => {
@@ -71,6 +82,7 @@ export function RewardMoment(props: { profile: Profile }) {
       props.profile.id,
       items().map((x) => x.id),
     );
+    if (together()) markFriendsSeen(me(), together()!.keys);
     if (data()) markStepsSeen(props.profile.id, data()!.quest.steps);
     setTick((n) => n + 1);
   };
@@ -84,9 +96,9 @@ export function RewardMoment(props: { profile: Profile }) {
             fallback={
               <>
                 <div class="reward-burst" aria-hidden="true">
-                  <span class="text-6xl">{items().at(-1)?.icon}</span>
+                  <span class="text-6xl">{items().at(-1)?.icon ?? "🤝"}</span>
                 </div>
-                <h2 class="text-3xl font-bold">{copy.momentHeading(items().length)}</h2>
+                <h2 class="text-3xl font-bold">{items().length ? copy.momentHeading(items().length) : friends.togetherTitle}</h2>
               </>
             }
           >
@@ -104,6 +116,19 @@ export function RewardMoment(props: { profile: Profile }) {
             )}
           </Show>
           <ul class="flex w-full flex-col gap-2">
+            <Show when={together()}>
+              {(t) => (
+                <li class="rounded-box bg-base-200 flex items-center gap-3 p-3 text-left">
+                  <span class="text-3xl" aria-hidden="true">
+                    🤝
+                  </span>
+                  <span>
+                    <strong class="block text-lg leading-tight">{friends.togetherWith(nameList(t().names))}</strong>
+                    <span class="text-sm opacity-70">{t().line}</span>
+                  </span>
+                </li>
+              )}
+            </Show>
             <For each={items()}>
               {(x) => (
                 <li class="rounded-box bg-base-200 flex items-center gap-3 p-3 text-left">
@@ -132,9 +157,11 @@ export function RewardMoment(props: { profile: Profile }) {
           <button type="button" class="btn btn-primary btn-lg w-full" onClick={close}>
             {copy.nice}
           </button>
-          <a href="/achievements" class="btn btn-ghost w-full" onClick={close}>
-            {copy.seeAll}
-          </a>
+          <Show when={items().length > 0 || newSteps()}>
+            <a href="/achievements" class="btn btn-ghost w-full" onClick={close}>
+              {copy.seeAll}
+            </a>
+          </Show>
         </div>
       </div>
     </Show>

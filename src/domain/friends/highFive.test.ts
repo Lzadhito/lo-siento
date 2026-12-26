@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { jakartaDay, type Ask } from "./ask";
 import { homeCard, nameList, newClaps, toAnswer, type Cheer } from "./highFive";
 import type { FeedItem } from "./feed";
 
@@ -40,7 +41,15 @@ describe("claps", () => {
 });
 
 describe("the one card on Home", () => {
-  const base = { feed: [] as FeedItem[], cheers: [] as Cheer[], me: "me", friends, seen: [] as string[] };
+  const base = { feed: [] as FeedItem[], cheers: [] as Cheer[], asks: [] as Ask[], me: "me", friends, seen: [] as string[] };
+  test("today's question comes before older things, then the answer to mine", () => {
+    const at = now.toISOString();
+    const q: Ask = { id: "q", from_user: "bo", to_user: "me", day: jakartaDay(now), kind: "gym", created_at: at };
+    const a: Ask = { ...q, id: "a", from_user: "me", to_user: "bo", answer: "in" };
+    expect(homeCard({ ...base, feed: [item()], asks: [a, q] }, now)).toEqual({ card: { kind: "question", ask: q }, more: true });
+    expect(homeCard({ ...base, asks: [a, { ...q, answer: "later" }] }, now)).toEqual({ card: { kind: "answer", ask: a }, more: false });
+    expect(homeCard({ ...base, asks: [a], seen: ["answer:a"] }, now).card).toBeNull();
+  });
   test("nothing to answer: no card", () => {
     expect(homeCard(base, now)).toEqual({ card: null, more: false });
     expect(homeCard({ ...base, feed: [item({ user_id: "zed" })] }, now).card).toBeNull();

@@ -55,10 +55,10 @@ Everyone has their own account; nobody shares a household. Friends are a circle 
 |---|---|
 | friendships | user_a < user_b, requested_by, status (pending/active), deleted_at. Read by the two people; written only through `invite_friend`, `respond_friend`, `unfriend`, `cancel_invite` |
 | friend_invites | invited_by, email, expires_at (14 days). Read only by the inviter. Max 20 open |
-| pokes | from_user, to_user, line_id (fixed line, no free text), day (Asia/Jakarta). Once per friend per day. Read by sender and receiver |
+| pokes | "Moving today?" (FB-049): from_user, to_user, kind (gym/walk/any, null from older app versions), answer (in/later/next, null = none), day (Asia/Jakarta), line_id (the line older versions show). Once per friend per day, no free text. Read by sender and receiver. Only the receiver answers, through `answer_poke`, once and on that day; a sent question can't change |
 | friend_push_counts | user_id, day (Asia/Jakarta), sent. At most two friend pushes per person per day. Server only (FB-049) |
 
-On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `friend_invites` are caches replaced on every fetch (never exported, never sent back).
+On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `friend_invites`, `together_days` (today and yesterday, from the function of the same name) are caches replaced on every fetch (never exported, never sent back).
 
 ## Static content (in `src/content/`, not in the database)
 exercises, programs, machines, replacements, foods, warteg_packs, menus.

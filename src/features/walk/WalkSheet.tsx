@@ -2,6 +2,7 @@ import { createSignal, Show } from "solid-js";
 import { Portal, type JSX } from "@solidjs/web";
 import { moveTypes } from "../../content";
 import type { ClassLog, Profile } from "../../data/types";
+import { syncNow } from "../../data/syncRunner";
 import { dayBefore, daysAgo, EFFORTS, type Effort } from "../../domain/classes/classes";
 import { CLASS_MAX_MINUTES, CLASS_MIN_MINUTES, WALK_LEVELS } from "../../domain/constants";
 import { dayName, hints, minutesLabel } from "../classes/copy";
@@ -41,6 +42,7 @@ export function WalkSheet(props: Props) {
     try {
       // No answer to "How did it feel?" is saved as Good.
       props.onSaved(await saveWalk(props.profile, { move: move(), minutes: Number(minutes()), effort: effort() ?? "solid", day: day() }, old));
+      void syncNow(); // friends see it right away
     } finally {
       setBusy(false);
     }

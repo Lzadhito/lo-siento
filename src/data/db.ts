@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { FeedItem, FriendEntry, FriendInvite, OutboxEntry, Tables } from "./types";
+import type { FeedItem, FriendEntry, FriendInvite, OutboxEntry, Tables, TogetherDay } from "./types";
 
 export const TABLE_NAMES = [
   "households",
@@ -42,7 +42,7 @@ export class SideQuestDB extends Dexie {
   rewards!: Table<Tables["rewards"], string>;
   reactions!: Table<Tables["reactions"], string>;
   week_plans!: Table<Tables["week_plans"], string>;
-  /** F42: pokes I sent (through the outbox) and pokes sent to me (fetched). */
+  /** FB-049: questions I sent, and questions sent to me with my answers (both through the outbox). */
   pokes!: Table<Tables["pokes"], string>;
   class_logs!: Table<Tables["class_logs"], string>;
   /** Every write waits here until sync sends it (cp07). */
@@ -53,6 +53,8 @@ export class SideQuestDB extends Dexie {
   friend_feed!: Table<FeedItem, string>;
   /** F42: invites I sent that are still open. */
   friend_invites!: Table<FriendInvite, string>;
+  /** FB-049: days a friend and I both trained. Replaced on every fetch, like the feed. */
+  together_days!: Table<TogetherDay, [string, string]>;
   /** Restore bookkeeping for this account on this phone: "pulled up to" per table, and whether it was ever restored. */
   sync_meta!: Table<{ key: string; value: string }, string>;
 
@@ -98,6 +100,8 @@ export class SideQuestDB extends Dexie {
     this.version(5).stores({ sync_meta: "key" });
     // FB-026: classes logged as a day's workout.
     this.version(6).stores({ class_logs: `${personal}, done_on` });
+    // FB-049: Together days.
+    this.version(7).stores({ together_days: "[day+user_id]" });
   }
 }
 

@@ -44,6 +44,14 @@ export class FakeSupabase {
         .filter((c) => c.user_id === friend.id && !c.deleted_at)
         .map((c) => ({ ...who, session_id: c.id, kind: ["walk", "bike", "elliptical"].includes(String(c.class_type)) ? c.class_type : "class", finished_at: c.done_at }));
     }
+    if (name === "together_days") {
+      const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+      const trained = (id: string) => {
+        const p = this.rows("profiles").find((r) => r.user_id === id);
+        return !!p?.share_with_friends && !!p.share_classes_with_friends && this.rows("class_logs").some((c) => c.user_id === id && !c.deleted_at && c.done_on === today && Number(c.duration_min) >= 15);
+      };
+      return trained(me.id) && trained(friend.id) ? [{ ...who, day: today }] : [];
+    }
     return [];
   }
 
@@ -68,6 +76,12 @@ export class FakeSupabase {
     if (this.hold) await this.hold;
     if (url.pathname.startsWith("/rest/v1/rpc/")) {
       const name = url.pathname.split("/").at(-1)!;
+      if (name === "answer_poke") {
+        const { p_poke, p_answer } = req.postDataJSON() as { p_poke: string; p_answer: string };
+        const q = this.tables.get("pokes")?.get(p_poke);
+        if (q && q.to_user === user.id && !q.answer) Object.assign(q, { answer: p_answer, updated_at: new Date().toISOString().replace("Z", "+00:00") });
+        return route.fulfill({ status: 204, headers: cors });
+      }
       return json(this.rpc[name] ?? this.friendAnswer(name, user));
     }
 

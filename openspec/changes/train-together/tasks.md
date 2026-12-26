@@ -9,10 +9,10 @@
 - [x] 1.6 e2e at 360 px with two accounts, and offline
 
 ## 2. Moving today? (second PR)
-- [ ] 2.1 Tests, then pure functions: one question a day, answers, expiry, Together day
-- [ ] 2.2 Migration with RLS tests: kind and answer on `pokes`, Together days; not applied to live
-- [ ] 2.3 Question and answers on Home and Friends; Together moment in the shared reward dialog
-- [ ] 2.4 e2e at 360 px with two accounts, and offline
+- [x] 2.1 Tests, then pure functions: one question a day, answers, expiry, Together day
+- [x] 2.2 Migration with RLS tests: kind and answer on `pokes`, Together days; not applied to live
+- [x] 2.3 Question and answers on Home and Friends; Together moment in the shared reward dialog
+- [x] 2.4 e2e at 360 px with two accounts, and offline
 
 ## 3. Crew path (third PR, after `small-wins` and after checking step 1 is used)
 - [ ] 3.1 Tests, then pure functions: steps per week, path length, joining and leaving, the Together step

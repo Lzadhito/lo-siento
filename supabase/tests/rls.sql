@@ -462,6 +462,97 @@ select pg_temp.as_user(:A);
 update profiles set share_with_friends = true where user_id = :A;
 reset role;
 
+-- "Moving today?" (FB-049). C asked A earlier (e…01); only A may answer, once, and only today.
+select pg_temp.as_user(:B);
+select answer_poke('e0000000-0000-0000-0000-000000000001', 'in');
+reset role;
+select pg_temp.as_user(:C);
+select answer_poke('e0000000-0000-0000-0000-000000000001', 'in');
+update pokes set answer = 'in', to_user = :B, kind = 'walk', updated_at = '2999-01-01T00:00:00Z' where id = 'e0000000-0000-0000-0000-000000000001';
+select pg_temp.check((select answer is null and to_user = :A and kind is null from pokes where id = 'e0000000-0000-0000-0000-000000000001'), 'the asker cannot answer, move or change a sent question');
+do $$ begin
+  insert into pokes (id, from_user, to_user, line_id, kind, day, created_at, updated_at)
+  values (gen_random_uuid(), 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 0, 'come over', (now() at time zone 'Asia/Jakarta')::date - 1, now(), now());
+  raise exception 'FAIL: a question took free text';
+exception when check_violation then null; end $$;
+reset role;
+select pg_temp.as_user(:A);
+insert into pokes (id, from_user, to_user, line_id, kind, answer, day, created_at, updated_at) values
+  ('e0000000-0000-0000-0000-000000000003', :A, :C, 0, 'gym', 'in', (now() at time zone 'Asia/Jakarta')::date, now(), now()),
+  ('e0000000-0000-0000-0000-000000000004', :A, :C, 0, 'gym', null, (now() at time zone 'Asia/Jakarta')::date - 1, now(), now());
+select pg_temp.check((select answer is null and kind = 'gym' from pokes where id = 'e0000000-0000-0000-0000-000000000003'), 'a question starts without an answer');
+select answer_poke('e0000000-0000-0000-0000-000000000001', 'later');
+select answer_poke('e0000000-0000-0000-0000-000000000001', 'in');
+do $$ begin
+  perform * from answer_push_targets('aaaaaaaa-0000-0000-0000-000000000001', 'e0000000-0000-0000-0000-000000000001');
+  raise exception 'FAIL: app called answer_push_targets';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform * from shared_workout_days('cccccccc-0000-0000-0000-000000000003', current_date - 1);
+  raise exception 'FAIL: app called shared_workout_days';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select answer = 'later' and updated_at > '2999-01-01T00:00:00Z' from pokes where id = 'e0000000-0000-0000-0000-000000000001'), 'the asker sees the first answer, newer than their own copy');
+select pg_temp.check((select kind from pokes where id = 'e0000000-0000-0000-0000-000000000003') = 'gym', 'the receiver reads the question');
+select answer_poke('e0000000-0000-0000-0000-000000000004', 'in');
+select pg_temp.check((select answer from pokes where id = 'e0000000-0000-0000-0000-000000000004') is null, 'yesterday''s question takes no answer');
+reset role;
+select pg_temp.check((select answer from answer_push_targets(:A, 'e0000000-0000-0000-0000-000000000001')) = 'later', 'answer push to whoever asked');
+select pg_temp.check((select count(*) from answer_push_targets(:C, 'e0000000-0000-0000-0000-000000000001')) = 0, 'answer push only from the one who answered');
+select pg_temp.check((select kind from poke_push_targets(:A, 'e0000000-0000-0000-0000-000000000003')) = 'gym', 'question push carries its kind');
+select pg_temp.check((select count(*) from poke_push_targets(:A, 'e0000000-0000-0000-0000-000000000004')) = 0, 'no push for yesterday''s question');
+select pg_temp.as_user(:C);
+select answer_poke('e0000000-0000-0000-0000-000000000003', 'next');
+reset role;
+select pg_temp.check((select answer = 'next' from pokes where id = 'e0000000-0000-0000-0000-000000000003') and (select count(*) from answer_push_targets(:C, 'e0000000-0000-0000-0000-000000000003')) = 0, '"Next time" arrives without a push');
+
+-- Together days (FB-049). Only today's rows count here: clear what the tests above logged for A and C.
+update class_logs set deleted_at = now() where user_id in (:A, :C);
+update workout_sessions set finished_at = now() - interval '5 days' where user_id in (:A, :C) and finished_at is not null;
+select pg_temp.as_user(:A);
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
+  ('ac000000-0000-0000-0000-000000000011', :A, (now() at time zone 'Asia/Jakarta')::date, now(), 'walk', '{legs}', 10, 'easy', now(), now());
+update profiles set share_classes_with_friends = true where user_id = :A;
+reset role;
+select pg_temp.as_user(:C);
+update profiles set share_with_friends = true, share_classes_with_friends = false where user_id = :C;
+insert into workout_sessions (id, user_id, template, variant, started_at, finished_at, created_at, updated_at)
+values ('c0000000-0000-0000-0000-000000000011', :C, 'A', 'full', now(), now(), now(), now());
+select pg_temp.check((select count(*) from together_days()) = 0, 'nothing logged in the session: no Together day');
+insert into set_logs (id, user_id, session_id, exercise_id, pattern, set_no, weight_kg, reps, reps_in_reserve, created_at, updated_at)
+values (gen_random_uuid(), :C, 'c0000000-0000-0000-0000-000000000011', 'leg_press', 'squat', 1, 40, 10, 2, now(), now());
+select pg_temp.check((select count(*) from together_days()) = 0, 'a 10-minute walk is no workout yet');
+reset role;
+select pg_temp.as_user(:A);
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
+  ('ac000000-0000-0000-0000-000000000012', :A, (now() at time zone 'Asia/Jakarta')::date, now(), 'bike', '{legs}', 10, 'easy', now(), now());
+select pg_temp.check((select array_agg(display_name) from together_days()) = array['Cy'], 'both trained today: a Together day');
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select array_agg(display_name) from together_days()) = array['Ann'], 'and the friend gets it too');
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from together_days()) = 0, 'someone who is not a friend gets none');
+reset role;
+select pg_temp.as_user(:A);
+update profiles set share_classes_with_friends = false where user_id = :A;
+select pg_temp.check((select count(*) from together_days()) = 0, 'a hidden walk gives no Together day to its owner');
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from together_days()) = 0, 'nor to the friend, who would learn about the walk');
+reset role;
+select pg_temp.as_user(:A);
+update profiles set share_classes_with_friends = true where user_id = :A;
+reset role;
+select pg_temp.as_user(:C);
+update profiles set share_with_friends = false where user_id = :C;
+select pg_temp.check((select count(*) from together_days()) = 0, 'sharing off: no Together day');
+reset role;
+select pg_temp.as_user(:A);
+select pg_temp.check((select count(*) from together_days()) = 0, 'sharing off on one side ends it for both');
+reset role;
+
 -- Someone invited before they have an account gets the request when they join.
 insert into auth.users values (:D, 'd@example.com');
 select pg_temp.as_user(:C);
