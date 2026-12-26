@@ -3,10 +3,6 @@
 
 /** Calibration: 5+ reps in reserve on set 1 means go up. RULES.md. */
 export const CALIBRATION_UP_RIR = 5;
-/** ASSUMPTION (RULES.md): 2-4 reps in reserve keeps the load. */
-export const CALIBRATION_KEEP_MAX_RIR = 4;
-/** Calibration: failing before this many reps goes down one step. RULES.md. */
-export const CALIBRATION_MIN_REPS = 8;
 /** Calibration lasts this many sessions per exercise. RULES.md. */
 export const CALIBRATION_SESSIONS = 2;
 
@@ -15,8 +11,29 @@ export const TOP_REPS = 12;
 export const BOTTOM_REPS = 10;
 export const MIN_RIR_FOR_UP = 2;
 
-/** ASSUMPTION: one step in kg. RULES.md says machine 2.5-5 and dumbbell 1-2, so these are the lower picks. */
+/** ASSUMPTION: the smallest step in kg per equipment. Light dumbbells move by LIGHT_DUMBBELL_STEP_KG. */
 export const STEP_KG = { machine: 2.5, dumbbell: 2, barbell: 2.5 } as const;
+/** ASSUMPTION (FB-045): many gyms have 1 kg dumbbell steps below 10 kg. */
+export const LIGHT_DUMBBELL_BELOW_KG = 10;
+export const LIGHT_DUMBBELL_STEP_KG = 1;
+/** ASSUMPTION (FB-045): an automatic step is about this share of the load (ACSM 2009: 2-10%), rounded to the smallest step. */
+export const STEP_SHARE = 0.05;
+/**
+ * ASSUMPTION (FB-045): the bigger the step compared with the load, the more reps first: [step up to this share, reps].
+ * Picked so about LANDING_REPS are left after the jump (Epley estimate, 2 reps in reserve).
+ */
+export const TOP_REPS_BY_STEP = [[0.15, TOP_REPS], [0.25, 15], [0.4, 20], [Infinity, 25]] as const;
+/** ASSUMPTION (FB-045): reps before the first weight on a bodyweight move. */
+export const BODYWEIGHT_TOP_REPS = 15;
+/** After an increase this many reps is fine; under it the weight is too heavy, in calibration too. ASSUMPTION outside calibration (FB-045). */
+export const LANDING_REPS = 8;
+/** ASSUMPTION (FB-045): one lucky set doesn't move the weight. */
+export const MIN_SETS_FOR_UP = 2;
+/** ASSUMPTION (FB-045): how many sets get one more rep in the goal. */
+export const GOAL_SETS = 2;
+/** ASSUMPTION (FB-045): carries add seconds first, up to this much over the target, then weight. */
+export const CARRY_GOAL_S = 5;
+export const CARRY_TOP_EXTRA_S = 10;
 /** ASSUMPTION (FB-019): the first bar after bodyweight (hip thrust), a light fixed bar. */
 export const FIRST_BARBELL_KG = 10;
 /** ASSUMPTION: first dumbbell load after bodyweight. CONTENT.md lists 4 kg as the alternative for the goblet squat. */

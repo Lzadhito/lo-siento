@@ -1,8 +1,8 @@
-import { shareText, steadyAfterUp, steadyLines, weekProgress } from "../progress/copy";
+import { shareText, steadyLines, weekProgress } from "../progress/copy";
 import { lineOfTheDay } from "../../domain/consistency/consistency";
 import { createSignal, For, Show } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
-import { loadReason, sessionStopped, stayedNote } from "../safety/copy";
+import { sessionStopped } from "../safety/copy";
 import type { Profile } from "../../data/types";
 import { WalkSheet } from "../walk/WalkSheet";
 import * as walkCopy from "../walk/copy";
@@ -129,14 +129,10 @@ export function DoneScreen(props: { changes: LoadChange[]; recap?: SessionRecap 
       <Show when={props.changes.length > 0}>
         <div class="rounded-box border border-base-300 p-3">
           <p class="font-semibold">Next time</p>
-          <Show when={props.changes.some((c) => c.reason === "up")}>
-            <p class="text-sm opacity-70">{steadyAfterUp}</p>
-          </Show>
           <ul class="mt-1 flex flex-col gap-1">
             {props.changes.map((c) => (
               <li>
-                <strong>{c.name}</strong>: {c.from === c.to ? loadLabel(c.to) : `${loadLabel(c.from)} to ${loadLabel(c.to)}`}.{" "}
-                <span class="opacity-70">{c.reason !== "keep" ? loadReason[c.reason] : !c.automatic ? stayedNote.manual : c.calibrating ? stayedNote.calibrating : stayedNote.auto}</span>
+                <strong>{c.name}</strong>: {c.from === c.to ? loadLabel(c.to) : `${loadLabel(c.from)} to ${loadLabel(c.to)}`}
               </li>
             ))}
           </ul>

@@ -46,7 +46,7 @@ test("Barbell and Powerlifting for everyone, and the squat is in Swap with a chi
   await sheet.getByRole("button", { name: "Use Barbell back squat" }).click();
   const squat = page.getByRole("article", { name: "Barbell back squat", exact: true });
   await expect(squat.getByText("Not safe for back pain")).toBeVisible();
-  await expect(squat.getByLabel("Weight in kg")).toHaveValue("20");
+  await expect(squat.getByLabel("Set 1 weight in kg")).toHaveValue("20");
   await expect(squat.getByText("Weight includes the bar.")).toBeVisible();
   await squat.scrollIntoViewIfNeeded();
   await shot(page, "session-squat");
@@ -58,7 +58,7 @@ test("Barbell and Powerlifting for everyone, and the squat is in Swap with a chi
   await shot(page, "swap-smith");
   await again.getByRole("button", { name: "Use Smith machine shoulder press" }).click();
   const press = page.getByRole("article", { name: "Smith machine shoulder press", exact: true });
-  await expect(press.getByLabel("Weight in kg")).toHaveValue("10");
+  await expect(press.getByLabel("Set 1 weight in kg")).toHaveValue("10");
   await expect(press.getByText("Count the plates on both sides, not the bar.")).toBeVisible();
   await expect(press.getByText("Not safe for back pain")).toHaveCount(0);
   await press.scrollIntoViewIfNeeded();

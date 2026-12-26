@@ -28,3 +28,17 @@ export const unfriendConfirm = "Tap again to unfriend";
 export const cheers = ["👏", "💪", "🔥", "🙌"];
 export const pokeFrom = (name: string, line: string) => `${name}: ${line}`;
 export const ownerLimit = "Good to know: whoever runs the app's server can technically read all data. Sharing settings protect you from other people's apps, not from the server owner.";
+
+// FB-053: progress on a profile.
+export const progressTitle = "What friends see here";
+export const shareProgressLabel = "Friends can see my progress";
+export const shareProgressHelp = "Off by default. When on, friends who open your profile see how many workouts you've done and your lifting charts with weights. Never food, waist, soreness or pain.";
+export const shareBodyLabel = "Body weight too";
+export const shareBodyHelp = "Its own choice, also off by default.";
+export const shareProgressOff = "Turn either one off any time. It's gone the next time they open your profile.";
+export const friendNotShared = (name: string) => `${name} keeps their progress private.`;
+export const friendGone = "This profile isn't available.";
+export const friendOffline = "Couldn't load this profile. Try again when you have signal.";
+export const friendNoLifts = "No lifting logged yet.";
+export const friendWorkouts = (n: number) => (n === 1 ? "1 workout so far" : `${n} workouts so far`);
+export const retry = "Try again";
