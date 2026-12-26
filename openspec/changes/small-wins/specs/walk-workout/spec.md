@@ -7,6 +7,10 @@ Home SHALL offer a walk next to the gym session, at the person's level: 15, 20, 
 - **WHEN** a new person starts a walk
 - **THEN** the timer shows 5 easy, 5 brisk, 5 easy
 
+#### Scenario: Pick with pictures
+- **WHEN** the person swipes the picture carousel, or taps a tab, to Bike
+- **THEN** the timer and a log made from that page are for Bike
+
 #### Scenario: Log it later
 - **WHEN** the person logs 20 minutes with no signal
 - **THEN** the walk is saved on the phone and today shows as done

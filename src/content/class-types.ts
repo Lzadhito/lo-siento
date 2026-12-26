@@ -17,11 +17,11 @@ export const classTypes: ClassType[] = [
   { id: OTHER_CLASS, name: "Other", parts: [] },
 ];
 
-/** FB-048: easy cardio logged as a walk. Stored with the classes, but never offered as one. */
+/** FB-048: easy cardio logged as a walk. Stored with the classes, but never offered as one. `photo` is the exercise whose picture it shows. */
 export const moveTypes = [
-  { id: "walk", name: "Walk" },
-  { id: "bike", name: "Bike" },
-  { id: "elliptical", name: "Elliptical" },
+  { id: "walk", name: "Walk", photo: "flat_walk" },
+  { id: "bike", name: "Bike", photo: "bike_warmup" },
+  { id: "elliptical", name: "Elliptical", photo: "elliptical" },
 ] as const;
 export const findMove = (id: string | null | undefined) => moveTypes.find((m) => m.id === id);
 

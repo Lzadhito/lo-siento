@@ -34,6 +34,13 @@ test("a 15-minute walk offline counts, moves the path and brings the next reward
   await expect(page.getByTestId("path-next")).toHaveText("3 more to: Foot massage");
   await page.getByRole("link", { name: "Walk 15 min" }).click();
   await expect(page.getByRole("radio", { name: "15 min" })).toBeChecked();
+  // Swiping or tapping a tab picks what you do; the picture follows.
+  await page.getByRole("tab", { name: "Bike" }).click();
+  await expect(page.getByRole("tab", { name: "Bike" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("img", { name: "Bike, moving from start to end" })).toBeInViewport({ ratio: 0.99 });
+  await shot("bike");
+  await page.getByRole("region", { name: "What" }).evaluate((el) => el.scrollTo({ left: 0 }));
+  await expect(page.getByRole("tab", { name: "Walk" })).toHaveAttribute("aria-selected", "true");
   await fits();
   await shot("walk");
 

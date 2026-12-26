@@ -1,6 +1,6 @@
 import { createSignal, For, onCleanup, Show } from "solid-js";
 import { useNavigate } from "@solidjs/router";
-import { moveTypes } from "../../content";
+import { findMove, moveTypes } from "../../content";
 import type { ClassLog, Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { CLASS_MIN_MINUTES, WALK_COUNTS_MINUTES, WALK_LEVELS, WALKS_PER_LEVEL } from "../../domain/constants";
@@ -10,6 +10,8 @@ import { PageTitle } from "../../app/PageTitle";
 import { showClassToast } from "../classes/ClassToast";
 import { useProfile } from "../profile/profileStore";
 import { readTraining } from "../session/history";
+import { ExercisePhoto } from "../session/Media";
+import { TabCarousel } from "../session/TabCarousel";
 import * as copy from "./copy";
 import { readTimer, saveTimer, type Timer } from "./timer";
 import { Choice, WalkSheet } from "./WalkSheet";
@@ -35,6 +37,11 @@ function WalkBody(props: { profile: Profile }) {
     setTimerState(t);
   };
   const [move, setMove] = createSignal<string>("walk");
+  /** Back to picking: the carousel is mounted again and starts at its first picture. */
+  const leave = () => {
+    setMove("walk");
+    setTimer(null);
+  };
   const [picked, setPicked] = createSignal<number | null>(null);
   const [logging, setLogging] = createSignal(false);
   const saved = (message: string) => {
@@ -63,11 +70,9 @@ function WalkBody(props: { profile: Profile }) {
                       </For>
                     </span>
                   </div>
-                  <div class="flex flex-wrap gap-2" role="group" aria-label="What">
-                    {moveTypes.map((m) => (
-                      <Choice group="move" label={m.name} checked={move() === m.id} onPick={() => setMove(m.id)} />
-                    ))}
-                  </div>
+                  <TabCarousel label="What" ids={moveIds} name={(id) => findMove(id)?.name ?? ""} onShow={setMove}>
+                    {(id) => <ExercisePhoto exerciseId={findMove(id)?.photo ?? id} name={findMove(id)?.name ?? ""} slide />}
+                  </TabCarousel>
                   <div class="flex flex-wrap gap-2" role="group" aria-label={copy.howLong}>
                     {WALK_LEVELS.map((m) => (
                       <Choice group="plan" label={`${m} min`} checked={minutes() === m} onPick={() => setPicked(m)} />
@@ -84,18 +89,20 @@ function WalkBody(props: { profile: Profile }) {
                 </button>
                 <p class="text-sm">{copy.stop}</p>
                 <Show when={logging()}>
-                  <WalkSheet profile={props.profile} onSaved={saved} onClose={() => setLogging(false)} />
+                  <WalkSheet profile={props.profile} move={move()} onSaved={saved} onClose={() => setLogging(false)} />
                 </Show>
               </>
             }
           >
-            {(t) => <Running profile={props.profile} timer={t} onSaved={saved} onLeave={() => setTimer(null)} />}
+            {(t) => <Running profile={props.profile} timer={t} onSaved={saved} onLeave={leave} />}
           </Show>
         );
       }}
     </Show>
   );
 }
+
+const moveIds = moveTypes.map((m) => m.id);
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
