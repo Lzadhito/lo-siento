@@ -66,6 +66,10 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   const coreTabs = page.getByRole("tablist", { name: "Core exercises" });
   await page.getByRole("region", { name: "Core exercises" }).evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
   await expect(coreTabs.getByRole("tab", { name: "Bird dog" })).toHaveAttribute("aria-selected", "true");
+  // FB-060: the cooldown is a photo carousel too.
+  const cooldownTabs = page.getByRole("tablist", { name: "Cooldown moves" });
+  await cooldownTabs.getByRole("tab", { name: "Glute stretch" }).click();
+  await expect(card(page, "Cooldown").getByRole("img", { name: /^Glute stretch/ })).toBeInViewport({ ratio: 0.9 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.setViewportSize({ width: 390, height: 844 });
   await done(page, "Warm-up");

@@ -76,20 +76,22 @@ export function CardioStep(props: { today: Today; onNext: () => void; done?: boo
   );
 }
 
-/** FB-018: optional. It has no button and never counts toward "done". */
+/** FB-018, FB-060: optional, so it has no button and never counts toward "done". The photo is the how-to, with one short line. */
 export function CooldownStep(props: { today: Today }) {
+  const exercise = (id: string) => props.today.cooldown.find((e) => e.id === id);
   return (
     <div class="flex flex-col gap-3">
-      <div>
-        <h2 class="text-xl font-bold">Cooldown</h2>
-        <p class="opacity-70">Optional, a few easy minutes to wind down.</p>
-      </div>
-      {props.today.cooldown.map((e) => (
-        <div class="rounded-box border border-base-300 px-3 py-2">
-          <p class="font-semibold">{e.name}</p>
-          <ul class="list-inside list-disc text-sm opacity-80">{e.cues.map((c) => <li>{c}</li>)}</ul>
-        </div>
-      ))}
+      <h2 class="flex items-center gap-2 text-xl font-bold">
+        Cooldown <span class="badge badge-sm font-normal">Optional</span>
+      </h2>
+      <TabCarousel label="Cooldown moves" ids={props.today.cooldown.map((e) => e.id)} name={(id) => exercise(id)?.name ?? ""}>
+        {(id) => (
+          <>
+            <ExercisePhoto exerciseId={id} name={exercise(id)?.name ?? ""} slide />
+            <p class="grow-0 font-semibold">{exercise(id)?.cues[0]}</p>
+          </>
+        )}
+      </TabCarousel>
     </div>
   );
 }
