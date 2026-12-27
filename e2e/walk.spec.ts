@@ -32,15 +32,23 @@ test("a 15-minute walk offline counts, moves the path and brings the next reward
   await expect(page.getByLabel("Rewards", { exact: true }).getByText("Foot massage")).toBeVisible();
   await page.goto("/");
   await expect(page.getByTestId("path-next")).toHaveText("3 more to: Foot massage");
-  await page.getByRole("link", { name: "Walk 15 min" }).click();
+  // One way in: the start button, then the activity on top of Today (FB-056).
+  await expect(page.getByRole("link", { name: /^Walk/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "Start your first session" }).click();
+  const picker = page.getByRole("radiogroup", { name: "What are you doing today?" });
+  await expect(picker.getByRole("radio", { name: "Workout" })).toBeChecked();
+  await fits();
+  // Every name fits its tile, and a fifth tile peeks in to show that the row scrolls.
+  expect(await picker.locator("label").evaluateAll((all) => all.filter((l) => l.scrollWidth > l.clientWidth).map((l) => l.textContent))).toEqual([]);
+  expect((await picker.locator("label").nth(4).boundingBox())!.x).toBeLessThan(345);
+  await shot("picker");
+  await picker.getByRole("radio", { name: "Walk" }).check({ force: true });
   await expect(page.getByRole("radio", { name: "15 min" })).toBeChecked();
-  // Swiping or tapping a tab picks what you do; the picture follows.
-  await page.getByRole("tab", { name: "Bike" }).click();
-  await expect(page.getByRole("tab", { name: "Bike" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("img", { name: "Bike, moving from start to end" })).toBeInViewport({ ratio: 0.99 });
+  // The picture follows the pick.
+  await picker.getByRole("radio", { name: "Bike" }).check({ force: true });
+  await expect(page.getByRole("img", { name: "Bike, moving from start to end" })).toBeVisible();
   await shot("bike");
-  await page.getByRole("region", { name: "What" }).evaluate((el) => el.scrollTo({ left: 0 }));
-  await expect(page.getByRole("tab", { name: "Walk" })).toHaveAttribute("aria-selected", "true");
+  await picker.getByRole("radio", { name: "Walk" }).check({ force: true });
   await fits();
   await shot("walk");
   // The longest walk leaves the least room for the warm-up and cool-down labels.

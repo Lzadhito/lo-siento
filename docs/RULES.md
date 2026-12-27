@@ -181,10 +181,15 @@ Example: 4 a week, last workout Tuesday, today Saturday. Saturday is Upper body 
 
 Why: with the same weekly sets, how often you train matters little ([2019 meta-analysis](https://pubmed.ncbi.nlm.nih.gov/30558493/)), and the common guideline is 48 hours before training the same muscle again ([review](https://www.unm.edu/~lkravitz/Article%20folder/frequency.html)). No source tested moving missed sets to other days, so the numbers are a coaching pick.
 
+## Today's activity (FB-056)
+- "Start today's session" is the one way in. The activity picker on top of Today always starts on Workout.
+- Walk, bike and elliptical follow "Walks" below. A sport or a class follows "Class day": the same rules, logged on Today for today.
+- An unfinished gym session hides the picker. A running walk takes the whole page until it is saved or left, and leaving takes two taps.
+
 ## Class day (FB-026)
 A class (Muay Thai, yoga, spin, ...) is logged as a whole: type, 10-240 minutes, effort (Easy, Solid, Hard) and body parts worked (Legs, Upper body, Core, or Full body alone). For today or yesterday.
 - Counts for the week, the session total and complete-week achievements. Never for load or short-session achievements, and it never moves the A/B rotation, loads, sets or calorie targets.
-- Body parts are preset per class type and can be changed: Muay Thai, Boxing, HIIT, Dance = full body; Spin = legs; Yoga, Pilates = core. **(assumption)**
+- Body parts are preset per class type and can be changed: Muay Thai, Boxing, HIIT, Dance, Padel, Tennis, Badminton, Swimming, Basketball = full body; Spin, Running, Football = legs; Yoga, Pilates = core. **(assumption)**
 - The next gym session gets a suggestion, never a preselected pick, from classes today or in the 2 days before **(assumption: 24-72 hours of recovery for beginners)**, unless a gym session was finished since:
 
 | Class worked | Suggestion |

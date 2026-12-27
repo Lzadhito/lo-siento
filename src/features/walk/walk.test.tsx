@@ -87,10 +87,9 @@ describe("the walk screen", () => {
     await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe("Walk done ✓"));
   });
 
-  test("the picture carousel picks what you do, also for a walk logged afterwards", async () => {
-    const u = renderAt("/walk");
-    click(await u.findByRole("tab", { name: "Bike" }));
-    expect(u.getByRole("tab", { name: "Bike" }).getAttribute("aria-selected")).toBe("true");
+  test("Bike in the activity picker is a bike ride, also when logged afterwards", async () => {
+    const u = renderAt("/today");
+    click(await u.findByRole("radio", { name: "Bike" }));
     click(u.getByRole("button", { name: copy.already }));
     expect((within(u.getByRole("dialog", { name: copy.logTitle })).getByRole("radio", { name: "Bike" }) as HTMLInputElement).checked).toBe(true);
     click(u.getByRole("button", { name: "Close" }));
@@ -117,6 +116,18 @@ describe("the walk screen", () => {
     expect(u.getByText(copy.early)).toBeTruthy();
     click(u.getByRole("button", { name: copy.leave }));
     expect(await u.findByRole("button", { name: copy.start })).toBeTruthy();
+    expect(await list("class_logs")).toHaveLength(0);
+  });
+
+  test("Home has one start button; it goes back to a running walk, which can be left with two taps (FB-056)", async () => {
+    saveTimer(profile.id, { startedAt: new Date(Date.now() - 30 * 60_000).toISOString(), plan: 20, move: "walk" });
+    const u = renderAt("/");
+    click(await u.findByRole("link", { name: copy.resume }));
+    click(await u.findByRole("button", { name: copy.leave }));
+    expect(readTimer(profile.id)).not.toBeNull();
+    click(u.getByRole("button", { name: copy.leaveConfirm }));
+    expect(readTimer(profile.id)).toBeNull();
+    expect(await u.findByTestId("activity-picker")).toBeTruthy();
     expect(await list("class_logs")).toHaveLength(0);
   });
 

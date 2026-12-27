@@ -466,7 +466,7 @@
   & ::part(today done) { background: var(--color-success); }
   /* FB-026: a day with a class is a done day with a small icon in the corner. */
   & ::part(class) { position: relative; overflow: visible; }
-  & ::part(class)::after { content: "🥊"; position: absolute; top: -0.3rem; right: -0.15rem; font-size: 0.95rem; line-height: 1; }
+  & ::part(class)::after { content: "⭐"; position: absolute; top: -0.3rem; right: -0.15rem; font-size: 0.95rem; line-height: 1; }
 }
 
 /*

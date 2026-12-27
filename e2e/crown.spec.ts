@@ -71,7 +71,7 @@ for (const look of ["light", "dark"]) {
     await shot("road");
 
     await page.goto("/walk");
-    await page.getByRole("button", { name: "Already walked? Log it" }).click();
+    await page.getByRole("button", { name: "Already done? Log it" }).click();
     await page.getByRole("radio", { name: "Good" }).check();
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(moment.getByRole("img", { name: "Silver crown" })).toBeVisible();

@@ -10,7 +10,8 @@ import { ThisWeekCard } from "../../features/progress/ConsistencyCard";
 import { WeekPlanCard } from "../../features/progress/WeekPlanCard";
 import { ClassToast } from "../../features/classes/ClassToast";
 import { FriendsCard } from "../../features/friends/FriendsCard";
-import { WalkButton } from "../../features/walk/WalkButton";
+import { currentTimer } from "../../features/walk/WalkPanel";
+import * as walkCopy from "../../features/walk/copy";
 import { QuestCard } from "../../features/quest/QuestCard";
 import * as copy from "../../features/progress/copy";
 import { PendingReminderCard } from "../../features/notify/PendingReminderCard";
@@ -31,7 +32,6 @@ export function Home() {
             <CalendarCard profile={p()} />
             <PendingReminderCard />
             <StartButton profile={p()} />
-            <WalkButton profile={p()} />
             <QuestCard profile={p()} />
             <WeekPlanCard profile={p()} />
             <ThisWeekCard profile={p()} />
@@ -42,15 +42,16 @@ export function Home() {
   );
 }
 
-/** An unfinished session resumes straight away; otherwise the brief on /today comes first. */
+/** A running walk or an unfinished session resumes straight away; otherwise /today comes first, where the person picks what to do (FB-056). */
 function StartButton(props: { profile: Profile }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
+  const walking = currentTimer(props.profile.id) !== null;
   const open = () => !!training() && !!openSession(training()!);
   // Onboarding ends here: until the first session exists, the button sits in a small welcome card.
   const first = () => training()?.sessions.length === 0;
   const button = () => (
-    <a href={open() ? "/session" : "/today"} class="btn btn-primary btn-lg w-full">
-      {open() ? copy.resumeToday : first() ? copy.startFirst : copy.startToday}
+    <a href={!walking && open() ? "/session" : "/today"} class="btn btn-primary btn-lg w-full">
+      {walking ? walkCopy.resume : open() ? copy.resumeToday : first() ? copy.startFirst : copy.startToday}
     </a>
   );
   return (

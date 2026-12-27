@@ -5,7 +5,7 @@ import type { JSX } from "@solidjs/web";
  * FB-002: tabs on top, one full-width slide per tab below. Swipe the slides or tap a tab; both stay in step.
  * Items are ids, so logging a set (which rebuilds today's plan) never resets the slide in view.
  */
-export function TabCarousel(props: { label: string; ids: string[]; /** Called with the slide that comes into view, for a carousel that is also a choice. */ onShow?: (id: string) => void; name: (id: string) => string; children: (id: string, index: () => number) => JSX.Element }) {
+export function TabCarousel(props: { label: string; ids: string[]; name: (id: string) => string; children: (id: string, index: () => number) => JSX.Element }) {
   const [at, setAt] = createSignal(0);
   const active = () => Math.min(at(), props.ids.length - 1);
   let track: HTMLDivElement | undefined;
@@ -20,8 +20,6 @@ export function TabCarousel(props: { label: string; ids: string[]; /** Called wi
   const show = (i: number) => {
     if (i === at()) return;
     setAt(i);
-    const id = props.ids[i];
-    if (id) props.onShow?.(id);
   };
   const go = (i: number) => {
     target = i;

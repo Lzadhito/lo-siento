@@ -50,24 +50,48 @@ async function gym(at: string, template: "A" | "B" = "A") {
 describe("logging a class", () => {
   test("Muay Thai from Today: a few taps, then Home counts it", async () => {
     const u = renderAt("/today");
-    click(await u.findByRole("button", { name: copy.didClass }));
+    click(await u.findByRole("radio", { name: "Muay Thai" }));
     expect(saveButton(u).disabled).toBe(true);
-    click(u.getByRole("radio", { name: "Muay Thai" }));
     expect((u.getByRole("checkbox", { name: "Full body" }) as HTMLInputElement).checked).toBe(true);
     click(u.getByRole("radio", { name: "Hard" }));
     click(saveButton(u));
     expect(await u.findByText("1 of 3 this week")).toBeTruthy();
     expect(u.getByText(copy.logged)).toBeTruthy();
-    expect(u.getByTestId("calendar-note").textContent).toBe("Class done ✓");
+    expect(u.getByTestId("calendar-note").textContent).toBe("Activity done ✓");
     expect((await classes())[0]).toMatchObject({ class_type: "muay_thai", custom_name: null, body_parts: ["full"], duration_min: 60, effort: "hard", done_on: dayBefore(new Date(), 0) });
     expect(await db.outbox.where("table").equals("class_logs").count()).toBe(1);
   });
 
-  test("the last type is picked already, and Other keeps its name", async () => {
+  test("Today opens on Workout; a sport swaps it for its own form, and back keeps the quick check (FB-056)", async () => {
+    const u = renderAt("/today");
+    const row = within(await u.findByRole("radiogroup", { name: "What are you doing today?" }));
+    expect((row.getAllByRole("radio") as HTMLInputElement[]).map((r) => r.checked).indexOf(true)).toBe(0);
+    expect(row.getAllByRole("radio").slice(0, 5).map((r) => r.getAttribute("aria-label"))).toEqual(["Workout", "Walk", "Padel", "Tennis", "Badminton"]);
+    click(u.getByLabelText("Knee hurts"));
+    click(row.getByRole("radio", { name: "Padel" }));
+    expect(u.queryByRole("button", { name: "Start session" })).toBeNull();
+    expect(u.queryByLabelText("Quick check")).toBeNull();
+    click(row.getByRole("radio", { name: "Workout" }));
+    expect((u.getByLabelText("Knee hurts") as HTMLInputElement).checked).toBe(true);
+    click(row.getByRole("radio", { name: "Padel" }));
+    click(u.getByRole("radio", { name: "90" }));
+    click(u.getByRole("radio", { name: "Solid" }));
+    click(saveButton(u));
+    expect(await u.findByText("1 of 3 this week")).toBeTruthy();
+    expect((await classes())[0]).toMatchObject({ class_type: "padel", body_parts: ["full"], duration_min: 90, effort: "solid", done_on: dayBefore(new Date(), 0) });
+  });
+
+  test("an unfinished gym session hides the picker", async () => {
+    await create("workout_sessions", { profile_id: profile.id, template: "A", variant: "full", started_at: new Date().toISOString(), finished_at: null, soreness: null, back_note: null });
+    const u = renderAt("/today");
+    await u.findByTestId("brief-title");
+    expect(u.queryByTestId("activity-picker")).toBeNull();
+  });
+
+  test("Other keeps the name used last time", async () => {
     await saveClass(profile, { class_type: "other", custom_name: "Capoeira", body_parts: ["legs"], duration_min: 60, effort: "easy", done_on: dayBefore(new Date(), 1) });
     const u = renderAt("/today");
-    click(await u.findByRole("button", { name: copy.didClass }));
-    expect((u.getByRole("radio", { name: "Other" }) as HTMLInputElement).checked).toBe(true);
+    click(await u.findByRole("radio", { name: "Other" }));
     expect((u.getByLabelText(copy.nameLabel) as HTMLInputElement).value).toBe("Capoeira");
   });
 });

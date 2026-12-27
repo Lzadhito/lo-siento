@@ -23,22 +23,22 @@ test("log a Spin class offline: it counts, shows on the calendar and shapes the 
   await context.setOffline(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/today");
-  await page.getByRole("button", { name: "Did a class instead?" }).scrollIntoViewIfNeeded();
-  await shot("today-button");
-  await page.getByRole("button", { name: "Did a class instead?" }).click();
-
-  const sheet = page.getByRole("dialog", { name: "Log a class" });
-  await sheet.getByRole("radio", { name: "Spin" }).check();
+  // FB-056: a sport or a class is picked on top of Today and logged right there.
+  const picker = page.getByRole("radiogroup", { name: "What are you doing today?" });
+  await picker.getByRole("radio", { name: "Padel" }).check({ force: true });
+  await expect(page.getByRole("heading", { name: "Padel" })).toBeVisible();
+  await shot("padel");
+  await picker.getByRole("radio", { name: "Spin" }).check({ force: true });
+  const sheet = page.getByRole("form", { name: "Log an activity" });
   await expect(sheet.getByRole("checkbox", { name: "Legs" })).toBeChecked();
   await sheet.getByRole("radio", { name: "Hard" }).check();
   await shot("sheet");
-  // Everything in the sheet is reachable: Save sits inside the screen and nothing covers it.
   await sheet.getByRole("button", { name: "Save" }).click();
 
   await celebrate(page, "First workout");
   await expect(page.getByText("1 of 3 this week")).toBeVisible();
   const calendar = page.getByLabel("Calendar");
-  await expect(calendar.getByTestId("calendar-note")).toHaveText("Class done ✓");
+  await expect(calendar.getByTestId("calendar-note")).toHaveText("Activity done ✓");
   await expect(calendar.getByRole("list", { name: "Classes" })).toContainText("60 min · Hard · Legs");
   await page.waitForTimeout(shots ? 4000 : 0); // the toast has gone from the picture
   await shot("home");
@@ -55,8 +55,8 @@ test("log a Spin class offline: it counts, shows on the calendar and shapes the 
 test("the class sheet covers the screen when opened from the calendar card on Home", async ({ page }) => {
   await page.goto("/");
   await completeSetup(page);
-  await page.getByRole("button", { name: "Add a class" }).click();
-  const sheet = page.getByRole("dialog", { name: "Log a class" });
+  await page.getByRole("button", { name: "Add an activity" }).click();
+  const sheet = page.getByRole("dialog", { name: "Log an activity" });
   await expect(sheet).toBeVisible();
   // A card keeps a transform after its pop animation, which would trap a fixed sheet inside it.
   await expect.poll(async () => await sheet.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize()! });

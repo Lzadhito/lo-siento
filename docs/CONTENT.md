@@ -204,6 +204,8 @@ Plate guide: half vegetables, a quarter protein, a quarter rice.
 Report the difference per item. Pass threshold: median difference <= 25% **(assumption)**.
 
 ## Media (cp09)
+Activity icons on Today (FB-056) come from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0); the padel racket is our own drawing.
+
 Body part icons on the done screen (FB-052) come from [Game Icons](https://game-icons.net) (CC BY 3.0, so the credit in Settings has to stay).
 
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
