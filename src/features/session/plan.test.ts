@@ -209,7 +209,7 @@ describe("shorter week (FB-039)", () => {
   const extras = (t: ReturnType<typeof buildToday>) => t.items.filter((i) => i.extra).map((i) => [i.exercise.id, i.sets]);
 
   test("the recommended half gets one extra set on the main lifts, not on the carry", () => {
-    expect(extras(buildToday(day))).toEqual([["chest_press", 4], ["lat_pulldown", 4], ["shoulder_press", 4], ["cable_row", 4]]);
+    expect(extras(buildToday(day))).toEqual([["chest_press", 4], ["lat_pulldown", 4], ["shoulder_press", 4], ["cable_row", 4], ["db_curl", 4], ["triceps_pushdown", 4]]);
   });
   test("the person's own pick, the short version and rough days get none", () => {
     for (const o of [{ focus: "chest" }, { focus: null }, { short: true }, { lowEnergy: true }, { back: true }]) expect(extras(buildToday({ ...day, ...o }))).toEqual([]);
@@ -222,7 +222,7 @@ describe("shorter week (FB-039)", () => {
   });
   test("an open session keeps its extra sets past midnight", () => {
     const open = { ...training, sessions: [...training.sessions, { ...done("o", "19", "upper"), finished_at: null }] };
-    expect(extras(buildToday({ ...day, training: open, sessionId: "o", now: "2026-12-20T18:00:00Z" }))).toHaveLength(4);
+    expect(extras(buildToday({ ...day, training: open, sessionId: "o", now: "2026-12-20T18:00:00Z" }))).toHaveLength(6);
   });
   test("the extra set is gone the next week, a set the person added stays", () => {
     const after = (n: number) => {

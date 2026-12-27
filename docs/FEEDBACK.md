@@ -80,6 +80,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-060 | 2026-12-27 | tweak | make the cooldown in a imaged carousel, prevent too much description/verbose explanation like this as much as possible in the future | session | P2 | in review | PR 89 | Photo carousel like the warm-up, one short line per move. The "less text" part is now a rule in CLAUDE.md. |
 | FB-061 | 2026-12-27 | bug | Done the query it but still got my wife privated, she's not configuring anything except the default | partner | P1 | done | PR 90 | A friend's profile only checked the lifting progress switch, so it said private while sessions were shared. It now shows their shared activity first. Progress keeps its own switch. |
 | FB-062 | 2026-12-27 | content | Have you add calves workout? I can't see them | session | P2 | in review | calf-raises | There was only the calf stretch. Five calf moves: one in Legs & glutes, all of them in Swap under "Calves". |
+| FB-068 | 2026-12-27 | content | My bicep and tricep are very undertrained, i dont think there are choices in the app for that muscles; "Also find out another muscles that doesn't listed" | session | P1 | in review | more-muscles | 23 moves with pictures for biceps, triceps, side and rear shoulders, upper traps, outer hips, inner thighs and shins (Dito picked "All of them"). New Arms session, a curl and a pushdown in Upper body, all in Swap. |
 
 ## Done / Dropped (archive)
 

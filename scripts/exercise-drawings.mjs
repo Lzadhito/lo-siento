@@ -284,7 +284,32 @@ const legPressCalf = (end) => {
   });
 };
 
+// Toe raises (FB-068). The heels stay put, the toes come up.
+const toes = (up) => ({ toe: up ? [23, -17] : [27, 6], bend: -1 });
+
+const wallToeRaise = (end) =>
+  figure({
+    back: box(240, 40, 22, FLOOR - 40, C.pad, 4),
+    hip: [286, 208], shoulder: [286, 108], head: [294, 58],
+    armFar: { hand: [300, 216], bend: 1 },
+    legFar: { foot: [352, 356], ...toes(end) },
+    legNear: { foot: [336, 356], ...toes(end) },
+    armNear: { hand: [284, 218], bend: 1 },
+  });
+
+const seatedToeRaise = (end) =>
+  figure({
+    back: tube([[250, 312], [250, 366]], 16, C.steel) + box(204, 296, 110, 18, C.pad),
+    hip: [262, 276], shoulder: [266, 176], head: [274, 126],
+    armFar: { hand: [342, 256], bend: 1 },
+    legFar: { foot: [356, 356], ...toes(end) },
+    legNear: { foot: [340, 356], ...toes(end) },
+    armNear: { hand: [330, 258], bend: 1 },
+  });
+
 const drawings = {
+  Drawing_Wall_Toe_Raise: [wallToeRaise],
+  Drawing_Seated_Toe_Raise: [seatedToeRaise],
   Drawing_Standing_Calf_Raise: [standingCalf()],
   Drawing_Single_Leg_Calf_Raise: [standingCalf({ oneLeg: true })],
   Drawing_Dumbbell_Calf_Raise: [standingCalf({ weight: true })],

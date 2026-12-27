@@ -14,6 +14,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Barbell (FB-019, RULES.md "Barbell"): which moves carry the "Not safe for back pain" chip, off when pregnant or breastfeeding, `STEP_KG` barbell 2.5 kg, `FIRST_BARBELL_KG` 10 kg, the start loads and technique points of the 9 new moves (`src/content/replacements.ts`), the Barbell and Powerlifting lists, and the 6 Smith machine moves (FB-044): start loads, technique points, counting plates only.
 - [ ] Grip and core moves (FB-040, CONTENT.md "Grip and core moves"): start loads, 20-second holds, technique points, the dead bug standing in for carries on a sore back or hurt hand day, and the Core and Grip & core lists.
 - [ ] Calf moves (FB-062, CONTENT.md "Calf moves"): start loads, technique points, and calves resting on a knee pain day.
+- [ ] More muscles (FB-068, CONTENT.md "More muscles"): start loads, technique points, the Arms list, which moves rest on a sore back day, and outer hips, inner thighs and shins resting on a knee pain day.
 - [ ] `FIRST_DUMBBELL_KG` 4 kg: first dumbbell after bodyweight.
 - [ ] `DROP_AFTER_BREAK` 10% after more than 14 days off (RULES.md allows 10-20%).
 - [ ] `SORENESS_HEAVY_MIN` 4: soreness 4 or 5 on the optional 0-5 scale counts as heavy (FB-037).
