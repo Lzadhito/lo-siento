@@ -3,8 +3,6 @@ import type { Effort } from "../../domain/classes/classes";
 import type { WalkLevel } from "../../domain/walk/walk";
 
 // FB-048. Short, and mostly numbers. Nothing about missing or going down (CLAUDE.md rule 3).
-export const title = "Walk";
-export const homeButton = (minutes: number) => `Walk ${minutes} min`;
 export const resume = "Back to your walk";
 export const level = (l: WalkLevel) => `Level ${l.level}`;
 export const howLong = "How long?";
@@ -12,10 +10,12 @@ export const phase = { warmup: "Warm up", brisk: "Brisk", cooldown: "Cool down" 
 export const brisk = "Brisk: you can talk, not sing.";
 export const stop = "Chest pain, dizzy or short of breath? Stop and rest. Sore knee? Keep it flat and easy.";
 export const start = "Start";
-export const already = "Already walked? Log it";
+export const already = "Already done? Log it";
 export const finish = "Finish";
 export const keepGoing = "Keep going";
 export const leave = "Leave it";
+/** Shown after one tap on Leave it while the timer runs. */
+export const leaveConfirm = "Tap again, nothing is saved";
 export const early = "Good start. From 10 minutes you can save it.";
 export const counts = "Counts as a workout ✓";
 export const bonus = "Done! The rest is bonus.";

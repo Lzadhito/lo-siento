@@ -45,7 +45,7 @@ export const planDays = (...names: string[]) => (names.length === 0 ? "Plans cha
 
 // FB-023: Home calendar. Marks good news and plans only; a day without a session says nothing.
 export const calendarDone = (n: number) => (n === 1 ? "Session done ✓" : `${n} sessions done ✓`);
-export const calendarClass = "Class done ✓";
+export const calendarClass = "Activity done ✓";
 export const calendarWalk = "Walk done ✓";
 export const calendarPlanned = "On your plan";
 export const calendarToday = "Today";
@@ -55,7 +55,7 @@ export const startToday = "Start today's session";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";
 export const firstSessionTitle = "Your first session is ready";
-export const firstSessionBody = "Light weights to start. We'll guide you through each exercise.";
+export const firstSessionBody = "Start with light weights, or pick a walk or a sport.";
 
 // FB-023: Everyday strength is saved by the Start session button, only when all four are answered.
 export const baselineDone = "All four in. They're saved when you start.";

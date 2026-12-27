@@ -16,20 +16,20 @@ test("a class gets a high five sent offline, answered with one tap, and both see
   // Sam shared sessions before this change, so the class stays private until the one-time yes.
   const bo = await phone(browser, baseURL, server, server.other);
   await expect(bo.getByLabel("Calendar")).toBeVisible();
-  await expect(bo.getByText("Sam finished a class")).toHaveCount(0);
+  await expect(bo.getByText("Sam finished an activity")).toHaveCount(0);
 
   const sam = await phone(browser, baseURL, server, server.user);
   await friendsTab(sam).click();
-  await expect(sam.getByText("Show friends your classes and walks too?")).toBeVisible();
+  await expect(sam.getByText("Show friends your walks, sports and classes too?")).toBeVisible();
   await shot(sam, "1-ask-classes");
   await sam.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(sam.getByText("Show friends your classes and walks too?")).toBeHidden(); // saved on the phone
+  await expect(sam.getByText("Show friends your walks, sports and classes too?")).toBeHidden(); // saved on the phone
   await sam.reload();
   await expect.poll(() => server.rows("profiles").find((p) => p.id === "p1")?.share_classes_with_friends).toBe(true);
 
   // Bo sees it on Home and high fives without signal. It goes out once the phone is back online.
   await bo.reload();
-  await expect(bo.getByText("Sam finished a class")).toBeVisible();
+  await expect(bo.getByText("Sam finished an activity")).toBeVisible();
   await fits(bo);
   await shot(bo, "2-home-high-five");
   await bo.context().setOffline(true);

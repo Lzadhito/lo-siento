@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -11,7 +11,7 @@ import { DangerStop } from "../safety/DangerStop";
 import { checkNotes } from "../safety/copy";
 import { useProfile } from "../profile/profileStore";
 import { classSuggestion, daysAgo } from "../../domain/classes/classes";
-import { ClassSheet } from "../classes/ClassSheet";
+import { ClassForm } from "../classes/ClassSheet";
 import { showClassToast } from "../classes/ClassToast";
 import * as classCopy from "../classes/copy";
 import { catchUpNote, pickedNote } from "./copy";
@@ -19,7 +19,10 @@ import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, pic
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { buildToday } from "./plan";
-import { findFocus, focusSessions, patternFocus } from "../../content";
+import { activities, findFocus, findMove, focusSessions, patternFocus, WORKOUT } from "../../content";
+import { saveTimer, type Timer } from "../walk/timer";
+import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
+import { ActivityIcon } from "./ActivityIcon";
 import { focusForToday } from "../../domain/session/session";
 import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/safety";
 import { BodyWeightToday, logBodyWeight } from "../body/BodyWeight";
@@ -33,24 +36,41 @@ const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
  * the workout (picker and brief), then the optional Everyday strength. Each quick check tap changes the workout right away: which picks fit, which
  * exercises are on and how many sets. A danger sign takes the workout's place. One Start session button is fixed at
  * the bottom: it saves the Everyday strength answers (when all four are in) and the check, then opens the session.
- * "Did a class instead?" at the end logs a class for the day (FB-026).
- * `?short=1` is the short version from Home. Home links here.
+ * FB-056: the activity picker on top starts on Workout. A walk gets its length and timer instead, a sport or a class
+ * a short form to log it (FB-026). A running walk takes the whole page.
+ * `?short=1` is the short version from Home, `?do=walk` opens with an activity picked. Home links here.
  */
 export function TodayScreen() {
   const { profile } = useProfile();
   const location = useLocation();
-  const short = () => new URLSearchParams(location.search).get("short") === "1";
+  const param = (name: string) => new URLSearchParams(location.search).get(name);
+  const short = () => param("short") === "1";
   return (
     // Extra bottom padding keeps the last card clear of the fixed button.
     <section class="flex flex-col gap-4 p-4 pb-28">
-      <Show when={profile()}>{(p) => <TodayBody profile={p()} short={short()} />}</Show>
+      <Show when={profile()}>{(p) => <TodayBody profile={p()} short={short()} start={param("do")} />}</Show>
     </section>
   );
 }
 
-function TodayBody(props: { profile: Profile; short: boolean }) {
+function TodayBody(props: { profile: Profile; short: boolean; /** The activity to open with. */ start: string | null }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
   const navigate = useNavigate();
+  const [timer, setTimerState] = createSignal<Timer | null>(currentTimer(props.profile.id));
+  const setTimer = (t: Timer | null) => {
+    saveTimer(props.profile.id, t);
+    setTimerState(t);
+  };
+  const [activity, setActivity] = createSignal(activities.find((a) => a.id === props.start)?.id ?? WORKOUT);
+  /** An open gym session is what today is, until it is finished. */
+  const doing = () => (open() ? WORKOUT : activity());
+  /** A walk, a sport or a class is saved: back to Home, where it shows. */
+  const saved = (message: string) => {
+    void saveWeight();
+    setTimer(null);
+    showClassToast(message);
+    navigate("/");
+  };
   const [answers, setAnswers] = createSignal<Partial<Baseline>>({});
   const complete = () => keys.every((k) => answers()[k] !== undefined);
   const [busy, setBusy] = createSignal(false);
@@ -102,7 +122,6 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
       focus: open() ? (open()!.focus ?? null) : chosen(t),
     });
 
-  const [logging, setLogging] = createSignal(false);
   /** FB-026: what rests the body after a recent class. Left out when today's quick check rules that pick out. */
   const afterClass = (t: Training) => {
     const now = new Date();
@@ -139,12 +158,12 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
 
   return (
     <>
-      <PageTitle>{isShort() ? "Short session" : "Today's session"}</PageTitle>
+      <PageTitle>{isShort() && doing() === WORKOUT && !timer() ? "Short session" : "Today's session"}</PageTitle>
       <Show when={training()}>
         {(t) => {
           const today = () => plan(t());
           const notes = () => checkNotes({ ...check(t()), kneeMode: today().kneeMode || checked().oldKnee });
-          return (
+          const workout = () => (
             <Show
               when={props.profile.tier}
               fallback={
@@ -226,9 +245,6 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                 </section>
                 <Show when={!openSession(t())}>
                   <EverydayStrengthCard profile={props.profile} answers={answers()} onAnswer={(k, v) => setAnswers({ ...answers(), [k]: v })} />
-                  <button type="button" class="btn btn-outline btn-lg w-full" onClick={() => setLogging(true)}>
-                    {classCopy.didClass}
-                  </button>
                 </Show>
                 {/* Fixed above the bottom-right corner, where Netlify's free plan shows its badge. */}
                 <div class="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 px-4 pb-2">
@@ -237,23 +253,80 @@ function TodayBody(props: { profile: Profile; short: boolean }) {
                   </button>
                 </div>
               </Show>
-              <Show when={logging()}>
-                <ClassSheet
-                  profile={props.profile}
-                  classes={t().classes}
-                  onSaved={() => {
-                    void saveWeight();
-                    showClassToast(classCopy.logged);
-                    navigate("/");
-                  }}
-                  onClose={() => setLogging(false)}
-                />
-              </Show>
+            </Show>
+          );
+          return (
+            <Show
+              when={timer()}
+              keyed
+              fallback={
+                <>
+                  <Show when={!openSession(t())}>
+                    <ActivityPicker picked={activity()} onPick={setActivity} />
+                  </Show>
+                  <Show when={doing() !== WORKOUT} fallback={workout()}>
+                    <BodyWeightToday profile={props.profile} value={weight()} onChange={setWeight} />
+                    <Show
+                      when={findMove(doing())}
+                      fallback={
+                        <Show when={doing()} keyed>
+                          {(id) => (
+                            <section class="card bg-base-200 gap-4 p-4" aria-labelledby="activity-title">
+                              <h2 id="activity-title" class="text-xl font-bold">
+                                {activities.find((a) => a.id === id)!.name}
+                              </h2>
+                              <ClassForm profile={props.profile} classes={t().classes} type={id} onSaved={() => saved(classCopy.logged)} />
+                            </section>
+                          )}
+                        </Show>
+                      }
+                    >
+                      <WalkPlan
+                        profile={props.profile}
+                        move={doing()}
+                        walks={t().walks}
+                        onStart={(timer) => {
+                          void saveWeight();
+                          setTimer(timer);
+                        }}
+                        onSaved={saved}
+                      />
+                    </Show>
+                  </Show>
+                </>
+              }
+            >
+              {(running) => <WalkTimer profile={props.profile} timer={running} onSaved={saved} onLeave={() => setTimer(null)} />}
             </Show>
           );
         }}
       </Show>
     </>
+  );
+}
+
+/** FB-056: what today is, on top of the page. Icons in one row that scrolls sideways; a radio group, so one choice. */
+function ActivityPicker(props: { picked: string; onPick: (id: string) => void }) {
+  let row: HTMLDivElement | undefined;
+  // Only for a pick that starts off screen (`?do=`); a tapped one is already in view.
+  onSettled(() => {
+    const tile = row?.querySelector<HTMLElement>("input:checked")?.parentElement;
+    if (row && tile) row.scrollTo?.({ left: tile.offsetLeft - (row.clientWidth - tile.offsetWidth) / 2 });
+  });
+  return (
+    <div ref={row} class="relative -mx-4 overflow-x-auto px-4 py-1" data-testid="activity-picker">
+      <div role="radiogroup" aria-label="What are you doing today?" class="flex w-max gap-2">
+        <For each={activities}>
+          {(a) => (
+            <label class={`btn h-auto w-18 flex-col gap-1 px-0 py-2 text-xs ${props.picked === a.id ? "btn-primary" : ""}`}>
+              <input type="radio" name="activity" class="sr-only" aria-label={a.name} checked={props.picked === a.id} onChange={() => props.onPick(a.id)} />
+              <ActivityIcon id={a.id} />
+              <span class="whitespace-nowrap">{a.name}</span>
+            </label>
+          )}
+        </For>
+      </div>
+    </div>
   );
 }
 

@@ -48,7 +48,7 @@ test("Moving today? is answered with one tap, and training the same day is celeb
   // Bo already took a class today. Sam logs a walk, and both get the Together day.
   server.tables.set("class_logs", new Map([["c1", { ...stamps, id: "c1", user_id: server.other.id, done_on: today, done_at: at, class_type: "spin", custom_name: null, body_parts: ["legs"], duration_min: 45, effort: "hard", note: null }]]));
   await sam.goto("/walk");
-  await sam.getByRole("button", { name: "Already walked? Log it" }).click();
+  await sam.getByRole("button", { name: "Already done? Log it" }).click();
   await sam.getByRole("button", { name: "Save", exact: true }).click();
   const moment = sam.getByRole("dialog", { name: "Reward moment" });
   await expect(moment.getByText("Together day with Bo")).toBeVisible();

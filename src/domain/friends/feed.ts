@@ -43,11 +43,11 @@ export function whenLabel(at: string, now: Date): string {
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
 
-const KIND_NAMES: Record<MoveKind, string> = { class: "Class", walk: "Walk", bike: "Bike ride", elliptical: "Elliptical" };
+const KIND_NAMES: Record<MoveKind, string> = { class: "Activity", walk: "Walk", bike: "Bike ride", elliptical: "Elliptical" };
 
 /** "a workout", "a walk": the end of "Bo finished …". */
 export const finishedWhat = (i: Pick<FeedItem, "kind">): string =>
-  i.kind === "elliptical" ? "an elliptical ride" : i.kind ? `a ${KIND_NAMES[i.kind].toLowerCase()}` : "a workout";
+  i.kind === "elliptical" ? "an elliptical ride" : i.kind === "class" ? "an activity" : i.kind ? `a ${KIND_NAMES[i.kind].toLowerCase()}` : "a workout";
 
 /** One line per item: what they did, never how heavy. */
 export function feedLine(i: Pick<FeedItem, "template" | "variant" | "exercises" | "sets" | "kind">): string {

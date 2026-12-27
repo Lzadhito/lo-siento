@@ -6,10 +6,10 @@ export const needsAccount = "Friends need an account. Sign in from Settings, the
 export const notConfigured = "Friends aren't set up in this version, so everything stays on this phone.";
 export const shareLabel = "Friends can see my sessions";
 export const shareHelp =
-  "Off by default. When on, friends see your name, the session and how many exercises and sets you did, and that you did a class or walk. Never weights, food, body numbers or photos. Turn it off any time and it's gone from their feed at their next sync.";
-export const shareClassesLabel = "Include classes and walks";
-export const askClasses = "Show friends your classes and walks too?";
-export const askClassesHelp = "They only see \"Class\" or \"Walk\" and when.";
+  "Off by default. When on, friends see your name, the session and how many exercises and sets you did, and that you did a walk, sport or class. Never weights, food, body numbers or photos. Turn it off any time and it's gone from their feed at their next sync.";
+export const shareClassesLabel = "Include walks, sports and classes";
+export const askClasses = "Show friends your walks, sports and classes too?";
+export const askClassesHelp = "They only see \"Activity\" or \"Walk\" and when.";
 export const yes = "Yes";
 export const noThanks = "No thanks";
 export const privateNote = "Your sessions are private. Friends see nothing until you turn on sharing below.";

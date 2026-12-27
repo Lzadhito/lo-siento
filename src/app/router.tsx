@@ -11,7 +11,6 @@ import { CatalogScreen } from "../features/food/CatalogScreen";
 import { WartegScreen } from "../features/food/WartegScreen";
 import { HomeMenuScreen } from "../features/food/HomeMenuScreen";
 import { TodayScreen } from "../features/session/TodayScreen";
-import { WalkScreen } from "../features/walk/WalkScreen";
 import { LoginScreen } from "../features/login/LoginScreen";
 import { Redirect } from "./screens/Redirect";
 import { FriendsScreen } from "../features/friends/FriendsScreen";
@@ -24,7 +23,8 @@ export function createAppRouter(history?: RouterHistory) {
     routes: [
       { path: "/", component: Home },
       { path: "/session", component: SessionScreen },
-      { path: "/walk", component: WalkScreen },
+      // FB-056: a walk is picked on Today; old links land there.
+      { path: "/walk", component: () => <Redirect to="/today?do=walk" /> },
       { path: "/food", component: FoodScreen },
       { path: "/weight", component: WeightScreen },
       // FB-050: the weight lifted per exercise. /weight is body weight.

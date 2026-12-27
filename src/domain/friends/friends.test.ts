@@ -28,7 +28,7 @@ describe("feed", () => {
   test("a class or walk shows only its kind", () => {
     const walk = fromMove({ session_id: "w", user_id: "f", display_name: "Friend", finished_at: "2026-12-20T10:00:00Z", kind: "walk" });
     expect(feedLine(walk)).toBe("Walk");
-    expect([finishedWhat(walk), finishedWhat({ kind: "class" }), finishedWhat({})]).toEqual(["a walk", "a class", "a workout"]);
+    expect([finishedWhat(walk), finishedWhat({ kind: "class" }), finishedWhat({})]).toEqual(["a walk", "an activity", "a workout"]);
     expect(shapeFeed([walk], new Set(["f"]), now)).toEqual([walk]);
   });
 });

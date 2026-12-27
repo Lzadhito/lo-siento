@@ -20,18 +20,21 @@ type Props = {
   editing?: ClassLog;
   /** Day to start on (YYYY-MM-DD), today when left out. */
   day?: string;
+  /** Already picked on Today (FB-056): no questions about what or when, it is this activity, today. */
+  type?: string;
   onSaved: () => void;
-  onClose: () => void;
 };
 
-/** FB-026: log a class in a few taps, in a bottom sheet. Mount it fresh for each class: it reads its props once. */
-export function ClassSheet(props: Props) {
+/** FB-026: log a class or a sport in a few taps. Mount it fresh for each one: it reads its props once. */
+export function ClassForm(props: Props) {
   const now = new Date();
   const old = props.editing;
-  const start = old ?? lastLogged(props.classes);
-  const [type, setType] = createSignal<string | null>(start?.class_type ?? null);
+  const last = lastLogged(props.type ? props.classes.filter((c) => c.class_type === props.type) : props.classes);
+  const start = old ?? last;
+  const firstType = props.type ?? start?.class_type ?? null;
+  const [type, setType] = createSignal<string | null>(firstType);
   const [name, setName] = createSignal(start?.custom_name ?? "");
-  const [parts, setParts] = createSignal<BodyPart[]>(old?.body_parts ?? findClassType(start?.class_type)?.parts ?? []);
+  const [parts, setParts] = createSignal<BodyPart[]>(old?.body_parts ?? findClassType(firstType)?.parts ?? []);
   const [minutes, setMinutes] = createSignal(String(old?.duration_min ?? DEFAULT_MINUTES));
   const [effort, setEffort] = createSignal<Effort | null>(old?.effort ?? null);
   const [day, setDay] = createSignal(old?.done_on ?? props.day ?? dayBefore(now, 0));
@@ -70,84 +73,98 @@ export function ClassSheet(props: Props) {
   }
 
   return (
+    <form
+      class="flex flex-col gap-4"
+      aria-label={old ? copy.editTitle : copy.logTitle}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <Show when={!props.type}>
+        <Group label={copy.typeQuestion}>
+          {classTypes.map((c) => (
+            <Choice group="class-type" label={c.name} checked={type() === c.id} onPick={() => pickType(c.id)} />
+          ))}
+        </Group>
+      </Show>
+      <Show when={type() === OTHER_CLASS}>
+        <input
+          class="input input-lg w-full"
+          aria-label={copy.nameLabel}
+          placeholder={copy.nameLabel}
+          maxlength={CLASS_NAME_MAX}
+          value={name()}
+          onInput={(e) => setName(e.currentTarget.value)}
+        />
+      </Show>
+
+      <Group label={copy.durationQuestion}>
+        {DURATIONS.map((m) => (
+          <Choice group="class-minutes" label={`${m}`} checked={minutes() === String(m)} onPick={() => setMinutes(String(m))} />
+        ))}
+        <label class="input w-28">
+          <input
+            inputmode="numeric"
+            maxlength={3}
+            aria-label={copy.minutesLabel}
+            value={minutes()}
+            onInput={(e) => setMinutes(e.currentTarget.value)}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <span class="label">min</span>
+        </label>
+      </Group>
+
+      <Group label={copy.effortQuestion}>
+        {EFFORTS.map((x) => (
+          <Choice group="class-effort" label={copy.effortNames[x]} checked={effort() === x} onPick={() => setEffort(x)} />
+        ))}
+      </Group>
+
+      <Group label={copy.partsQuestion}>
+        {BODY_PARTS.map((p) => (
+          <input type="checkbox" class="btn rounded-full" aria-label={copy.partNames[p]} checked={parts().includes(p)} onChange={() => setParts(togglePart(parts(), p))} />
+        ))}
+      </Group>
+
+      <Show when={!props.type}>
+        <Group label={copy.dayQuestion}>
+          {days.map((d) => (
+            <Choice group="class-day" label={copy.dayName(daysAgo(d, now), d)} checked={day() === d} onPick={() => setDay(d)} />
+          ))}
+        </Group>
+      </Show>
+
+      <div>
+        <Show when={hint()}>
+          <p class="mb-2 text-center text-sm opacity-70">{hint()}</p>
+        </Show>
+        <button type="submit" class="btn btn-primary btn-lg w-full" disabled={!result().ok || busy()}>
+          {copy.save}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The same form in a bottom sheet, from the Home calendar. */
+export function ClassSheet(props: Omit<Props, "type"> & { onClose: () => void }) {
+  const title = () => (props.editing ? copy.editTitle : copy.logTitle);
+  return (
     // In a Portal: a card keeps a transform after its pop animation, which would trap this fixed sheet inside it.
     <Portal>
-      <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={old ? copy.editTitle : copy.logTitle}>
-        <form
-          class="modal-box flex flex-col gap-4 px-4 pb-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save();
-          }}
-        >
+      <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={title()}>
+        <div class="modal-box flex flex-col gap-4 px-4 pb-6">
           <div class="flex items-center justify-between">
-            <h3 class="text-lg font-bold">{old ? copy.editTitle : copy.logTitle}</h3>
+            <h3 class="text-lg font-bold">{title()}</h3>
             <button type="button" class="btn btn-circle btn-ghost" aria-label="Close" onClick={() => props.onClose()}>
               ✕
             </button>
           </div>
-
-          <Group label={copy.typeQuestion}>
-            {classTypes.map((c) => (
-              <Choice group="class-type" label={c.name} checked={type() === c.id} onPick={() => pickType(c.id)} />
-            ))}
-          </Group>
-          <Show when={type() === OTHER_CLASS}>
-            <input
-              class="input input-lg w-full"
-              aria-label={copy.nameLabel}
-              placeholder={copy.nameLabel}
-              maxlength={CLASS_NAME_MAX}
-              value={name()}
-              onInput={(e) => setName(e.currentTarget.value)}
-            />
-          </Show>
-
-          <Group label={copy.durationQuestion}>
-            {DURATIONS.map((m) => (
-              <Choice group="class-minutes" label={`${m}`} checked={minutes() === String(m)} onPick={() => setMinutes(String(m))} />
-            ))}
-            <label class="input w-28">
-              <input
-                inputmode="numeric"
-                maxlength={3}
-                aria-label={copy.minutesLabel}
-                value={minutes()}
-                onInput={(e) => setMinutes(e.currentTarget.value)}
-                onFocus={(e) => e.currentTarget.select()}
-              />
-              <span class="label">min</span>
-            </label>
-          </Group>
-
-          <Group label={copy.effortQuestion}>
-            {EFFORTS.map((x) => (
-              <Choice group="class-effort" label={copy.effortNames[x]} checked={effort() === x} onPick={() => setEffort(x)} />
-            ))}
-          </Group>
-
-          <Group label={copy.partsQuestion}>
-            {BODY_PARTS.map((p) => (
-              <input type="checkbox" class="btn rounded-full" aria-label={copy.partNames[p]} checked={parts().includes(p)} onChange={() => setParts(togglePart(parts(), p))} />
-            ))}
-          </Group>
-
-          <Group label={copy.dayQuestion}>
-            {days.map((d) => (
-              <Choice group="class-day" label={copy.dayName(daysAgo(d, now), d)} checked={day() === d} onPick={() => setDay(d)} />
-            ))}
-          </Group>
-
-          <div>
-            <Show when={hint()}>
-              <p class="mb-2 text-center text-sm opacity-70">{hint()}</p>
-            </Show>
-            <button type="submit" class="btn btn-primary btn-lg w-full" disabled={!result().ok || busy()}>
-              {copy.save}
-            </button>
-          </div>
-        </form>
-        <button type="button" class="modal-backdrop" aria-label="Close class sheet" onClick={() => props.onClose()} />
+          <ClassForm profile={props.profile} classes={props.classes} editing={props.editing} day={props.day} onSaved={() => props.onSaved()} />
+        </div>
+        <button type="button" class="modal-backdrop" aria-label="Close activity sheet" onClick={() => props.onClose()} />
       </div>
     </Portal>
   );
