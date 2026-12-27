@@ -24,10 +24,12 @@ Optional, about 5 minutes, after cardio. It never counts toward "done". On a day
 
 | Move | How | Hold |
 |---|---|---|
-| Easy walk | Treadmill or around the gym | 2 minutes |
-| Calf stretch | Standing, back leg straight, heel down | about 15 s each side |
-| Back of thigh stretch | Lying, other foot on the floor | about 15 s each side |
-| Glute stretch | Lying, ankle over the other thigh | about 15 s each side |
+| Easy walk | Slow | 2 min |
+| Calf stretch | Back heel down | 15 sec each side |
+| Back of thigh stretch | Leg up, other knee bent | 15 sec each side |
+| Glute stretch | Pull thigh in | 15 sec each side |
+
+The app shows a photo carousel with one short line per move (FB-060). The back of thigh photo has the other leg straight, so its line says to bend that knee, which is gentler on the back.
 
 The stretches follow the NHS "how to stretch after exercising" routine. **The cues have not been checked against the NHS page itself** (it couldn't be opened), so read them there before relying on them.
 

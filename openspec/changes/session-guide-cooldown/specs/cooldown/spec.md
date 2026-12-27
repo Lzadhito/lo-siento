@@ -21,6 +21,13 @@ A full session SHALL offer a cooldown of about 5 minutes after cardio: an easy w
 - **WHEN** the session is the ±30-minute version
 - **THEN** no cooldown is shown
 
+### Requirement: Shown, not explained
+The cooldown SHALL be a carousel with one photo per move and at most one short line of text under it.
+
+#### Scenario: Swiping
+- **WHEN** the person swipes or taps a move's tab
+- **THEN** that move's photo and its one line are in view
+
 ### Requirement: Gentle on sore days
 When the quick check reports a sore back, knee or hand, the cooldown SHALL be the easy walk only.
 

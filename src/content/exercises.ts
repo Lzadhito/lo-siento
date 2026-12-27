@@ -260,7 +260,7 @@ export const exercises: Exercise[] = [
     kind: "cooldown",
     pattern: null,
     machine_id: null,
-    cues: ["2 minutes, slow, until breathing settles"],
+    cues: ["2 min, slow"],
     why: null,
   },
   {
@@ -269,7 +269,7 @@ export const exercises: Exercise[] = [
     kind: "cooldown",
     pattern: null,
     machine_id: null,
-    cues: ["Step one foot forward, bend that knee", "Back leg straight, lower its heel", "Hold about 15 seconds each side"],
+    cues: ["Back heel down, 15 sec each side"],
     why: null,
   },
   {
@@ -278,7 +278,7 @@ export const exercises: Exercise[] = [
     kind: "cooldown",
     pattern: null,
     machine_id: null,
-    cues: ["Lie on your back, other foot on the floor", "Lift one leg, hold below the knee, keep it straight", "Hold about 15 seconds each side"],
+    cues: ["Leg up, other knee bent, 15 sec each side"],
     why: null,
   },
   {
@@ -287,7 +287,7 @@ export const exercises: Exercise[] = [
     kind: "cooldown",
     pattern: null,
     machine_id: null,
-    cues: ["Lie on your back, knees bent", "Cross one ankle over the other thigh", "Pull the other thigh toward you, about 15 seconds each side"],
+    cues: ["Pull thigh in, 15 sec each side"],
     why: null,
   },
 ];
