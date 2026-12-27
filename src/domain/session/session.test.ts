@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { restRemaining, focusForToday, glutePick, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
+import { restRemaining, focusForToday, glutePick, nextInPackage, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
 
 const opts: WarmupOption[] = [
   { id: "bike_warmup" },
@@ -88,6 +88,7 @@ describe("focusForToday (FB-024)", () => {
   test("upper or chest become legs with a hurt hand", () => {
     expect(focusForToday("upper", "none", true)).toBe("legs");
     expect(focusForToday("chest", "friendly", true)).toBe("legs");
+    expect(focusForToday("arms", "none", true)).toBe("legs");
   });
   test("a hurt hand and a stop-legs knee turn every pick into core", () => {
     for (const f of [null, "upper", "chest", "legs", "core", "functional"]) expect(focusForToday(f, "stop_legs", true)).toBe("core");
@@ -105,4 +106,22 @@ describe("focusForToday (FB-024)", () => {
     expect(focusForToday("barbell", "none", true)).toBe("legs");
   });
   test("other picks stay with a hurt hand", () => expect(focusForToday("functional", "none", true)).toBe("functional"));
+});
+
+describe("packages (FB-063)", () => {
+  const ids = ["p1", "p2", "p3"];
+  const at = (day: number, focus: string | null) => ({ finished_at: `2026-12-${day}T00:00:00Z`, focus });
+  test("starts with the first, then takes turns, and starts again", () => {
+    expect(nextInPackage(ids, [])).toBe("p1");
+    expect(nextInPackage(ids, [at(10, "p1")])).toBe("p2");
+    expect(nextInPackage(ids, [at(12, "p3"), at(10, "p1")])).toBe("p1");
+  });
+  test("anything else in between doesn't move it", () => {
+    expect(nextInPackage(ids, [at(10, "p1"), at(12, "chest"), at(14, null)])).toBe("p2");
+  });
+  test("a hurt hand rests it for Legs & glutes, with the knee for Core; a knee or back alone keeps it", () => {
+    expect(focusForToday("p1", "none", true, false, true)).toBe("legs");
+    expect(focusForToday("p1", "stop_legs", true, false, true)).toBe("core");
+    expect(focusForToday("p1", "stop_legs", false, true, true)).toBe("p1");
+  });
 });

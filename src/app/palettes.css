@@ -60,7 +60,7 @@
   --color-neutral: oklch(25% 0.06 var(--hue));
   --color-neutral-content: oklch(98.5% 0.006 var(--wash));
   --ink: oklch(25% 0.06 var(--hue));
-  --backdrop: oklch(90% 0.045 var(--wash));
+  --backdrop: oklch(96.5% 0.006 var(--wash));
   --chart-line: oklch(52% 0.13 var(--hue));
 }
 [data-palette][data-theme="arcade-dark"] {

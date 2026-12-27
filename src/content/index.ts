@@ -34,6 +34,7 @@ export const replacementExercises: z.infer<typeof ExerciseSchema>[] = replacemen
   why: r.why,
   // The quick check's safety flags must survive, or a swap could offer what a sore back or hand rules out.
   ...(r.uses_hands ? { uses_hands: r.uses_hands } : {}),
+  ...(r.knee_heavy ? { knee_heavy: r.knee_heavy } : {}),
   ...(r.loads_back ? { loads_back: r.loads_back } : {}),
   ...(r.back_friendly ? {} : { heavy_back: true as const }),
   ...(r.barbell ? { barbell: r.barbell } : {}),
@@ -45,7 +46,9 @@ export const findExercise = (id: string) => exerciseById.get(id);
 export * from "./schemas";
 export { exerciseMedia, photosFor, mediaCredit, drawingCredit, type ExercisePhotos } from "./media";
 export { patternFocus } from "./focus";
+export { coreBundles, type CoreBundle } from "./core-bundles";
 /** The muscles an exercise mostly works (FB-014), or null for warm-up, core and cardio. */
 export const focusFor = (e: { pattern: string | null }) => (e.pattern ? (patternFocus[e.pattern] ?? null) : null);
-export { focusSessions, focusIds, findFocus, bodyPartFocus, isFocusId, type FocusId, type FocusSession, type FocusItem } from "./focus-sessions";
+export { focusSessions, focusIds, bodyPartFocus, isFocusId, type FocusId, type FocusSession, type FocusItem } from "./focus-sessions";
+export { packages, fullBody, findPackage, packageOf, findFocus, type WorkoutPackage, type PackageSession } from "./packages";
 export { classTypes, findClassType, moveTypes, findMove, classNameOf, activities, WORKOUT, OTHER_CLASS, type ClassType } from "./class-types";

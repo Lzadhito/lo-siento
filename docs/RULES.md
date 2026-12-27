@@ -32,7 +32,7 @@ Reps first, then weight (FB-045). Every number here marked **(assumption)** is a
 - Every set at the top, but reps left not answered on some (it is optional, FB-033): up after two such sessions in a row at the same weight. **(assumption)**
 - Every set at the top with 0-1 left on one: same weight.
 - Moves that aren't back-safe only go up when reps left was answered. **(assumption, cautious choice)**
-- At least 2 sets at that weight. The app never adds the first kilos to the incline push-up, band pulldown or ball leg curl.
+- At least 2 sets at that weight. The app never adds the first kilos to the incline push-up, band pulldown, ball leg curl, the standing and single-leg calf raise, the side leg raise, the band inner thigh pull, or the toe raises.
 
 **Steps**
 - About 5% of the load, rounded to the smallest step, and at least one of them: machine 2.5 kg, barbell 2.5 kg in total, dumbbell 1 kg under 10 kg and 2 kg from there **(assumption)**. ACSM's 2009 position stand gives 2-10%.
@@ -52,7 +52,7 @@ Reps first, then weight (FB-045). Every number here marked **(assumption)** is a
 - Goal: 5 seconds more. 10 seconds over the target on every set, two sessions in a row: up one step, and back to the target time. **(assumption)**
 
 **No increases** (by hand is always possible)
-- Low energy, sore back, squat and leg curl moves while knee mode is on, an exercise stopped for pain, and while pregnant or breastfeeding **(assumption, needs Dito's safety sign-off)**.
+- Low energy, sore back, squat, leg curl, calf, outer hip, inner thigh and shin moves while knee mode is on, an exercise stopped for pain, and while pregnant or breastfeeding **(assumption, needs Dito's safety sign-off)**.
 
 **Down**
 - Sharp pain: stop the exercise; next session goes down 20% or swap it. Also in the first 2 sessions and on a low-energy or sore-back day.
@@ -81,7 +81,11 @@ Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low 
 - Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the calendar, the plan and this week.
 - Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.
 - Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Nobody can see who hasn't trained.
-- The shared picture is made on the phone and holds no name. Body weight is on it only when the person picks it.
+- The shared picture (FB-067) is made on the phone and holds no name, body weight or exercise. It shows workouts, a square per day (per week past 26 weeks), and up to three numbers, for all time, this month or picked days:
+  - Weeks in a row: the longest run of complete weeks. A week belongs to the range that has its Thursday.
+  - Time moving: gym sessions, classes and walks. A gym session over 180 minutes was left open, so it ends at its last set **(assumption)**.
+  - Kg lifted: kg x reps as logged, without carries and holds.
+  - A number that is 0, or a run of one week, is left out.
 
 ## Too easy (FB-052) **(assumption)**
 After a workout the person can mark exercises that felt too easy. It counts once, for the next time that exercise is done.
@@ -91,12 +95,12 @@ After a workout the person can mark exercises that felt too easy. It counts once
 - The set follows the safe days of "Weak muscles" below and never stacks with another extra set.
 - Not asked for an exercise stopped for pain or going down in weight. Nothing on top when the weight already goes up.
 
-"What do you want to train next?" (Upper body, Chest, Legs & glutes, Core) opens Today on that session, once. It counts as the person's own pick: the quick check can still change it, and it doesn't move the A/B rotation.
+"What do you want to train next?" (Upper body, Chest, Arms, Legs & glutes, Core) opens Today on that session, once. It counts as the person's own pick: the quick check can still change it, and it doesn't move the A/B rotation.
 
 ## Weak muscles (FB-015) **(assumption)**
 A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
 - Its exercises get 1 set on top of the plan. The extra set never stacks.
-- If the recommended session has no exercise for it, one is added from the other session (at most one). Focus sessions get the extra set only.
+- If the recommended session has no exercise for it, one is added from the other session, or the first move on the list for muscles that A and B don't have (at most one). Focus sessions get the extra set only.
 - Nothing extra on a low-energy, very sore, sore-back or short day, and nothing extra for the legs while the knee hurts.
 
 ## Levels (FB-003) **(assumption)**
@@ -115,7 +119,10 @@ Recommended level by sex keeps the old tier recommendation (male: Getting steady
 | Pain 1-3 and not getting worse | Knee-friendly version |
 | Pain 4+ with none of the above signs | Stop leg training today **(assumption, cautious choice)** |
 
+Leg training means squat, leg curl, calf, outer hip, inner thigh and shin moves; the glute bridge stays **(assumption)**.
+
 The quick check has one "Knee hurts" chip and doesn't ask how bad or what kind (FB-029), so a tap takes the cautious row: stop leg training today. It is saved as score 4 **(assumption)**. The other rows still apply to knee checks saved before and to the first-time screening.
+One-legged moves (step-up, split squat) become the bodyweight squat to bench while knee mode is on (FB-063). **(assumption, cautious choice)**
 Knee mode ends after 2 sessions without pain; return gradually.
 
 ## Back **(assumption, needs Dito's safety sign-off)**
@@ -142,8 +149,9 @@ The quick check has one "Hand or wrist hurts" chip and doesn't ask which hand (F
 | Condition | Action |
 |---|---|
 | Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, a carry the dead bug), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
-| Upper body, Chest, Barbell or Powerlifting pick | Becomes Legs & glutes for today |
+| Upper body, Chest, Arms, Barbell or Powerlifting pick | Becomes Legs & glutes for today |
 | Grip & core pick | Becomes Core for today |
+| A package session (FB-063) | Becomes Legs & glutes for today, and stays due |
 | Knee and hand both hurt | Every pick becomes Core: the bridge, dead bug, plank, the core section and cardio are what's left |
 
 Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only lasts for that session; there is no hand mode.
@@ -167,10 +175,11 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 ## Next session
 - The recommendation is the opposite of the last finished A or B, A when there is none. A week with too few days left can change it ("Shorter week" below).
 - Focus sessions (FB-024) count for the week but don't move the A/B rotation.
+- With a package picked (FB-063), the recommendation is the session after the last finished one of that package, the first when there is none. Other workouts and days off don't move it, and A and B keep their own turn. A shorter week can still recommend Upper body or Legs & glutes for a day; the package waits.
 
 ## Shorter week (FB-039) **(assumption)**
 When the workouts left this week are more than the days left (today included), every day left is a training day. The recommendation then changes so the days left still cover the whole body:
-- **Two or more days left:** Upper body and Legs & glutes on alternating days instead of full body every day, so no muscle works two days in a row. Together they hold every exercise of A and B. It starts with the half that wasn't trained last, Upper body when the last ones were full body.
+- **Two or more days left:** Upper body and Legs & glutes on alternating days instead of full body every day, so no muscle works two days in a row. Together they hold every exercise of A and B, plus the calf raise, the curl and the triceps pushdown. It starts with the half that wasn't trained last, Upper body when the last ones were full body.
 - **One day left:** full body (A or B) after a rest day, otherwise the half that didn't work yesterday.
 - **One extra set** on each main lift of that session (carries stay as planned). A missed workout is about 12 sets, so extra sets go on at most 3 days per missed workout. The extra set never stacks with a weak-muscle set, and it doesn't come back next time.
 - No extra set on a low-energy, very sore, sore-back or short day, and none for the legs while the knee hurts. The load rules don't change.
@@ -246,6 +255,11 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - The warm-up always comes first.
 - After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**
 - The program order is only the suggestion. Nothing is "out of order".
+
+## Core bundles (FB-064) **(assumption, needs Dito's safety sign-off)**
+- Every session starts with the back-friendly Big 3. The whole core section can be swapped for another bundle until it is marked done, for that session only (`docs/CONTENT.md` "Core bundles").
+- A move the quick check, knee mode or pregnancy rules out drops out of its bundle, and so does one that is already in the session as a weighted exercise or needs a machine this gym doesn't have. A bundle without the move it is named after, or with only one move left, isn't offered.
+- When a picked bundle no longer fits, the Big 3 comes back.
 
 ## ±30-minute session **(assumption)**
 3-minute warm-up, core, the first 3 weighted exercises of the program, no cardio.

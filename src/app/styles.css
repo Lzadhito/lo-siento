@@ -6,7 +6,7 @@
 
 /*
  * Arcade (19 Dec, softened 20 Dec): the app's look, Light (`arcade`, the default) and Dark (`arcade-dark`), in Blue. Other colors: palettes.css. Same chunky cartoon components.
- * Pastel take on a complementary scheme: periwinkle main, peach second, pistachio pop, powder-blue backdrop.
+ * Pastel take on a complementary scheme: periwinkle main, peach second, pistachio pop, near-white backdrop.
  * OKLCH tonal steps on one hue family (blue 235-262), chroma kept around 0.1 so nothing glares at the gym.
  * All button text is dark navy; every text/background pair passes WCAG AA (body text 11:1+).
  * Dark keeps near-black outlines (like the light one) so the components read the same.
@@ -100,8 +100,9 @@
 [data-theme="arcade"] {
   --ink: oklch(25% 0.07 262);
   --title-fill: white;
-  --backdrop: oklch(90% 0.045 235);
-  --stripe: oklch(100% 0 0 / 0.22);
+  /* Near white and plain (Dito, 27 Dec): the color sits on the pieces, not behind them. */
+  --backdrop: oklch(96.5% 0.006 235);
+  --stripe: transparent;
   /* Deeper than the pastel success fill, which is too light for a line on a white card. */
   --done-line: oklch(56% 0.14 155);
   /* Same reason: the primary fill is too light for a chart line. */
@@ -121,7 +122,7 @@
   --pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: "Nunito Variable", system-ui, sans-serif;
   font-weight: 600;
-  /* Backdrop with faint stripes: easy on the eyes, and the cards pop against it. */
+  /* Plain in Light; faint stripes in Dark. */
   background-color: var(--backdrop);
   background-image: repeating-linear-gradient(135deg, var(--stripe) 0 18px, transparent 18px 36px);
   background-attachment: fixed;

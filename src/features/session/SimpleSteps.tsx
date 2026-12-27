@@ -1,5 +1,9 @@
-import { Show } from "solid-js";
-import type { Today } from "./plan";
+import { createSignal, Show } from "solid-js";
+import type { Profile } from "../../data/types";
+import { BackChip } from "./BackChip";
+import { CoreSwapDialog } from "./CoreSwapDialog";
+import { coreDose, type Today } from "./plan";
+import { SwapButton } from "./SwapButton";
 import { ExercisePhoto } from "./Media";
 import { TabCarousel } from "./TabCarousel";
 
@@ -40,19 +44,32 @@ export function WarmupStep(props: { today: Today; onNext: () => void; done?: boo
   );
 }
 
-export function CoreStep(props: { today: Today; onNext: () => void; done?: boolean }) {
+/** FB-064: the whole section can be swapped for another bundle until it is done. */
+export function CoreStep(props: { today: Today; profile: Profile; sessionId: string | undefined; onNext: () => void; done?: boolean }) {
+  const [swapping, setSwapping] = createSignal(false);
   const exercise = (id: string) => props.today.core.exercises.find((e) => e.id === id);
   return (
     <div class="flex flex-col gap-3">
-      <h2 class="text-xl font-bold">Core</h2>
-      <p class="opacity-70">
-        Do every one: {props.today.core.rounds} rounds, hold {props.today.core.holdSeconds} seconds each. Each side where it says so.
-      </p>
+      <div class="flex items-center gap-2">
+        <h2 class="text-xl font-bold">Core</h2>
+        <Show when={props.sessionId && !props.done && props.today.core.choices.length > 1}>
+          <SwapButton label="Swap core" onClick={() => setSwapping(true)} />
+        </Show>
+      </div>
+      <p class="opacity-70">Do every one, {props.today.core.rounds} rounds.</p>
+      <Show when={swapping()}>
+        <CoreSwapDialog profile={props.profile} sessionId={props.sessionId!} core={props.today.core} onClose={() => setSwapping(false)} />
+      </Show>
       <TabCarousel label="Core exercises" ids={props.today.core.exercises.map((e) => e.id)} name={(id) => exercise(id)?.name ?? ""}>
         {(id) => (
           <>
             <ExercisePhoto exerciseId={id} name={exercise(id)?.name ?? ""} slide />
-            <p class="grow-0 font-semibold">{exercise(id)?.name}</p>
+            <p class="grow-0 font-semibold">
+              {exercise(id)?.name} <span class="badge badge-sm">{coreDose(id)}</span>
+            </p>
+            <Show when={exercise(id)?.heavy_back}>
+              <BackChip exercise={{ heavy_back: true }} />
+            </Show>
             <ul class="list-inside list-disc text-sm opacity-80">{exercise(id)?.cues.map((c) => <li>{c}</li>)}</ul>
           </>
         )}

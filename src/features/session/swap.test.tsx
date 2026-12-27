@@ -32,7 +32,7 @@ const ex = (id: string) => findExercise(id)!;
 
 describe("swap logic with data", () => {
   test("candidates: program swaps first, then replacements", () => {
-    expect(candidatesFor("leg_press").map((c) => c.id)).toEqual(["goblet_squat", "bodyweight_box_squat", "landmine_squat", "back_squat", "smith_squat"]);
+    expect(candidatesFor("leg_press").map((c) => c.id)).toEqual(["goblet_squat", "bodyweight_box_squat", "landmine_squat", "back_squat", "smith_squat", "db_step_up", "split_squat"]);
   });
 
   test("knee mode leaves only knee-friendly offers", async () => {

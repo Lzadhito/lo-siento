@@ -1,0 +1,111 @@
+import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { memoryHistory } from "@solidjs/router";
+import { flush } from "solid-js";
+import { beforeEach, describe, expect, test } from "vitest";
+import { App } from "../../app/App";
+import { createAppRouter } from "../../app/router";
+import { packages } from "../../content";
+import { db } from "../../data/db";
+import { create, list, update } from "../../data/repo";
+import type { Profile } from "../../data/types";
+import { finishSession, savePain, startSession } from "./actions";
+import { readTraining } from "./history";
+import { buildToday, dueInPackage, type TodayInput } from "./plan";
+
+const base = {
+  user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
+  activity_factor: 1.375, sessions_per_week: 3, tier: "tier_1", is_pregnant_or_breastfeeding: false, share_with_partner: false,
+};
+let profile: Profile;
+beforeEach(async () => {
+  await Promise.all([...db.tables].map((t) => t.clear()));
+  profile = await create("profiles", { ...base, workout_package: "functional" });
+});
+
+const training = () => readTraining(profile.id);
+const plan = async (focus: string | null, o: Partial<TodayInput> = {}) =>
+  buildToday({ profile, training: await training(), now: new Date().toISOString(), lowEnergy: false, knee: "none", focus, ...o });
+const ids = (t: { items: { exercise: { id: string }; skipped: boolean }[] }) => t.items.filter((i) => !i.skipped).map((i) => i.exercise.id);
+
+describe("the plan of a package session", () => {
+  test("the due session follows the finished ones; A and B keep their turn", async () => {
+    expect(dueInPackage(profile, await training())).toBe("functional_1");
+    const s = await startSession(profile, "A", false, "full", "functional_1");
+    await finishSession(profile, s.id, 1);
+    expect(dueInPackage(profile, await training())).toBe("functional_2");
+    expect((await plan(null)).template).toBe("A");
+  });
+
+  test("no package, or one this version doesn't know, means A and B", async () => {
+    expect(dueInPackage({ ...profile, workout_package: null }, await training())).toBeNull();
+    expect(dueInPackage({ ...profile, workout_package: "from_the_future" }, await training())).toBeNull();
+  });
+
+  test("new moves bring their own start loads", async () => {
+    const t = await plan("functional_3");
+    expect(t.focus).toEqual({ id: "functional_3", name: "Functional strength 3" });
+    expect(t.items.map((i) => i.load)).toEqual(["bodyweight", "bodyweight", expect.any(Number), 8, 8]);
+  });
+
+  test("back hurts: supported stand-ins", async () => {
+    const t = await plan("functional_1", { back: true });
+    expect(ids(t)).toContain("bodyweight_box_squat");
+    expect(ids(t)).toContain("dead_bug");
+    for (const s of packages[0]!.sessions) for (const i of (await plan(s.id, { back: true })).items) if (!i.skipped) expect(i.exercise.loads_back, i.exercise.id).toBeUndefined();
+  });
+
+  test("knee mode without pain today: the one-legged moves become the squat to bench", async () => {
+    const s = await startSession(profile, "A", false);
+    await savePain(profile, s.id, "knee", { score: 4 });
+    await finishSession(profile, s.id, 1);
+    expect(ids(await plan("functional_2"))[0]).toBe("bodyweight_box_squat");
+    expect(ids(await plan("functional_3"))[0]).toBe("bodyweight_box_squat");
+    expect(ids(await plan("functional_1"))[0]).toBe("goblet_squat");
+  });
+
+  test("knee hurts today: no leg training at all", async () => {
+    expect(ids(await plan("functional_2", { knee: "stop_legs" }))).toEqual(["landmine_press", "lat_pulldown", "pallof_press"]);
+  });
+
+  test("the 30-minute version keeps the first three", async () => {
+    expect(ids(await plan("functional_1", { short: true }))).toEqual(["goblet_squat", "glute_bridge", "incline_pushup"]);
+  });
+});
+
+describe("the picker on Today", () => {
+  const open = () => render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
+  const page = document.body;
+  const click = (el: Element) => {
+    fireEvent.click(el);
+    flush();
+  };
+  const button = (name: string) => [...page.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent?.trim()) === name)!;
+
+  test("pick Functional strength, then go back to Full body", async () => {
+    await update("profiles", profile.id, { workout_package: null });
+    const u = open();
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
+    expect(u.queryByTestId("package-place")).toBeNull();
+    click(button("Packages"));
+    expect(button("Full body").getAttribute("aria-pressed")).toBe("true");
+    click(button("Functional strength"));
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional strength"));
+    expect(u.getByTestId("package-place").textContent).toBe("1 of 3");
+    expect((await list("profiles"))[0]!.workout_package).toBe("functional");
+
+    click(button("Packages"));
+    click(button("Full body"));
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
+    const sent = (await db.outbox.toArray()).map((e) => (e.payload as { workout_package?: string | null }).workout_package);
+    // Null is sent, not left out. The outbox has no fixed order.
+    expect(sent).toContain(null);
+    expect((await list("profiles"))[0]!.workout_package).toBeNull();
+  });
+
+  test("a hurt hand turns today into Legs & glutes", async () => {
+    const u = open();
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional strength"));
+    click(u.getByLabelText(/Hand or wrist hurts/));
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Legs & glutes"));
+  });
+});

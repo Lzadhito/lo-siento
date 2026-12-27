@@ -62,6 +62,10 @@ export const exerciseMedia: Record<string, string | null> = {
   romanian_deadlift: "Romanian_Deadlift",
   overhead_press: "Standing_Military_Press",
   barbell_row: "Bent_Over_Barbell_Row",
+  // One leg and one arm at a time (FB-063).
+  db_step_up: "Dumbbell_Step_Ups",
+  split_squat: "Drawing_Split_Squat",
+  one_arm_db_row: "One-Arm_Dumbbell_Row",
   // Grip and core (FB-040). The hang is one position, so Dead_Hang holds the pull-up's start photo twice.
   dead_bug: "Dead_Bug",
   dead_hang: "Dead_Hang",
@@ -79,6 +83,36 @@ export const exerciseMedia: Record<string, string | null> = {
   smith_squat: "Smith_Machine_Squat",
   smith_romanian_deadlift: "Smith_Machine_Stiff-Legged_Deadlift",
   smith_row: "Smith_Machine_Bent_Over_Row",
+  // Calves (FB-062)
+  standing_calf_raise: "Drawing_Standing_Calf_Raise",
+  single_leg_calf_raise: "Drawing_Single_Leg_Calf_Raise",
+  db_calf_raise: "Drawing_Dumbbell_Calf_Raise",
+  leg_press_calf_raise: "Drawing_Leg_Press_Calf_Raise",
+  seated_calf_raise: "Drawing_Seated_Calf_Raise",
+  // More muscles (FB-068)
+  db_curl: "Seated_Dumbbell_Curl",
+  preacher_curl_machine: "Machine_Preacher_Curls",
+  hammer_curl: "Hammer_Curls",
+  cable_curl: "Standing_Biceps_Cable_Curl",
+  barbell_curl: "Barbell_Curl",
+  triceps_pushdown: "Triceps_Pushdown",
+  lying_triceps_extension: "Lying_Dumbbell_Tricep_Extension",
+  triceps_machine: "Machine_Triceps_Extension",
+  overhead_triceps_extension: "Seated_Triceps_Press",
+  close_grip_bench_press: "Close-Grip_Barbell_Bench_Press",
+  seated_lateral_raise: "Seated_Side_Lateral_Raise",
+  lateral_raise: "Side_Lateral_Raise",
+  reverse_fly: "Reverse_Flyes",
+  reverse_fly_machine: "Reverse_Machine_Flyes",
+  face_pull: "Face_Pull",
+  db_shrug: "Dumbbell_Shrug",
+  barbell_shrug: "Barbell_Shrug",
+  hip_abduction_machine: "Thigh_Abductor",
+  standing_leg_raise: "Side_Leg_Raises",
+  hip_adduction_machine: "Thigh_Adductor",
+  band_hip_adduction: "Band_Hip_Adductions",
+  tibialis_raise: "Drawing_Wall_Toe_Raise",
+  seated_toe_raise: "Drawing_Seated_Toe_Raise",
 };
 
 export type ExercisePhotos = { start: string; end: string; drawn: boolean };

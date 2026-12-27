@@ -311,6 +311,11 @@ do $$ begin
   update profiles set avatar = 'https://example.com/me.png' where user_id = auth.uid();
   raise exception 'FAIL: an avatar that is not an id was saved';
 exception when check_violation then null; end $$;
+update profiles set workout_package = 'functional' where user_id = :A;
+do $$ begin
+  update profiles set workout_package = 'Any free text' where user_id = auth.uid();
+  raise exception 'FAIL: a workout package that is not an id was saved';
+exception when check_violation then null; end $$;
 update profiles set share_with_friends = true where user_id = :A;
 reset role;
 

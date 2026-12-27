@@ -5,7 +5,7 @@ import type { Target } from "./schemas";
 // Every focus session keeps the warm-up, the McGill Big 3 core section and zone 2 cardio, like A and B.
 // The Chest, Core and Grip & core lists are assumptions waiting for the app owner's sign-off (docs/LAUNCH.md).
 
-export const focusIds = ["upper", "chest", "legs", "core", "grip", "functional", "barbell", "powerlifting"] as const;
+export const focusIds = ["upper", "chest", "arms", "legs", "core", "grip", "functional", "barbell", "powerlifting"] as const;
 export type FocusId = (typeof focusIds)[number];
 
 export type FocusItem = { exercise: string; target: Target };
@@ -20,12 +20,14 @@ export const focusSessions: FocusSession[] = [
   {
     id: "upper",
     name: "Upper body",
-    why: "Push, pull and carry for chest, back and shoulders",
+    why: "Push, pull and carry for chest, back, shoulders and arms",
     items: [
       { exercise: "chest_press", target: reps },
       { exercise: "lat_pulldown", target: reps },
       { exercise: "shoulder_press", target: reps },
       { exercise: "cable_row", target: reps },
+      { exercise: "db_curl", target: reps },
+      { exercise: "triceps_pushdown", target: reps },
       { exercise: "farmer_carry", target: farmer },
     ],
   },
@@ -43,14 +45,28 @@ export const focusSessions: FocusSession[] = [
     ],
   },
   {
+    // FB-068: biceps and triceps take turns, so one rests while the other works. Assumption.
+    id: "arms",
+    name: "Arms",
+    why: "Biceps and triceps, taking turns",
+    items: [
+      { exercise: "db_curl", target: reps },
+      { exercise: "triceps_pushdown", target: reps },
+      { exercise: "hammer_curl", target: reps },
+      { exercise: "lying_triceps_extension", target: reps },
+      { exercise: "farmer_carry", target: farmer },
+    ],
+  },
+  {
     id: "legs",
     name: "Legs & glutes",
-    why: "Legs and glutes, back supported",
+    why: "Legs, glutes and calves, back supported",
     items: [
       { exercise: "leg_press", target: reps },
       { exercise: "goblet_squat", target: reps },
       { exercise: "glute_bridge", target: reps },
       { exercise: "leg_curl", target: reps },
+      { exercise: "standing_calf_raise", target: reps },
       { exercise: "suitcase_carry", target: suitcase },
     ],
   },
@@ -121,7 +137,7 @@ export const focusSessions: FocusSession[] = [
 ];
 
 /** FB-052: the sessions that name a body part, for "What do you want to train next?". */
-export const bodyPartFocus = focusSessions.filter((f) => ["upper", "chest", "legs", "core"].includes(f.id));
+export const bodyPartFocus = focusSessions.filter((f) => ["upper", "chest", "arms", "legs", "core"].includes(f.id));
 
 export const findFocus = (id: string | null | undefined) => (id ? focusSessions.find((f) => f.id === id) : undefined);
 export const isFocusId = (v: unknown): v is FocusId => typeof v === "string" && (focusIds as readonly string[]).includes(v);

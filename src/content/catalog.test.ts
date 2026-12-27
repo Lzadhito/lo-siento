@@ -1,11 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { targetFor } from "../features/session/plan";
-import { allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
+import { allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, packages, fullBody, photosFor, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
   "leg_press", "chest_press", "lat_pulldown", "glute_bridge", "hip_thrust", "farmer_carry",
-  "goblet_squat", "shoulder_press", "cable_row", "leg_curl", "suitcase_carry",
+  "goblet_squat", "shoulder_press", "cable_row", "leg_curl", "suitcase_carry", "standing_calf_raise",
+  "db_curl", "triceps_pushdown", "seated_lateral_raise", "reverse_fly", "db_shrug", "hip_abduction_machine", "hip_adduction_machine", "tibialis_raise",
   "curl_up", "side_plank", "bird_dog",
   "bike_warmup", "incline_walk", "recumbent_bike", "elliptical", "flat_walk", "arm_bike", "stair_climber", "rowing_warmup",
   "zone2_cardio",
@@ -237,5 +238,30 @@ describe("focus sessions (FB-024)", () => {
   });
   test("each target is the exercise's own: seconds for carries and holds, reps for the rest", () => {
     for (const f of focusSessions) for (const i of f.items) expect(i.target, `${f.id}: ${i.exercise}`).toEqual(targetFor(i.exercise));
+  });
+});
+
+describe("packages (FB-063)", () => {
+  const sessions = packages.flatMap((p) => p.sessions);
+  test("ids are unique, fit the database check, and don't clash with the single-day sessions", () => {
+    const ids = [...sessions.map((s) => s.id), ...focusIds];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of packages) expect(p.id).toMatch(/^[a-z][a-z0-9_]{0,31}$/);
+  });
+  test("every session covers the body with five approved, back-friendly exercises", () => {
+    for (const s of sessions) {
+      const moves = s.items.map((i) => allExercises.find((e) => e.id === i.exercise)!);
+      expect(new Set(moves).size, s.id).toBe(5);
+      expect(moves.every((e) => e.kind === "load" && !e.heavy_back), s.id).toBe(true);
+      const patterns = moves.map((e) => e.pattern!);
+      expect([patterns[0], patterns[4]], s.id).toEqual(["squat", "carry"]);
+      expect(patterns[1], s.id).toMatch(/hinge|knee_flexion/);
+      expect(patterns[2], s.id).toMatch(/_push$/);
+      expect(patterns[3], s.id).toMatch(/_pull$/);
+      for (const i of s.items) expect(i.target, i.exercise).toEqual(targetFor(i.exercise));
+    }
+  });
+  test("every card has a picture", () => {
+    for (const c of [fullBody, ...packages]) expect(photosFor(c.photo), c.name).not.toBeNull();
   });
 });
