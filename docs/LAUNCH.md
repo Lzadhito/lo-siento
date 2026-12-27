@@ -27,6 +27,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Walks (FB-048, RULES.md "Walks"): `WALK_LEVELS` 15 to 30 minutes, `WALK_EASY_MINUTES` 5, `WALK_COUNTS_MINUTES` 15, `WALKS_PER_LEVEL` 3, the stop line on the walk screen, `STRENGTH_OFFER_QUIET_DAYS` 28.
 - [ ] Quest path (FB-048, RULES.md "Quest path"): `PATH_STEPS` 12, `PATH_STOPS`, `PATH_REWARD_STEPS`, `COMEBACK_DAYS` 5. Four weeks after it goes live: did workout days go up? If not, change or remove the path.
 - [ ] Shorter week (FB-039, RULES.md "Shorter week"): the upper/legs split, one extra set per main lift, `CATCH_UP_SESSIONS_PER_WORKOUT` 3, and which days add nothing.
+- [ ] No fixed days (FB-058, RULES.md "No fixed days"): `FLEXIBLE_SESSIONS_PER_WEEK` 2, one rest day between workouts, `ROUTINE_MIN_WEEKS` 2 in `ROUTINE_LOOKBACK_DAYS` 28 before a weekday is offered as the person's own.
 - [ ] Corrected set (FB-042, RULES.md "Up"): when the sets still to log follow a corrected weight. Same for a weight changed per set (FB-046).
 - [ ] `RECOMMENDED_TIER` men tier 1, women tier 2 at setup.
 - [ ] `LEG_PATTERNS`: the glute bridge (hinge) stays on in knee mode.

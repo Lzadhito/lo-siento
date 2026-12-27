@@ -9,12 +9,14 @@ import { ClassDay } from "../classes/ClassDay";
 import { countedWalks } from "../../domain/walk/walk";
 import * as copy from "./copy";
 import { readWeekPlan } from "./weekPlan";
+import { WeekPlanSection } from "./WeekPlanSection";
 
 type CallyDateElement = HTMLElement & { getDayParts?: (date: Date) => string; value: string };
 
 /**
  * FB-023: the main widget on Home. A month calendar (daisyUI + Cally) that marks days with a finished
  * session or a class (with an icon, FB-026) and the planned days still ahead. Days that went by without a session get no mark (rule 3).
+ * The week plan sits below the month, since its days are the ones marked here (FB-059).
  */
 export function CalendarCard(props: { profile: Profile }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
@@ -82,6 +84,7 @@ export function CalendarCard(props: { profile: Profile }) {
       <Show when={training()}>
         <ClassDay profile={props.profile} day={picked()} classes={classes()} walks={training()!.walks} />
       </Show>
+      <WeekPlanSection profile={props.profile} />
     </div>
   );
 }

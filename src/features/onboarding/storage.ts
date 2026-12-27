@@ -1,6 +1,6 @@
-import { isStepId, type Answers, type Draft } from "../../domain/onboarding/steps";
+import type { Answers } from "../../domain/onboarding/answers";
 
-// Phone-only, never synced. The draft lives here until Done writes the profile (design decision 1).
+// Phone-only, never synced. The draft lives here until the profile is saved.
 const DRAFT_KEY = "lo-siento:onboarding";
 const REMINDER_KEY = "lo-siento:pending-reminder";
 const SAVE_DISMISSED_KEY = "lo-siento:save-progress-dismissed";
@@ -17,15 +17,15 @@ function readJson(key: string, store = local()): unknown {
   }
 }
 
-/** A corrupt or unknown draft reads as no draft, so onboarding starts at Welcome. */
-export function readDraft(store = local()): Draft | null {
-  const v = readJson(DRAFT_KEY, store) as Partial<Draft> | null;
-  if (!v || typeof v !== "object" || !isStepId(v.step) || typeof v.answers !== "object" || v.answers === null) return null;
-  return { step: v.step, answers: v.answers as Answers };
+/** A corrupt draft reads as no answers. A number that was half typed is stored as null, so nulls are dropped. */
+export function readDraft(store = local()): Answers {
+  const v = readJson(DRAFT_KEY, store) as { answers?: unknown } | null;
+  if (!v || typeof v !== "object" || typeof v.answers !== "object" || v.answers === null) return {};
+  return Object.fromEntries(Object.entries(v.answers).filter(([, value]) => value !== null)) as Answers;
 }
 
-export function saveDraft(draft: Draft, store = local()): void {
-  store?.setItem(DRAFT_KEY, JSON.stringify(draft));
+export function saveDraft(answers: Answers, store = local()): void {
+  store?.setItem(DRAFT_KEY, JSON.stringify({ answers }));
 }
 
 export function clearDraft(store = local()): void {

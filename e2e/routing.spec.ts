@@ -34,7 +34,7 @@ test("Home and Food are top tabs, Friends is in the bottom bar, and an old Progr
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByLabel("Summary")).toBeVisible();
   await page.getByRole("link", { name: "My details" }).click();
-  await expect(page.getByLabel("Name")).toHaveValue("Budi");
+  await expect(page.getByLabel("Nickname")).toHaveValue("Budi");
   await expect(page.getByLabel("Summary")).toBeHidden();
 });
 

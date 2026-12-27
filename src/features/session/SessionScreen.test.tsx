@@ -38,7 +38,7 @@ describe("today's brief (FB-023: its own page)", () => {
     const u = renderAt("/");
     const start = await u.findByRole("link", { name: "Start your first session" });
     expect(start.getAttribute("href")).toBe("/today");
-    expect(u.getByLabelText("First session").textContent).toContain("Your first session is ready");
+    expect(u.getByLabelText("This week").textContent).toContain("Your first session is ready");
     const calendar = u.getByLabelText("Calendar");
     expect(calendar.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(u.queryByText("Leg press")).toBeNull();

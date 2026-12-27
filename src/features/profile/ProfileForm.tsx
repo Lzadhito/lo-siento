@@ -77,7 +77,7 @@ export function ProfileForm(props: Props) {
     <form class="flex flex-col gap-1" onSubmit={submit} novalidate>
       {field(
         "display_name",
-        "Name",
+        "Nickname",
         <input id="display_name" class="input input-lg w-full" value={name()} onInput={(e) => setName(e.currentTarget.value)} />,
       )}
       {field(

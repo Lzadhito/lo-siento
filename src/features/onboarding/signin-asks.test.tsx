@@ -61,8 +61,8 @@ describe("Save your progress", () => {
   });
 });
 
-describe("Welcome sign-in link", () => {
-  test("opens sign-in instead of the next step", () => {
+describe("Onboarding sign-in link", () => {
+  test("opens sign-in and saves no profile", () => {
     const u = render(() => <OnboardingScreen />);
     fireEvent.click(u.getByRole("button", { name: "Have an account? Sign in" }));
     expect(auth.signIn).toHaveBeenCalled();

@@ -11,7 +11,7 @@ beforeEach(async () => {
 
 type Utils = ReturnType<typeof render>;
 
-function fill(u: Utils, values: Partial<Record<"Name" | "Birth year" | "Height (cm)" | "Weight (kg)" | "Sessions per week", string>>) {
+function fill(u: Utils, values: Partial<Record<"Nickname" | "Birth year" | "Height (cm)" | "Weight (kg)" | "Sessions per week", string>>) {
   for (const [label, value] of Object.entries(values)) {
     fireEvent.input(u.getByLabelText(label), { target: { value } });
     flush();
@@ -36,7 +36,7 @@ describe("setup form", () => {
     const onSaved = vi.fn();
     const u = render(() => <ProfileForm submitLabel="Save and start" onSaved={onSaved} />);
     submit(u);
-    expect(await u.findByText("Add a name")).toBeTruthy();
+    expect(await u.findByText("Add a nickname")).toBeTruthy();
     expect(u.getByText("Pick one", { selector: "p" })).toBeTruthy();
     expect(u.getByText("Add your birth year")).toBeTruthy();
     expect(u.getByText("Add your height")).toBeTruthy();
@@ -48,7 +48,7 @@ describe("setup form", () => {
 
   test("an invalid birth year is rejected with a reason", async () => {
     const u = render(() => <ProfileForm submitLabel="Save and start" />);
-    fill(u, { Name: "Rina", ...complete, "Birth year": String(new Date().getFullYear() + 1) });
+    fill(u, { Nickname: "Rina", ...complete, "Birth year": String(new Date().getFullYear() + 1) });
     pickSex(u, "F");
     submit(u);
     expect(await u.findByText("That year hasn't happened yet")).toBeTruthy();
@@ -67,7 +67,7 @@ describe("setup form", () => {
   test("a valid form saves a hidden-by-default profile on the phone", async () => {
     const onSaved = vi.fn();
     const u = render(() => <ProfileForm submitLabel="Save and start" onSaved={onSaved} />);
-    fill(u, { Name: "Rina", ...complete });
+    fill(u, { Nickname: "Rina", ...complete });
     pickSex(u, "F");
     fireEvent.click(u.getByLabelText("Pregnant or breastfeeding"));
     flush();
@@ -91,14 +91,14 @@ describe("setup form", () => {
 
   test("the name field starts empty, with no one prefilled", () => {
     const u = render(() => <ProfileForm submitLabel="Save and start" />);
-    expect((u.getByLabelText("Name") as HTMLInputElement).value).toBe("");
+    expect((u.getByLabelText("Nickname") as HTMLInputElement).value).toBe("");
   });
 });
 
 describe("edit form", () => {
   test("changing weight saves it and leaves the other fields alone", async () => {
     const first = render(() => <ProfileForm submitLabel="Save and start" />);
-    fill(first, { Name: "Budi", ...complete, "Birth year": "1990", "Height (cm)": "167", "Weight (kg)": "76", "Sessions per week": "3" });
+    fill(first, { Nickname: "Budi", ...complete, "Birth year": "1990", "Height (cm)": "167", "Weight (kg)": "76", "Sessions per week": "3" });
     pickSex(first, "M");
     submit(first);
     await waitFor(async () => expect(await list("profiles")).toHaveLength(1));
@@ -121,7 +121,7 @@ describe("edit form", () => {
 
   test("editing uses the same validation", async () => {
     const first = render(() => <ProfileForm submitLabel="Save and start" />);
-    fill(first, { Name: "Budi", ...complete });
+    fill(first, { Nickname: "Budi", ...complete });
     pickSex(first, "M");
     submit(first);
     await waitFor(async () => expect(await list("profiles")).toHaveLength(1));
@@ -137,7 +137,7 @@ describe("edit form", () => {
 
   test("a recommended level is preselected and can be changed", async () => {
     const u = render(() => <ProfileForm submitLabel="Save and start" />);
-    fill(u, { Name: "Sam", ...complete });
+    fill(u, { Nickname: "Sam", ...complete });
     pickSex(u, "M");
     expect(u.getByText("Recommended")).toBeTruthy();
     fireEvent.click(u.getByLabelText(/Just starting/));
@@ -150,7 +150,7 @@ describe("edit form", () => {
 
   test("a profile without a tier saves with the recommended one", async () => {
     const u = render(() => <ProfileForm submitLabel="Save and start" />);
-    fill(u, { Name: "Sam", ...complete });
+    fill(u, { Nickname: "Sam", ...complete });
     pickSex(u, "F");
     submit(u);
     await waitFor(async () => expect((await list("profiles"))[0]?.tier).toBe("tier_2"));
