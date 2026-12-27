@@ -37,7 +37,7 @@ export function saveTheme(id: ThemeId, storage: Pick<Storage, "setItem"> | undef
   applyTheme(id);
 }
 
-/** FB-063: the app's colors, on top of Light or Dark. Also a device preference. The colors live in palettes.css. */
+/** FB-066: the app's colors, on top of Light or Dark. Also a device preference. The colors live in palettes.css. */
 export const PALETTES = [
   { id: "blue", label: "Blue" },
   { id: "grape", label: "Grape" },

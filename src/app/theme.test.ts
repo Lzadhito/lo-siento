@@ -38,7 +38,7 @@ describe("theme (FB-012)", () => {
   });
 });
 
-describe("palette (FB-063)", () => {
+describe("palette (FB-066)", () => {
   test("defaults to Blue and ignores unknown values", () => {
     const s = mem();
     expect(readPalette(s)).toBe("blue");

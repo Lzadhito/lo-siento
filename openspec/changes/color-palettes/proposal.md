@@ -1,7 +1,7 @@
 # Proposal
 
 ## Why
-The app only comes in blue. Dito asked for more color palettes (FB-063).
+The app only comes in blue. Dito asked for more color palettes (FB-066).
 
 ## What Changes
 - Settings shows five color swatches above the Dark mode switch: Blue (default), Grape, Berry, Mint, Peach. One tap recolors the app.

@@ -1,7 +1,7 @@
 import { createSignal, For } from "solid-js";
 import { DARK_THEME, LIGHT_THEME, PALETTES, readPalette, readTheme, savePalette, saveTheme } from "../../app/theme";
 
-/** FB-012, FB-063: the app's colors, and light or dark, on this phone. Blue and light by default. */
+/** FB-012, FB-066: the app's colors, and light or dark, on this phone. Blue and light by default. */
 export function ThemePicker() {
   const [dark, setDark] = createSignal(readTheme() === DARK_THEME);
   const flip = (on: boolean) => {

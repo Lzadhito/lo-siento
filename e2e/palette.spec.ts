@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { completeSetup } from "./helpers";
 
-// FB-063: color palettes. SHOTS=dir saves screenshots for review.
+// FB-066: color palettes. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
 test.use({ viewport: { width: 360, height: 780 }, deviceScaleFactor: shots ? 2 : 1 });
 

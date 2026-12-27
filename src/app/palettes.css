@@ -1,5 +1,5 @@
 /*
- * FB-063: color palettes. Blue is the look in styles.css; each palette here only recolors it, in Light and in Dark.
+ * FB-066: color palettes. Blue is the look in styles.css; each palette here only recolors it, in Light and in Dark.
  * A palette is a few seeds. Lightness stays close to Blue's, so text contrast holds in every palette. Green (done),
  * butter, red and gold keep their meaning and don't change.
  *
