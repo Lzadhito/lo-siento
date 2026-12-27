@@ -279,7 +279,7 @@
 [data-theme^="arcade"] .dock-label { font-family: var(--font-display); }
 [data-theme^="arcade"] .dock .dock-active::after { display: none; }
 /* Pastel colors are too light for a thin icon on the dock, so Arcade shows the active tab as an ink icon on a peach pill. */
-[data-theme^="arcade"] .dock a[aria-current="page"] svg {
+[data-theme^="arcade"] .dock .dock-active svg {
   color: var(--color-secondary-content);
   background-color: var(--color-secondary);
   border: 2px solid var(--ink);

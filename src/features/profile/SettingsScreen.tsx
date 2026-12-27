@@ -2,7 +2,6 @@ import { Show } from "solid-js";
 import { useProfile } from "./profileStore";
 import { setShareButton } from "../progress/actions";
 import { AccountCard } from "../partner/AccountCard";
-import { ShareToggle } from "../friends/ShareToggle";
 import { DeleteAccount } from "../login/DeleteAccount";
 import { DownloadData } from "./DownloadData";
 import { ThemePicker } from "./ThemePicker";
@@ -10,7 +9,7 @@ import { NotifyCard } from "../notify/NotifyCard";
 import type { Profile } from "../../data/types";
 import { PageTitle } from "../../app/PageTitle";
 
-/** Account, friends and sharing settings, opened from the avatar menu at the top right. */
+/** Account settings, opened from the avatar menu at the top right. */
 export function SettingsScreen() {
   const { profile } = useProfile();
   return (
@@ -28,7 +27,9 @@ function SettingsBody(props: { profile: Profile }) {
       <a href="/friends" class="btn btn-outline">
         Friends
       </a>
-      <ShareToggle profile={props.profile} />
+      <a href="/profile?tab=details" class="btn btn-outline">
+        What friends see
+      </a>
       <label class="label flex w-full cursor-pointer justify-between gap-3 whitespace-normal rounded-box border border-base-300 p-3">
         <span>
           <span class="block font-medium text-base-content">Share button after a session</span>

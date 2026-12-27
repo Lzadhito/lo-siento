@@ -17,6 +17,8 @@ export class FakeSupabase {
   /** A second account for the friends tests. With `friends` on, the two are friends. */
   other = account("22222222-2222-4222-8222-222222222222", "bo@example.com");
   friends = false;
+  /** A follow request between the two: who asked, and whether it was turned down. Accepting it sets `friends`. */
+  request: { from: string; declined: boolean } | null = null;
   googleSays: "yes" | "cancel" = "yes";
   /** What a database function answers; the rest answer from the two accounts, or with an empty list. */
   rpc: Record<string, unknown> = {};
@@ -33,12 +35,17 @@ export class FakeSupabase {
   }
 
   /** What the friend functions return to `me`: the same rules as the database, checked for real in supabase/tests/rls.sql. */
-  private friendAnswer(name: string, me: User): unknown[] {
+  private friendAnswer(name: string, me: User): unknown {
     const friend = me.id === this.user.id ? this.other : this.user;
     const profile = this.rows("profiles").find((p) => p.user_id === friend.id);
-    if (!this.friends || !profile) return [];
+    if (!profile) return [];
     const who = { user_id: friend.id, display_name: profile.display_name };
+    if (name === "my_friends" && !this.friends && this.request && (this.request.from === me.id || !this.request.declined)) {
+      return [{ ...who, friendship_id: "f1", avatar: profile.avatar ?? null, status: this.request.from === me.id ? "requested" : "pending", since: profile.created_at }];
+    }
+    if (!this.friends) return [];
     if (name === "my_friends") return [{ ...who, friendship_id: "f1", avatar: profile.avatar ?? null, status: "active", since: profile.created_at }];
+    if (name === "friend_progress") return { display_name: profile.display_name, shared: false };
     if (name === "friend_moves" && profile.share_with_friends && profile.share_classes_with_friends) {
       return this.rows("class_logs")
         .filter((c) => c.user_id === friend.id && !c.deleted_at)
@@ -80,6 +87,18 @@ export class FakeSupabase {
         const { p_poke, p_answer } = req.postDataJSON() as { p_poke: string; p_answer: string };
         const q = this.tables.get("pokes")?.get(p_poke);
         if (q && q.to_user === user.id && !q.answer) Object.assign(q, { answer: p_answer, updated_at: new Date().toISOString().replace("Z", "+00:00") });
+        return route.fulfill({ status: 204, headers: cors });
+      }
+      const args = (req.postDataJSON() ?? {}) as { p_query?: string; p_accept?: boolean };
+      if (name === "find_people") {
+        const q = args.p_query!.trim().toLowerCase();
+        return json(this.rows("profiles").filter((p) => p.user_id !== user.id && String(p.display_name).toLowerCase().includes(q)).map((p) => ({ user_id: p.user_id, display_name: p.display_name, avatar: p.avatar ?? null })));
+      }
+      if (["follow_user", "respond_friend", "unfriend"].includes(name)) {
+        if (name === "follow_user") this.request = { from: user.id, declined: false };
+        else if (name === "unfriend") [this.friends, this.request] = [false, null];
+        else if (args.p_accept) this.friends = true;
+        else this.request!.declined = true;
         return route.fulfill({ status: 204, headers: cors });
       }
       return json(this.rpc[name] ?? this.friendAnswer(name, user));

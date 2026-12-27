@@ -6,7 +6,9 @@ import { App } from "../../app/App";
 import { createAppRouter } from "../../app/router";
 import { db } from "../../data/db";
 import { create, list } from "../../data/repo";
-import type { Profile } from "../../data/types";
+import type { FriendAction } from "../../data/supabase";
+import type { Person, Profile } from "../../data/types";
+import { saveProfile } from "../profile/profileStore";
 import { FriendProfileBody } from "./FriendProfileScreen";
 import { FriendsBody } from "./FriendsScreen";
 import * as copy from "./copy";
@@ -24,16 +26,19 @@ const click = (el: HTMLElement) => {
   fireEvent.click(el);
   flush();
 };
-const friend = (user_id: string, display_name: string, status: "active" | "pending" = "active") => ({ friendship_id: `f-${user_id}`, user_id, display_name, status, since: "x" });
+const friend = (user_id: string, display_name: string, status: "active" | "pending" | "requested" = "active") => ({ friendship_id: `f-${user_id}`, user_id, display_name, status, since: "x" });
 const item = { session_id: "s1", user_id: "bo", display_name: "Bo", template: "A", variant: "short", finished_at: "2026-12-20T02:00:00Z", exercises: 4, sets: 12 };
 
 const question = (id: string, over: object = {}) => ({ id, from_user: "bo", to_user: "me", line_id: 2, day: "2026-12-20", created_at: "2026-12-20T01:00:00Z", updated_at: "x", deleted_at: null, ...over });
 
-async function renderBody(over: Partial<Profile> = {}, act = vi.fn(async () => true)) {
+async function renderBody(over: Partial<Profile> = {}, people = false, found: Person[] = []) {
+  const act = vi.fn(async (_: FriendAction) => true);
+  const find = vi.fn(async (_: string) => found);
   const p = await create("profiles", { ...base, ...over });
-  const u = render(() => <FriendsBody me="me" profile={p} act={act} now={now} />);
-  return { u, act, p };
+  const u = render(() => <FriendsBody me="me" profile={p} people={people} act={act} find={find} now={now} />);
+  return { u, act, find, p };
 }
+const renderPeople = (found: Person[] = []) => renderBody({}, true, found);
 
 beforeEach(async () => {
   localStorage.clear();
@@ -53,23 +58,30 @@ describe("friends page", () => {
     expect(await u.findByRole("heading", { name: copy.title })).toBeTruthy();
   });
 
-  test("private by default: a note, the switch off, and it can be turned on", async () => {
+  test("sharing off: a short note with a way to change it, only once there are friends", async () => {
     const { u } = await renderBody();
+    await u.findByText(copy.friendsEmpty);
+    expect(u.queryByText(copy.privateNote)).toBeNull();
+    await db.friend_list.put(friend("bo", "Bo"));
     expect(await u.findByText(copy.privateNote)).toBeTruthy();
-    const toggle = u.getByRole("checkbox", { name: copy.shareLabel }) as HTMLInputElement;
-    expect(toggle.checked).toBe(false);
-    expect(u.getByText(copy.ownerLimit)).toBeTruthy();
-    click(toggle);
-    await waitFor(async () => expect((await list("profiles"))[0]!.share_with_friends).toBe(true));
+    expect(u.getByRole("link", { name: copy.privateLink }).getAttribute("href")).toBe("/profile?tab=details");
   });
 
-  test("friends show the avatar they picked, in the list and the feed (FB-051)", async () => {
+  test("no friends yet: the page leads to finding people", async () => {
+    const { u } = await renderBody();
+    expect((await u.findByRole("link", { name: copy.findFriends })).getAttribute("href")).toBe("/friends?tab=people");
+  });
+
+  test("friends show the avatar they picked, in the feed and the list (FB-051)", async () => {
     await db.friend_list.bulkPut([{ ...friend("bo", "Bo"), avatar: "panda" }, friend("cy", "Cy")]);
     await db.friend_feed.put(item);
     const { u } = await renderBody();
-    await u.findByText("Cy");
-    await waitFor(() => expect(u.container.querySelectorAll('img[src="/avatars/panda.svg"]').length).toBe(2));
-    expect(u.getByText("C")).toBeTruthy(); // nothing picked: the first letter
+    await waitFor(() => expect(u.container.querySelectorAll('img[src="/avatars/panda.svg"]').length).toBe(1));
+    u.unmount();
+    const list = (await renderPeople()).u;
+    await list.findByText("Cy");
+    expect(list.container.querySelectorAll('img[src="/avatars/panda.svg"]').length).toBe(1);
+    expect(list.getByText("C")).toBeTruthy(); // nothing picked: the first letter
   });
 
   test("feed shows safe facts with soft time, and a cheer is saved offline", async () => {
@@ -89,19 +101,21 @@ describe("friends page", () => {
     await db.friend_list.put(friend("bo", "Bo", "pending"));
     await db.friend_feed.put(item);
     const { u } = await renderBody();
-    expect(await u.findByText(copy.feedEmpty)).toBeTruthy();
+    expect(await u.findByText(copy.friendsEmpty)).toBeTruthy();
+    expect(u.queryByText(/Session A/)).toBeNull();
   });
 
   test("Moving today? once a day, offline, then the answer shows in its place", async () => {
     await db.friend_list.put(friend("bo", "Bo"));
-    const { u } = await renderBody();
+    const { u } = await renderPeople();
     click(await u.findByRole("button", { name: copy.askFriend("Bo") }));
     click(u.getByRole("button", { name: copy.askKinds.walk }));
     await waitFor(async () => expect(await list("pokes")).toHaveLength(1));
     const q = (await list("pokes"))[0]!;
     expect(q).toMatchObject({ from_user: "me", to_user: "bo", day: "2026-12-20", kind: "walk" });
     expect((await db.outbox.toArray()).some((o) => o.table === "pokes")).toBe(true);
-    expect(((await u.findByRole("button", { name: copy.askedToday })) as HTMLButtonElement).disabled).toBe(true);
+    expect(await u.findByText(copy.askedToday)).toBeTruthy();
+    expect(u.queryByRole("button", { name: copy.askFriend("Bo") })).toBeNull();
     await db.pokes.update(q.id, { answer: "next" });
     expect(await u.findByText("Bo: Next time 👋")).toBeTruthy();
     await waitFor(() => expect(seenIds("me")).toContain(`answer:${q.id}`)); // Home doesn't repeat it
@@ -126,39 +140,61 @@ describe("friends page", () => {
     expect(u.queryByText("Gym today?")).toBeNull();
   });
 
-  test("requests: accept goes to the server", async () => {
+  test("follow requests are accepted or rejected on People, with a dot on the tab", async () => {
     await db.friend_list.put(friend("cy", "Cy", "pending"));
-    const { u, act } = await renderBody();
-    click(await u.findByRole("button", { name: "Accept" }));
+    const { u, act } = await renderPeople();
+    click(await u.findByRole("button", { name: "Accept Cy" }));
     await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "respond", id: "f-cy", accept: true }));
+    await waitFor(() => expect((u.getByRole("button", { name: "Reject Cy" }) as HTMLButtonElement).disabled).toBe(false));
+    click(u.getByRole("button", { name: "Reject Cy" }));
+    await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "respond", id: "f-cy", accept: false }));
+    expect(u.queryByRole("img", { name: copy.requestsTitle })).toBeNull();
+    u.unmount();
+    expect(await (await renderBody()).u.findByRole("img", { name: copy.requestsTitle })).toBeTruthy();
   });
 
-  test("unfriend asks for a second tap", async () => {
-    await db.friend_list.put(friend("bo", "Bo"));
-    const { u, act } = await renderBody();
-    const btn = await u.findByRole("button", { name: "Unfriend Bo" });
-    click(btn);
-    expect(act).not.toHaveBeenCalled();
-    expect(u.getByText(copy.unfriendConfirm)).toBeTruthy();
-    click(btn);
-    await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "unfriend", id: "f-bo" }));
+  test("find by name: follow, take a request back, answer one, and see who is a friend already", async () => {
+    await db.friend_list.bulkPut([friend("bo", "Bob"), friend("cy", "Bobby", "requested"), friend("di", "Bobo", "pending")]);
+    const { u, act, find } = await renderPeople([["bo", "Bob"], ["cy", "Bobby"], ["di", "Bobo"], ["ed", "Bobbie"]].map(([user_id, display_name]) => ({ user_id: user_id!, display_name: display_name! })));
+    const input = await u.findByRole("searchbox", { name: copy.findLabel });
+    const type = (value: string) => {
+      fireEvent.input(input, { target: { value } });
+      flush();
+    };
+    type("b");
+    expect(u.queryByLabelText(copy.resultsTitle)).toBeNull();
+    type("bo");
+    type("bob ");
+    click(await u.findByRole("button", { name: "Follow Bobbie" }));
+    expect(find.mock.calls).toEqual([["bob"]]); // one question for a name typed in one go
+    await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "follow", user: "ed" }));
+    expect(u.getByRole("button", { name: "Accept Bobo" })).toBeTruthy();
+    expect(u.getByText(copy.alreadyFriends)).toBeTruthy();
+    expect(u.queryByText(copy.friendsTitle)).toBeNull(); // only results while searching
+    click(u.getByRole("button", { name: copy.takeBack("Bobby") }));
+    await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "unfollow", id: "f-cy" }));
+    await db.friend_list.put(friend("ed", "Bobbie", "requested"));
+    expect(await u.findByRole("button", { name: copy.takeBack("Bobbie") })).toBeTruthy();
+    type("");
+    expect(await u.findByText(copy.friendsTitle)).toBeTruthy();
   });
 
-  test("invite by email, then a calm note", async () => {
-    const { u, act } = await renderBody();
-    const input = (await u.findByLabelText("Friend's email")) as HTMLInputElement;
-    fireEvent.input(input, { target: { value: "cy@example.com" } });
-    flush();
-    click(u.getByRole("button", { name: "Invite" }));
-    await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "invite", email: "cy@example.com" }));
-    expect(await u.findByText(copy.invited)).toBeTruthy();
+  test("a search that finds nobody, or can't reach the server, says so", async () => {
+    const { u, find } = await renderPeople();
+    const input = await u.findByRole("searchbox", { name: copy.findLabel });
+    fireEvent.input(input, { target: { value: "zed" } });
+    expect(await u.findByText(copy.nobody)).toBeTruthy();
+    find.mockRejectedValueOnce(new Error("offline"));
+    fireEvent.input(input, { target: { value: "zedd" } });
+    expect(await u.findByText(copy.needsSignal)).toBeTruthy();
   });
 
-  test("open invites can be cancelled", async () => {
-    await db.friend_invites.put({ id: "i1", email: "cy@example.com", created_at: "x", expires_at: "y" });
-    const { u, act } = await renderBody();
-    click(await u.findByRole("button", { name: "Cancel invite to cy@example.com" }));
-    await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "cancel", id: "i1" }));
+  test("an action that didn't go through says so", async () => {
+    await db.friend_list.put(friend("cy", "Cy", "pending"));
+    const { u, act } = await renderPeople();
+    act.mockResolvedValueOnce(false);
+    click(await u.findByRole("button", { name: "Accept Cy" }));
+    expect(await u.findByText(copy.needsSignal)).toBeTruthy();
   });
 });
 
@@ -188,30 +224,37 @@ describe("high fives (FB-049)", () => {
     expect((await u.findByLabelText(copy.cheersTitle)).textContent).toMatch(/🔥\s*Bo/);
   });
 
-  test("opening the page counts requests, questions and high fives as seen, which clears the dot", async () => {
-    await db.friend_list.bulkPut([friend("bo", "Bo"), friend("cy", "Cy", "pending")]);
+  test("each tab counts what it shows as seen; a follow request keeps the dot until People is opened", async () => {
+    await db.friend_list.bulkPut([friend("bo", "Bo"), friend("cy", "Cy", "pending"), friend("di", "Di", "requested")]);
     await db.reactions.put(hand("r1", "bo", "me"));
     await db.pokes.put(question("k"));
     expect(waitingIds(await db.friend_list.toArray(), await db.reactions.toArray(), await db.pokes.toArray(), "me", now()).sort()).toEqual(["f-cy", "k", "r1"]);
-    await renderBody();
+    const { u } = await renderBody();
+    await waitFor(() => expect(seenIds("me").sort()).toEqual(["k", "r1"]));
+    u.unmount();
+    await renderPeople();
     await waitFor(() => expect(seenIds("me").sort()).toEqual(["f-cy", "k", "r1"]));
   });
 
-  test("people who already shared are asked about classes once; a no is kept", async () => {
-    const { u, p } = await renderBody({ share_with_friends: true });
-    expect(await u.findByText(copy.askClasses)).toBeTruthy();
-    click(u.getByRole("button", { name: copy.noThanks }));
-    await waitFor(async () => expect((await list("profiles"))[0]!.share_classes_with_friends).toBe(false));
-    u.unmount();
-    const again = render(() => <FriendsBody me="me" profile={{ ...p, share_classes_with_friends: false }} act={async () => true} now={now} />);
-    expect(again.queryByText(copy.askClasses)).toBeNull();
-    expect((again.getByRole("checkbox", { name: copy.shareClassesLabel }) as HTMLInputElement).checked).toBe(false);
-  });
-
-  test("turning sharing on for the first time covers classes and walks", async () => {
-    const { u } = await renderBody();
-    click(await u.findByRole("checkbox", { name: copy.shareLabel }));
+  test("new profiles share sessions with friends; ones from before stay off until turned on in Profile (FB-057)", async () => {
+    const { user_id: _u, household_id: _h, share_with_partner: _s, ...values } = base;
+    expect(await saveProfile(values as never)).toMatchObject({ share_with_friends: true, share_classes_with_friends: true });
+    await db.profiles.clear();
+    await create("profiles", base);
+    const u = render(() => <App Router={createAppRouter(memoryHistory("/profile?tab=details"))} />);
+    const toggle = (await u.findByRole("checkbox", { name: copy.shareLabel })) as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+    expect(u.queryByRole("checkbox", { name: copy.shareClassesLabel })).toBeNull();
+    expect(u.getByText(copy.findable)).toBeTruthy();
+    click(toggle);
     await waitFor(async () => expect((await list("profiles"))[0]).toMatchObject({ share_with_friends: true, share_classes_with_friends: true }));
+    click(await u.findByRole("checkbox", { name: copy.shareClassesLabel }));
+    await waitFor(async () => expect((await list("profiles"))[0]!.share_classes_with_friends).toBe(false));
+    // A no to walks and classes survives turning sessions off and on.
+    click(u.getByRole("checkbox", { name: copy.shareLabel }));
+    await waitFor(async () => expect((await list("profiles"))[0]!.share_with_friends).toBe(false));
+    click(u.getByRole("checkbox", { name: copy.shareLabel }));
+    await waitFor(async () => expect((await list("profiles"))[0]).toMatchObject({ share_with_friends: true, share_classes_with_friends: false }));
   });
 
   test("Home: one card for the newest workout, sent offline, then the next", async () => {
@@ -269,7 +312,7 @@ describe("progress on a profile (FB-053)", () => {
 
   test("both switches start off; body weight only shows once progress is on, and goes off with it", async () => {
     await create("profiles", base);
-    const u = render(() => <App Router={createAppRouter(memoryHistory("/profile"))} />);
+    const u = render(() => <App Router={createAppRouter(memoryHistory("/profile?tab=details"))} />);
     const toggle = (await u.findByRole("checkbox", { name: copy.shareProgressLabel })) as HTMLInputElement;
     expect(toggle.checked).toBe(false);
     expect(u.queryByRole("checkbox", { name: copy.shareBodyLabel })).toBeNull();
@@ -284,30 +327,40 @@ describe("progress on a profile (FB-053)", () => {
 
   test("a friend's name opens their profile", async () => {
     await db.friend_list.put(friend("bo", "Bo"));
-    const { u } = await renderBody();
+    const { u } = await renderPeople();
     expect((await u.findByRole("link", { name: "Bo" })).getAttribute("href")).toBe("/friends/bo");
   });
 
   test("shows workouts and lifting, and no body weight unless it was shared", async () => {
-    const u = render(() => <FriendProfileBody load={async () => shared} />);
+    const u = render(() => <FriendProfileBody unfollow={async () => true} load={async () => shared} />);
     expect(await u.findByRole("heading", { name: "Bo" })).toBeTruthy();
     expect(u.getByText("12 workouts so far")).toBeTruthy();
     expect(u.getByRole("img", { name: /^Leg press, kg: .* 45$/ })).toBeTruthy();
     expect(u.queryByRole("img", { name: /^Body weight/ })).toBeNull();
     u.unmount();
-    const withBody = render(() => <FriendProfileBody load={async () => ({ ...shared, body: [{ day: "2026-12-08", kg: 76 }] })} />);
+    const withBody = render(() => <FriendProfileBody unfollow={async () => true} load={async () => ({ ...shared, body: [{ day: "2026-12-08", kg: 76 }] })} />);
     expect(await withBody.findByRole("img", { name: /^Body weight, kg: .* 76$/ })).toBeTruthy();
   });
 
+  test("unfollow is on their profile and asks for a second tap", async () => {
+    const unfollow = vi.fn(async () => false);
+    const u = render(() => <FriendProfileBody unfollow={unfollow} load={async () => ({ display_name: "Bo", shared: false })} />);
+    click(await u.findByRole("button", { name: copy.unfollow }));
+    expect(unfollow).not.toHaveBeenCalled();
+    click(u.getByRole("button", { name: copy.unfollowConfirm }));
+    await waitFor(() => expect(unfollow).toHaveBeenCalledTimes(1));
+    expect(await u.findByText(copy.needsSignal)).toBeTruthy();
+  });
+
   test("private, not a friend any more, and no signal each say so", async () => {
-    const priv = render(() => <FriendProfileBody load={async () => ({ display_name: "Bo", shared: false })} />);
+    const priv = render(() => <FriendProfileBody unfollow={async () => true} load={async () => ({ display_name: "Bo", shared: false })} />);
     expect(await priv.findByText(copy.friendNotShared("Bo"))).toBeTruthy();
     priv.unmount();
-    const gone = render(() => <FriendProfileBody load={async () => null} />);
+    const gone = render(() => <FriendProfileBody unfollow={async () => true} load={async () => null} />);
     expect(await gone.findByText(copy.friendGone)).toBeTruthy();
     gone.unmount();
     const load = vi.fn(async () => shared).mockRejectedValueOnce(new Error("offline"));
-    const u = render(() => <FriendProfileBody load={load} />);
+    const u = render(() => <FriendProfileBody unfollow={async () => true} load={load} />);
     click(await u.findByRole("button", { name: copy.retry }));
     expect(await u.findByText("12 workouts so far")).toBeTruthy();
   });

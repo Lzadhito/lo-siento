@@ -1,7 +1,7 @@
 import "./authReturn"; // first: reads the sign-in answer from the URL before Supabase cleans it
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { RefusedError, type SyncApi } from "./sync";
-import type { FriendProgress } from "./types";
+import type { FriendProgress, Person } from "./types";
 
 // Public by design: privacy is enforced by RLS, not by hiding these (ARCHITECTURE.md).
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -41,9 +41,6 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
       const r = await client.rpc("together_days");
       return r.error?.code === "PGRST202" ? [] : check(r); // not on this server yet, as above
     },
-    async friendInvites() {
-      return check(await client.from("friend_invites").select("id, email, created_at, expires_at").is("deleted_at", null).gt("expires_at", new Date().toISOString()));
-    },
     async pokes(userId) {
       const since = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
       return check(await client.from("pokes").select("*").or(`from_user.eq.${userId},to_user.eq.${userId}`).gt("created_at", since).is("deleted_at", null));
@@ -77,21 +74,24 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
  * which decides everything (security-definer functions). Each returns false when it couldn't be done.
  */
 export type FriendAction =
-  | { kind: "invite"; email: string }
+  | { kind: "follow"; user: string }
   | { kind: "respond"; id: string; accept: boolean }
-  | { kind: "unfriend"; id: string }
-  | { kind: "cancel"; id: string };
+  /** Ends a friendship for both, or takes back a request I sent. */
+  | { kind: "unfollow"; id: string };
 
 export async function friendAction(client: SupabaseClient, a: FriendAction): Promise<boolean> {
   const r =
-    a.kind === "invite"
-      ? await client.rpc("invite_friend", { p_email: a.email })
+    a.kind === "follow"
+      ? await client.rpc("follow_user", { p_user: a.user })
       : a.kind === "respond"
         ? await client.rpc("respond_friend", { p_id: a.id, p_accept: a.accept })
-        : a.kind === "unfriend"
-          ? await client.rpc("unfriend", { p_id: a.id })
-          : await client.rpc("cancel_invite", { p_id: a.id });
+        : await client.rpc("unfriend", { p_id: a.id });
   return !r.error;
+}
+
+/** FB-057: people whose name has these letters. Throws when it can't be reached. */
+export async function findPeople(client: SupabaseClient, query: string): Promise<Person[]> {
+  return check(await client.rpc("find_people", { p_query: query }));
 }
 
 /** FB-053: a friend's shared progress. Null: not (or no longer) a friend. Throws when it can't be reached. */

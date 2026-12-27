@@ -104,7 +104,7 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
         </Show>
 
         <Show when={is("name")}>
-          <Title text={copy.name.title} />
+          <Title text={copy.name.title} why={copy.name.why} />
           <fieldset class="fieldset">
             <label class="fieldset-legend" for="display_name">
               Name
