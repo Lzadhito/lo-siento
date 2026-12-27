@@ -67,9 +67,10 @@ describe("cooldown and weak muscles (FB-018, FB-015)", () => {
     const cooldown = within(screen.getByRole("article", { name: "Cooldown" }));
     expect(cooldown.getByText("Optional")).toBeTruthy();
     expect(cooldown.getByRole("tab", { name: "Calf stretch" })).toBeTruthy();
+    expect(cooldown.queryByRole("tab", { name: "Easy walk" })).toBeNull(); // cardio counts as the walk (27 Dec)
     // FB-060: a photo and one short line per move, no list of steps.
-    expect(cooldown.getAllByRole("group")).toHaveLength(4);
-    expect(cooldown.getAllByRole("img", { name: /moving from start to end/ })).toHaveLength(4);
+    expect(cooldown.getAllByRole("group")).toHaveLength(3);
+    expect(cooldown.getAllByRole("img", { name: /moving from start to end/ })).toHaveLength(3);
     expect(cooldown.queryByRole("list")).toBeNull();
     expect(cooldown.queryByRole("button")).toBeNull();
     expect(screen.getByText("0 of 8 done")).toBeTruthy();

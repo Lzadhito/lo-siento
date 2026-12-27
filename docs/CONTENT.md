@@ -20,11 +20,10 @@ A person picks a level in their profile (FB-003); the level picks the tier. A an
 Details in `RULES.md` "Levels".
 
 ## Cooldown (FB-018)
-Optional, about 5 minutes, after cardio. It never counts toward "done". On a day with a sore back, knee or hand it is the easy walk only. It is for winding down: the app makes no claim about soreness or recovery.
+Optional, about 5 minutes, after cardio. The cardio (easy bike or incline walk, 10 to 15 minutes) counts as the easy walk, so the cooldown has no walk of its own (27 Dec, Dito). It never counts toward "done". On a day with a sore back, knee or hand it is the easy walk only. It is for winding down: the app makes no claim about soreness or recovery.
 
 | Move | How | Hold |
 |---|---|---|
-| Easy walk | Slow | 2 min |
 | Calf stretch | Back heel down | 15 sec each side |
 | Back of thigh stretch | Leg up, other knee bent | 15 sec each side |
 | Glute stretch | Pull thigh in | 15 sec each side |
