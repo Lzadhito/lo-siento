@@ -7,19 +7,23 @@ TBD - created by archiving change small-wins. Update Purpose after archive.
 ## Requirements
 
 ### Requirement: Walk workout
-Home SHALL offer a walk next to the gym session, at the person's level: 15, 20, 25 or 30 minutes with 5 easy minutes at each end and a brisk part between. It SHALL run as a timer or be logged afterwards (10 to 240 minutes, today or yesterday), and SHALL work offline.
+Today SHALL offer Walk, Bike and Elliptical in its activity picker, at the person's level: 15, 20, 25 or 30 minutes with 5 easy minutes at each end and a brisk part between. It SHALL run as a timer or be logged afterwards (10 to 240 minutes, today or yesterday), and SHALL work offline. Home SHALL NOT have its own walk button.
 
 #### Scenario: First walk
-- **WHEN** a new person starts a walk
+- **WHEN** a new person picks Walk and starts
 - **THEN** the timer shows Warm up 5, Brisk 5, Cool down 5
 
 #### Scenario: Pick with pictures
-- **WHEN** the person swipes the picture carousel, or taps a tab, to Bike
-- **THEN** the timer and a log made from that page are for Bike
+- **WHEN** the person taps Bike in the picker
+- **THEN** the picture, the timer and a log made from that page are for Bike
 
 #### Scenario: Log it later
 - **WHEN** the person logs 20 minutes with no signal
 - **THEN** the walk is saved on the phone and today shows as done
+
+#### Scenario: A forgotten timer
+- **WHEN** a walk timer is still running from yesterday
+- **THEN** the start button on Home leads to it, and it can be saved or left with two taps
 
 ### Requirement: Levels follow real walks
 Three walks of at least the level's minutes and not marked Tough SHALL open the next level, which becomes the suggested length. The person MAY pick any length. A level SHALL never go down. After a walk marked Tough, or more than 2 weeks off, the app SHALL suggest one level easier.
