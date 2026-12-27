@@ -72,8 +72,8 @@ export const RECOMMENDED_TIER = { M: "tier_1", F: "tier_2" } as const;
 
 /** Recommended warm-up while knee mode is on: back and knees supported. CONTENT.md. */
 export const KNEE_WARMUP_ID = "recumbent_bike";
-/** Patterns that count as "leg training" when knee mode stops legs. ASSUMPTION: hinge (glute bridge) stays, it loads the hips, not the knee. */
-export const LEG_PATTERNS = ["squat", "knee_flexion"] as const;
+/** Patterns that count as "leg training" when knee mode stops legs. ASSUMPTION: calves, outer hips, inner thighs and shins rest too (cautious); hinge (glute bridge) stays, it loads the hips, not the knee. */
+export const LEG_PATTERNS = ["squat", "knee_flexion", "calf_raise", "hip_abduction", "hip_adduction", "toe_raise"] as const;
 
 // Food and body (cp03). RULES.md "Daily allowance".
 /** ASSUMPTION (RULES.md): kcal taken off TDEE for a gentle deficit. */

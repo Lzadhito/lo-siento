@@ -160,7 +160,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     expect(tab(u, "Legs & glutes").checked).toBe(true);
     expect(tab(u, "Upper body").disabled).toBe(true);
     expect(tab(u, "Chest").disabled).toBe(true);
-    expect(slides(u)).toEqual(["Leg press", "Bodyweight squat to bench", "Glute bridge", "Seated leg curl", "Dead bug"]);
+    expect(slides(u)).toEqual(["Leg press", "Bodyweight squat to bench", "Glute bridge", "Seated leg curl", "Standing calf raise", "Dead bug"]);
     tap(u, "Hand or wrist hurts");
     expect(u.getByTestId("brief-title").textContent).toBe("Upper body");
   });
