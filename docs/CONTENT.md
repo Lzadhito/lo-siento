@@ -83,6 +83,16 @@ The stretches follow the NHS "how to stretch after exercising" routine. **The cu
 - **Beginner side plank:** support on elbow and knee, body in a straight line. Each side.
 - **Bird dog:** on all fours, extend opposite arm and leg, back flat. Each side.
 
+### Core bundles (FB-064) **(assumption)**
+The Swap button on Core changes the whole section for this session. In `src/content/core-bundles.ts`. Every bundle is 3 rounds; the Big 3 hold 10 seconds, the other moves use their own target ("Grip and core moves" below).
+
+| Bundle | Moves | Not back-safe (chip) |
+|---|---|---|
+| Back-friendly (default) | Curl-up, side plank, bird dog | |
+| Hang + leg raise | Dead hang, hanging knee raise, dead bug | yes |
+| Planks | Plank, side plank, dead bug | |
+| Ab wheel | Ab wheel, side plank, bird dog | yes |
+
 ## Why this exercise
 | Exercise | Line shown in the app |
 |---|---|

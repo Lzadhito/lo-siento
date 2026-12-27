@@ -253,6 +253,11 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**
 - The program order is only the suggestion. Nothing is "out of order".
 
+## Core bundles (FB-064) **(assumption, needs Dito's safety sign-off)**
+- Every session starts with the back-friendly Big 3. The whole core section can be swapped for another bundle until it is marked done, for that session only (`docs/CONTENT.md` "Core bundles").
+- A move the quick check, knee mode or pregnancy rules out drops out of its bundle, and so does one that is already in the session as a weighted exercise or needs a machine this gym doesn't have. A bundle without the move it is named after, or with only one move left, isn't offered.
+- When a picked bundle no longer fits, the Big 3 comes back.
+
 ## ±30-minute session **(assumption)**
 3-minute warm-up, core, the first 3 weighted exercises of the program, no cardio.
 The 3 are picked from the program order when the session starts, so doing them in another order doesn't change which 3 are in.
