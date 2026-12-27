@@ -37,7 +37,7 @@ export interface Profile extends BaseRow {
   level?: string;
   is_pregnant_or_breastfeeding: boolean;
   share_with_partner: boolean;
-  /** F42: friends see a short feed of finished sessions. Off unless the person turns it on (enforced in the database). */
+  /** F42: friends see a short feed of finished sessions. On for new profiles, off for those from before FB-057 until turned on. Enforced in the database. */
   share_with_friends?: boolean;
   /** FB-049: classes and walks reach friends too. Null or missing: not asked yet, which the database treats as no. */
   share_classes_with_friends?: boolean | null;
@@ -254,16 +254,13 @@ export interface FriendEntry {
   display_name: string;
   /** FB-051. Missing until the server has the avatar column. */
   avatar?: string | null;
-  status: "pending" | "active";
+  /** pending: they asked me. requested: I asked them. */
+  status: "pending" | "requested" | "active";
   since: string;
 }
 
-export interface FriendInvite {
-  id: string;
-  email: string;
-  created_at: string;
-  expires_at: string;
-}
+/** FB-057: what find_people() returns, and all that anyone can see of someone they aren't friends with. */
+export type Person = Pick<FriendEntry, "user_id" | "display_name" | "avatar">;
 
 export type { FeedItem, Move } from "../domain/friends/feed";
 export type { TogetherDay } from "../domain/friends/ask";

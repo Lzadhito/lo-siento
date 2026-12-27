@@ -72,8 +72,6 @@ for (const dark of [false, true]) {
     await page.goto("/profile");
     await expect(page.getByText("7 workouts so far")).toBeVisible();
     await shot("profile");
-    await page.getByLabel("What friends see here").evaluate((e) => e.scrollIntoView({ block: "center" }));
-    await shot("sharing");
 
     const card = page.getByLabel("Lifting progress", { exact: true });
     await expect(card.getByLabel("Exercise")).toHaveValue("leg_press");

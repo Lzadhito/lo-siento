@@ -19,7 +19,6 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     friends: async () => [],
     friendFeed: async () => [],
     friendMoves: async () => [],
-    friendInvites: async () => [],
     pokes: async () => [],
     answerPoke: async () => {},
     togetherDays: async () => [],
@@ -259,14 +258,10 @@ describe("pullShared", () => {
     expect(await db.friend_feed.count()).toBe(0);
   });
 
-  test("pokes to me arrive and invites are replaced", async () => {
+  test("pokes to me arrive", async () => {
     const poke = { id: "k1", from_user: "user-b", to_user: "user-a", line_id: 1, day: "2026-12-20", created_at: "x", updated_at: "x", deleted_at: null };
-    const invite = { id: "i1", email: "c@example.com", created_at: "x", expires_at: "y" };
-    await pullShared(fakeApi({ pokes: async () => [poke], friendInvites: async () => [invite] }).api, ctx);
+    await pullShared(fakeApi({ pokes: async () => [poke] }).api, ctx);
     expect(await db.pokes.get("k1")).toMatchObject({ from_user: "user-b" });
-    expect(await db.friend_invites.count()).toBe(1);
-    await pullShared(fakeApi().api, ctx);
-    expect(await db.friend_invites.count()).toBe(0);
   });
 
   test("Together days are replaced on every fetch, and only kept for active friends", async () => {

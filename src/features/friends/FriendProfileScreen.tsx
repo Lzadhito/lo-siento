@@ -1,9 +1,10 @@
 import { createMemo, createSignal, Match, onSettled, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { useParams } from "@solidjs/router";
+import { useNavigate, useParams } from "@solidjs/router";
 import { PageTitle } from "../../app/PageTitle";
-import { friendProgress, supabase } from "../../data/supabase";
-import { syncState } from "../../data/syncRunner";
+import { db } from "../../data/db";
+import { friendAction, friendProgress, supabase } from "../../data/supabase";
+import { syncNow, syncState } from "../../data/syncRunner";
 import type { FriendProgress } from "../../data/types";
 import { DayChart } from "../progress/DayChart";
 import { dayHint } from "../progress/copy";
@@ -15,10 +16,18 @@ import * as copy from "./copy";
 /** FB-053: a friend's profile. What it shows is decided by the friend's choices, in the database. */
 export function FriendProfileScreen() {
   const params = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  async function unfollow(user: string): Promise<boolean> {
+    const f = await db.friend_list.where("user_id").equals(user).first();
+    if (!f || !(await friendAction(supabase!, { kind: "unfollow", id: f.friendship_id }))) return false;
+    await syncNow();
+    navigate("/friends?tab=people");
+    return true;
+  }
   return (
     <Show when={supabase && syncState().signedIn} fallback={<Page title={copy.title}><p>{supabase ? copy.needsAccount : copy.notConfigured}</p></Page>}>
       <Show when={params.id} keyed>
-        {(id: string) => <FriendProfileBody load={() => friendProgress(supabase!, id)} />}
+        {(id: string) => <FriendProfileBody load={() => friendProgress(supabase!, id)} unfollow={() => unfollow(id)} />}
       </Show>
     </Show>
   );
@@ -34,7 +43,7 @@ const Page = (props: { title: string; children: JSX.Element }) => (
 type State = { is: "loading" } | { is: "offline" } | { is: "gone" } | { is: "here"; data: FriendProgress };
 
 /** Exported for tests. Asks the server every time and saves nothing on this phone, so "stop sharing" works at once. */
-export function FriendProfileBody(props: { load: () => Promise<FriendProgress | null> }) {
+export function FriendProfileBody(props: { load: () => Promise<FriendProgress | null>; unfollow: () => Promise<boolean> }) {
   const [state, setState] = createSignal<State>({ is: "loading" });
   const load = async () => {
     setState({ is: "loading" });
@@ -46,6 +55,13 @@ export function FriendProfileBody(props: { load: () => Promise<FriendProgress | 
     }
   };
   onSettled(() => void load());
+  const [confirming, setConfirming] = createSignal(false);
+  const [problem, setProblem] = createSignal(false);
+  const unfollow = async () => {
+    if (!confirming()) return setConfirming(true);
+    setConfirming(false);
+    setProblem(!(await props.unfollow()));
+  };
   const data = () => {
     const s = state();
     return s.is === "here" ? s.data : null;
@@ -97,9 +113,19 @@ export function FriendProfileBody(props: { load: () => Promise<FriendProgress | 
           </Show>
         </Match>
       </Switch>
-      <a href="/friends" class="btn">
+      <a href="/friends?tab=people" class="btn">
         Back to friends
       </a>
+      <Show when={data()}>
+        <button type="button" class="btn btn-ghost btn-sm h-auto min-h-11 self-center" onClick={() => void unfollow()}>
+          {confirming() ? copy.unfollowConfirm : copy.unfollow}
+        </button>
+        <Show when={problem()}>
+          <p role="status" class="text-center text-sm">
+            {copy.needsSignal}
+          </p>
+        </Show>
+      </Show>
     </Page>
   );
 }

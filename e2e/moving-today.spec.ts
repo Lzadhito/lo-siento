@@ -17,13 +17,14 @@ test("Moving today? is answered with one tap, and training the same day is celeb
 
   // Sam asks without signal; it leaves the phone once it is back online.
   await friendsTab(sam).click();
+  await sam.getByRole("link", { name: "People" }).click();
   await shot(sam, "6-friends-ask");
   await sam.context().setOffline(true);
   await sam.getByRole("button", { name: "Ask Bo: moving today?" }).click();
   await fits(sam);
   await shot(sam, "7-ask-kinds");
   await sam.getByRole("button", { name: "Walk" }).click();
-  await expect(sam.getByRole("button", { name: "Asked today" })).toBeDisabled();
+  await expect(sam.getByText("Asked today")).toBeVisible();
   expect(server.rows("pokes")).toHaveLength(0);
   await sam.context().setOffline(false);
   await expect.poll(() => server.rows("pokes").map((p) => [p.from_user, p.to_user, p.kind, p.day])).toEqual([[server.user.id, server.other.id, "walk", today]]);

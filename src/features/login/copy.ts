@@ -3,7 +3,7 @@ import type { SignInProblem } from "../../data/authReturn";
 
 export const title = "Sign in";
 export const body = "Keep your sessions, food and weight safe, and get them back on any phone.";
-export const privateNote = "Your account is yours alone. Friends see nothing until you turn on sharing.";
+export const privateNote = "Your account is yours alone. Only friends you accept see your sessions.";
 export const google = "Sign in with Google";
 export const guest = "Use without an account";
 export const notConfigured = "Accounts aren't set up in this version, so everything stays on this phone.";

@@ -8,7 +8,7 @@ export const welcome = {
   signIn: "Have an account? Sign in",
 };
 
-export const name = { title: "What should we call you?" };
+export const name = { title: "What should we call you?", why: "People can find you by this name. Friends you accept see your sessions. Change it in Profile." };
 export const sex = { title: "Your sex", why: "Sets your starting weights and your calorie target." };
 export const birthYear = { title: "Birth year", why: "Age goes into your daily calorie target." };
 export const body = { title: "Height and weight", why: "These set your daily calorie and protein target." };

@@ -13,17 +13,14 @@ test("a class gets a high five sent offline, answered with one tap, and both see
   ]));
   server.tables.set("class_logs", new Map([["c1", { ...stamps, id: "c1", user_id: server.user.id, done_on: at.slice(0, 10), done_at: at, class_type: "spin", custom_name: null, body_parts: ["legs"], duration_min: 45, effort: "hard", note: null }]]));
 
-  // Sam shared sessions before this change, so the class stays private until the one-time yes.
+  // Sam shares gym sessions only, so the class stays private until Sam turns that on in Profile.
   const bo = await phone(browser, baseURL, server, server.other);
   await expect(bo.getByLabel("Calendar")).toBeVisible();
   await expect(bo.getByText("Sam finished an activity")).toHaveCount(0);
 
   const sam = await phone(browser, baseURL, server, server.user);
-  await friendsTab(sam).click();
-  await expect(sam.getByText("Show friends your walks, sports and classes too?")).toBeVisible();
-  await shot(sam, "1-ask-classes");
-  await sam.getByRole("button", { name: "Yes", exact: true }).click();
-  await expect(sam.getByText("Show friends your walks, sports and classes too?")).toBeHidden(); // saved on the phone
+  await sam.goto("/profile?tab=details");
+  await sam.getByRole("checkbox", { name: "Include walks, sports and classes" }).check();
   await sam.reload();
   await expect.poll(() => server.rows("profiles").find((p) => p.id === "p1")?.share_classes_with_friends).toBe(true);
 

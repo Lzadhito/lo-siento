@@ -116,7 +116,7 @@ test("a friend's profile opens from the Friends page, and is gone once they stop
   await page.goto("/login");
   await google(page).click();
   await completeSetup(page);
-  await page.goto("/friends");
+  await page.goto("/friends?tab=people");
   await page.getByRole("link", { name: "Sari" }).click();
   await expect(page.getByRole("heading", { name: "Sari" })).toBeVisible();
   await expect(page.getByText("14 workouts so far")).toBeVisible();

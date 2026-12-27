@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { FeedItem, FriendEntry, FriendInvite, OutboxEntry, Tables, TogetherDay } from "./types";
+import type { FeedItem, FriendEntry, OutboxEntry, Tables, TogetherDay } from "./types";
 
 export const TABLE_NAMES = [
   "households",
@@ -47,12 +47,10 @@ export class SideQuestDB extends Dexie {
   class_logs!: Table<Tables["class_logs"], string>;
   /** Every write waits here until sync sends it (cp07). */
   outbox!: Table<OutboxEntry, string>;
-  /** F42: my friends and requests sent to me. Replaced on every fetch. */
+  /** F42: my friends, requests sent to me and requests I sent. Replaced on every fetch. */
   friend_list!: Table<FriendEntry, string>;
   /** F42: friends' finished sessions (safe facts only). Replaced on every fetch, so unfriending or "stop sharing" empties it. */
   friend_feed!: Table<FeedItem, string>;
-  /** F42: invites I sent that are still open. */
-  friend_invites!: Table<FriendInvite, string>;
   /** FB-049: days a friend and I both trained. Replaced on every fetch, like the feed. */
   together_days!: Table<TogetherDay, [string, string]>;
   /** Restore bookkeeping for this account on this phone: "pulled up to" per table, and whether it was ever restored. */
@@ -102,6 +100,8 @@ export class SideQuestDB extends Dexie {
     this.version(6).stores({ class_logs: `${personal}, done_on` });
     // FB-049: Together days.
     this.version(7).stores({ together_days: "[day+user_id]" });
+    // FB-057: people are found by name, so there are no invites by email any more.
+    this.version(8).stores({ friend_invites: null });
   }
 }
 
