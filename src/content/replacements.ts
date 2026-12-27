@@ -528,7 +528,7 @@ export const replacements: Replacement[] = [
     back_friendly: false,
     knee_friendly: true,
     loads_back: true,
-    cues: ["Step up on a box to reach the bar", "Lift the knees to hip height without swinging", "Lower slowly, stop when you start to swing"],
+    cues: ["Step up on a box to reach the bar", "Lift the knees to hip height without swinging", "Getting easy? Straighten your legs", "Lower slowly, stop when you start to swing"],
     start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
     target: reps(6, 10),
   },

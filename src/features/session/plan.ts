@@ -9,6 +9,7 @@ import { levelOf } from "../../domain/profile/level";
 import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
 import { prefill, type LastSet } from "../../domain/progression/guide";
 import { areaOf, type CatchUp } from "../../domain/week/catchUp";
+import { coreChoices, pickedCore, type CoreChoice } from "./core";
 import {
   catchUpAt,
   caughtUpLastTime,
@@ -87,7 +88,8 @@ export type Today = {
   /** Quick check: a sore back. Exercises that load the spine give way to a supported stand-in or are skipped. */
   back: boolean;
   warmup: { recommended: string; options: { id: string; name: string; tip: string | null }[] };
-  core: { exercises: Exercise[]; rounds: number; holdSeconds: number };
+  /** FB-064: the core bundle for this session, and every bundle that fits today (the current one too). */
+  core: CoreChoice & { rounds: number; choices: CoreChoice[] };
   items: PlanItem[];
   cardio: { exercise: Exercise; minutes: { min: number; max: number } };
   cooldown: Exercise[];
@@ -170,6 +172,12 @@ export function targetFor(exerciseId: string): Target | null {
   const items = programs.flatMap((p) => p.items);
   return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target ?? null;
 }
+
+/** What one round of a core move is: its own target, or the Big 3's short hold. */
+export const coreDose = (id: string): string => {
+  const t = targetFor(id);
+  return t?.reps ? `${t.reps.min}-${t.reps.max} reps` : `Hold ${t?.seconds ?? sessionOrder.core.hold_seconds} s`;
+};
 
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
   const noHeavy = profile.is_pregnant_or_breastfeeding === true;
@@ -273,6 +281,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const all = mapped.filter((item, i) => mapped.findIndex((x) => x.exercise.id === item.exercise.id) === i);
   const items = short ? shortItems(all, SHORT_LOAD_EXERCISES) : all;
 
+  const cores = coreChoices(training, { kneeMode, avoid, taken: items.filter((i) => !i.skipped).map((i) => i.exercise.id) });
+
   const wu = warmupChoices(
     allowedToday(sessionOrder.warmup.options.map(exercise), avoid).map((e) => ({ id: e.id, ...(e.knee_heavy ? { knee_heavy: true as const } : {}) })),
     sessionOrder.warmup.recommended,
@@ -294,9 +304,9 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     // A sore back: the recumbent bike is the gentlest (CONTENT.md).
     warmup: { recommended: back && wu.options.includes(KNEE_WARMUP_ID) ? KNEE_WARMUP_ID : wu.recommended, options: wu.options.map((id) => ({ id, name: exercise(id).name, tip: exercise(id).cues[0] ?? null })) },
     core: {
-      exercises: allowedToday(sessionOrder.core.exercise_ids.map(exercise), avoid),
+      ...pickedCore(training, cores, sessionId),
       rounds: sessionOrder.core.rounds,
-      holdSeconds: sessionOrder.core.hold_seconds,
+      choices: cores,
     },
     items,
     cardio: { exercise: exercise(sessionOrder.cardio.exercise_id), minutes: sessionOrder.cardio.minutes },
