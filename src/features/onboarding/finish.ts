@@ -1,4 +1,4 @@
-import { finishAnswers, type Answers } from "../../domain/onboarding/steps";
+import { finishAnswers, type Answers } from "../../domain/onboarding/answers";
 import type { Profile } from "../../data/types";
 import { makeProfileSchema } from "../profile/profileSchema";
 import { saveProfile } from "../profile/profileStore";
@@ -8,11 +8,11 @@ import { saveWeekPlan } from "../progress/weekPlan";
 import { saveScreening } from "../session/actions";
 import { clearDraft, savePendingReminder } from "./storage";
 
-/** Full-profile check. Each step shows only the issues for its own fields. */
+/** Full-profile check, with the same rules as the profile form. */
 export const checkAnswers = (a: Answers, now = new Date()) => makeProfileSchema(now.getFullYear()).safeParse(finishAnswers(a).profile);
 
 /**
- * Done: writes the profile, the first screening and this week's plan in one go, then clears the draft.
+ * Writes the profile, the first screening and this week's plan in one go, then clears the draft.
  * The profile goes last-but-one on purpose: the moment it exists, the app leaves onboarding.
  */
 export async function finishOnboarding(a: Answers, now = new Date()): Promise<Profile> {

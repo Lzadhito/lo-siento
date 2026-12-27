@@ -1,13 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-test("onboarding fits 360 px at every step, resumes offline, and ends on the first-session card", async ({ page, context }) => {
+test("one-page onboarding fits 360 px, keeps answers offline, and ends on the first-session card", async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await context.setOffline(true);
 
-  const next = page.getByRole("button", { name: "Next" });
+  const go = page.getByRole("button", { name: "Let's go" });
   const fits = async () => {
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(360);
@@ -15,42 +15,33 @@ test("onboarding fits 360 px at every step, resumes offline, and ends on the fir
 
   await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
   await fits();
-  await page.getByRole("button", { name: "Let's set you up" }).click();
+  // Everything missing: the messages fit next to each other too.
+  await go.click();
+  await expect(page.getByText("Pick at least one day")).toBeVisible();
+  await expect(page.getByLabel("Name")).toBeFocused();
+  await fits();
+
   await page.getByLabel("Name").fill("Sari");
-  await expect(next).toBeInViewport({ ratio: 1 });
-  await next.click();
+  await page.getByLabel("Birth year").fill("1993");
+  // Short answers share a row.
+  const [name, year] = [await page.getByLabel("Name").boundingBox(), await page.getByLabel("Birth year").boundingBox()];
+  expect(year!.x).toBeGreaterThan(name!.x + name!.width);
   await page.getByRole("button", { name: "Female" }).click();
   await expect(page.getByLabel("Pregnant or breastfeeding")).not.toBeChecked();
-  await fits();
-  await next.click();
-  await page.getByLabel("Birth year").fill("1993");
-  await next.click();
 
-  // Closed halfway: opens again on the same step, even offline.
+  // Closed halfway: the answers are still there, even offline.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Height and weight" })).toBeVisible();
+  await expect(page.getByLabel("Name")).toHaveValue("Sari");
+  await expect(page.getByRole("button", { name: "Female" })).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Height (cm)").fill("155");
   await page.getByLabel("Weight (kg)").fill("62");
-  await fits();
-  await next.click();
-  await page.getByLabel("Back problems").check();
-  await expect(page.getByText("isn't medical advice")).toBeVisible();
-  await fits();
-  await next.click();
   for (const day of ["Tue", "Sat"]) await page.getByRole("button", { name: day, exact: true }).click();
-  await expect(page.getByText("2 sessions a week.")).toBeVisible();
+  await page.getByRole("button", { name: "Back problems" }).click();
+  await expect(page.getByText("isn't medical advice")).toBeVisible();
+  await page.getByLabel("Remind me at").selectOption("18");
+  await page.getByLabel("3rd workout treat").fill("New socks");
   await fits();
-  await next.click();
-  await fits();
-  await next.click();
-  await expect(page.getByRole("heading", { name: "Want a reminder?" })).toBeVisible();
-  await fits();
-  await page.getByRole("button", { name: "Skip" }).click();
-  await page.getByLabel("My treat").fill("New socks");
-  await fits();
-  await next.click();
-  await expect(page.getByRole("heading", { name: "You're all set, Sari!" })).toBeVisible();
-  await page.getByRole("button", { name: "Let's go" }).click();
+  await go.click();
 
   const first = page.getByLabel("First session");
   await expect(first.getByRole("link", { name: "Start your first session" })).toBeVisible();

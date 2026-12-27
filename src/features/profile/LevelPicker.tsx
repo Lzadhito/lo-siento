@@ -2,7 +2,7 @@ import { Show } from "solid-js";
 import { LEVELS, type LevelId } from "../../domain/profile/level";
 import { steadyStart } from "../progress/copy";
 
-/** FB-003 level cards with the steady reminder on top. Used by onboarding and the profile form. */
+/** FB-003 level cards with the steady reminder on top. Used by the profile form; onboarding has a shorter picker. */
 export function LevelPicker(props: { picked: LevelId | ""; recommended: LevelId | ""; onPick: (id: LevelId) => void }) {
   return (
     <div class="flex flex-col gap-2">
