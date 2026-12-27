@@ -25,6 +25,8 @@ import {
   setHistory,
   settingFor,
   swapFor,
+  tooEasyBefore,
+  tooEasyLastTime,
   weakMusclesNow,
   type Training,
 } from "./history";
@@ -226,11 +228,13 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     // A swap can cross muscle groups (FB-036), and a stand-in can count reps where the carry counts seconds.
     const target = (swap || standIn ? targetFor(id) : null) ?? item.target;
     const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
-    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) || caughtUpLastTime(training, profile.sessions_per_week, id, e.pattern) ? 1 : 0 });
+    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) || caughtUpLastTime(training, profile.sessions_per_week, id, e.pattern) || tooEasyBefore(training, id) ? 1 : 0 });
     // FB-015: one set on top of the plan for a weak muscle. It never stacks on a set already added.
     const pushed = e.pattern !== null && push.includes(e.pattern);
     const extra = gets(e.pattern);
-    const count = pushed || extra ? Math.max(start.sets, sets + 1) : start.sets;
+    // FB-052: felt too easy last time, on the same safe days.
+    const more = tooEasyLastTime(training, id, load) && pushToday([e.pattern ?? ""], { reduced, back, short, knee: knee !== "none" }).length > 0;
+    const count = pushed || extra || more ? Math.max(start.sets, sets + 1) : start.sets;
     const startReps = Array.from({ length: count }, (_, i) => start.reps[i] ?? start.reps.at(-1)!);
     return {
       exercise: e,

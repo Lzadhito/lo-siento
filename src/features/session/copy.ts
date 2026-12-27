@@ -10,3 +10,9 @@ export function catchUpNote(c: CatchUp | null, extraSets: boolean): string | nul
   if (c.days === 1) return `Last day of this week, so today is ${names[c.pick]}.${extra}`;
   return `${c.days} days left this week: ${names[c.pick]} today, ${names[c.pick === "upper" ? "legs" : "upper"]} next.${extra}`;
 }
+
+/** FB-052: Today opens on what was picked after the last workout. */
+export const pickedNote = (focus: string) => `You picked ${focus} after your last workout.`;
+export const tooEasyAsk = "Anything feel too easy?";
+export const trainNextAsk = "What do you want to train next?";
+export const oneMoreSet = "one more set";

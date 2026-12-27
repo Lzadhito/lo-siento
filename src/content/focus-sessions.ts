@@ -120,5 +120,8 @@ export const focusSessions: FocusSession[] = [
   },
 ];
 
+/** FB-052: the sessions that name a body part, for "What do you want to train next?". */
+export const bodyPartFocus = focusSessions.filter((f) => ["upper", "chest", "legs", "core"].includes(f.id));
+
 export const findFocus = (id: string | null | undefined) => (id ? focusSessions.find((f) => f.id === id) : undefined);
 export const isFocusId = (v: unknown): v is FocusId => typeof v === "string" && (focusIds as readonly string[]).includes(v);

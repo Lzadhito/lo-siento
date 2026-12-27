@@ -45,6 +45,13 @@ function SettingsBody(props: { profile: Profile }) {
       <ThemePicker />
       <DownloadData profile={props.profile} />
       <DeleteAccount />
+      <p class="text-center text-xs opacity-70">
+        Body part icons: game-icons.net,{" "}
+        <a class="link" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+          CC BY 3.0
+        </a>
+        , cropped
+      </p>
     </>
   );
 }

@@ -124,6 +124,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     return list.find((x) => x.kind === "load" && setsInSession(t, s.id, x.item.exercise.id).length < x.item.sets) ?? list.at(-1) ?? null;
   };
 
+  const [finishedId, setFinishedId] = createSignal("");
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
 
   async function onFinish(soreness: number | null, weak: string[]) {
@@ -131,8 +132,9 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     if (!s) return;
     // Hold the run screen: once the session is saved as finished there is no open session, which would send this page to /today.
     setPhase("run");
+    setFinishedId(s.id);
     const t = training()!;
-    const sets = t.sets.filter((x) => x.session_id === s.id);
+    const sets = t.sets.filter((x) => x.session_id === s.id).sort((a, b) => a.created_at.localeCompare(b.created_at));
     const ids = [...new Set(sets.map((x) => x.exercise_id))];
     setChanges(await finishSession(props.profile, s.id, soreness, weak));
     void syncNow(); // so friends see it, and a Together day shows, without opening the app again
@@ -175,7 +177,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
               {(t) => <Run today={t()} notes={notes()} />}
             </Show>
             <Show when={m() === "done"}>
-              <DoneScreen changes={changes()} recap={recap()} />
+              <DoneScreen profile={props.profile} sessionId={finishedId()} changes={changes()} recap={recap()} />
             </Show>
           </>
         )}

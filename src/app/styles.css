@@ -495,12 +495,12 @@
     &:nth-child(5n) { --stripe-color: var(--sticker-5); }
   }
   /* Plain (outline) buttons get pastel fills in turn instead of all-white. Selected and join buttons keep their own look. */
-  main .btn-outline:not(.join-item, [role="radio"], [aria-checked], .btn-active) {
+  main .btn-outline:not(.join-item, [role="radio"], [aria-checked], [aria-pressed], .btn-active) {
     background-color: var(--sticker-2);
     color: var(--color-secondary-content);
   }
-  main :nth-child(3n + 2 of .btn-outline):not(.join-item, [role="radio"], [aria-checked], .btn-active) { background-color: var(--sticker-3); }
-  main :nth-child(3n of .btn-outline):not(.join-item, [role="radio"], [aria-checked], .btn-active) { background-color: var(--sticker-5); }
+  main :nth-child(3n + 2 of .btn-outline):not(.join-item, [role="radio"], [aria-checked], [aria-pressed], .btn-active) { background-color: var(--sticker-3); }
+  main :nth-child(3n of .btn-outline):not(.join-item, [role="radio"], [aria-checked], [aria-pressed], .btn-active) { background-color: var(--sticker-5); }
   /* Home/Food tabs: the active one is a peach sticker. */
   .main-tabs .tab-active { background-color: var(--color-secondary); color: var(--color-secondary-content); }
   .main-tabs .tab-active svg { color: var(--color-secondary-content); }

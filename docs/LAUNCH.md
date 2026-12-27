@@ -23,6 +23,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Sore back (RULES.md "Back"): which exercises count as `loads_back`, leg press staying in, no weight increase that day, and the note wording.
 - [ ] Cooldown (FB-018, CONTENT.md "Cooldown"): check the three stretch cues and hold times against the NHS page.
 - [ ] Weak muscles (FB-015, RULES.md "Weak muscles"): one extra set, at most one added exercise, and which days add nothing.
+- [ ] Too easy (FB-052, RULES.md "Too easy"): 10 reps on every set for one step more, steps of at most 15%, one more set otherwise.
 - [ ] Walks (FB-048, RULES.md "Walks"): `WALK_LEVELS` 15 to 30 minutes, `WALK_EASY_MINUTES` 5, `WALK_COUNTS_MINUTES` 15, `WALKS_PER_LEVEL` 3, the stop line on the walk screen, `STRENGTH_OFFER_QUIET_DAYS` 28.
 - [ ] Quest path (FB-048, RULES.md "Quest path"): `PATH_STEPS` 12, `PATH_STOPS`, `PATH_REWARD_STEPS`, `COMEBACK_DAYS` 5. Four weeks after it goes live: did workout days go up? If not, change or remove the path.
 - [ ] Shorter week (FB-039, RULES.md "Shorter week"): the upper/legs split, one extra set per main lift, `CATCH_UP_SESSIONS_PER_WORKOUT` 3, and which days add nothing.
@@ -78,6 +79,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [x] Avatars (FB-051), applied 26 Dec: apply `supabase/migrations/20270108000000_avatars.sql` **before** deploying the app version that has it. Without the column, sync stops for anyone who picks an avatar.
 - [x] High fives (FB-049), migration applied 26 Dec (the two-account check is still to do): apply `supabase/migrations/20270110000000_high_fives.sql` **before** deploying the app version that has it. Without the new column, sync stops for anyone who turns on sharing or answers the question about classes. Check on two accounts: log a class, high five, high five back, both see the clap. Sign off the numbers in RULES.md "Friends".
 - [x] "Moving today?" (FB-049), migration applied 26 Dec (the two-account check is still to do): apply `supabase/migrations/20270111000000_moving_today.sql` **before** deploying the app version that has it. Without the new columns, sync stops for anyone who asks a question. Check on two accounts: ask, answer, see the answer, then both log a workout and see the Together day. Sign off the numbers in RULES.md "Friends".
+- [x] After a workout (FB-052), applied 27 Dec: apply `supabase/migrations/20270112000000_after_workout.sql` **before** deploying the app version that has it. Without the columns, sync stops for anyone who answers one of the two questions.
 - [ ] Postponed (after launch), notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.
 
 ## 5. Gym dry run

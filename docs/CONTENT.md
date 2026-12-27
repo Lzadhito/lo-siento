@@ -204,6 +204,8 @@ Plate guide: half vegetables, a quarter protein, a quarter rice.
 Report the difference per item. Pass threshold: median difference <= 25% **(assumption)**.
 
 ## Media (cp09)
+Body part icons on the done screen (FB-052) come from [Game Icons](https://game-icons.net) (CC BY 3.0, so the credit in Settings has to stay).
+
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when there is no picture of the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
 Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.

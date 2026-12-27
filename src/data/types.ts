@@ -71,6 +71,10 @@ export interface WorkoutSession extends Personal {
   focus?: string;
   /** FB-015: movement patterns the person marked as still feeling weak when they finished. Left out when none. */
   weak_muscles?: string[];
+  /** FB-052: exercise ids that felt too easy, tapped after finishing. Left out when not answered. */
+  too_easy?: string[];
+  /** FB-052: the focus session to open Today with next time. Null once taken back. */
+  next_focus?: string | null;
 }
 
 export interface SetLog extends Personal {

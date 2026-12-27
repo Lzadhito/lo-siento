@@ -19,7 +19,7 @@ import {
   type EquipmentKind,
   type Load,
   type LoadedSet,
-  type NextLoadInput,
+  type NextLoadInput, tooEasyLoad
 } from "./progression";
 
 const sets = (load: Load, reps: number[], rir: number | null = 2): LoadedSet[] => reps.map((r) => ({ load, reps: r, reps_in_reserve: rir }));
@@ -279,4 +279,25 @@ describe("typed weight (FB-035)", () => {
 
 test("resultOf only counts the sets at the working weight", () => {
   expect(resultOf([...sets(40, [12, 12]), ...sets(35, [8], 0)], 40, "machine")).toBe("strong");
+});
+
+describe("tooEasyLoad (FB-052)", () => {
+  const sets = (load: number | "bodyweight", reps: number[], rir: number | null = null) => reps.map((r) => ({ load, reps: r, reps_in_reserve: rir }));
+  const at = { kind: "machine" as const, calibrating: false, held: false, needsAnswer: false, seconds: null };
+  test("10 or more reps on every set: up one step", () => {
+    expect(tooEasyLoad({ ...at, sets: sets(40, [10, 10, 11]) })).toBe(42.5);
+    expect(tooEasyLoad({ ...at, sets: sets(40, [10, 9, 11]) })).toBeNull();
+    expect(tooEasyLoad({ ...at, sets: sets(40, [12]) })).toBeNull();
+  });
+  test("a big step stays off", () => {
+    expect(tooEasyLoad({ ...at, sets: sets(5, [12, 12, 12]) })).toBeNull();
+    expect(tooEasyLoad({ ...at, kind: "dumbbell", sets: sets("bodyweight", [12, 12]) })).toBeNull();
+  });
+  test("held days, seconds and little left keep the weight", () => {
+    expect(tooEasyLoad({ ...at, held: true, sets: sets(40, [12, 12]) })).toBeNull();
+    expect(tooEasyLoad({ ...at, seconds: 30, sets: sets(40, [40, 40]) })).toBeNull();
+    expect(tooEasyLoad({ ...at, sets: sets(40, [10, 10], 1) })).toBeNull();
+    expect(tooEasyLoad({ ...at, needsAnswer: true, sets: sets(40, [10, 10]) })).toBeNull();
+    expect(tooEasyLoad({ ...at, needsAnswer: true, sets: sets(40, [10, 10], 3) })).toBe(42.5);
+  });
 });
