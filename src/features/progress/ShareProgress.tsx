@@ -1,17 +1,15 @@
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { list } from "../../data/repo";
-import type { BodyMetric, Profile } from "../../data/types";
-import { useLiveQuery } from "../../data/useLiveQuery";
-import { weightDays } from "../../domain/body/trend";
-import { weekStreak } from "../../domain/consistency/consistency";
+import type { Profile } from "../../data/types";
+import { allTime, pickedRange, shareSummary, squares, thisMonth } from "../../domain/consistency/shareSummary";
+import { localDate } from "../../domain/week/week";
+import { countedWorkouts } from "../session/history";
 import * as copy from "./copy";
 import type { Progress } from "./data";
-import { dayLabel, fullestLift, lifts, unitOf } from "./lifts";
 import { renderCard, type ShareCard } from "./shareCard";
+import { fullDay, hoursText, kgByDay, minutesByDay } from "./shareData";
 
-const NO_CHART = "none";
-const BODY = "body";
+type RangeId = keyof typeof copy.shareRanges;
 
 /** FB-053: a picture of your progress for the phone's share menu, where Instagram and other apps are listed. */
 export function ShareProgress(props: { profile: Profile; data: Progress }) {
@@ -29,19 +27,37 @@ export function ShareProgress(props: { profile: Profile; data: Progress }) {
 }
 
 function ShareSheet(props: { profile: Profile; data: Progress; onClose: () => void }) {
-  const metrics = useLiveQuery<BodyMetric[]>(() => list("body_metrics", (m) => m.profile_id === props.profile.id), []);
-  const all = createMemo(() => lifts(props.data.training));
-  /** Never body weight by itself: that is only ever the person's own pick. */
-  const [pick, setPick] = createSignal<string | null>(null);
-  const chosen = () => pick() ?? fullestLift(all())?.id ?? NO_CHART;
-  const weights = createMemo(() => weightDays(metrics()));
-  const chart = (): ShareCard["chart"] => {
-    if (chosen() === BODY) return { title: copy.shareBody, unit: "kg", days: weights().map((d) => ({ day: d.day, value: d.value, label: dayLabel(d.day) })) };
-    const l = all().find((x) => x.id === chosen());
-    return l ? { title: l.name, unit: unitOf(l.history.metric, l.timed), days: l.history.days.map((d) => ({ day: d.day, value: d.value, label: dayLabel(d.day) })) } : null;
+  const now = new Date();
+  const today = localDate(now);
+  const counted = createMemo(() => countedWorkouts(props.data.training));
+  const [which, setWhich] = createSignal<RangeId>("all");
+  const [from, setFrom] = createSignal(allTime(counted(), now).from);
+  const [to, setTo] = createSignal(today);
+  const range = () => (which() === "all" ? allTime(counted(), now) : which() === "month" ? thisMonth(now) : pickedRange(from(), to(), now));
+  const source = createMemo(() => ({ counted: counted(), target: props.profile.sessions_per_week, minutes: minutesByDay(props.data.training), kg: kgByDay(props.data.training) }));
+  /** Null when there is nothing to show. */
+  const card = createMemo((): ShareCard | null => {
+    const r = range();
+    const s = shareSummary(source(), r, now);
+    if (s.workouts === 0) return null;
+    const grid = squares(s.days, r);
+    return {
+      when: which() === "all" ? copy.shareSince(fullDay(r.from)) : r.from === r.to ? fullDay(r.from) : `${fullDay(r.from)} to ${fullDay(r.to)}`,
+      big: String(s.workouts),
+      bigLabel: copy.shareWorkouts(s.workouts),
+      squares: grid,
+      squareNote: copy.shareSquare[grid.kind],
+      stats: [
+        ...(s.bestRun > 1 ? [{ value: String(s.bestRun), label: copy.shareRun }] : []),
+        ...(s.minutes > 0 ? [{ value: hoursText(s.minutes), label: copy.shareMoving }] : []),
+        ...(s.kg > 0 ? [{ value: s.kg.toLocaleString("en-GB"), label: copy.shareLifted }] : []),
+      ],
+    };
+  });
+  const described = () => {
+    const c = card();
+    return c ? `${copy.sharePicture}: ${[c.when, `${c.big} ${c.bigLabel}`, ...c.stats.map((s) => `${s.value} ${s.label}`)].join(", ")}` : copy.sharePicture;
   };
-  const streak = () => weekStreak(props.data.weeks);
-  const card = createMemo((): ShareCard => ({ headline: copy.totalSessions(props.data.sessions), streak: streak() > 0 ? copy.streak(streak()) : null, chart: chart() }));
 
   let canvas: HTMLCanvasElement | undefined;
   /** Made before the tap: iPhone only opens the share menu straight from a tap, not after waiting for a picture. */
@@ -51,6 +67,7 @@ function ShareSheet(props: { profile: Profile; data: Progress; onClose: () => vo
   createEffect(card, (c) => {
     const mine = ++round;
     setFile(null);
+    if (!c) return void setFailed(false);
     void renderCard(canvas!, c).then(
       (f) => mine === round && (setFailed(false), setFile(f)),
       () => mine === round && setFailed(true),
@@ -71,6 +88,14 @@ function ShareSheet(props: { profile: Profile; data: Progress; onClose: () => vo
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const day = (label: string, value: () => string, set: (v: string) => void) => (
+    <label class="flex min-w-0 flex-col gap-1 text-sm font-medium">
+      {label}
+      {/* Clearing the field keeps the last day. */}
+      <input type="date" class="input w-full min-w-0 px-2" max={today} value={value()} onChange={(e) => e.currentTarget.value && set(e.currentTarget.value)} />
+    </label>
+  );
+
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={copy.shareOpen}>
@@ -81,18 +106,27 @@ function ShareSheet(props: { profile: Profile; data: Progress; onClose: () => vo
               ✕
             </button>
           </div>
-          <select class="select w-full" aria-label={copy.sharePick} value={chosen()} onChange={(e) => setPick(e.currentTarget.value)}>
-            <option value={NO_CHART} selected={chosen() === NO_CHART}>
-              {copy.shareNoChart}
-            </option>
-            <For each={all()}>{(l) => <option value={l.id} selected={chosen() === l.id}>{l.name}</option>}</For>
-            <Show when={weights().length > 0}>
-              <option value={BODY} selected={chosen() === BODY}>
-                {copy.shareBody}
-              </option>
-            </Show>
-          </select>
-          <canvas ref={canvas} class="mx-auto h-[46dvh] w-auto rounded-box" role="img" aria-label={copy.sharePicture} />
+          <div class="join w-full" role="group" aria-label={copy.shareWhen}>
+            <For each={Object.entries(copy.shareRanges) as [RangeId, string][]}>
+              {([id, label]) => (
+                <button type="button" class={`btn join-item flex-1 px-1 ${which() === id ? "btn-primary" : ""}`} aria-pressed={which() === id ? "true" : "false"} onClick={() => setWhich(id)}>
+                  {label}
+                </button>
+              )}
+            </For>
+          </div>
+          <Show when={which() === "pick"}>
+            <div class="grid grid-cols-2 gap-2">
+              {day(copy.shareFrom, from, setFrom)}
+              {day(copy.shareTo, to, setTo)}
+            </div>
+          </Show>
+          <Show when={!card()}>
+            <p class="py-8 text-center" role="status">
+              {copy.shareNothing}
+            </p>
+          </Show>
+          <canvas ref={canvas} class={`mx-auto w-auto rounded-box ${which() === "pick" ? "h-[36dvh]" : "h-[46dvh]"} ${card() ? "" : "hidden"}`} role="img" aria-label={described()} />
           <Show when={failed()}>
             <p class="text-sm" role="status">
               {copy.shareFailed}
