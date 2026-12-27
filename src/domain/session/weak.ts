@@ -7,7 +7,7 @@ export function weakNow(sessions: readonly WeakSource[]): string[] {
   return [...state].filter(([, weak]) => weak).map(([p]) => p);
 }
 
-const LEG_AREA = ["squat", "knee_flexion", "hinge"];
+const LEG_AREA = ["squat", "knee_flexion", "calf_raise", "hinge"];
 
 /**
  * The weak muscles that get extra work today (RULES.md "Weak muscles"). Safety comes first: nothing extra on a low

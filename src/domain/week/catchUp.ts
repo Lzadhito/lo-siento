@@ -20,6 +20,7 @@ const AREA_OF: Record<string, Area> = {
   squat: "legs",
   hinge: "legs",
   knee_flexion: "legs",
+  calf_raise: "legs",
   horizontal_push: "upper",
   vertical_push: "upper",
   vertical_pull: "upper",

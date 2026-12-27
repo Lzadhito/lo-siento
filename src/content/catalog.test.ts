@@ -5,7 +5,7 @@ import { allExercises, focusFor, focusSessions, focusIds, exercises, foods, home
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
   "leg_press", "chest_press", "lat_pulldown", "glute_bridge", "hip_thrust", "farmer_carry",
-  "goblet_squat", "shoulder_press", "cable_row", "leg_curl", "suitcase_carry",
+  "goblet_squat", "shoulder_press", "cable_row", "leg_curl", "suitcase_carry", "standing_calf_raise",
   "curl_up", "side_plank", "bird_dog",
   "bike_warmup", "incline_walk", "recumbent_bike", "elliptical", "flat_walk", "arm_bike", "stair_climber", "rowing_warmup",
   "zone2_cardio",

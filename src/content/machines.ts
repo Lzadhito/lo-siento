@@ -4,7 +4,7 @@ import type { Machine } from "./schemas";
 // `name_id` is the name shown in the gym; no Indonesian aliases are known yet, so `aliases` is empty.
 // `image` stays null until photos arrive (CP09).
 export const machines: Machine[] = [
-  { id: "leg_press_machine", name_id: "Leg press", aliases: [], body_group: "legs", image: null, exercise_ids: ["leg_press"] },
+  { id: "leg_press_machine", name_id: "Leg press", aliases: [], body_group: "legs", image: null, exercise_ids: ["leg_press", "leg_press_calf_raise"] },
   { id: "chest_press_machine", name_id: "Chest press", aliases: [], body_group: "chest", image: null, exercise_ids: ["chest_press"] },
   { id: "lat_pulldown_machine", name_id: "Lat pulldown", aliases: [], body_group: "back", image: null, exercise_ids: ["lat_pulldown"] },
   { id: "shoulder_press_machine", name_id: "Shoulder press", aliases: [], body_group: "shoulders", image: null, exercise_ids: ["shoulder_press"] },
@@ -22,6 +22,8 @@ export const machines: Machine[] = [
   { id: "pullup_bar", name_id: "Pull-up bar", aliases: ["Chin-up bar"], body_group: "back", image: null, exercise_ids: ["dead_hang", "hanging_knee_raise"] },
   // FB-044
   { id: "smith_machine", name_id: "Smith machine", aliases: ["Barbell machine", "Bar on rails"], body_group: "shoulders", image: null, exercise_ids: ["smith_shoulder_press", "smith_bench_press", "smith_incline_press", "smith_squat", "smith_romanian_deadlift", "smith_row"] },
+  // FB-062
+  { id: "seated_calf_machine", name_id: "Seated calf raise", aliases: ["Calf machine"], body_group: "legs", image: null, exercise_ids: ["seated_calf_raise"] },
   { id: "stationary_bike", name_id: "Stationary bike", aliases: [], body_group: "cardio", image: null, exercise_ids: ["bike_warmup"] },
   { id: "treadmill", name_id: "Treadmill", aliases: [], body_group: "cardio", image: null, exercise_ids: ["incline_walk", "flat_walk"] },
   { id: "recumbent_bike", name_id: "Recumbent bike", aliases: [], body_group: "cardio", image: null, exercise_ids: ["recumbent_bike"] },

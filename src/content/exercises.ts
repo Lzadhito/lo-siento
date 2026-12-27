@@ -135,6 +135,16 @@ export const exercises: Exercise[] = [
     cues: ["Don't lean sideways", "Switch sides"],
     why: "Core resisting sideways lean, like carrying on one side",
   },
+  // Calves (FB-062): in the Legs & glutes session, and in Swap
+  {
+    id: "standing_calf_raise",
+    name: "Standing calf raise",
+    kind: "load",
+    pattern: "calf_raise",
+    machine_id: null,
+    cues: ["Fingertips on a wall for balance", "Rise onto your toes, pause at the top", "Lower slowly, heels all the way down"],
+    why: "Calf strength for walking, stairs and running",
+  },
   // Core (McGill Big 3)
   {
     id: "curl_up",

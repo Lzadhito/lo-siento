@@ -100,7 +100,7 @@ The stretches follow the NHS "how to stretch after exercising" routine. **The cu
 
 ## Muscle focus titles (FB-014)
 Each exercise card is titled by the muscles its movement pattern mostly works, from `src/content/focus.ts`:
-squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · horizontal push: Chest · vertical push: Shoulders · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core (carries, holds and the moves in "Grip and core moves").
+squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · calf raise: Calves · horizontal push: Chest · vertical push: Shoulders · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core (carries, holds and the moves in "Grip and core moves").
 
 ## Focus sessions (FB-024)
 Picked on the Today page instead of the recommended A or B (Recommended stays the default). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
@@ -109,7 +109,7 @@ Picked on the Today page instead of the recommended A or B (Recommended stays th
 |---|---|
 | Upper body | Chest press, lat pulldown, shoulder press, cable row, farmer carry |
 | Chest **(assumption)** | Chest press, incline push-up, standing cable chest press, lat pulldown, cable row (two pulls keep the balance) |
-| Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, suitcase carry |
+| Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, standing calf raise (FB-062), suitcase carry |
 | Core **(assumption)** | Glute bridge, dead bug, Pallof press, plank, suitcase carry (Big 3 as usual, no extra rounds) |
 | Grip & core (FB-040) **(assumption)** | Farmer carry, dead bug, dead hang, Pallof press, wrist curl: grip and core take turns |
 | Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
@@ -168,6 +168,19 @@ In `src/content/replacements.ts`, muscle group "Grip & core", so each one also s
 
 Bodyweight moves get harder with more seconds or reps. The technique points are common coaching cues, not checked with a trainer. The 20-second holds are the low end of what [fitness sites](https://www.bodyspec.com/blog/post/grip_strength_exercises_beginner_to_advanced_guide) give beginners; no guideline was found. The hanging straight-leg raise puts about 3000 N on the spine ([2015 study](https://researchers.mq.edu.au/en/publications/muscle-activity-and-spine-load-during-anterior-chain-whole-body-l/), read in a search summary), so its bent-knee version gets the chip too. The ab wheel is a cautious pick.
 
+## Calf moves (FB-062)
+Muscle group "Calves". The standing calf raise is in the Legs & glutes session, and all five show up in Swap. 10-12 reps. Start loads are **assumptions**.
+
+| Move | Tier 1 start | Tier 2 start |
+|---|---|---|
+| Standing calf raise | bodyweight | bodyweight |
+| Single-leg calf raise | bodyweight | bodyweight |
+| Dumbbell calf raise | 8 kg | 4 kg |
+| Leg press calf raise | 40 kg | 20 kg |
+| Seated calf raise (machine) | 20 kg | 10 kg |
+
+The technique points are common coaching cues, not checked with a trainer. The standing calf machine is left out: its pads press down on the shoulders and spine. A and B stay as they are.
+
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:
 `pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[]`. Photos for every exercise and replacement are mapped in `src/content/media.ts` (see Media below).
@@ -212,6 +225,6 @@ Body part icons on the done screen (FB-052) come from [Game Icons](https://game-
 
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when there is no picture of the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
-Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
+Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, and the five calf raises. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
 Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).

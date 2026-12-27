@@ -1,4 +1,4 @@
-import { allExercises, findExercise, findFocus, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
+import { allExercises, findExercise, findFocus, focusSessions, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { allowedToday, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
@@ -111,7 +111,7 @@ const NO_KG = new Set(["dead_bug", "dead_hang", "plank", "hanging_knee_raise", "
 export const takesKg = (id: string) => !NO_KG.has(id);
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 /** Done without weight. The app never adds the first kilos to these by itself; a weight set by hand does continue. */
-const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl"]);
+const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl", "standing_calf_raise", "single_leg_calf_raise"]);
 /** FB-045: whether the app moves this exercise's weight by itself. */
 export const automaticLoad = (e: Exercise, load: Load) => !isBodyweightOnly(e.id) && !(load === "bodyweight" && NO_ADDED_WEIGHT.has(e.id));
 
@@ -168,7 +168,9 @@ export function targetFor(exerciseId: string): Target | null {
   if (replacement?.target) return replacement.target;
   const id = replacement?.replaces[0] ?? exerciseId;
   const items = programs.flatMap((p) => p.items);
-  return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target ?? null;
+  return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target
+    // The standing calf raise is in a focus session only (FB-062).
+    ?? focusSessions.flatMap((f) => f.items).find((i) => i.exercise === id)?.target ?? null;
 }
 
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
@@ -259,12 +261,13 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     };
   };
   const mapped = source.map(toItem);
-  // A weak muscle that the recommended session doesn't train gets one exercise for it, from the other session.
+  // A weak muscle that the recommended session doesn't train gets one exercise for it, from the other session,
+  // or from a focus session when neither has it (calves, FB-062).
   // Focus sessions were picked by the person, so nothing is added to them.
   if (!focusSession) {
     const trained = new Set(mapped.filter((i) => !i.skipped).map((i) => i.exercise.pattern));
     const missing = push.find((p) => !trained.has(p));
-    const extra = programs.flatMap((p) => p.items).find((i) => exercise(pickChoice(i.exercise)).pattern === missing);
+    const extra = [...programs.flatMap((p) => p.items), ...focusSessions.flatMap((f) => f.items)].find((i) => exercise(pickChoice(i.exercise)).pattern === missing);
     if (extra) mapped.push(toItem(extra));
   }
 

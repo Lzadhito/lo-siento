@@ -154,7 +154,7 @@ describe("weak muscles (FB-015)", () => {
     expect(t.items).toHaveLength(6);
     expect(chest(t)).toMatchObject({ pushed: true });
     expect(buildToday({ ...base, training: b, short: true }).items).toHaveLength(3);
-    expect(buildToday({ ...base, training: b, focus: "legs" }).items).toHaveLength(5);
+    expect(buildToday({ ...base, training: b, focus: "legs" }).items).toHaveLength(6);
   });
 
   test("the extra set doesn't stack, and goes once the mark is cleared", () => {
@@ -217,7 +217,7 @@ describe("shorter week (FB-039)", () => {
   test("a knee ache keeps the legs at the plan", () => {
     const sat = { ...training, sessions: [...training.sessions, done("s3", "19", "upper")], sets: [...training.sets, ...logged("s3", "chest_press", "horizontal_push", 4)] };
     const sunday = { ...day, training: sat, now: "2026-12-20T05:00:00Z", focus: "legs" };
-    expect(extras(buildToday(sunday))).toHaveLength(4);
+    expect(extras(buildToday(sunday))).toHaveLength(5);
     expect(extras(buildToday({ ...sunday, knee: "friendly" }))).toEqual([]);
   });
   test("an open session keeps its extra sets past midnight", () => {

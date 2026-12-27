@@ -79,6 +79,12 @@ export const exerciseMedia: Record<string, string | null> = {
   smith_squat: "Smith_Machine_Squat",
   smith_romanian_deadlift: "Smith_Machine_Stiff-Legged_Deadlift",
   smith_row: "Smith_Machine_Bent_Over_Row",
+  // Calves (FB-062)
+  standing_calf_raise: "Drawing_Standing_Calf_Raise",
+  single_leg_calf_raise: "Drawing_Single_Leg_Calf_Raise",
+  db_calf_raise: "Drawing_Dumbbell_Calf_Raise",
+  leg_press_calf_raise: "Drawing_Leg_Press_Calf_Raise",
+  seated_calf_raise: "Drawing_Seated_Calf_Raise",
 };
 
 export type ExercisePhotos = { start: string; end: string; drawn: boolean };

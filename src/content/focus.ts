@@ -5,6 +5,7 @@ export const patternFocus: Record<string, string> = {
   squat: "Legs",
   hinge: "Glutes & hamstrings",
   knee_flexion: "Hamstrings",
+  calf_raise: "Calves",
   horizontal_push: "Chest",
   vertical_push: "Shoulders",
   vertical_pull: "Back",

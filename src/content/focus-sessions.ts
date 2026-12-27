@@ -45,12 +45,13 @@ export const focusSessions: FocusSession[] = [
   {
     id: "legs",
     name: "Legs & glutes",
-    why: "Legs and glutes, back supported",
+    why: "Legs, glutes and calves, back supported",
     items: [
       { exercise: "leg_press", target: reps },
       { exercise: "goblet_squat", target: reps },
       { exercise: "glute_bridge", target: reps },
       { exercise: "leg_curl", target: reps },
+      { exercise: "standing_calf_raise", target: reps },
       { exercise: "suitcase_carry", target: suitcase },
     ],
   },
