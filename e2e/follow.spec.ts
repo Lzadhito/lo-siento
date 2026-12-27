@@ -66,6 +66,8 @@ for (const theme of ["light", "dark"] as const) {
     await shot(sam, `${theme}-5-people`);
 
     await sam.getByRole("link", { name: "Bo" }).click();
+    await expect(sam.getByLabel("Activity", { exact: true }).getByText("Walk")).toBeVisible();
+    await shot(sam, `${theme}-7-profile`);
     await sam.getByRole("button", { name: "Unfollow" }).click();
     await fits(sam);
     await sam.getByRole("button", { name: /^Tap again/ }).click();
