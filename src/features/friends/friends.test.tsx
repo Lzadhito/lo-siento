@@ -332,19 +332,19 @@ describe("progress on a profile (FB-053)", () => {
   });
 
   test("shows workouts and lifting, and no body weight unless it was shared", async () => {
-    const u = render(() => <FriendProfileBody unfollow={async () => true} load={async () => shared} />);
+    const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => shared} />);
     expect(await u.findByRole("heading", { name: "Bo" })).toBeTruthy();
     expect(u.getByText("12 workouts so far")).toBeTruthy();
     expect(u.getByRole("img", { name: /^Leg press, kg: .* 45$/ })).toBeTruthy();
     expect(u.queryByRole("img", { name: /^Body weight/ })).toBeNull();
     u.unmount();
-    const withBody = render(() => <FriendProfileBody unfollow={async () => true} load={async () => ({ ...shared, body: [{ day: "2026-12-08", kg: 76 }] })} />);
+    const withBody = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => ({ ...shared, body: [{ day: "2026-12-08", kg: 76 }] })} />);
     expect(await withBody.findByRole("img", { name: /^Body weight, kg: .* 76$/ })).toBeTruthy();
   });
 
   test("unfollow is on their profile and asks for a second tap", async () => {
     const unfollow = vi.fn(async () => false);
-    const u = render(() => <FriendProfileBody unfollow={unfollow} load={async () => ({ display_name: "Bo", shared: false })} />);
+    const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={unfollow} load={async () => ({ display_name: "Bo", shared: false })} />);
     click(await u.findByRole("button", { name: copy.unfollow }));
     expect(unfollow).not.toHaveBeenCalled();
     click(u.getByRole("button", { name: copy.unfollowConfirm }));
@@ -352,15 +352,23 @@ describe("progress on a profile (FB-053)", () => {
     expect(await u.findByText(copy.needsSignal)).toBeTruthy();
   });
 
+  test("their shared activity shows even when progress isn't shared, and nobody else's (FB-061)", async () => {
+    await db.friend_feed.bulkPut([item, { ...item, session_id: "w", kind: "walk", finished_at: "2026-12-19T02:00:00Z" }, { ...item, session_id: "c", user_id: "cy", kind: "class" }]);
+    const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => ({ display_name: "Bo", shared: false })} />);
+    const card = await u.findByLabelText(copy.activityTab);
+    await waitFor(() => expect([...card.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Session A (30 min) · 4 exercises · 12 sets3 h ago", "Walkyesterday"]));
+    expect(u.getByText(copy.friendNotShared)).toBeTruthy();
+  });
+
   test("private, not a friend any more, and no signal each say so", async () => {
-    const priv = render(() => <FriendProfileBody unfollow={async () => true} load={async () => ({ display_name: "Bo", shared: false })} />);
-    expect(await priv.findByText(copy.friendNotShared("Bo"))).toBeTruthy();
+    const priv = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => ({ display_name: "Bo", shared: false })} />);
+    expect(await priv.findByText(copy.friendNotShared)).toBeTruthy();
     priv.unmount();
-    const gone = render(() => <FriendProfileBody unfollow={async () => true} load={async () => null} />);
+    const gone = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => null} />);
     expect(await gone.findByText(copy.friendGone)).toBeTruthy();
     gone.unmount();
     const load = vi.fn(async () => shared).mockRejectedValueOnce(new Error("offline"));
-    const u = render(() => <FriendProfileBody unfollow={async () => true} load={load} />);
+    const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={load} />);
     click(await u.findByRole("button", { name: copy.retry }));
     expect(await u.findByText("12 workouts so far")).toBeTruthy();
   });

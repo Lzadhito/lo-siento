@@ -11,6 +11,7 @@ import { dayHint } from "../progress/copy";
 import { liftsFrom } from "../progress/lifts";
 import { LiftPicker } from "../progress/WeightProgress";
 import * as body from "../body/copy";
+import { FriendActivity } from "./FriendActivity";
 import * as copy from "./copy";
 
 /** FB-053: a friend's profile. What it shows is decided by the friend's choices, in the database. */
@@ -24,10 +25,11 @@ export function FriendProfileScreen() {
     navigate("/friends?tab=people");
     return true;
   }
+  onSettled(() => void syncNow()); // their newest activity, also when they only just turned sharing on
   return (
     <Show when={supabase && syncState().signedIn} fallback={<Page title={copy.title}><p>{supabase ? copy.needsAccount : copy.notConfigured}</p></Page>}>
       <Show when={params.id} keyed>
-        {(id: string) => <FriendProfileBody load={() => friendProgress(supabase!, id)} unfollow={() => unfollow(id)} />}
+        {(id: string) => <FriendProfileBody user={id} load={() => friendProgress(supabase!, id)} unfollow={() => unfollow(id)} />}
       </Show>
     </Show>
   );
@@ -42,8 +44,11 @@ const Page = (props: { title: string; children: JSX.Element }) => (
 
 type State = { is: "loading" } | { is: "offline" } | { is: "gone" } | { is: "here"; data: FriendProgress };
 
-/** Exported for tests. Asks the server every time and saves nothing on this phone, so "stop sharing" works at once. */
-export function FriendProfileBody(props: { load: () => Promise<FriendProgress | null>; unfollow: () => Promise<boolean> }) {
+/**
+ * Exported for tests. Progress is asked from the server every time and never saved here, so "stop sharing" works at
+ * once. Activity is the feed this phone already has.
+ */
+export function FriendProfileBody(props: { user: string; now?: () => Date; load: () => Promise<FriendProgress | null>; unfollow: () => Promise<boolean> }) {
   const [state, setState] = createSignal<State>({ is: "loading" });
   const load = async () => {
     setState({ is: "loading" });
@@ -74,6 +79,9 @@ export function FriendProfileBody(props: { load: () => Promise<FriendProgress | 
   const weights = () => shared()?.body ?? [];
   return (
     <Page title={data()?.display_name ?? copy.title}>
+      <Show when={data()}>
+        <FriendActivity user={props.user} now={props.now} />
+      </Show>
       <Switch>
         <Match when={state().is === "loading"}>
           <span class="loading loading-spinner" />
@@ -90,9 +98,7 @@ export function FriendProfileBody(props: { load: () => Promise<FriendProgress | 
           </div>
         </Match>
         <Match when={data() && !shared()}>
-          <div class="card bg-base-200 p-4">
-            <p>{copy.friendNotShared(data()!.display_name)}</p>
-          </div>
+          <p class="text-center text-sm">{copy.friendNotShared}</p>
         </Match>
         <Match when={shared()}>
           <div class="card bg-base-200 p-4">

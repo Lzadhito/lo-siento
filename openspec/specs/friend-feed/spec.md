@@ -33,3 +33,10 @@ The feed and friends list SHALL be cached on the phone and readable offline. Ite
 #### Scenario: Stop sharing
 - **WHEN** A turns sharing off and B's phone fetches
 - **THEN** A's items disappear from B's phone
+
+### Requirement: Activity on a friend's profile
+A friend's profile SHALL show their feed items (the same facts, last 14 days) whether or not they share progress. It SHALL say neutrally when there are none.
+
+#### Scenario: Sessions shared, progress not
+- **WHEN** a friend shares sessions but not progress and their profile is opened
+- **THEN** their recent activity shows, with one line that lifting progress isn't shared

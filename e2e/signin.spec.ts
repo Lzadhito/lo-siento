@@ -127,6 +127,6 @@ test("a friend's profile opens from the Friends page, and is gone once they stop
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/light-friend.png`, fullPage: true });
   server.rpc["friend_progress"] = { display_name: "Sari", shared: false };
   await page.reload();
-  await expect(page.getByText("Sari keeps their progress private.")).toBeVisible();
+  await expect(page.getByText("Lifting progress isn't shared.")).toBeVisible();
   await expect(page.getByRole("img", { name: /^Leg press/ })).toBeHidden();
 });

@@ -65,7 +65,8 @@ export const findable = "Anyone signed in can find your name and picture. The re
 export const shareProgressLabel = "Friends can see my progress";
 export const shareProgressHelp = "Workouts so far and your lifting charts with weights. Never food, waist, soreness or pain.";
 export const shareBodyLabel = "Body weight too";
-export const friendNotShared = (name: string) => `${name} keeps their progress private.`;
+export const friendNotShared = "Lifting progress isn't shared.";
+export const activityEmpty = "Nothing here yet.";
 export const friendGone = "This profile isn't available.";
 export const friendOffline = "Couldn't load this profile. Try again when you have signal.";
 export const friendNoLifts = "No lifting logged yet.";
