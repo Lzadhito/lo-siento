@@ -193,19 +193,34 @@ test("a progress picture goes to the phone's share menu, and can be saved (FB-05
   await celebrate(page, "First workout");
   await page.getByRole("button", { name: "Share my progress" }).click();
   const sheet = page.getByRole("dialog", { name: "Share my progress" });
-  // Starts on the exercise with the most to show. Body weight isn't offered without any logged.
-  await expect(sheet.getByLabel("What to show")).toHaveValue("leg_press");
-  await expect(sheet.getByRole("option", { name: "Body weight" })).toHaveCount(0);
+  // FB-067: consistency and a summary, for all time first.
+  const picture = sheet.getByRole("img");
+  await expect(picture).toHaveAccessibleName(/^Your picture: Since 2 Nov 2026, 7 workouts, 7 h moving, [\d,]+ kg lifted$/);
   await expect(sheet.getByRole("button", { name: "Share picture" })).toBeInViewport({ ratio: 1 });
   if (shots) await page.screenshot({ path: `${shots}/light-share.png` });
   await sheet.getByRole("button", { name: "Share picture" }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: object }).shared)).toEqual({ name: "side-quest-progress.png", type: "image/png", size: [1080, 1920], tapped: true });
-  for (const pick of ["leg_press", "none"]) {
-    await sheet.getByLabel("What to show").selectOption(pick);
+  const save = async (as: string) => {
     const download = page.waitForEvent("download");
     await sheet.getByRole("button", { name: "Save picture" }).click();
     const file = await download;
     expect(file.suggestedFilename()).toBe("side-quest-progress.png");
-    if (shots) await file.saveAs(`${shots}/picture-${pick}.png`);
-  }
+    if (shots) await file.saveAs(`${shots}/picture-${as}.png`);
+  };
+  await save("all");
+  await sheet.getByRole("button", { name: "This month" }).click();
+  await expect(picture).toHaveAccessibleName(/: 1 Dec 2026 to 14 Dec 2026, 2 workouts/);
+  await save("month");
+  await sheet.getByRole("button", { name: "Pick dates" }).click();
+  await sheet.getByLabel("From").fill("2026-11-02");
+  await sheet.getByLabel("To", { exact: true }).fill("2026-11-09");
+  await expect(picture).toHaveAccessibleName(/: 2 Nov 2026 to 9 Nov 2026, 3 workouts/);
+  await expect(sheet.getByRole("button", { name: "Share picture" })).toBeInViewport({ ratio: 1 });
+  if (shots) await page.screenshot({ path: `${shots}/light-share-dates.png` });
+  await save("dates");
+  await sheet.getByLabel("From").fill("2026-10-01");
+  await sheet.getByLabel("To", { exact: true }).fill("2026-10-02");
+  await expect(sheet.getByText("No workouts in these dates.")).toBeVisible();
+  await expect(picture).toBeHidden();
+  await expect(sheet.getByRole("button", { name: "Save picture" })).toBeDisabled();
 });

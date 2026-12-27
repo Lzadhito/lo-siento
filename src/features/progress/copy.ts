@@ -77,12 +77,20 @@ export const dayHint = "Tap or slide on the chart to see a day.";
 export const liftsStats = { first: "Started at", now: "Last time", best: "Best" } as const;
 export const liftsHistory = "Every workout";
 
-// FB-053: the picture to share.
+// FB-053, FB-067: the picture to share.
 export const shareOpen = "Share my progress";
-export const sharePick = "What to show";
-export const shareNoChart = "Workouts only";
-export const shareBody = "Body weight";
+export const shareWhen = "Which days";
+export const shareRanges = { all: "All time", month: "This month", pick: "Pick dates" } as const;
+export const shareFrom = "From";
+export const shareTo = "To";
+export const shareNothing = "No workouts in these dates.";
 export const sharePicture = "Your picture";
+export const shareSince = (day: string) => `Since ${day}`;
+export const shareWorkouts = (n: number) => (n === 1 ? "workout" : "workouts");
+export const shareRun = "weeks in a row";
+export const shareMoving = "moving";
+export const shareLifted = "kg lifted";
+export const shareSquare = { month: null, days: "1 square = 1 day", weeks: "1 square = 1 week" } as const;
 export const shareSend = "Share picture";
 export const shareHow = "Pick Instagram, or any other app, in your phone's share menu.";
 export const shareSave = "Save picture";

@@ -104,6 +104,8 @@ export const LOW_ENERGY_DROP_SESSIONS = 2;
 export const DEFAULT_MILESTONE_WEEKS = [4, 8, 12] as const;
 /** Weeks shown on the consistency map. */
 export const MAP_WEEKS = 12;
+/** A gym session longer than this was most likely left open (FB-067). */
+export const WORKOUT_MAX_MINUTES = 180;
 /** ASSUMPTION (RULES.md ±30-minute session): warm-up minutes and weighted exercises in the short version. */
 export const SHORT_WARMUP_MINUTES = 3;
 export const SHORT_LOAD_EXERCISES = 3;

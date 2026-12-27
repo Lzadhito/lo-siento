@@ -81,7 +81,11 @@ Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low 
 - Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the calendar, the plan and this week.
 - Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.
 - Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Nobody can see who hasn't trained.
-- The shared picture is made on the phone and holds no name. Body weight is on it only when the person picks it.
+- The shared picture (FB-067) is made on the phone and holds no name, body weight or exercise. It shows workouts, a square per day (per week past 26 weeks), and up to three numbers, for all time, this month or picked days:
+  - Weeks in a row: the longest run of complete weeks. A week belongs to the range that has its Thursday.
+  - Time moving: gym sessions, classes and walks. A gym session over 180 minutes was left open, so it ends at its last set **(assumption)**.
+  - Kg lifted: kg x reps as logged, without carries and holds.
+  - A number that is 0, or a run of one week, is left out.
 
 ## Too easy (FB-052) **(assumption)**
 After a workout the person can mark exercises that felt too easy. It counts once, for the next time that exercise is done.
