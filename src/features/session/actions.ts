@@ -135,7 +135,7 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
   const t = await readTraining(profile.id);
   const session = t.sessions.find((s) => s.id === sessionId);
   const changes: LoadChange[] = [];
-  const done = [...new Set(t.sets.filter((s) => s.session_id === sessionId).map((s) => s.exercise_id))];
+  const done = [...new Set(t.sets.filter((s) => s.session_id === sessionId).sort((a, b) => a.created_at.localeCompare(b.created_at)).map((s) => s.exercise_id))];
   const check = session ? sessionCheck(t, session) : null;
   const roughDay = !!check && (check.lowEnergy || check.back);
   const kneeMode = kneeModeNow(t);

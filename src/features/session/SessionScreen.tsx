@@ -134,7 +134,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     setPhase("run");
     setFinishedId(s.id);
     const t = training()!;
-    const sets = t.sets.filter((x) => x.session_id === s.id);
+    const sets = t.sets.filter((x) => x.session_id === s.id).sort((a, b) => a.created_at.localeCompare(b.created_at));
     const ids = [...new Set(sets.map((x) => x.exercise_id))];
     setChanges(await finishSession(props.profile, s.id, soreness, weak));
     void syncNow(); // so friends see it, and a Together day shows, without opening the app again
