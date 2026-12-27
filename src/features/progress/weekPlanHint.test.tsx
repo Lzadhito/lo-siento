@@ -6,7 +6,7 @@ import type { Profile } from "../../data/types";
 import { DAY_NAMES, dayIndex } from "../../domain/week/plan";
 import { localDate } from "../../domain/week/week";
 import { saveClass } from "../classes/actions";
-import { WeekPlanCard } from "./WeekPlanCard";
+import { WeekPlanSection } from "./WeekPlanSection";
 import { readWeekPlan } from "./weekPlan";
 
 let profile: Profile;
@@ -25,7 +25,7 @@ const trainedOn = (when: Date) =>
 
 describe("a week without a plan (FB-058)", () => {
   test("nothing done yet: today is a good day", async () => {
-    const u = render(() => <WeekPlanCard profile={profile} />);
+    const u = render(() => <WeekPlanSection profile={profile} />);
     expect(await u.findByText("Today is a good day for a workout.")).toBeTruthy();
   });
 
@@ -33,7 +33,7 @@ describe("a week without a plan (FB-058)", () => {
     await trainedOn(daysAgo(7));
     await trainedOn(daysAgo(14));
     const today = dayIndex(new Date());
-    const u = render(() => <WeekPlanCard profile={profile} />);
+    const u = render(() => <WeekPlanSection profile={profile} />);
     expect(await u.findByText(`You often train on ${DAY_NAMES[today]}. Make it your plan this week?`)).toBeTruthy();
     fireEvent.click(u.getByRole("button", { name: "Use these days" }));
     expect(await u.findByText("Today's on your plan")).toBeTruthy();

@@ -202,13 +202,14 @@ describe("Home calendar (FB-023)", () => {
     await finished(new Date().toISOString());
     const u = renderAt("/");
     await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarDone(1)));
-    expect(u.getByRole("link", { name: copy.startToday }).getAttribute("href")).toBe("/today");
+    expect((await u.findByRole("link", { name: copy.startToday })).getAttribute("href")).toBe("/today");
   });
 
   test("an unfinished session makes the button resume it", async () => {
     await create("workout_sessions", { profile_id: profile.id, template: "A", variant: "full", started_at: new Date().toISOString(), finished_at: null, soreness: null, back_note: null });
     const u = renderAt("/");
     expect((await u.findByRole("link", { name: copy.resumeToday })).getAttribute("href")).toBe("/session");
+    expect(u.queryByRole("link", { name: copy.shortOffer })).toBeNull();
   });
 
   test("a day without a session has no mark", async () => {
@@ -238,8 +239,11 @@ describe("Today's session page holds the plan, the quick check and the brief (FB
     expect(today.queryByLabelText("Week plan")).toBeNull();
     today.unmount();
     const home = renderAt("/");
-    await home.findByRole("link", { name: copy.startToday });
-    expect(await home.findByLabelText("Week plan")).toBeTruthy();
+    await home.findByRole("link", { name: copy.startFirst });
+    expect(within(home.getByLabelText("Calendar")).getByLabelText("Week plan")).toBeTruthy();
+    const start = within(home.getByLabelText("This week"));
+    expect(start.getByText(copy.weekProgress(0, 2))).toBeTruthy();
+    expect(start.getByRole("link", { name: copy.shortOffer })).toBeTruthy();
     expect(home.queryByLabelText("Everyday strength")).toBeNull();
   });
 });

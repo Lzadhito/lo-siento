@@ -10,3 +10,10 @@ In a week without planned days, Home SHALL name the next good day to train, with
 #### Scenario: Own days
 - **WHEN** there is no plan and the person trained on Tuesday and Friday in each of the last two weeks
 - **THEN** Home offers Tuesday and Friday, and one tap makes them this week's plan
+
+### Requirement: Plan in the calendar card
+On Home the week plan SHALL sit in the same card as the calendar that marks its days.
+
+#### Scenario: Open Home
+- **WHEN** the person opens Home
+- **THEN** the calendar card holds the week plan, and there is no separate plan card

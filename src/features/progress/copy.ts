@@ -60,8 +60,7 @@ export const calendarLegendPlanned = "Plan";
 export const startToday = "Start today's session";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";
-export const firstSessionTitle = "Your first session is ready";
-export const firstSessionBody = "Start with light weights, or pick a walk or a sport.";
+export const firstSession = "Your first session is ready. Start with light weights, or pick a walk or a sport.";
 
 // FB-023: Everyday strength is saved by the Start session button, only when all four are answered.
 export const baselineDone = "All four in. They're saved when you start.";

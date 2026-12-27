@@ -7,8 +7,8 @@ import { countedWorkouts, readTraining } from "../session/history";
 import * as copy from "./copy";
 import { readWeekPlan, saveWeekPlan } from "./weekPlan";
 
-/** FB-006: optional. Pick the days you mean to go this week; change it any time. Never mentions past days. */
-export function WeekPlanCard(props: { profile: Profile }) {
+/** FB-006: optional, the lower part of the calendar card on Home (FB-059). Pick the days you mean to go this week; change it any time. Never mentions past days. */
+export function WeekPlanSection(props: { profile: Profile }) {
   const plan = useLiveQuery<WeekPlan | null | undefined>(() => readWeekPlan(props.profile), undefined);
   const [editing, setEditing] = createSignal(false);
   const days = () => plan()?.days ?? [];
@@ -27,7 +27,7 @@ export function WeekPlanCard(props: { profile: Profile }) {
 
   return (
     <Show when={plan() !== undefined}>
-      <div class="card bg-base-200 p-4" aria-label="Week plan">
+      <div class="mx-2 mt-2 flex flex-col border-t border-base-300 pt-3 pb-1" role="group" aria-label="Week plan">
         <Show
           when={editing()}
           fallback={
@@ -50,7 +50,7 @@ export function WeekPlanCard(props: { profile: Profile }) {
                       </>
                     )}
                   </Show>
-                  <button type="button" class="btn btn-ghost btn-sm mt-1 self-start px-0" onClick={() => setEditing(true)}>
+                  <button type="button" class="btn btn-ghost btn-sm mt-1 -ml-2.5 self-start" onClick={() => setEditing(true)}>
                     {copy.planOffer}
                   </button>
                 </>
@@ -58,7 +58,7 @@ export function WeekPlanCard(props: { profile: Profile }) {
             >
               <p class="font-semibold">{plannedToday(days(), now) ? copy.planToday : copy.planHeader}</p>
               <p class="text-sm opacity-70">{copy.planDays(...upcomingDays(days(), now).map((d) => DAY_NAMES[d]!))}</p>
-              <button type="button" class="btn btn-ghost btn-sm mt-1 self-start px-0" onClick={() => setEditing(true)}>
+              <button type="button" class="btn btn-ghost btn-sm mt-1 -ml-2.5 self-start" onClick={() => setEditing(true)}>
                 Change plan
               </button>
             </Show>

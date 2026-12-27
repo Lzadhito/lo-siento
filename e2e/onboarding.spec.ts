@@ -8,7 +8,7 @@ test("no training days: Home names a good day instead of a plan (FB-058)", async
   const card = page.getByLabel("Week plan");
   await expect(card.getByText("Today is a good day for a workout.")).toBeVisible();
   await expect(card.getByRole("button", { name: "Plan your week? (optional)" })).toBeVisible();
-  await expect(page.getByLabel("This week")).toContainText("2");
+  await expect(page.getByLabel("This week")).toContainText("0 of 2 this week");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
@@ -55,7 +55,7 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
   await fits();
   await go.click();
 
-  const first = page.getByLabel("First session");
+  const first = page.getByLabel("This week");
   await expect(first.getByRole("link", { name: "Start your first session" })).toBeVisible();
   await fits();
   await expect(page.getByTestId("path-next")).toHaveText("3 more to: New socks");

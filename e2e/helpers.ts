@@ -15,6 +15,9 @@ export async function completeSetup(page: Page, days = ["Mon", "Wed", "Fri"]) {
   for (const day of days) await page.getByRole("button", { name: day, exact: true }).click();
   await page.getByRole("button", { name: "Let's go" }).click();
   await expect(page.getByRole("heading", { name: "Side Quest" })).toBeVisible();
+  // The app takes its first look at achievements just after this. Workouts seeded before that count as old, so
+  // wait, or the reward moment never comes.
+  await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith("lo-siento:achievements-seen:")));
 }
 
 /** cp11: something new unlocked. Checks the reward moment names it, then closes it. */

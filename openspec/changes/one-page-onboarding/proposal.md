@@ -13,10 +13,12 @@ FB-058: onboarding feels too verbose. It takes 11 screens to give about ten shor
 - Training days are optional. Without them the goal starts at 2 a week, and Home names the next good day, then offers the days the person tends to use.
 - Back and knee problems have icons.
 - It opens Home directly, where the first-session card already waits.
+- Home (FB-059): this week's count, the start button and the 30-minute version share one card, and the week plan is part of the calendar card.
 
 ## Capabilities
 ### Modified Capabilities
 - `onboarding`: one page instead of steps.
+- `weekly-target`: one start card.
 - `week-plan`: a hint for weeks without a plan.
 - `user-profile`, `safety-screening`, `push-notifications`: wording that named a step.
 
