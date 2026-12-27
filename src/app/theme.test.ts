@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { applyTheme, readTheme, saveTheme, THEME_KEY } from "./theme";
+import { applyTheme, PALETTE_KEY, PALETTES, readPalette, readTheme, savePalette, saveTheme, THEME_KEY } from "./theme";
 
 const mem = () => {
   const m = new Map<string, string>();
@@ -35,5 +35,28 @@ describe("theme (FB-012)", () => {
   });
   test("a storage that throws falls back to Light", () => {
     expect(readTheme({ getItem: () => { throw new Error("blocked"); } })).toBe("arcade");
+  });
+});
+
+describe("palette (FB-063)", () => {
+  test("defaults to Blue and ignores unknown values", () => {
+    const s = mem();
+    expect(readPalette(s)).toBe("blue");
+    s.setItem(PALETTE_KEY, "neon");
+    expect(readPalette(s)).toBe("blue");
+    expect(readPalette({ getItem: () => { throw new Error("blocked"); } })).toBe("blue");
+  });
+  test("a saved palette is kept and doesn't touch Light or Dark", () => {
+    const s = mem();
+    applyTheme("arcade-dark");
+    for (const { id } of PALETTES.filter((p) => p.id !== "blue")) {
+      savePalette(id, s);
+      expect(readPalette(s)).toBe(id);
+      expect(document.documentElement.getAttribute("data-palette")).toBe(id);
+    }
+    savePalette("blue", s);
+    expect(readPalette(s)).toBe("blue");
+    expect(document.documentElement.hasAttribute("data-palette")).toBe(false);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("arcade-dark");
   });
 });

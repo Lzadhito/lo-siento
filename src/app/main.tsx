@@ -4,10 +4,11 @@ import { App } from "./App";
 import { updatePrompt } from "./pwa";
 import { createAppRouter } from "./router";
 import { requestPersistentStorage } from "./storage";
-import { applyTheme, readTheme } from "./theme";
+import { applyPalette, applyTheme, readPalette, readTheme } from "./theme";
 import { startSync } from "../data/syncRunner";
 
 applyTheme(readTheme());
+applyPalette(readPalette());
 void requestPersistentStorage();
 startSync();
 render(() => <App Router={createAppRouter()} updates={updatePrompt} />, document.getElementById("root")!);
