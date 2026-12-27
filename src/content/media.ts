@@ -33,7 +33,7 @@ export const exerciseMedia: Record<string, string | null> = {
   arm_bike: "Drawing_Arm_Bike",
   stair_climber: "Stairmaster",
   rowing_warmup: "Rowing_Stationary",
-  zone2_cardio: "Walking_Treadmill",
+  zone2_cardio: "Recumbent_Bike",
   // Cooldown
   easy_walk: "Walking_Treadmill",
   calf_stretch: "Calf_Stretch_Hands_Against_Wall",
