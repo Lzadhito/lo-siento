@@ -32,7 +32,7 @@ Reps first, then weight (FB-045). Every number here marked **(assumption)** is a
 - Every set at the top, but reps left not answered on some (it is optional, FB-033): up after two such sessions in a row at the same weight. **(assumption)**
 - Every set at the top with 0-1 left on one: same weight.
 - Moves that aren't back-safe only go up when reps left was answered. **(assumption, cautious choice)**
-- At least 2 sets at that weight. The app never adds the first kilos to the incline push-up, band pulldown or ball leg curl.
+- At least 2 sets at that weight. The app never adds the first kilos to the incline push-up, band pulldown, ball leg curl, the standing and single-leg calf raise, the side leg raise, the band inner thigh pull, or the toe raises.
 
 **Steps**
 - About 5% of the load, rounded to the smallest step, and at least one of them: machine 2.5 kg, barbell 2.5 kg in total, dumbbell 1 kg under 10 kg and 2 kg from there **(assumption)**. ACSM's 2009 position stand gives 2-10%.
@@ -52,7 +52,7 @@ Reps first, then weight (FB-045). Every number here marked **(assumption)** is a
 - Goal: 5 seconds more. 10 seconds over the target on every set, two sessions in a row: up one step, and back to the target time. **(assumption)**
 
 **No increases** (by hand is always possible)
-- Low energy, sore back, squat and leg curl moves while knee mode is on, an exercise stopped for pain, and while pregnant or breastfeeding **(assumption, needs Dito's safety sign-off)**.
+- Low energy, sore back, squat, leg curl, calf, outer hip, inner thigh and shin moves while knee mode is on, an exercise stopped for pain, and while pregnant or breastfeeding **(assumption, needs Dito's safety sign-off)**.
 
 **Down**
 - Sharp pain: stop the exercise; next session goes down 20% or swap it. Also in the first 2 sessions and on a low-energy or sore-back day.
@@ -95,12 +95,12 @@ After a workout the person can mark exercises that felt too easy. It counts once
 - The set follows the safe days of "Weak muscles" below and never stacks with another extra set.
 - Not asked for an exercise stopped for pain or going down in weight. Nothing on top when the weight already goes up.
 
-"What do you want to train next?" (Upper body, Chest, Legs & glutes, Core) opens Today on that session, once. It counts as the person's own pick: the quick check can still change it, and it doesn't move the A/B rotation.
+"What do you want to train next?" (Upper body, Chest, Arms, Legs & glutes, Core) opens Today on that session, once. It counts as the person's own pick: the quick check can still change it, and it doesn't move the A/B rotation.
 
 ## Weak muscles (FB-015) **(assumption)**
 A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
 - Its exercises get 1 set on top of the plan. The extra set never stacks.
-- If the recommended session has no exercise for it, one is added from the other session (at most one). Focus sessions get the extra set only.
+- If the recommended session has no exercise for it, one is added from the other session, or the first move on the list for muscles that A and B don't have (at most one). Focus sessions get the extra set only.
 - Nothing extra on a low-energy, very sore, sore-back or short day, and nothing extra for the legs while the knee hurts.
 
 ## Levels (FB-003) **(assumption)**
@@ -118,6 +118,8 @@ Recommended level by sex keeps the old tier recommendation (male: Getting steady
 | Sharp, swollen, unstable, or locked | Stop leg training today, continue upper body + core, suggest seeing a doctor |
 | Pain 1-3 and not getting worse | Knee-friendly version |
 | Pain 4+ with none of the above signs | Stop leg training today **(assumption, cautious choice)** |
+
+Leg training means squat, leg curl, calf, outer hip, inner thigh and shin moves; the glute bridge stays **(assumption)**.
 
 The quick check has one "Knee hurts" chip and doesn't ask how bad or what kind (FB-029), so a tap takes the cautious row: stop leg training today. It is saved as score 4 **(assumption)**. The other rows still apply to knee checks saved before and to the first-time screening.
 Knee mode ends after 2 sessions without pain; return gradually.
@@ -146,7 +148,7 @@ The quick check has one "Hand or wrist hurts" chip and doesn't ask which hand (F
 | Condition | Action |
 |---|---|
 | Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, a carry the dead bug), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
-| Upper body, Chest, Barbell or Powerlifting pick | Becomes Legs & glutes for today |
+| Upper body, Chest, Arms, Barbell or Powerlifting pick | Becomes Legs & glutes for today |
 | Grip & core pick | Becomes Core for today |
 | Knee and hand both hurt | Every pick becomes Core: the bridge, dead bug, plank, the core section and cardio are what's left |
 
@@ -174,7 +176,7 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 
 ## Shorter week (FB-039) **(assumption)**
 When the workouts left this week are more than the days left (today included), every day left is a training day. The recommendation then changes so the days left still cover the whole body:
-- **Two or more days left:** Upper body and Legs & glutes on alternating days instead of full body every day, so no muscle works two days in a row. Together they hold every exercise of A and B. It starts with the half that wasn't trained last, Upper body when the last ones were full body.
+- **Two or more days left:** Upper body and Legs & glutes on alternating days instead of full body every day, so no muscle works two days in a row. Together they hold every exercise of A and B, plus the calf raise, the curl and the triceps pushdown. It starts with the half that wasn't trained last, Upper body when the last ones were full body.
 - **One day left:** full body (A or B) after a rest day, otherwise the half that didn't work yesterday.
 - **One extra set** on each main lift of that session (carries stay as planned). A missed workout is about 12 sets, so extra sets go on at most 3 days per missed workout. The extra set never stacks with a weak-muscle set, and it doesn't come back next time.
 - No extra set on a low-energy, very sore, sore-back or short day, and none for the legs while the knee hurts. The load rules don't change.
