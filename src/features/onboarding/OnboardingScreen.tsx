@@ -3,6 +3,8 @@ import type { JSX } from "@solidjs/web";
 import { answerErrors, withLevel, type Answers } from "../../domain/onboarding/answers";
 import { LEVELS, recommendLevel } from "../../domain/profile/level";
 import { DAY_NAMES, toggleDay } from "../../domain/week/plan";
+import { Avatar } from "../../app/Avatar";
+import { AVATARS } from "../../content/avatars";
 import { supabase } from "../../data/supabase";
 import { signIn } from "../../data/syncRunner";
 import { formatHour, REMIND_HOURS } from "../notify/push";
@@ -148,6 +150,25 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
             <Hint text={copy.why} />
           </Group>
         </div>
+
+        <Group legend={copy.avatar.label}>
+          <div class="grid grid-cols-5 justify-items-center gap-2" role="group" aria-label={copy.avatar.label}>
+            <For each={[{ id: null, label: copy.avatar.letter }, ...AVATARS]}>
+              {(o) => (
+                <button
+                  type="button"
+                  class={`rounded-full p-1 ${(a().avatar ?? null) === o.id ? "bg-primary" : ""}`}
+                  aria-label={o.label}
+                  aria-pressed={String((a().avatar ?? null) === o.id) as "true" | "false"}
+                  onClick={() => set({ avatar: o.id })}
+                >
+                  <Avatar name={a().display_name} avatar={o.id} size="small" />
+                </button>
+              )}
+            </For>
+          </div>
+          <Hint text={copy.avatar.hint} />
+        </Group>
 
         <Group legend={copy.days.label}>
           <div class="grid grid-cols-7 gap-1">
