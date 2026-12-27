@@ -20,10 +20,19 @@ const AREA_OF: Record<string, Area> = {
   squat: "legs",
   hinge: "legs",
   knee_flexion: "legs",
+  calf_raise: "legs",
+  hip_abduction: "legs",
+  hip_adduction: "legs",
+  toe_raise: "legs",
   horizontal_push: "upper",
   vertical_push: "upper",
   vertical_pull: "upper",
   horizontal_pull: "upper",
+  side_raise: "upper",
+  rear_fly: "upper",
+  shrug: "upper",
+  elbow_flexion: "upper",
+  elbow_extension: "upper",
 };
 /** Carries work grip and core in every session, so they belong to neither half. */
 export const areaOf = (pattern: string | null): Area | null => (pattern === null ? null : (AREA_OF[pattern] ?? null));

@@ -83,6 +83,16 @@ The stretches follow the NHS "how to stretch after exercising" routine. **The cu
 - **Beginner side plank:** support on elbow and knee, body in a straight line. Each side.
 - **Bird dog:** on all fours, extend opposite arm and leg, back flat. Each side.
 
+### Core bundles (FB-064) **(assumption)**
+The Swap button on Core changes the whole section for this session. In `src/content/core-bundles.ts`. Every bundle is 3 rounds; the Big 3 hold 10 seconds, the other moves use their own target ("Grip and core moves" below).
+
+| Bundle | Moves | Not back-safe (chip) |
+|---|---|---|
+| Back-friendly (default) | Curl-up, side plank, bird dog | |
+| Hang + leg raise | Dead hang, hanging knee raise, dead bug | yes |
+| Planks | Plank, side plank, dead bug | |
+| Ab wheel | Ab wheel, side plank, bird dog | yes |
+
 ## Why this exercise
 | Exercise | Line shown in the app |
 |---|---|
@@ -100,16 +110,17 @@ The stretches follow the NHS "how to stretch after exercising" routine. **The cu
 
 ## Muscle focus titles (FB-014)
 Each exercise card is titled by the muscles its movement pattern mostly works, from `src/content/focus.ts`:
-squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · horizontal push: Chest · vertical push: Shoulders · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core (carries, holds and the moves in "Grip and core moves").
+squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · calf raise: Calves · hip abduction: Outer hips · hip adduction: Inner thighs · toe raise: Shins · horizontal push: Chest · vertical push: Shoulders · side raise: Side shoulders · rear fly: Rear shoulders · shrug: Upper traps · elbow flexion: Biceps · elbow extension: Triceps · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core (carries, holds and the moves in "Grip and core moves").
 
 ## Focus sessions (FB-024)
 Picked on the Today page instead of the recommended A or B (Recommended stays the default). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
 
 | Focus | Load exercises |
 |---|---|
-| Upper body | Chest press, lat pulldown, shoulder press, cable row, farmer carry |
+| Upper body | Chest press, lat pulldown, shoulder press, cable row, seated dumbbell curl, triceps pushdown (FB-068), farmer carry |
+| Arms (FB-068) **(assumption)** | Seated dumbbell curl, triceps pushdown, hammer curl, lying dumbbell triceps extension, farmer carry: biceps and triceps take turns |
 | Chest **(assumption)** | Chest press, incline push-up, standing cable chest press, lat pulldown, cable row (two pulls keep the balance) |
-| Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, suitcase carry |
+| Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, standing calf raise (FB-062), suitcase carry |
 | Core **(assumption)** | Glute bridge, dead bug, Pallof press, plank, suitcase carry (Big 3 as usual, no extra rounds) |
 | Grip & core (FB-040) **(assumption)** | Farmer carry, dead bug, dead hang, Pallof press, wrist curl: grip and core take turns |
 | Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
@@ -191,6 +202,50 @@ In `src/content/replacements.ts`, muscle group "Grip & core", so each one also s
 
 Bodyweight moves get harder with more seconds or reps. The technique points are common coaching cues, not checked with a trainer. The 20-second holds are the low end of what [fitness sites](https://www.bodyspec.com/blog/post/grip_strength_exercises_beginner_to_advanced_guide) give beginners; no guideline was found. The hanging straight-leg raise puts about 3000 N on the spine ([2015 study](https://researchers.mq.edu.au/en/publications/muscle-activity-and-spine-load-during-anterior-chain-whole-body-l/), read in a search summary), so its bent-knee version gets the chip too. The ab wheel is a cautious pick.
 
+## Calf moves (FB-062)
+Muscle group "Calves". The standing calf raise is in the Legs & glutes session, and all five show up in Swap. 10-12 reps. Start loads are **assumptions**.
+
+| Move | Tier 1 start | Tier 2 start |
+|---|---|---|
+| Standing calf raise | bodyweight | bodyweight |
+| Single-leg calf raise | bodyweight | bodyweight |
+| Dumbbell calf raise | 8 kg | 4 kg |
+| Leg press calf raise | 40 kg | 20 kg |
+| Seated calf raise (machine) | 20 kg | 10 kg |
+
+The technique points are common coaching cues, not checked with a trainer. The standing calf machine is left out: its pads press down on the shoulders and spine. A and B stay as they are.
+
+## More muscles (FB-068)
+Eight muscle groups that had no exercise of their own. Biceps and triceps are in Upper body and the Arms session. All of them show up in Swap. 10-12 reps. Start loads are **assumptions** (dumbbells: each, except the overhead extension with one dumbbell in both hands).
+
+| Muscles | Move | Tier 1 start | Tier 2 start |
+|---|---|---|---|
+| Biceps | Seated dumbbell curl | 6 kg | 3 kg |
+| Biceps | Preacher curl machine | 10 kg | 5 kg |
+| Biceps | Hammer curl | 6 kg | 3 kg |
+| Biceps | Cable curl | 10 kg | 5 kg |
+| Biceps | Barbell curl | 10 kg | 10 kg |
+| Triceps | Triceps pushdown | 10 kg | 5 kg |
+| Triceps | Lying dumbbell triceps extension | 4 kg | 2 kg |
+| Triceps | Triceps extension machine | 10 kg | 5 kg |
+| Triceps | Seated overhead triceps extension | 8 kg | 4 kg |
+| Triceps | Close-grip bench press | 20 kg | 10 kg |
+| Side shoulders | Seated lateral raise | 4 kg | 2 kg |
+| Side shoulders | Standing lateral raise | 4 kg | 2 kg |
+| Rear shoulders | Incline reverse fly | 4 kg | 2 kg |
+| Rear shoulders | Reverse fly machine | 10 kg | 5 kg |
+| Rear shoulders | Face pull | 10 kg | 5 kg |
+| Upper traps | Dumbbell shrug | 10 kg | 6 kg |
+| Upper traps | Barbell shrug | 20 kg | 10 kg |
+| Outer hips | Hip abduction machine | 20 kg | 10 kg |
+| Outer hips | Standing side leg raise | bodyweight | bodyweight |
+| Inner thighs | Hip adduction machine | 20 kg | 10 kg |
+| Inner thighs | Band inner thigh pull | bodyweight | bodyweight |
+| Shins | Wall toe raise | bodyweight | bodyweight |
+| Shins | Seated toe raise | bodyweight | bodyweight |
+
+The technique points are common coaching cues, not checked with a trainer. Left out on purpose: neck moves, and back extensions (see "Not allowed in the first 4 weeks"). A and B stay as they are.
+
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:
 `pattern, muscles, machine_id | null, back_friendly, knee_friendly, cues[]`. Photos for every exercise and replacement are mapped in `src/content/media.ts` (see Media below).
@@ -235,6 +290,6 @@ Body part icons on the done screen (FB-052) come from [Game Icons](https://game-
 
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when there is no picture of the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
-Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, split squat. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
+Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, the five calf raises, the two toe raises, and the split squat. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
 Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).

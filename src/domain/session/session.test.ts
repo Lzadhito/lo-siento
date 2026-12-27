@@ -88,6 +88,7 @@ describe("focusForToday (FB-024)", () => {
   test("upper or chest become legs with a hurt hand", () => {
     expect(focusForToday("upper", "none", true)).toBe("legs");
     expect(focusForToday("chest", "friendly", true)).toBe("legs");
+    expect(focusForToday("arms", "none", true)).toBe("legs");
   });
   test("a hurt hand and a stop-legs knee turn every pick into core", () => {
     for (const f of [null, "upper", "chest", "legs", "core", "functional"]) expect(focusForToday(f, "stop_legs", true)).toBe("core");

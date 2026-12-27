@@ -1,4 +1,4 @@
-import { allExercises, findExercise, findFocus, findPackage, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
+import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { allowedToday, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
@@ -9,6 +9,7 @@ import { levelOf } from "../../domain/profile/level";
 import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
 import { prefill, type LastSet } from "../../domain/progression/guide";
 import { areaOf, type CatchUp } from "../../domain/week/catchUp";
+import { coreChoices, pickedCore, type CoreChoice } from "./core";
 import {
   catchUpAt,
   caughtUpLastTime,
@@ -88,7 +89,8 @@ export type Today = {
   /** Quick check: a sore back. Exercises that load the spine give way to a supported stand-in or are skipped. */
   back: boolean;
   warmup: { recommended: string; options: { id: string; name: string; tip: string | null }[] };
-  core: { exercises: Exercise[]; rounds: number; holdSeconds: number };
+  /** FB-064: the core bundle for this session, and every bundle that fits today (the current one too). */
+  core: CoreChoice & { rounds: number; choices: CoreChoice[] };
   items: PlanItem[];
   cardio: { exercise: Exercise; minutes: { min: number; max: number } };
   cooldown: Exercise[];
@@ -112,7 +114,7 @@ const NO_KG = new Set(["dead_bug", "dead_hang", "plank", "hanging_knee_raise", "
 export const takesKg = (id: string) => !NO_KG.has(id);
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 /** Done without weight. The app never adds the first kilos to these by itself; a weight set by hand does continue. */
-const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl"]);
+const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl", "standing_calf_raise", "single_leg_calf_raise", "standing_leg_raise", "band_hip_adduction", "tibialis_raise", "seated_toe_raise"]);
 /** FB-045: whether the app moves this exercise's weight by itself. */
 export const automaticLoad = (e: Exercise, load: Load) => !isBodyweightOnly(e.id) && !(load === "bodyweight" && NO_ADDED_WEIGHT.has(e.id));
 
@@ -164,8 +166,8 @@ export function startLoadFor(tier: string, exerciseId: string): Load {
       if (ids.includes(exerciseId)) return startLoad(tier, item);
     }
   }
-  const r = replacements.find((x) => x.id === exerciseId);
-  if (r) return (r.start_load[tier] ?? r.start_load["tier_2"] ?? "bodyweight") as StartLoad;
+  const own = (replacements.find((x) => x.id === exerciseId) ?? findExercise(exerciseId))?.start_load;
+  if (own) return (own[tier] ?? own["tier_2"] ?? "bodyweight") as StartLoad;
   return "bodyweight";
 }
 
@@ -175,8 +177,17 @@ export function targetFor(exerciseId: string): Target | null {
   if (replacement?.target) return replacement.target;
   const id = replacement?.replaces[0] ?? exerciseId;
   const items = programs.flatMap((p) => p.items);
-  return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target ?? null;
+  return items.find((i) => (typeof i.exercise === "string" ? [i.exercise] : i.exercise.options).includes(id))?.target
+    // The standing calf raise is in a focus session only (FB-062).
+    ?? focusSessions.flatMap((f) => f.items).find((i) => i.exercise === id)?.target
+    ?? findExercise(id)?.target ?? null;
 }
+
+/** What one round of a core move is: its own target, or the Big 3's short hold. */
+export const coreDose = (id: string): string => {
+  const t = targetFor(id);
+  return t?.reps ? `${t.reps.min}-${t.reps.max} reps` : `Hold ${t?.seconds ?? sessionOrder.core.hold_seconds} s`;
+};
 
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
   const noHeavy = profile.is_pregnant_or_breastfeeding === true;
@@ -268,12 +279,14 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     };
   };
   const mapped = source.map(toItem);
-  // A weak muscle that the recommended session doesn't train gets one exercise for it, from the other session.
+  // A weak muscle that the recommended session doesn't train gets one exercise for it, from the other session,
+  // or from a focus session when neither has it (calves, FB-062), or straight from the exercise list (FB-068).
   // Focus sessions were picked by the person, so nothing is added to them.
   if (!focusSession) {
     const trained = new Set(mapped.filter((i) => !i.skipped).map((i) => i.exercise.pattern));
     const missing = push.find((p) => !trained.has(p));
-    const extra = programs.flatMap((p) => p.items).find((i) => exercise(pickChoice(i.exercise)).pattern === missing);
+    const extra = [...programs.flatMap((p) => p.items), ...focusSessions.flatMap((f) => f.items)].find((i) => exercise(pickChoice(i.exercise)).pattern === missing)
+      ?? exercises.flatMap((e) => (missing && e.pattern === missing && e.target ? [{ exercise: e.id, target: e.target }] : []))[0];
     if (extra) mapped.push(toItem(extra));
   }
 
@@ -281,6 +294,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   // Chest day): keep the first, so nothing shows twice.
   const all = mapped.filter((item, i) => mapped.findIndex((x) => x.exercise.id === item.exercise.id) === i);
   const items = short ? shortItems(all, SHORT_LOAD_EXERCISES) : all;
+
+  const cores = coreChoices(training, { kneeMode, avoid, taken: items.filter((i) => !i.skipped).map((i) => i.exercise.id) });
 
   const wu = warmupChoices(
     allowedToday(sessionOrder.warmup.options.map(exercise), avoid).map((e) => ({ id: e.id, ...(e.knee_heavy ? { knee_heavy: true as const } : {}) })),
@@ -303,9 +318,9 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     // A sore back: the recumbent bike is the gentlest (CONTENT.md).
     warmup: { recommended: back && wu.options.includes(KNEE_WARMUP_ID) ? KNEE_WARMUP_ID : wu.recommended, options: wu.options.map((id) => ({ id, name: exercise(id).name, tip: exercise(id).cues[0] ?? null })) },
     core: {
-      exercises: allowedToday(sessionOrder.core.exercise_ids.map(exercise), avoid),
+      ...pickedCore(training, cores, sessionId),
       rounds: sessionOrder.core.rounds,
-      holdSeconds: sessionOrder.core.hold_seconds,
+      choices: cores,
     },
     items,
     cardio: { exercise: exercise(sessionOrder.cardio.exercise_id), minutes: sessionOrder.cardio.minutes },

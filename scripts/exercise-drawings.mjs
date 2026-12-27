@@ -243,7 +243,95 @@ const splitSquat = (end) => {
   });
 };
 
+// Calf raises. The ball of the foot stays put; the heel goes from the floor (or below a step) to high.
+const heel = (x, up, floor = 356) => (up ? { foot: [x + 9, floor - 24], toe: [18, 29] } : { foot: [x, floor], toe: [27, 6] });
+const wall = box(420, 40, 22, FLOOR - 40, C.pad, 4);
+
+const standingCalf = ({ oneLeg = false, weight = false } = {}) => (end) => {
+  const lift = end ? 24 : 0;
+  const x = end ? 306 : 300;
+  const hand = [x - 2, 226 - lift];
+  const bell = tube([[hand[0] - 24, hand[1] + 2], [hand[0] + 24, hand[1] + 2]], 6, C.steel) + box(hand[0] - 42, hand[1] - 14, 20, 32, C.dark) + box(hand[0] + 22, hand[1] - 14, 20, 32, C.dark);
+  const onWall = { hand: [412, 142 - lift], bend: 1 };
+  return figure({
+    back: wall,
+    hip: [x, 200 - lift], shoulder: [x + 2, 100 - lift], head: [x + 8, 50 - lift],
+    armFar: weight ? onWall : { hand: [410, 150 - lift], bend: 1 },
+    legFar: oneLeg ? { foot: [x - 62, 292 - lift], toe: [-8, 27], bend: -1 } : { ...heel(312, end), bend: -1 },
+    legNear: { ...heel(296, end), bend: -1 },
+    middle: weight ? bell : "",
+    armNear: weight ? { hand, bend: 1 } : onWall,
+  });
+};
+
+const seatedCalf = (end) => {
+  const lift = end ? 22 : -10;
+  const knee = [352, 262 - lift];
+  const foot = end ? { foot: [357, 318], toe: [20, 25] } : { foot: [350, 346], toe: [28, -4] };
+  return figure({
+    back:
+      tube([[190, 368], [520, 368]], 12, C.dark) + tube([[250, 312], [250, 366]], 16, C.steel) + box(204, 296, 96, 18, C.pad) +
+      box(364, 350, 46, 18, C.dark),
+    hip: [262, 276], shoulder: [268, 176], head: [276, 126],
+    armFar: { hand: [knee[0] + 8, knee[1] - 40], bend: 1 },
+    legFar: { ...foot, bend: -1 },
+    legNear: { ...foot, bend: -1 },
+    middle:
+      tube([[490, 362], [490, 262], [knee[0], knee[1] - 24]], 10, C.steel) + disc(470, 252 - lift / 3, 26, C.dark) + disc(470, 252 - lift / 3, 6, C.steel) +
+      tube([[knee[0] - 22, knee[1] - 20], [knee[0] + 8, knee[1] - 20]], 18, C.pad),
+    armNear: { hand: [knee[0] - 4, knee[1] - 38], bend: 1 },
+  });
+};
+
+const legPressCalf = (end) => {
+  const push = end ? 20 : 0;
+  const at = [425 + push, 166 - push * 0.6];
+  const toe = end ? [16, -22] : [-6, -28];
+  const foot = [at[0] - 14 - toe[0], at[1] + 12 - toe[1]];
+  return figure({
+    back:
+      tube([[130, 368], [560, 368]], 12, C.dark) + tube([[330, 366], [540, 110]], 12, C.steel) + tube([[210, 330], [210, 366]], 16, C.steel) +
+      tube([[262, 326], [160, 210]], 24, C.pad) + box(196, 318, 100, 18, C.pad) +
+      tube([[at[0] - 46, at[1] - 56], [at[0] + 8, at[1] + 32]], 16, C.dark) + tube([[at[0] - 14, at[1] - 4], [at[0] + 22, at[1] + 30 - push]], 10, C.steel),
+    hip: [272, 290], shoulder: [204, 214], head: [184, 168], tilt: -22,
+    armFar: { hand: [286, 306], bend: -1 },
+    legFar: { foot, toe, bend: -1 },
+    legNear: { foot, toe, bend: -1 },
+    armNear: { hand: [276, 312], bend: -1 },
+  });
+};
+
+// Toe raises (FB-068). The heels stay put, the toes come up.
+const toes = (up) => ({ toe: up ? [23, -17] : [27, 6], bend: -1 });
+
+const wallToeRaise = (end) =>
+  figure({
+    back: box(240, 40, 22, FLOOR - 40, C.pad, 4),
+    hip: [286, 208], shoulder: [286, 108], head: [294, 58],
+    armFar: { hand: [300, 216], bend: 1 },
+    legFar: { foot: [352, 356], ...toes(end) },
+    legNear: { foot: [336, 356], ...toes(end) },
+    armNear: { hand: [284, 218], bend: 1 },
+  });
+
+const seatedToeRaise = (end) =>
+  figure({
+    back: tube([[250, 312], [250, 366]], 16, C.steel) + box(204, 296, 110, 18, C.pad),
+    hip: [262, 276], shoulder: [266, 176], head: [274, 126],
+    armFar: { hand: [342, 256], bend: 1 },
+    legFar: { foot: [356, 356], ...toes(end) },
+    legNear: { foot: [340, 356], ...toes(end) },
+    armNear: { hand: [330, 258], bend: 1 },
+  });
+
 const drawings = {
+  Drawing_Wall_Toe_Raise: [wallToeRaise],
+  Drawing_Seated_Toe_Raise: [seatedToeRaise],
+  Drawing_Standing_Calf_Raise: [standingCalf()],
+  Drawing_Single_Leg_Calf_Raise: [standingCalf({ oneLeg: true })],
+  Drawing_Dumbbell_Calf_Raise: [standingCalf({ weight: true })],
+  Drawing_Seated_Calf_Raise: [seatedCalf],
+  Drawing_Leg_Press_Calf_Raise: [legPressCalf],
   Drawing_Bird_Dog: [birdDog, "60 110 450 300"],
   Drawing_Curl_Up: [curlUp, "85 160 405 270"],
   Drawing_Suitcase_Carry: [suitcaseCarry],

@@ -27,13 +27,13 @@ for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Packages", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Pick a package" });
     await expect.poll(() => sheet.locator("img").last().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-    await shot("picker");
+    await shot("package-sheet");
     await sheet.getByRole("button", { name: "Functional strength" }).click();
     await expect(sheet).toBeHidden();
     await expect(title).toHaveText("Functional strength");
     await expect(page.getByTestId("package-place")).toHaveText("1 of 3");
     await page.getByTestId("session-card").evaluate((e) => e.scrollIntoView());
-    await shot("today");
+    await shot("package-1");
 
     await page.getByRole("button", { name: "Start session" }).click();
     await expect(page.getByRole("heading", { name: "Functional strength 1", exact: true })).toBeVisible();
@@ -56,7 +56,7 @@ for (const dark of [false, true]) {
     await expect(page.getByTestId("package-place")).toHaveText("2 of 3");
     await expect(page.getByTestId("session-carousel").getByRole("group").first()).toHaveAttribute("aria-label", /Dumbbell step-up$/);
     await page.getByTestId("session-card").evaluate((e) => e.scrollIntoView());
-    await shot("next");
+    await shot("package-2");
 
     await page.getByRole("button", { name: "Packages", exact: true }).click();
     await sheet.getByRole("button", { name: "Full body" }).click();

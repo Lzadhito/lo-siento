@@ -14,6 +14,7 @@ import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
 import { SetEditor } from "./SetEditor";
 import { ScaleRow } from "./ScaleRow";
 import { BackChip } from "./BackChip";
+import { SwapButton } from "./SwapButton";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
 import { focusFor } from "../../content";
@@ -224,12 +225,7 @@ export function ExerciseStep(props: Props) {
         <div class="flex items-center gap-1">
           <p class="font-semibold">{ex().name}</p>
           <Show when={canSwap()}>
-            <button type="button" class="btn ml-auto h-11 shrink-0" onClick={() => setSwapping(true)}>
-              <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
-              </svg>
-              Swap
-            </button>
+            <SwapButton onClick={() => setSwapping(true)} />
           </Show>
         </div>
         <BackChip exercise={ex()} />

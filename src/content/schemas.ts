@@ -3,6 +3,23 @@ import { z } from "zod";
 const id = z.string().regex(/^[a-z0-9_]+$/, "use lowercase letters, digits and underscores");
 const text = z.string().min(1);
 
+/** A starting load in kg, or bodyweight (no added load). */
+export const StartLoadSchema = z.union([z.number().nonnegative(), z.literal("bodyweight")]);
+
+/** Tiers are load columns, not people. More tiers can be added without schema changes (FB-003). */
+export const TierIdSchema = z.string().regex(/^tier_\d+$/, "use tier_1, tier_2, ...");
+
+export const TargetSchema = z
+  .strictObject({
+    reps: z.strictObject({ min: z.number().int().positive(), max: z.number().int().positive() }).nullable(),
+    seconds: z.number().int().positive().nullable(),
+    /** A carry or one-sided hold: the load or time is per hand or per side. */
+    per: z.enum(["side", "hand"]).nullable(),
+  })
+  .refine((t) => (t.reps === null) !== (t.seconds === null), {
+    message: "a target is either reps or seconds, not both or neither",
+  });
+
 export const exerciseKinds = ["warmup", "core", "load", "cardio", "cooldown"] as const;
 
 export const ExerciseSchema = z
@@ -27,6 +44,9 @@ export const ExerciseSchema = z
     heavy_back: z.literal(true).optional(),
     /** Done with a barbell. Decides the weight step, and says the bar is counted in the weight. */
     barbell: z.literal(true).optional(),
+    /** For a load exercise that is in neither A nor B, which carry these themselves (FB-068). */
+    start_load: z.record(TierIdSchema, StartLoadSchema).optional(),
+    target: TargetSchema.optional(),
   })
   .refine((e) => e.kind !== "load" || (e.cues.length > 0 && e.why !== null), {
     message: "a load exercise needs cues and a why line",
@@ -59,23 +79,6 @@ export function choice<T extends z.ZodType>(item: T) {
 
 export type Choice<T> = { recommended: T; options: T[]; why: string; assumption?: true };
 
-/** A starting load in kg, or bodyweight (no added load). */
-export const StartLoadSchema = z.union([z.number().nonnegative(), z.literal("bodyweight")]);
-
-/** Tiers are load columns, not people. More tiers can be added without schema changes (FB-003). */
-export const TierIdSchema = z.string().regex(/^tier_\d+$/, "use tier_1, tier_2, ...");
-
-export const TargetSchema = z
-  .strictObject({
-    reps: z.strictObject({ min: z.number().int().positive(), max: z.number().int().positive() }).nullable(),
-    seconds: z.number().int().positive().nullable(),
-    /** A carry or one-sided hold: the load or time is per hand or per side. */
-    per: z.enum(["side", "hand"]).nullable(),
-  })
-  .refine((t) => (t.reps === null) !== (t.seconds === null), {
-    message: "a target is either reps or seconds, not both or neither",
-  });
-
 export const ProgramItemSchema = z.strictObject({
   /** One exercise, or a choice of exercises for this slot. */
   exercise: z.union([id, choice(id)]),
@@ -105,7 +108,7 @@ export const SessionOrderSchema = z.strictObject({
   }),
 });
 
-export const bodyGroups = ["legs", "chest", "back", "shoulders", "cardio"] as const;
+export const bodyGroups = ["legs", "chest", "back", "shoulders", "arms", "cardio"] as const;
 
 export const MachineSchema = z.strictObject({
   id,

@@ -289,7 +289,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                     // A card's kind never changes for its id, so this runs once; the props below stay live.
                     const x = sec();
                     if (x.kind === "warmup") return <WarmupStep today={p.today} onNext={() => next(sec())} done={done()} />;
-                    if (x.kind === "core") return <CoreStep today={p.today} onNext={() => next(sec())} done={done()} />;
+                    if (x.kind === "core") return <CoreStep today={p.today} profile={props.profile} sessionId={sessionId()} onNext={() => next(sec())} done={done()} />;
                     if (x.kind === "cardio") return <CardioStep today={p.today} onNext={() => next(sec())} done={done()} />;
                     if (x.kind === "cooldown") return <CooldownStep today={p.today} />;
                     if (x.kind === "finish")
@@ -335,7 +335,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         kneeMode={p.today.kneeMode}
                         restLegs={p.today.restLegs}
                         avoid={{ hand: p.today.hand, back: p.today.back, noHeavy: p.today.noHeavy }}
-                        taken={p.today.items.filter((i) => !i.skipped && i.exercise.id !== exId).map((i) => i.exercise.id)}
+                        taken={[...p.today.items.filter((i) => !i.skipped && i.exercise.id !== exId).map((i) => i.exercise.id), ...p.today.core.exercises.map((e) => e.id)]}
                         canMoveLater={(() => {
                           const loads = steps().filter((s) => s.kind === "load");
                           return loads.findIndex((s) => s.kind === "load" && s.item.exercise.id === exId) < loads.length - 1;

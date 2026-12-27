@@ -1,12 +1,16 @@
-import { axisTicks } from "../../domain/progression/weightHistory";
+import type { Squares } from "../../domain/consistency/shareSummary";
 
-/** FB-053: what goes on the shared picture. No name, food or notes; body weight only when the person picks it. */
+/** FB-053, FB-067: what goes on the shared picture. No name, body weight, food or notes. */
 export type ShareCard = {
-  /** The big line: "12 workouts so far". */
-  headline: string;
-  /** Left out until there is a complete week to show. */
-  streak: string | null;
-  chart: { title: string; unit: string; days: { day: string; value: number; label: string }[] } | null;
+  /** "Since 2 Nov 2026". */
+  when: string;
+  big: string;
+  bigLabel: string;
+  squares: Squares;
+  /** Says what a square is, when that isn't clear from the picture. */
+  squareNote: string | null;
+  /** Up to three. */
+  stats: { value: string; label: string }[];
 };
 
 /** The size of an Instagram story. */
@@ -35,67 +39,44 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: ShareCard): void {
   ctx.fillText("Side Quest", CARD_W / 2, 400);
 
   const top = 500;
-  const bottom = card.chart ? 1540 : 850;
-  panel(ctx, 80, top, CARD_W - 160, bottom - top);
+  panel(ctx, 80, top, CARD_W - 160, 1040);
   ctx.fillStyle = INK;
-  fit(ctx, card.headline, 92, DISPLAY, CARD_W - 260);
-  ctx.fillText(card.headline, CARD_W / 2, top + 190);
-  if (card.streak) {
-    fit(ctx, card.streak, 46, TEXT, CARD_W - 260);
-    ctx.fillText(card.streak, CARD_W / 2, top + 275);
-  }
-  if (card.chart) chart(ctx, card.chart, top + (card.streak ? 400 : 330), bottom - 90);
+  write(ctx, card.when, CARD_W / 2, top + 95, 46, TEXT, INNER);
+  write(ctx, card.big, CARD_W / 2, top + 280, 200, DISPLAY, INNER);
+  write(ctx, card.bigLabel, CARD_W / 2, top + 350, 60, DISPLAY, INNER);
+  const gridTop = top + 400;
+  const gridBottom = top + (card.stats.length > 0 ? 800 : 960);
+  drawSquares(ctx, card.squares, gridTop, gridBottom - (card.squareNote ? 50 : 0));
+  if (card.squareNote) write(ctx, card.squareNote, CARD_W / 2, gridBottom, 32, TEXT, INNER);
+  const each = INNER / Math.max(1, card.stats.length);
+  card.stats.forEach((s, i) => {
+    const x = (CARD_W - INNER) / 2 + each * (i + 0.5);
+    write(ctx, s.value, x, top + 915, 84, DISPLAY, each - 30);
+    write(ctx, s.label, x, top + 970, 38, TEXT, each - 30);
+  });
 }
 
-function chart(ctx: CanvasRenderingContext2D, c: NonNullable<ShareCard["chart"]>, top: number, bottom: number) {
-  const first = c.days[0]!;
-  const last = c.days.at(-1)!;
-  ctx.fillStyle = INK;
-  fit(ctx, c.title, 64, DISPLAY, CARD_W - 260);
-  ctx.fillText(c.title, CARD_W / 2, top);
-  const change = c.days.length > 1 ? `${first.value} to ${last.value} ${c.unit}` : `${last.value} ${c.unit}`;
-  fit(ctx, change, 54, TEXT, CARD_W - 260);
-  ctx.fillText(change, CARD_W / 2, top + 80);
+/** Width inside the panel. */
+const INNER = 820;
 
-  const left = 250;
-  const right = CARD_W - 150;
-  const y0 = bottom - 60;
-  const y1 = top + 160;
-  const ticks = axisTicks(c.days.map((d) => d.value));
-  const low = ticks[0]!;
-  const high = ticks.at(-1)!;
-  const y = (v: number) => y0 - ((v - low) / (high - low)) * (y0 - y1);
-  ctx.font = `600 36px ${TEXT}`;
-  ctx.textAlign = "right";
-  for (const t of ticks) {
-    ctx.strokeStyle = "#d5dce8";
-    ctx.lineWidth = 3;
-    line(ctx, [[left, y(t)], [right, y(t)]]);
-    ctx.fillText(String(t), left - 24, y(t) + 12);
-  }
-  const from = Date.parse(first.day);
-  const span = Date.parse(last.day) - from;
-  const points = c.days.map((d): [number, number] => [span === 0 ? (left + right) / 2 : left + 16 + ((Date.parse(d.day) - from) / span) * (right - left - 32), y(d.value)]);
-  ctx.strokeStyle = "#2f62c4";
-  ctx.fillStyle = "#2f62c4";
-  ctx.lineWidth = 10;
-  ctx.lineCap = "round";
-  line(ctx, points);
-  for (const [x, py] of points.length <= 24 ? points : [points.at(-1)!]) {
+function drawSquares(ctx: CanvasRenderingContext2D, s: Squares, top: number, bottom: number) {
+  const head = s.kind === "month" ? 50 : 0;
+  const pitch = Math.min(INNER / s.cols, (bottom - top - head) / s.rows, 90);
+  const size = pitch * 0.82;
+  const left = (CARD_W - pitch * s.cols) / 2;
+  const y0 = (top + bottom + head - pitch * s.rows) / 2;
+  if (head) [..."MTWTFSS"].forEach((d, i) => write(ctx, d, left + pitch * (i + 0.5), y0 - 14, 34, TEXT, pitch));
+  s.on.forEach((on, i) => {
     ctx.beginPath();
-    ctx.arc(x, py, 14, 0, Math.PI * 2);
+    ctx.roundRect(left + (i % s.cols) * pitch + (pitch - size) / 2, y0 + Math.floor(i / s.cols) * pitch + (pitch - size) / 2, size, size, size * 0.24);
+    ctx.fillStyle = on ? "#c9ef93" : "#dcebf6";
     ctx.fill();
-  }
+    if (!on) return;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(3, size * 0.1);
+    ctx.stroke();
+  });
   ctx.fillStyle = INK;
-  if (span === 0) {
-    ctx.textAlign = "center";
-    ctx.fillText(first.label, (left + right) / 2, bottom);
-  } else {
-    ctx.textAlign = "left";
-    ctx.fillText(first.label, left, bottom);
-    ctx.textAlign = "right";
-    ctx.fillText(last.label, right, bottom);
-  }
 }
 
 function line(ctx: CanvasRenderingContext2D, points: [number, number][]) {
@@ -115,11 +96,12 @@ function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
   ctx.fill();
 }
 
-/** The largest font up to `size` at which the text fits. */
-function fit(ctx: CanvasRenderingContext2D, text: string, size: number, font: string, width: number) {
+/** Centered text in the largest font up to `size` that fits. */
+function write(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, font: string, width: number) {
   ctx.font = `700 ${size}px ${font}`;
   const wide = ctx.measureText(text).width;
   if (wide > width) ctx.font = `700 ${Math.floor((size * width) / wide)}px ${font}`;
+  ctx.fillText(text, x, y);
 }
 
 /** The picture as a PNG file. Waits for the app's own fonts, which are bundled, so it works offline. */
