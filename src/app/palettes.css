@@ -1,0 +1,103 @@
+/*
+ * FB-066: color palettes. Blue is the look in styles.css; each palette here only recolors it, in Light and in Dark.
+ * A palette is a few seeds. Lightness stays close to Blue's, so text contrast holds in every palette. Green (done),
+ * butter, red and gold keep their meaning and don't change.
+ *
+ * The seeds alone also paint the swatches in Settings, which is why Blue has them too.
+ */
+[data-palette="blue"] {
+  --main: oklch(76% 0.105 262);
+  --second: oklch(85% 0.085 55);
+  --third: oklch(92% 0.1 128);
+}
+[data-palette="grape"] {
+  --hue: 300;
+  --wash: 308;
+  --main: oklch(76% 0.115 303);
+  --second: oklch(86% 0.08 350);
+  --third: oklch(92% 0.085 165);
+  --fifth: oklch(85% 0.07 230);
+}
+[data-palette="berry"] {
+  --hue: 350;
+  --wash: 350;
+  --main: oklch(77% 0.12 352);
+  --second: oklch(87% 0.065 225);
+  --third: oklch(92% 0.1 128);
+  --fifth: oklch(84% 0.08 305);
+}
+[data-palette="mint"] {
+  --hue: 195;
+  --wash: 180;
+  --main: oklch(78% 0.095 187);
+  --second: oklch(85% 0.085 42);
+  --third: oklch(93% 0.1 112);
+  --fifth: oklch(84% 0.08 305);
+}
+[data-palette="peach"] {
+  --hue: 35;
+  --wash: 60;
+  --main: oklch(78% 0.11 48);
+  --second: oklch(85% 0.075 300);
+  --third: oklch(91% 0.075 200);
+  --fifth: oklch(86% 0.08 350);
+}
+
+[data-palette][data-theme^="arcade"] {
+  --color-primary: var(--main);
+  --color-secondary: var(--second);
+  --color-accent: var(--third);
+  --sticker-5: var(--fifth);
+  --shield-1: var(--main);
+  --shield-2: color-mix(in oklab, var(--main) 65%, white);
+}
+[data-palette][data-theme="arcade"] {
+  --on-color: oklch(22% 0.065 var(--hue));
+  --color-base-100: oklch(98.5% 0.006 var(--wash));
+  --color-base-200: oklch(96% 0.018 var(--wash));
+  --color-base-300: oklch(91% 0.035 var(--wash));
+  --color-base-content: oklch(26% 0.06 var(--hue));
+  --color-neutral: oklch(25% 0.06 var(--hue));
+  --color-neutral-content: oklch(98.5% 0.006 var(--wash));
+  --ink: oklch(25% 0.06 var(--hue));
+  --backdrop: oklch(96.5% 0.006 var(--wash));
+  --chart-line: oklch(52% 0.13 var(--hue));
+}
+[data-palette][data-theme="arcade-dark"] {
+  --on-color: oklch(16% 0.04 var(--hue));
+  --color-base-100: oklch(30% 0.035 var(--hue));
+  --color-base-200: oklch(25% 0.033 var(--hue));
+  --color-base-300: oklch(36% 0.04 var(--hue));
+  --color-base-content: oklch(95% 0.015 var(--wash));
+  --color-neutral: oklch(10% 0.025 var(--hue));
+  --color-neutral-content: oklch(95% 0.015 var(--wash));
+  --ink: oklch(10% 0.025 var(--hue));
+  --backdrop: oklch(19% 0.03 var(--hue));
+  --stripe: oklch(30% 0.035 var(--hue) / 0.35);
+}
+[data-palette][data-theme^="arcade"] {
+  --color-primary-content: var(--on-color);
+  --color-secondary-content: var(--on-color);
+  --color-accent-content: var(--on-color);
+  --color-info-content: var(--on-color);
+  --color-success-content: var(--on-color);
+  --color-warning-content: var(--on-color);
+  --color-error-content: var(--on-color);
+}
+
+/* Settings: a round swatch with the palette's three colors; the picked one gets a ring. */
+.swatch {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: conic-gradient(var(--second) 0 25%, var(--third) 0 50%, var(--main) 0);
+}
+:checked + .swatch {
+  outline: 3px solid var(--color-base-content);
+  outline-offset: 3px;
+}
+:focus-visible + .swatch {
+  outline: 3px dashed var(--color-base-content);
+  outline-offset: 3px;
+}

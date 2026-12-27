@@ -36,3 +36,39 @@ export function saveTheme(id: ThemeId, storage: Pick<Storage, "setItem"> | undef
   }
   applyTheme(id);
 }
+
+/** FB-066: the app's colors, on top of Light or Dark. Also a device preference. The colors live in palettes.css. */
+export const PALETTES = [
+  { id: "blue", label: "Blue" },
+  { id: "grape", label: "Grape" },
+  { id: "berry", label: "Berry" },
+  { id: "mint", label: "Mint" },
+  { id: "peach", label: "Peach" },
+] as const;
+export type PaletteId = (typeof PALETTES)[number]["id"];
+export const PALETTE_KEY = "lo-siento:palette";
+export const DEFAULT_PALETTE: PaletteId = "blue";
+
+export function readPalette(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): PaletteId {
+  try {
+    const v = storage?.getItem(PALETTE_KEY);
+    return PALETTES.find((p) => p.id === v)?.id ?? DEFAULT_PALETTE;
+  } catch {
+    return DEFAULT_PALETTE;
+  }
+}
+
+/** Blue is the base look, so it needs no attribute. */
+export function applyPalette(id: PaletteId, root: HTMLElement | undefined = globalThis.document?.documentElement): void {
+  if (id === DEFAULT_PALETTE) root?.removeAttribute("data-palette");
+  else root?.setAttribute("data-palette", id);
+}
+
+export function savePalette(id: PaletteId, storage: Pick<Storage, "setItem"> | undefined = globalThis.localStorage): void {
+  try {
+    storage?.setItem(PALETTE_KEY, id);
+  } catch {
+    // Private mode or full storage: the colors still change for this visit.
+  }
+  applyPalette(id);
+}
