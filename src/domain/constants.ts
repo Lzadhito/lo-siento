@@ -72,6 +72,8 @@ export const RECOMMENDED_TIER = { M: "tier_1", F: "tier_2" } as const;
 
 /** Recommended warm-up while knee mode is on: back and knees supported. CONTENT.md. */
 export const KNEE_WARMUP_ID = "recumbent_bike";
+/** FB-063: takes the place of a one-legged move while knee mode is on. RULES.md "Knees". */
+export const KNEE_SQUAT_ID = "bodyweight_box_squat";
 /** Patterns that count as "leg training" when knee mode stops legs. ASSUMPTION: hinge (glute bridge) stays, it loads the hips, not the knee. */
 export const LEG_PATTERNS = ["squat", "knee_flexion"] as const;
 

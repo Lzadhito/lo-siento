@@ -116,6 +116,7 @@ Recommended level by sex keeps the old tier recommendation (male: Getting steady
 | Pain 4+ with none of the above signs | Stop leg training today **(assumption, cautious choice)** |
 
 The quick check has one "Knee hurts" chip and doesn't ask how bad or what kind (FB-029), so a tap takes the cautious row: stop leg training today. It is saved as score 4 **(assumption)**. The other rows still apply to knee checks saved before and to the first-time screening.
+One-legged moves (step-up, split squat) become the bodyweight squat to bench while knee mode is on (FB-063). **(assumption, cautious choice)**
 Knee mode ends after 2 sessions without pain; return gradually.
 
 ## Back **(assumption, needs Dito's safety sign-off)**
@@ -144,6 +145,7 @@ The quick check has one "Hand or wrist hurts" chip and doesn't ask which hand (F
 | Either hand hurts | No gripping and no leaning on the hands today, on both sides. Exercises flagged `uses_hands` give way to a hands-free stand-in for the same slot (goblet squat becomes the bodyweight squat to bench, a carry the dead bug), otherwise they are skipped. Warm-ups and core moves with `uses_hands` (arm bike, rower, elliptical, bird dog) are hidden. Suggest getting it checked if it's swollen or getting worse |
 | Upper body, Chest, Barbell or Powerlifting pick | Becomes Legs & glutes for today |
 | Grip & core pick | Becomes Core for today |
+| A package session (FB-063) | Becomes Legs & glutes for today, and stays due |
 | Knee and hand both hurt | Every pick becomes Core: the bridge, dead bug, plank, the core section and cardio are what's left |
 
 Saved per session as `pain_checks` rows `hand_left` / `hand_right`. It only lasts for that session; there is no hand mode.
@@ -167,6 +169,7 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 ## Next session
 - The recommendation is the opposite of the last finished A or B, A when there is none. A week with too few days left can change it ("Shorter week" below).
 - Focus sessions (FB-024) count for the week but don't move the A/B rotation.
+- With a package picked (FB-063), the recommendation is the session after the last finished one of that package, the first when there is none. Other workouts and days off don't move it, and A and B keep their own turn. A shorter week can still recommend Upper body or Legs & glutes for a day; the package waits.
 
 ## Shorter week (FB-039) **(assumption)**
 When the workouts left this week are more than the days left (today included), every day left is a training day. The recommendation then changes so the days left still cover the whole body:

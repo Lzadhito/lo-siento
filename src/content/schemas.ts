@@ -131,6 +131,8 @@ export const ReplacementSchema = z.strictObject({
   /** Done with a barbell. */
   barbell: z.literal(true).optional(),
   knee_friendly: z.boolean(),
+  /** One leg does the work: gives way to the bodyweight squat to bench while knee mode is on (docs/RULES.md "Knees"). */
+  knee_heavy: z.literal(true).optional(),
   /** Grips a handle or weight, or leans on the hands: left out while a hand hurts (quick check). */
   uses_hands: z.literal(true).optional(),
   /** Loads the spine standing, unsupported or overhead: left out while the back hurts (quick check). */

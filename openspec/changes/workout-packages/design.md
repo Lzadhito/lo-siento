@@ -16,12 +16,12 @@ Bold is new. Every session is full body, so it suits any weekly goal: at 2 or mo
 ### New exercises (start loads per hand, all **assumptions**)
 | Move | Group | Tier 1 | Tier 2 | Flags |
 |---|---|---|---|---|
-| Dumbbell step-up | Legs | bodyweight | bodyweight | not knee-friendly, uses_hands, loads_back |
-| Split squat | Legs | bodyweight | bodyweight | not knee-friendly, uses_hands, loads_back |
+| Dumbbell step-up | Legs | bodyweight | bodyweight | knee_heavy, uses_hands, loads_back |
+| Split squat | Legs | bodyweight | bodyweight | knee_heavy, uses_hands, loads_back |
 | One-arm dumbbell row, hand and knee on a bench | Upper back | 8 kg | 4 kg | uses_hands, loads_back |
 
-- None gets the "Not safe for back pain" chip: loads are light and the row has a hand and knee on the bench. On a "Back hurts" day they give way like every `loads_back` move. **Needs Dito's safety sign-off.**
-- Knee pain today rests the legs as now. In knee mode the step-up and split squat give way to the squat to bench. That is new: today `knee_friendly` only filters what Swap offers, so it needs a test.
+- None gets the "Not safe for back pain" chip: loads are light and the row has a hand and knee on the bench. On a "Back hurts" day they give way like every `loads_back` move. OK'd by Dito on the plan's decision card (27 Dec).
+- Knee pain today rests the legs as now. In knee mode the step-up and split squat give way to the squat to bench. That is new: today `knee_heavy` only hides a warm-up, so it needs a test.
 - Low step first. The split squat keeps both feet on the floor.
 - Pictures: free-exercise-db has the step-up and the row. Its dumbbell split squat has the back foot on a bench, a harder move, so ours gets a drawing.
 
@@ -48,7 +48,7 @@ Search summaries only, the papers couldn't be opened here:
 
 ## Screen
 - The first tab is still "Recommended". The card title becomes "Functional strength" with "1 of 3".
-- Next to the title, a "Change" button opens a daisyUI modal: one photo card per package with its name and one short line. The current one is marked.
+- Next to the title, a "Packages" button opens a daisyUI modal: one photo card per package with its name and one short line. The current one is marked.
 - The single-day Functional tab stays.
 
 ## Alternatives

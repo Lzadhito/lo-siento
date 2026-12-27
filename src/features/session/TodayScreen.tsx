@@ -18,8 +18,9 @@ import { catchUpNote, pickedNote } from "./copy";
 import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, pickedNext, readTraining, sessionCheck, type Training } from "./history";
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
-import { buildToday } from "./plan";
-import { activities, findFocus, findMove, focusSessions, patternFocus, WORKOUT } from "../../content";
+import { PackagePicker } from "./PackagePicker";
+import { buildToday, dueInPackage } from "./plan";
+import { activities, findFocus, findMove, focusSessions, packageOf, patternFocus, WORKOUT } from "../../content";
 import { saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
 import { ActivityIcon } from "./ActivityIcon";
@@ -105,11 +106,11 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
   const danger = () => !open() && hasDangerSign(checked().danger);
   const pregnant = () => props.profile.is_pregnant_or_breastfeeding;
   /** What a pick turns into with today's check (RULES.md "Knees" and "Hands"). The person's own pick is kept underneath. */
-  const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none", pregnant() || check(t).back);
-  /** The session on today: the person's pick, or the recommendation, which a shorter week can change (FB-039). */
+  const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none", pregnant() || check(t).back, packageOf(id) !== undefined);
+  /** The session on today: the person's pick, or the recommendation: the package's next one (FB-063) or A and B, which a shorter week can change (FB-039). */
   const chosen = (t: Training) => {
     const week = picked() || isShort() ? null : catchUpAt(t, props.profile.sessions_per_week, new Date().toISOString());
-    return fitted(t, picked() ?? week?.pick ?? null);
+    return fitted(t, picked() ?? week?.pick ?? dueInPackage(props.profile, t));
   };
   const plan = (t: Training) =>
     buildToday({
@@ -204,7 +205,17 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                       onPick={setPicked}
                     />
                   </Show>
-                  <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
+                      <Show when={packageOf(today().focus?.id)}>
+                        {(p) => <span class="badge badge-primary my-1" data-testid="package-place">{p().at} of {p().pkg.sessions.length}</span>}
+                      </Show>
+                    </div>
+                    <Show when={!open()}>
+                      <PackagePicker profile={props.profile} onPicked={() => setPicked(null)} />
+                    </Show>
+                  </div>
                   <p class="text-sm opacity-70">
                     {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
                   </p>
@@ -337,9 +348,9 @@ const pushedNames = (plan: { items: { pushed: boolean; skipped: boolean; exercis
 
 const recommended = { name: "Recommended", why: "Your next full-body session." };
 /** The card's title: the picked focus, or Recommended (the next A or B; the letter stays internal). */
-const pickName = (f: { name: string } | null | undefined) => (f ? f.name : recommended.name);
+const pickName = (f: { id: string; name: string } | null | undefined) => (f ? (packageOf(f.id)?.pkg.name ?? f.name) : recommended.name);
 const pickWhy = (f: { id: string } | null | undefined) => {
-  const why = f && focusSessions.find((x) => x.id === f.id)?.why;
+  const why = findFocus(f?.id)?.why;
   return why ? `${why}.` : recommended.why;
 };
 

@@ -1,10 +1,10 @@
-import { allExercises, findExercise, findFocus, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
+import { allExercises, findExercise, findFocus, findPackage, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
 import { allowedToday, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
-import { glutePick, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
+import { glutePick, nextInPackage, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
 import { pushToday } from "../../domain/session/weak";
-import { KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
+import { KNEE_SQUAT_ID, KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
 import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
 import { prefill, type LastSet } from "../../domain/progression/guide";
@@ -27,6 +27,7 @@ import {
   swapFor,
   tooEasyBefore,
   tooEasyLastTime,
+  weekPickOf,
   weakMusclesNow,
   type Training,
 } from "./history";
@@ -129,6 +130,12 @@ const standInsFor = (slot: string) => {
   return allExercises.filter((e) => e.id !== slot && replacements.some((r) => r.id === e.id && r.replaces.some((x) => roots.includes(x))));
 };
 
+/** FB-063: the session that is due in this person's package, or null when they follow A and B. */
+export function dueInPackage(profile: Profile, t: Training): string | null {
+  const pkg = findPackage(profile.workout_package);
+  return pkg ? nextInPackage(pkg.sessions.map((s) => s.id), finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null }))) : null;
+}
+
 export type TodayInput = {
   profile: Profile;
   training: Training;
@@ -141,7 +148,7 @@ export type TodayInput = {
   sessionId?: string;
   /** The ±30-minute version. */
   short?: boolean;
-  /** FB-024: a ready-made focus session id (src/content/focus-sessions.ts); none means the recommended A or B. */
+  /** FB-024, FB-063: a ready-made session id (src/content/focus-sessions.ts, packages.ts); none means the recommended A or B. */
   focus?: string | null;
   /** Today's hurt hand from the quick check. */
   hand?: HandStatus;
@@ -201,7 +208,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   // An open session is read as of its start, so it doesn't change halfway or past midnight.
   const startedAt = training.sessions.find((s) => s.id === sessionId)?.started_at ?? now;
   const week = short ? null : catchUpAt(training, profile.sessions_per_week, startedAt);
-  const catchUp = week && week.pick === (focusSession?.id ?? null) ? week : null;
+  const catchUp = week && week.pick === weekPickOf(focus) ? week : null;
   const gets = (pattern: string | null) => {
     const area = areaOf(pattern);
     return area !== null && !!catchUp?.extra.includes(area) && pushToday([pattern!], { reduced, back, short, knee: knee !== "none" }).length > 0;
@@ -214,10 +221,12 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const programId = glute ? (back || hand !== "none" ? rec : (chosen[slotKey] ?? glute.recommended)) : rec;
     const swap = swapFor(training, rec, sessionId);
     // A hurt hand or sore back: a stand-in for this slot (bench squat for the goblet squat), otherwise skip it today.
-    const rest = restFor(avoid, exercise(swap?.to_exercise ?? programId), standInsFor(rec));
+    // One-legged moves wait until knee mode ends (RULES.md "Knees").
+    const planned = exercise(swap?.to_exercise ?? programId);
+    const rest = restFor(avoid, kneeMode && planned.knee_heavy ? exercise(KNEE_SQUAT_ID) : planned, standInsFor(rec));
     const id = rest.use;
     const e = exercise(id);
-    const standIn = id !== (swap?.to_exercise ?? programId);
+    const standIn = id !== planned.id;
     const saved = loadFromKg(eased.get(id) ?? settingFor(training, id)?.current_weight_kg ?? null);
     const load = saved ?? (swap || standIn || !item.start_load ? startLoadFor(tier, id) : startLoad(tier, { start_load: item.start_load }));
     const history = setHistory(training, id);

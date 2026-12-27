@@ -116,6 +116,29 @@ Picked on the Today page instead of the recommended A or B (Recommended stays th
 | Barbell (FB-019) | Landmine squat, bench press, bar row, glute bridge (hip thrust offer), landmine press |
 | Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. |
 
+## Packages (FB-063)
+A ready-made plan of several sessions, picked once with "Packages" on Today. The recommended session then comes from it, in turn (`RULES.md` "Next session"). Without a pick it is A and B, shown as "Full body". Each session keeps the warm-up, the core section and zone 2 cardio. Source: `src/content/packages.ts`.
+
+**Functional strength (assumption)**
+
+| Slot | 1 | 2 | 3 |
+|---|---|---|---|
+| Legs | Goblet squat to bench | Dumbbell step-up | Split squat |
+| Hips | Glute bridge (hip thrust offer) | Stability ball leg curl | Glute bridge (hip thrust offer) |
+| Push | Incline push-up | Half-kneeling landmine press | Standing cable chest press |
+| Pull | Seated cable row | Lat pulldown | One-arm dumbbell row |
+| Carry or brace | Farmer carry | Pallof press | Suitcase carry |
+
+Three moves are new, back-friendly, and also in Swap. 10-12 reps per side. Start loads are per hand and **assumptions**.
+
+| Move | Muscles | Tier 1 start | Tier 2 start |
+|---|---|---|---|
+| Dumbbell step-up | Legs | bodyweight | bodyweight |
+| Split squat, both feet on the floor | Legs | bodyweight | bodyweight |
+| One-arm dumbbell row, hand and knee on a bench | Upper back | 8 kg | 4 kg |
+
+The technique points are common coaching cues, not checked with a trainer. No loaded twisting (wood chop): the Pallof press and suitcase carry train resisting a twist or a lean instead.
+
 When the knee check says stop legs, a Legs & glutes pick becomes Upper body for that day (RULES.md "Knees").
 
 ## Not in the app
@@ -212,6 +235,6 @@ Body part icons on the done screen (FB-052) come from [Game Icons](https://game-
 
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when there is no picture of the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
-Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
+Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, split squat. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
 Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).

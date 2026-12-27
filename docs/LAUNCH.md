@@ -39,6 +39,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Rowing warm-up (FB-002, CONTENT.md "Warm-up options"): shown at every level with a form tip, hidden while the back or a hand hurts.
 - [ ] Session order (FB-010, RULES.md "Session order"): warm-up first, then every section in any order.
 - [ ] Focus sessions (FB-024, CONTENT.md "Focus sessions", `src/content/focus-sessions.ts`): Chest = 3 presses + 2 pulls; Core = Big 3 (same 3 x 10 s) plus bridge and two carries, a shorter day; a Legs & glutes pick becomes Upper body when the knee check says stop legs.
+- [ ] Packages (FB-063, CONTENT.md "Packages"): the three Functional strength lists, start loads and technique points of the step-up, split squat and one-arm row, no "Not safe for back pain" chip on them, and one-legged moves becoming the squat to bench in knee mode.
 - [ ] Hurt hand (RULES.md "Hands"): which exercises count as `uses_hands` (exercises.ts, replacements.ts), the goblet squat to bench-squat stand-in, Upper body or Chest becoming Legs & glutes, and the session note wording.
 - [ ] Class day (FB-026, RULES.md "Class day"): `CLASS_REST_DAYS` 2 days for the suggestion, and the preset body parts per class and sport (`src/content/class-types.ts`).
 

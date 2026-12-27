@@ -226,6 +226,23 @@ const landminePress = (end) => {
   });
 };
 
+// Both feet stay on the floor (FB-063); the free photos have the back foot on a bench, which is harder.
+const splitSquat = (end) => {
+  const drop = end ? 52 : 0;
+  const hand = [298, 234 + drop];
+  const bell =
+    tube([[hand[0] - 26, hand[1] + 2], [hand[0] + 26, hand[1] + 2]], 6, C.steel) +
+    box(hand[0] - 46, hand[1] - 14, 20, 32, C.dark) +
+    box(hand[0] + 26, hand[1] - 14, 20, 32, C.dark);
+  return figure({
+    hip: [292, 224 + drop], shoulder: [294, 124 + drop], head: [301, 74 + drop],
+    legFar: { foot: [204, 350], toe: [16, 18], bend: -1 },
+    legNear: { foot: [360, 356], bend: -1 },
+    middle: bell,
+    armNear: { hand, bend: 1 },
+  });
+};
+
 const drawings = {
   Drawing_Bird_Dog: [birdDog, "60 110 450 300"],
   Drawing_Curl_Up: [curlUp, "85 160 405 270"],
@@ -235,6 +252,7 @@ const drawings = {
   Drawing_Glute_Drive: [gluteDrive],
   Drawing_Landmine_Squat: [landmineSquat],
   Drawing_Landmine_Press: [landminePress],
+  Drawing_Split_Squat: [splitSquat],
 };
 
 for (const [name, [draw, view]] of Object.entries(drawings)) {
