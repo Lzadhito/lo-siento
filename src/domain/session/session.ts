@@ -13,6 +13,15 @@ export function nextTemplate(all: { template: Template; finished_at: string; foc
   return last.template === "A" ? "B" : "A";
 }
 
+/**
+ * FB-063: the package session that is due: the one after the last finished one of this package, the first when there
+ * is none. Anything else done in between doesn't move it, and neither do days off.
+ */
+export function nextInPackage(ids: readonly string[], all: { finished_at: string; focus?: string | null }[]): string {
+  const last = all.filter((s) => s.focus && ids.includes(s.focus)).sort((a, b) => a.finished_at.localeCompare(b.finished_at)).at(-1);
+  return ids[last ? (ids.indexOf(last.focus!) + 1) % ids.length : 0]!;
+}
+
 export type WarmupOption = { id: string; knee_heavy?: true };
 
 /**
@@ -69,11 +78,14 @@ export function focusForToday<F extends string>(
   knee: "none" | "friendly" | "stop_legs" | string,
   handHurts = false,
   noHeavy = false,
+  /** FB-063: a session from a package, which trains the whole body like A and B. */
+  inPackage = false,
 ): F | "upper" | "legs" | "core" | "barbell" | null {
   if (handHurts && knee === "stop_legs") return "core";
   if (picked === "legs" && knee === "stop_legs") return "upper";
   // Nothing to grip with a hurt hand: the Core session keeps the core half (FB-040).
   if (handHurts && picked === "grip") return "core";
+  if (handHurts && inPackage) return "legs";
   // A hurt hand skips every press, pull and carry, so an Upper body, Chest or Arms pick becomes Legs & glutes.
   if (handHurts && (picked === "upper" || picked === "chest" || picked === "arms" || picked === "barbell" || picked === "powerlifting")) return "legs";
   // Pregnant or breastfeeding, a sore back or resting legs: the back-friendly Barbell session stands in (RULES.md "Barbell").

@@ -47,6 +47,8 @@ export interface Profile extends BaseRow {
   share_body_weight?: boolean;
   /** FB-051: id of a ready-made avatar (src/content/avatars.ts). Null or missing: the first letter of the name. */
   avatar?: string | null;
+  /** FB-063: the ready-made plan this person follows (src/content/packages.ts). Null or missing: sessions A and B. */
+  workout_package?: string | null;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */
   share_button?: boolean;
 }

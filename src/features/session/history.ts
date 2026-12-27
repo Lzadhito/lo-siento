@@ -3,7 +3,7 @@ import type { ClassLog, ExerciseSetting, GymMachine, PainCheck, SetLog, Swap, Wo
 import { handStatusFrom, isHeavySoreness, kneeModeOn, kneeStatus, type HandStatus, type KneeCheck, type KneeStatus } from "../../domain/safety/safety";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { countedTimes } from "../../domain/classes/classes";
-import { findExercise, findMove, type Exercise } from "../../content";
+import { findExercise, findMove, packageOf, type Exercise } from "../../content";
 import { countedWalks } from "../../domain/walk/walk";
 import { localDate } from "../../domain/week/week";
 import { weakNow } from "../../domain/session/weak";
@@ -134,6 +134,9 @@ export function catchUpAt(t: Training, target: number, at: string): CatchUp | nu
   return catchUp({ counted: countedWorkouts(t), workouts: [...gym, ...classes], target, now: at });
 }
 
+/** How the shorter week sees a session: a package session is full body, like A and B (null). */
+export const weekPickOf = (focus: string | null | undefined): string | null => (focus && !packageOf(focus) ? focus : null);
+
 /** True when the last session with this exercise gave it the extra shorter-week set. */
 export function caughtUpLastTime(t: Training, target: number, exerciseId: string, pattern: string | null): boolean {
   const last = sessionsWith(t, exerciseId).at(-1);
@@ -142,7 +145,7 @@ export function caughtUpLastTime(t: Training, target: number, exerciseId: string
   const check = sessionCheck(t, last);
   if (check.lowEnergy || check.back || (check.knee !== "none" && area === "legs")) return false;
   const c = catchUpAt(t, target, last.started_at);
-  return c !== null && c.pick === (last.focus ?? null) && c.extra.includes(area);
+  return c !== null && c.pick === weekPickOf(last.focus) && c.extra.includes(area);
 }
 
 /** Saved loads that the break rule eases, with their new value in kg. */

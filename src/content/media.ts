@@ -62,6 +62,10 @@ export const exerciseMedia: Record<string, string | null> = {
   romanian_deadlift: "Romanian_Deadlift",
   overhead_press: "Standing_Military_Press",
   barbell_row: "Bent_Over_Barbell_Row",
+  // One leg and one arm at a time (FB-063).
+  db_step_up: "Dumbbell_Step_Ups",
+  split_squat: "Drawing_Split_Squat",
+  one_arm_db_row: "One-Arm_Dumbbell_Row",
   // Grip and core (FB-040). The hang is one position, so Dead_Hang holds the pull-up's start photo twice.
   dead_bug: "Dead_Bug",
   dead_hang: "Dead_Hang",
