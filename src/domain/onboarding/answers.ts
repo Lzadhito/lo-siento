@@ -20,6 +20,8 @@ export type Answers = {
   level?: "starting" | "steady" | "strong";
   /** Null or missing: reminders off. */
   remind_hour?: number | null;
+  /** FB-051: a ready-made avatar id. Null or missing: the first letter of the nickname. */
+  avatar?: string | null;
   /** FB-048: the person's own reward at step 3. Empty or missing: none. */
   treat?: string;
 };
@@ -61,6 +63,7 @@ export function finishAnswers(a: Answers) {
     screening: { back: a.old_back ?? false, knee: a.old_knee ?? false },
     days,
     reminderHour: a.remind_hour ?? null,
+    avatar: a.avatar ?? null,
     treat: a.treat?.trim() ?? "",
   };
 }
