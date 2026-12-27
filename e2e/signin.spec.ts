@@ -51,7 +51,7 @@ test("a guest's data goes to the account, and a new phone gets it back without s
   release();
   await expect(home(phone)).toBeVisible();
   await phone.goto("/profile?tab=details");
-  await expect(phone.getByLabel("Name")).toHaveValue("Budi");
+  await expect(phone.getByLabel("Nickname")).toHaveValue("Budi");
   await phone.goto("/setup");
   await expect(home(phone)).toBeVisible();
   await other.close();
@@ -71,7 +71,7 @@ test("someone who went through setup again keeps their first profile, and sync w
   await google(page).click();
   await expect(home(page)).toBeVisible();
   await page.goto("/profile?tab=details");
-  await expect(page.getByLabel("Name")).toHaveValue("Sari");
+  await expect(page.getByLabel("Nickname")).toHaveValue("Sari");
   // Nothing is stuck: the plan made during the second setup reached the account.
   await expect.poll(() => server.rows("week_plans").map((r) => r.user_id)).toEqual([user_id]);
   expect(server.rows("profiles")).toHaveLength(1);
@@ -116,7 +116,7 @@ test("a friend's profile opens from the Friends page, and is gone once they stop
   await page.goto("/login");
   await google(page).click();
   await completeSetup(page);
-  await page.goto("/friends");
+  await page.goto("/friends?tab=people");
   await page.getByRole("link", { name: "Sari" }).click();
   await expect(page.getByRole("heading", { name: "Sari" })).toBeVisible();
   await expect(page.getByText("14 workouts so far")).toBeVisible();

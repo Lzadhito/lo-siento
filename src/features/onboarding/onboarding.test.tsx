@@ -42,6 +42,7 @@ describe("onboarding", () => {
     for (const label of ["Nickname", "Birth year", "Height (cm)", "Weight (kg)", "Remind me at", "3rd workout treat"]) expect(u.getByLabelText(label), label).toBeTruthy();
     for (const name of ["Sex", "Training days (optional)", "Your level", "Anything we should know about?"]) expect(u.getByRole("group", { name }), name).toBeTruthy();
     expect(u.getByText("This app gives general guidance. It isn't medical advice.")).toBeTruthy();
+    expect(u.getByText(/People can find you by nickname\. Friends you accept see your sessions/)).toBeTruthy();
     expect(u.queryByText(/partner|household|share/i)).toBeNull();
   });
 

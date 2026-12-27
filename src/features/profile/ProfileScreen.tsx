@@ -3,7 +3,7 @@ import { useLocation } from "@solidjs/router";
 import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { BodyWeightCard } from "../body/BodyWeight";
-import { ProgressSharing } from "../friends/ProgressSharing";
+import { FriendSharing } from "../friends/FriendSharing";
 import { ConsistencyCard } from "../progress/ConsistencyCard";
 import { readProgress, type Progress } from "../progress/data";
 import { ProgressCards } from "../progress/ProgressCards";
@@ -52,7 +52,6 @@ function MyProgress(props: { profile: Profile }) {
           <ConsistencyCard data={d()} />
           <BodyWeightCard profile={props.profile} />
           <ProgressCards profile={props.profile} />
-          <ProgressSharing profile={props.profile} />
         </>
       )}
     </Show>
@@ -69,6 +68,7 @@ function Details(props: { profile: Profile }) {
         </div>
       </Show>
       <AvatarPicker profile={props.profile} />
+      <FriendSharing profile={props.profile} />
       <ProfileForm initial={props.profile} submitLabel="Save" onSaved={() => setSaved(true)} />
       <PermanentSwaps profile={props.profile} />
     </>

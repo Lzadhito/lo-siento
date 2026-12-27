@@ -261,14 +261,37 @@ insert into set_logs (id, user_id, session_id, exercise_id, set_no, weight_kg, r
   (gen_random_uuid(), :A, 'a0000000-0000-0000-0000-000000000001', 'leg_press', 1, 40, 10, now(), now()),
   (gen_random_uuid(), :A, 'a0000000-0000-0000-0000-000000000001', 'leg_press', 2, 40, 10, now(), now()),
   (gen_random_uuid(), :A, 'a0000000-0000-0000-0000-000000000001', 'chest_press', 1, 20, 10, now(), now());
-select invite_friend('  C@Example.com ');
-select invite_friend('nobody@example.com');
-select pg_temp.check((select count(*) from my_friends()) = 0, 'my outgoing requests are not listed, so an invite does not reveal who has an account');
-select pg_temp.check((select count(*) from friend_invites) = 2, 'A sees the two invites A sent');
+select pg_temp.check((select count(*) from find_people('c')) = 0, 'one letter finds nobody');
+select pg_temp.check((select count(*) from find_people('  ')) = 0 and (select count(*) from find_people('%%')) = 0, 'no way to list everyone');
+select pg_temp.check((select user_id from find_people(' CY ')) = :C, 'A finds C by name');
+select pg_temp.check((select count(*) from find_people('ann')) = 0, 'I am not in my own search');
+do $$ begin
+  perform invite_friend('c@example.com');
+  raise exception 'FAIL: invites by email still work';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform follow_user(auth.uid());
+  raise exception 'FAIL: followed myself';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
+select follow_user(:C);
+select follow_user(:C);
+select pg_temp.check((select status from my_friends()) = 'requested', 'A sees the request A sent, once');
+select pg_temp.check((select count(*) from friend_feed()) = 0 and friend_progress(:C) is null, 'following shows nothing before it is accepted');
+do $$ begin
+  perform * from friendships;
+  raise exception 'FAIL: the app read friendships directly';
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform respond_friend((select friendship_id from my_friends()), true);
+  raise exception 'FAIL: accepted my own request';
+exception when raise_exception then
+  if sqlerrm like 'FAIL%' then raise; end if;
+end $$;
 reset role;
 
 select pg_temp.as_user(:C);
-select pg_temp.check((select count(*) from friend_invites) = 0, 'C cannot read A invites');
 select pg_temp.check((select display_name from my_friends() where status = 'pending') = 'Ann', 'C sees the request from A');
 select pg_temp.check((select count(*) from friend_feed()) = 0, 'nothing in the feed while the request is pending');
 do $$ begin
@@ -288,7 +311,6 @@ do $$ begin
   update profiles set avatar = 'https://example.com/me.png' where user_id = auth.uid();
   raise exception 'FAIL: an avatar that is not an id was saved';
 exception when check_violation then null; end $$;
-select pg_temp.check((select count(*) from friend_invites where email = 'c@example.com' and deleted_at is null) = 0, 'accepted invite is closed');
 update profiles set share_with_friends = true where user_id = :A;
 reset role;
 
@@ -555,9 +577,7 @@ reset role;
 
 -- Someone invited before they have an account gets the request when they join.
 insert into auth.users values (:D, 'd@example.com');
-select pg_temp.as_user(:C);
-select invite_friend('d@example.com');
-reset role;
+insert into friend_invites (invited_by, email) values (:C, 'd@example.com');
 select pg_temp.as_user(:D);
 insert into profiles (id, user_id, display_name, sex, birth_year, height_cm, weight_kg, activity_factor, sessions_per_week, created_at, updated_at)
 values (gen_random_uuid(), :D, 'Dee', 'F', 1995, 160, 55, 1.375, 3, now(), now());
@@ -566,7 +586,21 @@ select respond_friend((select friendship_id from my_friends()), false);
 select pg_temp.check((select count(*) from my_friends()) = 0, 'declined request is gone');
 reset role;
 select pg_temp.as_user(:C);
-select pg_temp.check((select count(*) from my_friends()) = 1, 'declining is silent: the inviter still has just A');
+select pg_temp.check((select status from my_friends() where user_id = :D) = 'requested', 'rejecting is silent: it still says requested');
+select unfriend((select friendship_id from my_friends() where user_id = :D));
+select pg_temp.check((select count(*) from my_friends()) = 1, 'a sent request can be taken back');
+select follow_user(:D);
+select pg_temp.check((select status from my_friends() where user_id = :D) = 'requested', 'asking again after a rejection looks the same');
+reset role;
+select pg_temp.as_user(:D);
+select pg_temp.check((select count(*) from my_friends()) = 0, 'but does not reach the person who rejected it');
+select follow_user(:C);
+select pg_temp.check((select status from my_friends()) = 'active', 'until they follow back: then both agreed');
+select unfriend((select friendship_id from my_friends()));
+select pg_temp.check((select count(*) from my_friends()) = 0, 'unfollowed');
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from my_friends()) = 1, 'unfollowing ends it for both');
 
 -- Unfriend: access ends at once, both ways.
 select unfriend((select friendship_id from my_friends()));

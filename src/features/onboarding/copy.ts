@@ -2,6 +2,8 @@
 
 export const title = "Hey, welcome!";
 export const signIn = "Have an account? Sign in";
+/** FB-057: new people can be found and share sessions with accepted friends, and this line is where they learn it. */
+export const nickname = "People can find you by nickname. Friends you accept see your sessions. Change it in Profile.";
 /** Why we ask for the numbers and sex: one line for all of them. */
 export const why = "Sets your starting weights and daily calories.";
 export const days = {

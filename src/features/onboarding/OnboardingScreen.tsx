@@ -128,6 +128,9 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
             {err("display_name")}
           </fieldset>
           {numberField("birth_year", "Birth year", "numeric", "e.g. 1992")}
+          <div class="col-span-2">
+            <Hint text={copy.nickname} />
+          </div>
           {numberField("height_cm", "Height (cm)", "decimal")}
           {numberField("weight_kg", "Weight (kg)", "decimal")}
           <Group legend="Sex">

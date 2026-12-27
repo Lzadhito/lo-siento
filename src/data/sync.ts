@@ -3,7 +3,7 @@ import { list, softDelete } from "./repo";
 import { extraRows, pulledUpTo, pullSince, rowsToWrite } from "../domain/sync/merge";
 import type { Answer } from "../domain/friends/ask";
 import { fromMove } from "../domain/friends/feed";
-import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, FriendInvite, GymMachine, Move, OutboxEntry, Profile, TableName, TogetherDay, WeekPlan } from "./types";
+import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, GymMachine, Move, OutboxEntry, Profile, TableName, TogetherDay, WeekPlan } from "./types";
 
 /**
  * What sync needs from the server. The real one wraps Supabase (supabaseApi.ts); tests pass a fake.
@@ -12,14 +12,13 @@ import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, FriendInvite, Gym
 export interface SyncApi {
   upsert(table: TableName, rows: Record<string, unknown>[]): Promise<void>;
   machines(): Promise<(Omit<GymMachine, "household_id"> & { household_id?: string })[]>;
-  /** F42: friends and requests to me, the safe feed, my open invites, pokes to and from me. */
+  /** F42: friends and requests both ways, the safe feed, pokes to and from me. */
   friends(): Promise<FriendEntry[]>;
   friendFeed(): Promise<FeedItem[]>;
   /** FB-049: friends' classes and walks, only the kind. */
   friendMoves(): Promise<Move[]>;
   /** FB-049: today and yesterday, where a friend and I both trained. */
   togetherDays(): Promise<TogetherDay[]>;
-  friendInvites(): Promise<FriendInvite[]>;
   pokes(userId: string): Promise<Record<string, unknown>[]>;
   /** My answer to a friend's question. The server ignores one that comes too late. */
   answerPoke(id: string, answer: Answer): Promise<void>;
@@ -148,17 +147,14 @@ export async function pullShared(api: SyncApi, ctx: SyncContext): Promise<void> 
   const friends = await api.friends();
   const feed = [...(await api.friendFeed()), ...(await api.friendMoves()).map(fromMove)];
   const together = await api.togetherDays();
-  const invites = await api.friendInvites();
   const active = new Set(friends.filter((f) => f.status === "active").map((f) => f.user_id));
-  await db.transaction("rw", [db.friend_list, db.friend_feed, db.friend_invites, db.together_days], async () => {
+  await db.transaction("rw", [db.friend_list, db.friend_feed, db.together_days], async () => {
     await db.friend_list.clear();
     await db.friend_list.bulkPut(friends);
     await db.friend_feed.clear();
     await db.friend_feed.bulkPut(feed.filter((i) => active.has(i.user_id)));
     await db.together_days.clear();
     await db.together_days.bulkPut(together.filter((t) => active.has(t.user_id)));
-    await db.friend_invites.clear();
-    await db.friend_invites.bulkPut(invites);
   });
 
   // Questions: mine come back with their answers, theirs as received. Not put in the outbox (they came from the server).

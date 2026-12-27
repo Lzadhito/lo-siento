@@ -79,11 +79,11 @@ Each answer SHALL be saved on the phone as it is given, with no network needed. 
 - **THEN** the page shows those answers
 
 ### Requirement: No partner step
-Onboarding SHALL NOT ask about a partner, a household or sharing. A new profile's sharing SHALL stay off.
+Onboarding SHALL NOT ask about a partner, a household or sharing. It SHALL say in one line that people can find the person by nickname, that friends they accept see their sessions, and that Profile changes it.
 
 #### Scenario: Full run
 - **WHEN** a person fills in the page
-- **THEN** nothing mentions a partner or sharing, and sharing is off
+- **THEN** nothing asks about a partner or sharing, and the line about the nickname and accepted friends is shown
 
 ### Requirement: Guest use with sign-in later
 Onboarding and the app SHALL work fully without an account. The onboarding page SHALL offer a small "Have an account? Sign in" link. For a person not signed in, the app SHALL offer sign-in on the session recap ("Save your progress", until signed in or closed once) and where free-text food would get an AI estimate, and SHALL never block other features behind it.

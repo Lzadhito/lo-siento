@@ -58,7 +58,7 @@ for (const width of [360, 390, 430]) {
     await page.goto("/");
     await completeSetup(page);
     const bar = page.getByRole("navigation", { name: "Main" });
-    for (const path of ["/", "/food", "/friends", "/profile", "/settings"]) {
+    for (const path of ["/", "/food", "/friends", "/profile", "/profile?tab=details", "/settings"]) {
       await page.goto(path);
       const box = (await bar.boundingBox())!;
       expect(Math.round(box.y + box.height), `${path}: the bar sits at the bottom`).toBe(780);
