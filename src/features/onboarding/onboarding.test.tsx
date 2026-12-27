@@ -6,6 +6,7 @@ import { list } from "../../data/repo";
 import { hasScreening, readTraining } from "../session/history";
 import { readWeekPlan } from "../progress/weekPlan";
 import { OnboardingScreen } from "./OnboardingScreen";
+import { AVATARS } from "../../content/avatars";
 import { readDraft, readPendingReminder } from "./storage";
 
 type Utils = ReturnType<typeof render>;
@@ -44,6 +45,19 @@ describe("onboarding", () => {
     expect(u.getByText("This app gives general guidance. It isn't medical advice.")).toBeTruthy();
     expect(u.getByText(/People can find you by nickname\. Friends you accept see your sessions/)).toBeTruthy();
     expect(u.queryByText(/partner|household|share/i)).toBeNull();
+  });
+
+  test("an avatar picked on the page is saved with the profile", async () => {
+    const onDone = vi.fn();
+    const u = render(() => <OnboardingScreen onDone={onDone} />);
+    fill(u);
+    expect(pressed(u, "Use the first letter")).toBe("true");
+    click(u, AVATARS[0]!.label);
+    expect(pressed(u, AVATARS[0]!.label)).toBe("true");
+    click(u, "Let's go");
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    const [p] = await list("profiles");
+    expect(p!.avatar).toBe(AVATARS[0]!.id);
   });
 
   test("one tap saves profile, screening and this week's plan", async () => {
