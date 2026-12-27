@@ -6,6 +6,7 @@ import { DAY_NAMES, toggleDay } from "../../domain/week/plan";
 import { supabase } from "../../data/supabase";
 import { signIn } from "../../data/syncRunner";
 import { formatHour, REMIND_HOURS } from "../notify/push";
+import { CheckIcon, type CheckIconId } from "../safety/CheckIcon";
 import { notMedicalAdvice, screening } from "../safety/copy";
 import * as copy from "./copy";
 import { checkAnswers, finishOnboarding } from "./finish";
@@ -43,6 +44,7 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
     set({ [key]: numOrUndefined(value) });
   };
 
+  const picked = () => (a().days ?? []).length;
   const recommended = () => (a().sex ? recommendLevel(a().sex!) : undefined);
   const level = () => LEVELS.find((l) => l.id === withLevel(a()).level);
   /** A level that was only the recommendation follows the new sex; another pick stays. */
@@ -113,12 +115,12 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
         <div class="grid grid-cols-2 gap-x-3 gap-y-1">
           <fieldset class="fieldset min-w-0 py-0">
             <label class="fieldset-legend" for="display_name">
-              Name
+              Nickname
             </label>
             <input
               id="display_name"
               class="input input-lg w-full"
-              autocomplete="given-name"
+              autocomplete="nickname"
               value={a().display_name ?? ""}
               aria-describedby={describedBy("display_name")}
               onInput={(e) => set({ display_name: e.currentTarget.value })}
@@ -144,7 +146,7 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
           </Group>
         </div>
 
-        <Group legend={copy.days}>
+        <Group legend={copy.days.label}>
           <div class="grid grid-cols-7 gap-1">
             <For each={DAY_NAMES}>
               {(name, i) => (
@@ -152,7 +154,7 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
               )}
             </For>
           </div>
-          {err("days")}
+          <Hint text={picked() > 0 ? copy.days.count(picked()) : copy.days.none} />
         </Group>
 
         <Group legend={copy.level.label}>
@@ -170,8 +172,8 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
 
         <Group legend={screening.question}>
           <div class="grid grid-cols-2 gap-3">
-            <Pick label={screening.back} small on={a().old_back ?? false} onClick={() => set({ old_back: !a().old_back })} />
-            <Pick label={screening.knee} small on={a().old_knee ?? false} onClick={() => set({ old_knee: !a().old_knee })} />
+            <Pick label={screening.back} icon="back" small on={a().old_back ?? false} onClick={() => set({ old_back: !a().old_back })} />
+            <Pick label={screening.knee} icon="knee" small on={a().old_knee ?? false} onClick={() => set({ old_knee: !a().old_knee })} />
           </div>
           <Hint text={notMedicalAdvice} />
         </Group>
@@ -205,7 +207,7 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
             />
           </fieldset>
           <div class="col-span-2">
-            <Hint text={a().remind_hour != null ? copy.reminder.needsAccount : copy.treat.hint} />
+            <Hint text={a().remind_hour == null ? copy.treat.hint : picked() > 0 ? copy.reminder.needsAccount : copy.reminder.needsDays} />
           </div>
         </div>
 
@@ -230,7 +232,7 @@ function Hint(props: { text: string }) {
   return <p class="text-sm opacity-70">{props.text}</p>;
 }
 
-function Pick(props: { label: string; on: boolean; small?: boolean; onClick: () => void }) {
+function Pick(props: { label: string; on: boolean; small?: boolean; icon?: CheckIconId; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -238,6 +240,7 @@ function Pick(props: { label: string; on: boolean; small?: boolean; onClick: () 
       aria-pressed={String(props.on) as "true" | "false"}
       onClick={props.onClick}
     >
+      <Show when={props.icon}>{(id) => <CheckIcon id={id()} />}</Show>
       {props.label}
     </button>
   );

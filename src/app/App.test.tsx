@@ -116,7 +116,7 @@ describe("without a profile", () => {
   test("setup asks for a name and offers no fixed people", async () => {
     localStorage.clear();
     const { findByRole, findByLabelText, queryByRole } = renderAt("/setup");
-    expect(((await findByLabelText("Name")) as HTMLInputElement).value).toBe("");
+    expect(((await findByLabelText("Nickname")) as HTMLInputElement).value).toBe("");
     expect(queryByRole("button", { name: /dito|wife|not me/i })).toBeNull();
   });
 });

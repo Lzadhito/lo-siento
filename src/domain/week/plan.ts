@@ -2,6 +2,7 @@ import { localDate } from "./week";
 
 /** FB-006: an optional weekly plan. Days are 0 = Monday ... 6 = Sunday (Asia/Jakarta). */
 export const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+export const DAY_NAMES_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
 /** Day of the week in Jakarta, 0 = Monday. */
 export function dayIndex(date: Date | string): number {

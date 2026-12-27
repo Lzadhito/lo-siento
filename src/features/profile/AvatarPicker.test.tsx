@@ -39,14 +39,14 @@ describe("picking on Profile", () => {
   test("a tap saves it, queues it for sync, and shows it at the top right without losing typed edits", async () => {
     await create("profiles", base);
     const u = openProfile();
-    const name = (await u.findByLabelText("Name")) as HTMLInputElement;
+    const name = (await u.findByLabelText("Nickname")) as HTMLInputElement;
     fireEvent.input(name, { target: { value: "Rani K" } });
     click(u.getByRole("button", { name: "Change avatar" }));
     click(await u.findByRole("button", { name: "Fox" }));
     const menu = u.getByRole("button", { name: "Profile and settings" });
     await waitFor(() => expect(menu.querySelector("img")?.getAttribute("src")).toBe("/avatars/fox.svg"));
     expect(u.queryByRole("dialog")).toBeNull();
-    expect((u.getByLabelText("Name") as HTMLInputElement).value).toBe("Rani K");
+    expect((u.getByLabelText("Nickname") as HTMLInputElement).value).toBe("Rani K");
     const sent = (await db.outbox.toArray()).map((e) => (e.payload as { avatar?: string }).avatar);
     expect(sent).toContain("fox");
   });

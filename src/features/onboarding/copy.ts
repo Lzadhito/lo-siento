@@ -4,11 +4,16 @@ export const title = "Hey, welcome!";
 export const signIn = "Have an account? Sign in";
 /** Why we ask for the numbers and sex: one line for all of them. */
 export const why = "Sets your starting weights and daily calories.";
-export const days = "Training days";
+export const days = {
+  label: "Training days (optional)",
+  none: "No routine yet? Leave it empty. We'll start with 2 a week and suggest the next good day.",
+  count: (n: number) => (n === 1 ? "1 workout a week." : `${n} workouts a week.`),
+};
 export const level = { label: "Your level", steady: "Coming back matters more than the weight." };
 export const reminder = {
   label: "Remind me at",
   off: "No reminder",
+  needsDays: "Reminders come on your training days. Pick some here, or later on Home.",
   needsAccount: "Reminders start once you sign in. On iPhone, add Side Quest to your Home Screen too.",
 };
 /** Only the person sees their treat. */

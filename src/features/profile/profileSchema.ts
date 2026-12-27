@@ -25,7 +25,7 @@ export function makeProfileSchema(currentYear: number) {
     .object({
       // Legacy CP01 label: kept on old profiles, never asked for (see types.ts).
       who: z.enum(["dito", "partner"]).optional(),
-      display_name: z.string(required("Add a name")).trim().min(1, "Add a name"),
+      display_name: z.string(required("Add a nickname")).trim().min(1, "Add a nickname"),
       sex: z.enum(["M", "F"], required("Pick one")),
       birth_year: z.number(required("Add your birth year")).superRefine((value, ctx) => {
         const result = validateBirthYear(value, currentYear);

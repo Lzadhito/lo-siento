@@ -2,14 +2,13 @@ import { describe, expect, test } from "vitest";
 import { answerErrors, finishAnswers, withLevel, type Answers } from "./answers";
 
 describe("errors", () => {
-  test("first message per question, and the session count points at the days", () => {
+  test("first message per question", () => {
     const issues = [
-      { path: ["display_name"], message: "Add a name" },
+      { path: ["display_name"], message: "Add a nickname" },
       { path: ["height_cm"], message: "Check your height" },
       { path: ["height_cm"], message: "Second message" },
-      { path: ["sessions_per_week"], message: "At least 1 a week" },
     ];
-    expect(answerErrors(issues)).toEqual({ display_name: "Add a name", height_cm: "Check your height", days: "Pick at least one day" });
+    expect(answerErrors(issues)).toEqual({ display_name: "Add a nickname", height_cm: "Check your height" });
   });
 
   test("a missing level is not asked for while sex is missing too", () => {
@@ -74,7 +73,7 @@ describe("finishing", () => {
     expect(r.reminderHour).toBeNull();
     expect(r.screening).toEqual({ back: false, knee: false });
     expect(r.days).toEqual([]);
-    expect(r.profile.sessions_per_week).toBeUndefined();
+    expect(r.profile.sessions_per_week).toBe(2);
   });
 
   test("pregnant flag is dropped for a male profile", () => {

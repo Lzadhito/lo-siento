@@ -38,6 +38,12 @@ export const steadyStart = "Start light. Coming back every week matters more tha
 
 // FB-006: optional week plan. Looks forward only; never says anything about days that went by.
 export const planOffer = "Plan your week? (optional)";
+/** FB-058: no planned days this week. Names the next good day, or the days the person already tends to use. */
+export const noPlanTitle = "No fixed days? That's fine.";
+export const nextGoodDay = (inDays: number, dayName: string) =>
+  inDays === 0 ? "Today is a good day for a workout." : `${inDays === 1 ? "Tomorrow" : dayName} is a good day for your next workout, after some rest.`;
+export const ownDays = (days: string) => `You often train on ${days}. Make it your plan this week?`;
+export const useOwnDays = "Use these days";
 export const planHeader = "This week's plan";
 export const planToday = "Today's on your plan";
 export const planHint = (target: number) => `Pick the days that look free. Aiming for ${target}, but any day you go counts.`;

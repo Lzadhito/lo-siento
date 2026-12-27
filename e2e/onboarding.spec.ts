@@ -1,4 +1,16 @@
 import { test, expect } from "@playwright/test";
+import { completeSetup } from "./helpers";
+
+test("no training days: Home names a good day instead of a plan (FB-058)", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/");
+  await completeSetup(page, []);
+  const card = page.getByLabel("Week plan");
+  await expect(card.getByText("Today is a good day for a workout.")).toBeVisible();
+  await expect(card.getByRole("button", { name: "Plan your week? (optional)" })).toBeVisible();
+  await expect(page.getByLabel("This week")).toContainText("2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
 
 test("one-page onboarding fits 360 px, keeps answers offline, and ends on the first-session card", async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 700 });
@@ -17,21 +29,21 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
   await fits();
   // Everything missing: the messages fit next to each other too.
   await go.click();
-  await expect(page.getByText("Pick at least one day")).toBeVisible();
-  await expect(page.getByLabel("Name")).toBeFocused();
+  await expect(page.getByText("Pick one")).toBeVisible();
+  await expect(page.getByLabel("Nickname")).toBeFocused();
   await fits();
 
-  await page.getByLabel("Name").fill("Sari");
+  await page.getByLabel("Nickname").fill("Sari");
   await page.getByLabel("Birth year").fill("1993");
   // Short answers share a row.
-  const [name, year] = [await page.getByLabel("Name").boundingBox(), await page.getByLabel("Birth year").boundingBox()];
+  const [name, year] = [await page.getByLabel("Nickname").boundingBox(), await page.getByLabel("Birth year").boundingBox()];
   expect(year!.x).toBeGreaterThan(name!.x + name!.width);
   await page.getByRole("button", { name: "Female" }).click();
   await expect(page.getByLabel("Pregnant or breastfeeding")).not.toBeChecked();
 
   // Closed halfway: the answers are still there, even offline.
   await page.reload();
-  await expect(page.getByLabel("Name")).toHaveValue("Sari");
+  await expect(page.getByLabel("Nickname")).toHaveValue("Sari");
   await expect(page.getByRole("button", { name: "Female" })).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Height (cm)").fill("155");
   await page.getByLabel("Weight (kg)").fill("62");

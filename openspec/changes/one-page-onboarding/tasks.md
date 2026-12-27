@@ -4,4 +4,5 @@
 - [x] 1.2 One-page screen with a two-column grid, shorter copy, draft saved on every change
 - [x] 1.3 Screen tests, e2e at 360 px, shared e2e setup helper
 - [x] 1.4 FEEDBACK.md row FB-058
-- [x] 1.5 Run typecheck, test, build and e2e
+- [x] 1.5 Nickname, optional training days, `routineHint` with tests, icons for back and knee
+- [x] 1.6 Run typecheck, test, build and e2e

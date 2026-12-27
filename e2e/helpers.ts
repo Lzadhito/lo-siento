@@ -4,15 +4,15 @@ import { expect, type Page } from "@playwright/test";
 export const startLink = /Start (today's|your first) session/;
 
 /** Fills the one-page onboarding with a sample person and opens Home. */
-export async function completeSetup(page: Page) {
+export async function completeSetup(page: Page, days = ["Mon", "Wed", "Fri"]) {
   await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
-  await expect(page.getByLabel("Name")).toHaveValue("");
-  await page.getByLabel("Name").fill("Budi");
+  await expect(page.getByLabel("Nickname")).toHaveValue("");
+  await page.getByLabel("Nickname").fill("Budi");
   await page.getByLabel("Birth year").fill("1990");
   await page.getByLabel("Height (cm)").fill("167");
   await page.getByLabel("Weight (kg)").fill("76");
   await page.getByRole("button", { name: "Male", exact: true }).click();
-  for (const day of ["Mon", "Wed", "Fri"]) await page.getByRole("button", { name: day, exact: true }).click();
+  for (const day of days) await page.getByRole("button", { name: day, exact: true }).click();
   await page.getByRole("button", { name: "Let's go" }).click();
   await expect(page.getByRole("heading", { name: "Side Quest" })).toBeVisible();
 }

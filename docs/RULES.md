@@ -181,6 +181,13 @@ Example: 4 a week, last workout Tuesday, today Saturday. Saturday is Upper body 
 
 Why: with the same weekly sets, how often you train matters little ([2019 meta-analysis](https://pubmed.ncbi.nlm.nih.gov/30558493/)), and the common guideline is 48 hours before training the same muscle again ([review](https://www.unm.edu/~lkravitz/Article%20folder/frequency.html)). No source tested moving missed sets to other days, so the numbers are a coaching pick.
 
+## No fixed days (FB-058) **(assumption)**
+Training days are optional in onboarding, for people without a routine yet.
+- No days picked: the weekly goal starts at 2 (`FLEXIBLE_SESSIONS_PER_WEEK`), the least muscle training per week that [WHO 2020](https://bjsm.bmj.com/node/121498.full) advises. It can be changed in Profile. With days picked, the goal is their number.
+- In a week without a plan, Home names the next good day: today, or the day after one rest day when the last workout was today or yesterday. Everything that counts for the week counts here too. It is a hint, any day still works.
+- Once a weekday was used in 2 different weeks of the last 28 days, Home offers those days (at most the weekly goal) as this week's plan, one tap. Not when they are all behind this week.
+- It never says anything about days that went by.
+
 ## Today's activity (FB-056)
 - "Start today's session" is the one way in. The activity picker on top of Today always starts on Workout.
 - Walk, bike and elliptical follow "Walks" below. A sport or a class follows "Class day": the same rules, logged on Today for today.

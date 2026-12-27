@@ -2,6 +2,7 @@
  * Onboarding answers (change one-page-onboarding): everything is asked on one page.
  * Pure: no storage, no clock. Validation rules stay in the profile schema.
  */
+import { FLEXIBLE_SESSIONS_PER_WEEK } from "../constants";
 import { recommendLevel } from "../profile/level";
 
 /** What the person answered so far. Every field is optional until the page is sent. */
@@ -14,7 +15,7 @@ export type Answers = {
   weight_kg?: number;
   old_back?: boolean;
   old_knee?: boolean;
-  /** 0 = Monday ... 6 = Sunday. */
+  /** 0 = Monday ... 6 = Sunday. Optional: empty means no fixed days yet. */
   days?: number[];
   level?: "starting" | "steady" | "strong";
   /** Null or missing: reminders off. */
@@ -25,16 +26,12 @@ export type Answers = {
 
 type Issue = { path: readonly PropertyKey[]; message: string };
 
-/** The page asks for days; the session count is just how many were tapped. */
-const daysMessage = "Pick at least one day";
-
 /** Errors from a full-profile check, by question. First message per question wins. */
 export function answerErrors(issues: readonly Issue[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of issues) {
     const field = String(issue.path[0]);
-    if (field === "sessions_per_week") out.days ??= daysMessage;
-    else out[field] ??= issue.message;
+    out[field] ??= issue.message;
   }
   // Picking a sex also picks the recommended level, so asking for both would be one question too many.
   if (out.sex) delete out.level;
@@ -56,7 +53,7 @@ export function finishAnswers(a: Answers) {
       birth_year: a.birth_year,
       height_cm: a.height_cm,
       weight_kg: a.weight_kg,
-      sessions_per_week: days.length > 0 ? days.length : undefined,
+      sessions_per_week: days.length || FLEXIBLE_SESSIONS_PER_WEEK,
       level: a.level,
       is_pregnant_or_breastfeeding: a.sex === "F" ? (a.pregnant ?? false) : false,
       share_with_partner: false,

@@ -26,7 +26,7 @@ const type = (u: Utils, label: string, value: string) => {
 };
 /** Fills everything that is required. */
 function fill(u: Utils, sex: "Male" | "Female" = "Female") {
-  type(u, "Name", "Sari");
+  type(u, "Nickname", "Sari");
   type(u, "Birth year", "1993");
   type(u, "Height (cm)", "155");
   type(u, "Weight (kg)", "62");
@@ -39,8 +39,8 @@ describe("onboarding", () => {
   test("every question is on one page, with no partner talk", () => {
     const u = render(() => <OnboardingScreen />);
     expect(u.getByRole("heading", { level: 1 }).textContent).toBe("Hey, welcome!");
-    for (const label of ["Name", "Birth year", "Height (cm)", "Weight (kg)", "Remind me at", "3rd workout treat"]) expect(u.getByLabelText(label), label).toBeTruthy();
-    for (const name of ["Sex", "Training days", "Your level", "Anything we should know about?"]) expect(u.getByRole("group", { name }), name).toBeTruthy();
+    for (const label of ["Nickname", "Birth year", "Height (cm)", "Weight (kg)", "Remind me at", "3rd workout treat"]) expect(u.getByLabelText(label), label).toBeTruthy();
+    for (const name of ["Sex", "Training days (optional)", "Your level", "Anything we should know about?"]) expect(u.getByRole("group", { name }), name).toBeTruthy();
     expect(u.getByText("This app gives general guidance. It isn't medical advice.")).toBeTruthy();
     expect(u.queryByText(/partner|household|share/i)).toBeNull();
   });
@@ -67,14 +67,30 @@ describe("onboarding", () => {
     const onDone = vi.fn();
     const u = render(() => <OnboardingScreen onDone={onDone} />);
     click(u, "Let's go");
-    for (const message of ["Add a name", "Add your birth year", "Add your height", "Add your weight", "Pick one", "Pick at least one day"]) expect(u.getByText(message), message).toBeTruthy();
+    for (const message of ["Add a nickname", "Add your birth year", "Add your height", "Add your weight", "Pick one"]) expect(u.getByText(message), message).toBeTruthy();
     expect(u.queryByText("Pick a level")).toBeNull();
-    expect(document.activeElement).toBe(u.getByLabelText("Name"));
+    expect(document.activeElement).toBe(u.getByLabelText("Nickname"));
     expect(onDone).not.toHaveBeenCalled();
     expect(await list("profiles")).toEqual([]);
-    type(u, "Name", "Sari");
-    expect(u.queryByText("Add a name")).toBeNull();
+    type(u, "Nickname", "Sari");
+    expect(u.queryByText("Add a nickname")).toBeNull();
     expect(u.getByText("Pick one")).toBeTruthy();
+  });
+
+  test("no training days: 2 a week, no plan, and the reminder says it needs days", async () => {
+    const onDone = vi.fn();
+    const u = render(() => <OnboardingScreen onDone={onDone} />);
+    fill(u);
+    for (const day of ["Mon", "Thu", "Sat"]) click(u, day);
+    expect(u.getByText(/No routine yet\?/)).toBeTruthy();
+    fireEvent.change(u.getByLabelText("Remind me at"), { target: { value: "18" } });
+    flush();
+    expect(u.getByText(/Reminders come on your training days/)).toBeTruthy();
+    click(u, "Let's go");
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    const [p] = await list("profiles");
+    expect(p!.sessions_per_week).toBe(2);
+    expect(await readWeekPlan(p!)).toBeNull();
   });
 
   test("under 18 stays on the page and says why", async () => {
@@ -110,13 +126,13 @@ describe("onboarding", () => {
 
   test("closing halfway keeps the answers", () => {
     const first = render(() => <OnboardingScreen />);
-    type(first, "Name", "Sari");
+    type(first, "Nickname", "Sari");
     type(first, "Birth year", "19x");
     click(first, "Female");
     click(first, "Mon");
     first.unmount();
     const again = render(() => <OnboardingScreen />);
-    expect((again.getByLabelText("Name") as HTMLInputElement).value).toBe("Sari");
+    expect((again.getByLabelText("Nickname") as HTMLInputElement).value).toBe("Sari");
     expect((again.getByLabelText("Birth year") as HTMLInputElement).value).toBe("");
     expect(pressed(again, "Female")).toBe("true");
     expect(pressed(again, "Mon")).toBe("true");
@@ -125,7 +141,7 @@ describe("onboarding", () => {
   test("answers from the older step-by-step onboarding are kept", () => {
     localStorage.setItem("lo-siento:onboarding", JSON.stringify({ step: "week", answers: { display_name: "Sari", sex: "F", height_cm: 155 } }));
     const u = render(() => <OnboardingScreen />);
-    expect((u.getByLabelText("Name") as HTMLInputElement).value).toBe("Sari");
+    expect((u.getByLabelText("Nickname") as HTMLInputElement).value).toBe("Sari");
     expect((u.getByLabelText("Height (cm)") as HTMLInputElement).value).toBe("155");
     expect(pressed(u, "Female")).toBe("true");
   });

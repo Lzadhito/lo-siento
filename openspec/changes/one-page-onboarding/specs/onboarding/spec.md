@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: One page
-Onboarding SHALL ask everything on one page with one button at the end: name, birth year, height, weight, sex, training days, level, back and knee problems, reminder and treat. Short answers SHALL sit two to a row. The reminder and the treat SHALL be optional.
+Onboarding SHALL ask everything on one page with one button at the end: nickname, birth year, height, weight, sex, training days, level, back and knee problems, reminder and treat. Short answers SHALL sit two to a row. Back and knee problems SHALL carry an icon next to their words. Training days, the reminder and the treat SHALL be optional.
 
 #### Scenario: Short answers
 - **WHEN** the page is shown on a phone
-- **THEN** name and birth year share a row, and so do height and weight
+- **THEN** nickname and birth year share a row, and so do height and weight
 
 #### Scenario: Finish
 - **WHEN** every required answer is valid and the person taps the button
@@ -20,7 +20,7 @@ The page SHALL NOT be saved until every required answer is valid, using the same
 
 #### Scenario: Nothing filled in
 - **WHEN** the person taps the button on an empty page
-- **THEN** each required question says what it needs and the name field is focused
+- **THEN** each required question says what it needs and the nickname field is focused
 
 ### Requirement: Short reason for personal questions
 One short line SHALL say what sex and the body numbers are used for.
@@ -37,11 +37,15 @@ The pregnant-or-breastfeeding toggle SHALL show only when Female is picked, off 
 - **THEN** the toggle appears, off
 
 ### Requirement: Training days set sessions and this week's plan
-The person SHALL pick the days (Monday to Sunday) they mean to train, at least one. The number of days SHALL become sessions per week, and the days SHALL become this week's plan.
+The person SHALL be able to pick the days (Monday to Sunday) they mean to train, or none. The number of days SHALL become sessions per week, and the days SHALL become this week's plan. With no days, sessions per week SHALL start at 2, no plan is made, and a picked reminder SHALL say that it needs training days.
 
 #### Scenario: Three days
 - **WHEN** the person picks Monday, Wednesday and Saturday and finishes
 - **THEN** sessions per week is 3 and the Home week plan shows those days
+
+#### Scenario: No routine yet
+- **WHEN** the person picks no days and finishes
+- **THEN** sessions per week is 2 and Home names the next good day
 
 ## MODIFIED Requirements
 

@@ -22,7 +22,8 @@ export async function finishOnboarding(a: Answers, now = new Date()): Promise<Pr
   if (reminderHour !== null) savePendingReminder(reminderHour);
   const profile = await saveProfile(parsed.data);
   await saveScreening(profile, screening);
-  await saveWeekPlan(profile, days, now);
+  // No fixed days: no plan, and Home suggests the next good day instead.
+  if (days.length > 0) await saveWeekPlan(profile, days, now);
   await saveReward(profile, "steps", PATH_REWARD_STEPS[0], treat, []);
   clearDraft();
   return profile;

@@ -144,3 +144,9 @@ export const CROWN_STEPS = [1, 6, 12, 24, 48, 96] as const;
 export const COMEBACK_DAYS = 5;
 /** Days "Not now" keeps the light strength offer away. */
 export const STRENGTH_OFFER_QUIET_DAYS = 28;
+
+/** FB-058, RULES.md "No fixed days" (assumption): weekly goal when no training days are picked in onboarding. */
+export const FLEXIBLE_SESSIONS_PER_WEEK = 2;
+/** FB-058 (assumption): a weekday is the person's own day once it was used in this many weeks of the look-back. */
+export const ROUTINE_MIN_WEEKS = 2;
+export const ROUTINE_LOOKBACK_DAYS = 28;

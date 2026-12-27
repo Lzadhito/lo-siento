@@ -1,7 +1,9 @@
 import { createSignal, For, Show } from "solid-js";
 import type { Profile, WeekPlan } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
-import { DAY_NAMES, plannedToday, toggleDay, upcomingDays } from "../../domain/week/plan";
+import { DAY_NAMES, DAY_NAMES_LONG, dayIndex, plannedToday, toggleDay, upcomingDays } from "../../domain/week/plan";
+import { routineHint, type RoutineHint } from "../../domain/week/routine";
+import { countedWorkouts, readTraining } from "../session/history";
 import * as copy from "./copy";
 import { readWeekPlan, saveWeekPlan } from "./weekPlan";
 
@@ -11,6 +13,15 @@ export function WeekPlanCard(props: { profile: Profile }) {
   const [editing, setEditing] = createSignal(false);
   const days = () => plan()?.days ?? [];
   const now = new Date();
+
+  // No planned days: suggest the next good day, or the days this person already tends to use (FB-058).
+  const hint = useLiveQuery<RoutineHint | null>(
+    async () => routineHint(countedWorkouts(await readTraining(props.profile.id)), props.profile.sessions_per_week, now),
+    null,
+  );
+  const ownDays = (h: RoutineHint) => (h.kind === "days" ? h.days : null);
+  const hintText = (h: RoutineHint) =>
+    h.kind === "days" ? copy.ownDays(h.days.map((d) => DAY_NAMES[d]!).join(" and ")) : copy.nextGoodDay(h.inDays, DAY_NAMES_LONG[(dayIndex(now) + h.inDays) % 7]!);
 
   const toggle = (d: number) => void saveWeekPlan(props.profile, toggleDay(days(), d));
 
@@ -23,9 +34,26 @@ export function WeekPlanCard(props: { profile: Profile }) {
             <Show
               when={days().length > 0}
               fallback={
-                <button type="button" class="btn btn-ghost justify-start px-0" onClick={() => setEditing(true)}>
-                  {copy.planOffer}
-                </button>
+                <>
+                  <p class="font-semibold">{copy.noPlanTitle}</p>
+                  <Show when={hint()}>
+                    {(h) => (
+                      <>
+                        <p class="text-sm opacity-70">{hintText(h())}</p>
+                        <Show when={ownDays(h())}>
+                          {(own) => (
+                            <button type="button" class="btn btn-primary mt-3 w-full" onClick={() => void saveWeekPlan(props.profile, own())}>
+                              {copy.useOwnDays}
+                            </button>
+                          )}
+                        </Show>
+                      </>
+                    )}
+                  </Show>
+                  <button type="button" class="btn btn-ghost btn-sm mt-1 self-start px-0" onClick={() => setEditing(true)}>
+                    {copy.planOffer}
+                  </button>
+                </>
               }
             >
               <p class="font-semibold">{plannedToday(days(), now) ? copy.planToday : copy.planHeader}</p>
