@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { targetFor } from "../features/session/plan";
-import { allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, packages, fullBody, photosFor, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
+import { patternFocus, slotVariants, missingMuscles, findExercise, allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, packages, fullBody, photosFor, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
@@ -238,6 +238,30 @@ describe("focus sessions (FB-024)", () => {
   });
   test("each target is the exercise's own: seconds for carries and holds, reps for the rest", () => {
     for (const f of focusSessions) for (const i of f.items) expect(i.target, `${f.id}: ${i.exercise}`).toEqual(targetFor(i.exercise));
+  });
+});
+
+describe("full body mix (FB-073)", () => {
+  test("every slot of A and B has its own move first, and only back-friendly moves for the same muscle", () => {
+    const slots = programs.flatMap((p) => p.items).map((i) => (typeof i.exercise === "string" ? i.exercise : i.exercise.recommended));
+    expect(Object.keys(slotVariants).sort()).toEqual([...slots].sort());
+    for (const [slot, ids] of Object.entries(slotVariants)) {
+      expect(ids[0]).toBe(slot);
+      for (const id of ids) expect(findExercise(id), id).toMatchObject({ pattern: findExercise(slot)!.pattern, kind: "load" });
+    }
+  });
+  test("the missing muscles are all the ones A and B don't train", () => {
+    const inProgram = new Set(Object.keys(slotVariants).map((id) => findExercise(id)!.pattern));
+    const missing = Object.keys(patternFocus).filter((p) => !inProgram.has(p));
+    expect(missingMuscles.flatMap((g) => Object.keys(g)).sort()).toEqual(missing.sort());
+    for (const g of missingMuscles) for (const [pattern, ids] of Object.entries(g)) for (const id of ids) expect(findExercise(id)?.pattern, id).toBe(pattern);
+  });
+  test("nothing with a back pain chip, everything with a target and photos", () => {
+    for (const id of [...Object.values(slotVariants), ...missingMuscles.flatMap((g) => Object.values(g))].flat()) {
+      expect(findExercise(id)!.heavy_back, id).toBeUndefined();
+      expect(targetFor(id), id).not.toBeNull();
+      expect(photosFor(id), id).not.toBeNull();
+    }
   });
 });
 

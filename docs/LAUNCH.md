@@ -27,6 +27,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Cooldown (FB-018, CONTENT.md "Cooldown"): check the three stretch cues and hold times against the NHS page.
 - [ ] Weak muscles (FB-015, RULES.md "Weak muscles"): one extra set, at most one added exercise, and which days add nothing.
 - [ ] Too easy (FB-052, RULES.md "Too easy"): 10 reps on every set for one step more, steps of at most 15%, one more set otherwise.
+- [ ] Full body mix (FB-073, CONTENT.md and RULES.md "Full body mix"): which moves take turns, two added exercises from the second week (about 10 minutes more), and which days add nothing.
 - [ ] Walks (FB-048, RULES.md "Walks"): `WALK_LEVELS` 15 to 30 minutes, `WALK_EASY_MINUTES` 5, `WALK_COUNTS_MINUTES` 15, `WALKS_PER_LEVEL` 3, the stop line on the walk screen, `STRENGTH_OFFER_QUIET_DAYS` 28.
 - [ ] Timed moves (FB-074, RULES.md): `TIMER_READY_S` 5 seconds to get ready and to switch sides, `TIMER_SCREEN_ON_S` 180. Try a carry at the gym with the phone on the floor.
 - [ ] Quest path (FB-048, RULES.md "Quest path"): `PATH_STEPS` 12, `PATH_STOPS`, `PATH_REWARD_STEPS`, `COMEBACK_DAYS` 5. Four weeks after it goes live: did workout days go up? If not, change or remove the path.
