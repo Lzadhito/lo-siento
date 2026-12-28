@@ -18,6 +18,7 @@ import { findExercise, patternFocus } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { checkNotes, heavySorenessNote } from "../safety/copy";
 import { clearAlerts, setAlerts } from "../timer/alerts";
+import { ringFor, WorkBar, type StartWork, type Work } from "./WorkTimer";
 import { Redirect } from "../../app/screens/Redirect";
 
 export function SessionScreen() {
@@ -93,11 +94,29 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   /** FB-041: one rest at a time, for the exercise that was logged last. It shows in a bar at the bottom of the screen. */
   const [rest, setRestState] = createSignal<{ exerciseId: string; ends: number } | null>(null);
   const setRest = (r: { exerciseId: string; ends: number } | null) => {
+    cancelWork();
     setRestState(r);
     if (r) setAlerts("rest", [{ at: r.ends, title: "Rest is over", body: findExercise(r.exerciseId)?.name, url: "/session" }], true);
     else clearAlerts("rest");
   };
-  onCleanup(() => clearAlerts("rest"));
+  /** FB-074: the countdown for a timed move, warm-up or stretch. It takes the rest bar's place, so starting one ends the rest. */
+  const [work, setWork] = createSignal<Work | null>(null);
+  const startWork: StartWork = (w) => {
+    setRest(null);
+    const next = { ...w, startedAt: Date.now() };
+    ringFor(next);
+    setWork(next);
+  };
+  function cancelWork(id?: string) {
+    const w = untrack(work);
+    if (!w || (id && w.id !== id)) return;
+    clearAlerts("work");
+    setWork(null);
+  }
+  onCleanup(() => {
+    clearAlerts("rest");
+    clearAlerts("work");
+  });
   const stepKey = (x: ReturnType<typeof steps>[number]) => (x.kind === "load" ? x.item.slot : x.kind);
   const isDone = (x: ReturnType<typeof steps>[number]) => {
     if (doneSteps().has(stepKey(x))) return true;
@@ -199,6 +218,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
           </>
         )}
       </Show>
+      <Show when={work()}>{(w) => <WorkBar work={w()} onChange={setWork} />}</Show>
     </section>
   );
 
@@ -308,10 +328,10 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                   {untrack(() => {
                     // A card's kind never changes for its id, so this runs once; the props below stay live.
                     const x = sec();
-                    if (x.kind === "warmup") return <WarmupStep today={p.today} onNext={() => next(sec())} done={done()} />;
-                    if (x.kind === "core") return <CoreStep today={p.today} profile={props.profile} sessionId={sessionId()} onNext={() => next(sec())} done={done()} />;
-                    if (x.kind === "cardio") return <CardioStep today={p.today} onNext={() => next(sec())} done={done()} />;
-                    if (x.kind === "cooldown") return <CooldownStep today={p.today} />;
+                    if (x.kind === "warmup") return <WarmupStep today={p.today} working={work()?.id} onWork={startWork} onNext={() => next(sec())} done={done()} />;
+                    if (x.kind === "core") return <CoreStep today={p.today} working={work()?.id} onWork={startWork} profile={props.profile} sessionId={sessionId()} onNext={() => next(sec())} done={done()} />;
+                    if (x.kind === "cardio") return <CardioStep today={p.today} working={work()?.id} onWork={startWork} onNext={() => next(sec())} done={done()} />;
+                    if (x.kind === "cooldown") return <CooldownStep today={p.today} working={work()?.id} onWork={startWork} />;
                     if (x.kind === "finish")
                       return (
                         <FinishStep
@@ -343,6 +363,9 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         training={training()!}
                         restEnds={rest()?.exerciseId === exId ? rest()!.ends : null}
                         onRest={(ends) => setRest(ends === null ? null : { exerciseId: exId, ends })}
+                        working={work()?.id === exId}
+                        onWork={startWork}
+                        onCancelWork={() => cancelWork(exId)}
                         onNext={() => next(sec())}
                         onStopped={() => markDone(sec())}
                         onSetsChange={(n) => {

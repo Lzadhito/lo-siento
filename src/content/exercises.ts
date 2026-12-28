@@ -264,6 +264,7 @@ export const exercises: Exercise[] = [
     machine_id: null,
     cues: ["Support on elbow and knee, body in a straight line", "Each side"],
     why: null,
+    target: { reps: null, seconds: 10, per: "side" },
   },
   {
     id: "bird_dog",
@@ -274,6 +275,7 @@ export const exercises: Exercise[] = [
     uses_hands: true,
     cues: ["On all fours, extend opposite arm and leg, back flat", "Each side"],
     why: null,
+    target: { reps: null, seconds: 10, per: "side" },
   },
   // Warm-up and cardio
   {
@@ -379,6 +381,7 @@ export const exercises: Exercise[] = [
     machine_id: null,
     cues: ["Back heel down, 15 sec each side"],
     why: null,
+    target: { reps: null, seconds: 15, per: "side" },
   },
   {
     id: "hamstring_stretch",
@@ -388,6 +391,7 @@ export const exercises: Exercise[] = [
     machine_id: null,
     cues: ["Leg up, other knee bent, 15 sec each side"],
     why: null,
+    target: { reps: null, seconds: 15, per: "side" },
   },
   {
     id: "glute_stretch",
@@ -397,5 +401,6 @@ export const exercises: Exercise[] = [
     machine_id: null,
     cues: ["Pull thigh in, 15 sec each side"],
     why: null,
+    target: { reps: null, seconds: 15, per: "side" },
   },
 ];

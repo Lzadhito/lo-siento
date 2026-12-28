@@ -2,10 +2,28 @@ import { createSignal, Show } from "solid-js";
 import type { Profile } from "../../data/types";
 import { BackChip } from "./BackChip";
 import { CoreSwapDialog } from "./CoreSwapDialog";
-import { coreDose, type Today } from "./plan";
+import { coreDose, holdOf, type Today } from "./plan";
 import { SwapButton } from "./SwapButton";
 import { ExercisePhoto } from "./Media";
 import { TabCarousel } from "./TabCarousel";
+import { partsOf } from "../../domain/session/workTimer";
+import { StartTimer, type StartWork } from "./WorkTimer";
+
+/** FB-074: the exercise whose countdown runs, and how to start one. */
+type Timed = { working: string | undefined; onWork: StartWork };
+
+/** A hold or stretch gets time to get into position; minutes on a machine start right away. */
+function MoveTimer(props: Timed & { id: string; name: string; seconds: number; eachSide?: boolean; ready?: boolean }) {
+  return (
+    <StartTimer
+      seconds={props.seconds}
+      eachSide={props.eachSide}
+      name={props.name}
+      running={props.working === props.id}
+      onStart={() => props.onWork({ id: props.id, name: props.name, parts: partsOf({ seconds: props.seconds, eachSide: props.eachSide, ready: props.ready }) })}
+    />
+  );
+}
 
 /** FB-014: once a section is done the button steps aside; the card itself shows it's done. */
 const Next = (p: { onNext: () => void; label?: string; done?: boolean }) => (
@@ -17,7 +35,7 @@ const Next = (p: { onNext: () => void; label?: string; done?: boolean }) => (
 );
 
 /** FB-002: a free pick. The slide in view is the pick; the recommended one only comes first. */
-export function WarmupStep(props: { today: Today; onNext: () => void; done?: boolean }) {
+export function WarmupStep(props: Timed & { today: Today; onNext: () => void; done?: boolean }) {
   const recommended = () => props.today.warmup.recommended;
   const ids = () => {
     const all = props.today.warmup.options.map((o) => o.id);
@@ -36,6 +54,7 @@ export function WarmupStep(props: { today: Today; onNext: () => void; done?: boo
               {option(id)?.name} <Show when={id === recommended()}><span class="badge badge-primary badge-sm">Recommended</span></Show>
             </p>
             <Show when={option(id)?.tip}>{(tip) => <p class="grow-0 text-sm">{tip()}</p>}</Show>
+            <MoveTimer working={props.working} onWork={props.onWork} id={id} name={option(id)?.name ?? ""} seconds={props.today.warmupMinutes * 60} />
           </>
         )}
       </TabCarousel>
@@ -45,7 +64,7 @@ export function WarmupStep(props: { today: Today; onNext: () => void; done?: boo
 }
 
 /** FB-064: the whole section can be swapped for another bundle until it is done. */
-export function CoreStep(props: { today: Today; profile: Profile; sessionId: string | undefined; onNext: () => void; done?: boolean }) {
+export function CoreStep(props: Timed & { today: Today; profile: Profile; sessionId: string | undefined; onNext: () => void; done?: boolean }) {
   const [swapping, setSwapping] = createSignal(false);
   const exercise = (id: string) => props.today.core.exercises.find((e) => e.id === id);
   return (
@@ -71,6 +90,9 @@ export function CoreStep(props: { today: Today; profile: Profile; sessionId: str
               <BackChip exercise={{ heavy_back: true }} />
             </Show>
             <ul class="list-inside list-disc text-sm opacity-80">{exercise(id)?.cues.map((c) => <li>{c}</li>)}</ul>
+            <Show when={holdOf(id)}>
+              {(hold) => <MoveTimer working={props.working} onWork={props.onWork} id={id} name={exercise(id)?.name ?? ""} {...hold()} ready />}
+            </Show>
           </>
         )}
       </TabCarousel>
@@ -79,7 +101,7 @@ export function CoreStep(props: { today: Today; profile: Profile; sessionId: str
   );
 }
 
-export function CardioStep(props: { today: Today; onNext: () => void; done?: boolean }) {
+export function CardioStep(props: Timed & { today: Today; onNext: () => void; done?: boolean }) {
   const { min, max } = props.today.cardio.minutes;
   return (
     <div class="flex flex-col gap-3">
@@ -88,13 +110,14 @@ export function CardioStep(props: { today: Today; onNext: () => void; done?: boo
       <p class="opacity-70">
         {min} to {max} minutes, easy bike or incline walk. Skip it if you're out of time.
       </p>
+      <MoveTimer working={props.working} onWork={props.onWork} id={props.today.cardio.exercise.id} name="Easy cardio" seconds={min * 60} />
       <Next onNext={props.onNext} label="Done" done={props.done} />
     </div>
   );
 }
 
 /** FB-018, FB-060: optional, so it has no button and never counts toward "done". The photo is the how-to, with one short line. */
-export function CooldownStep(props: { today: Today }) {
+export function CooldownStep(props: Timed & { today: Today }) {
   const exercise = (id: string) => props.today.cooldown.find((e) => e.id === id);
   return (
     <div class="flex flex-col gap-3">
@@ -106,6 +129,9 @@ export function CooldownStep(props: { today: Today }) {
           <>
             <ExercisePhoto exerciseId={id} name={exercise(id)?.name ?? ""} slide />
             <p class="grow-0 font-semibold">{exercise(id)?.cues[0]}</p>
+            <Show when={holdOf(id)}>
+              {(hold) => <MoveTimer working={props.working} onWork={props.onWork} id={id} name={exercise(id)?.name ?? ""} {...hold()} ready />}
+            </Show>
           </>
         )}
       </TabCarousel>

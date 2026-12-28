@@ -188,10 +188,16 @@ export function targetFor(exerciseId: string): Target | null {
     ?? findExercise(id)?.target ?? null;
 }
 
+/** FB-074: how long to hold a core move or stretch, or null when it is counted in reps. */
+export function holdOf(id: string): { seconds: number; eachSide: boolean } | null {
+  const t = targetFor(id);
+  return t?.reps ? null : { seconds: t?.seconds ?? sessionOrder.core.hold_seconds, eachSide: t?.per === "side" };
+}
+
 /** What one round of a core move is: its own target, or the Big 3's short hold. */
 export const coreDose = (id: string): string => {
   const t = targetFor(id);
-  return t?.reps ? `${t.reps.min}-${t.reps.max} reps` : `Hold ${t?.seconds ?? sessionOrder.core.hold_seconds} s`;
+  return t?.reps ? `${t.reps.min}-${t.reps.max} reps` : `Hold ${holdOf(id)!.seconds} s`;
 };
 
 /**

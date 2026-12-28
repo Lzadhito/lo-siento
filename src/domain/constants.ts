@@ -57,6 +57,11 @@ export const MIN_SETS = 1;
 export const REST_MIN_S = 60;
 export const REST_MAX_S = 90;
 
+/** ASSUMPTION (FB-074): time to pick up the weight or get into position, and to switch sides. */
+export const TIMER_READY_S = 5;
+/** ASSUMPTION (FB-074): the screen stays on for a countdown up to this long; a warm-up or cardio lets it go dark. */
+export const TIMER_SCREEN_ON_S = 180;
+
 /** ASSUMPTION: soreness is 0-5 and optional (FB-037), and 4 or 5 is "heavy". */
 export const SORENESS_HEAVY_MIN = 4;
 /** ASSUMPTION (RULES.md, cautious choice): knee pain this high stops leg training. */

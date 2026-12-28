@@ -6,7 +6,14 @@
 //   over (the phone vibrates for it), if the person allowed those.
 // Android may still pause the whole browser in the background; nothing in a web app can prevent that.
 
-export type Moment = { at: number; title: string; body?: string; url: string };
+export type Moment = {
+  at: number;
+  title: string;
+  body?: string;
+  url: string;
+  /** FB-074: the start of a move, not an end. One short beep and buzz, and nothing off screen. */
+  soft?: boolean;
+};
 
 import { ringAlarm, stopAlarm, unlockAlarm } from "./alarm";
 
@@ -19,6 +26,8 @@ const NOTES = [
   [0.22, 880],
   [0.44, 1318.5],
 ] as const;
+const SOFT_VIBRATION = [200];
+const SOFT_NOTES = [[0, 1318.5]] as const;
 /** A page that slept through the end shouldn't ring when the person is already back. */
 const LATE_MS = 2000;
 
@@ -65,10 +74,10 @@ export function unlockSound(): void {
 
 type Chime = { start: number; stop: () => void };
 
-function chimeIn(seconds: number): Chime | null {
+function chimeIn(seconds: number, soft = false): Chime | null {
   if (!ctx) return null;
   const start = ctx.currentTime + Math.max(0, seconds);
-  const notes = NOTES.map(([after, pitch]) => {
+  const notes = (soft ? SOFT_NOTES : NOTES).map(([after, pitch]) => {
     const osc = ctx!.createOscillator();
     const gain = ctx!.createGain();
     const at = start + after;
@@ -86,7 +95,7 @@ function chimeIn(seconds: number): Chime | null {
 }
 
 const visible = () => globalThis.document?.visibilityState !== "hidden";
-const vibrate = () => void globalThis.navigator?.vibrate?.(VIBRATION);
+const vibrate = (soft = false) => void globalThis.navigator?.vibrate?.(soft ? SOFT_VIBRATION : VIBRATION);
 
 /** Lets the person hear and feel what they turned on. */
 function testAlert(): void {
@@ -125,7 +134,7 @@ export function clearAlerts(id: string): void {
 function book(id: string, r: Running): void {
   for (const m of r.moments) {
     const wait = m.at - Date.now();
-    const chime = chimeIn(wait / 1000);
+    const chime = chimeIn(wait / 1000, m.soft);
     if (chime) r.chimes.set(m, chime);
     r.timers.push(setTimeout(() => fire(id, r, m), wait));
   }
@@ -142,7 +151,8 @@ function fire(id: string, r: Running, m: Moment): void {
   const late = Date.now() - m.at > LATE_MS;
   const chime = r.chimes.get(m);
   r.chimes.delete(m);
-  if (!visible()) {
+  if (!visible() && m.soft) chime?.stop();
+  else if (!visible()) {
     // Even a bit late, it's still worth calling the person back.
     chime?.stop();
     void ringAlarm().then((rang) => {
@@ -153,9 +163,9 @@ function fire(id: string, r: Running, m: Moment): void {
     // The audio clock stood still for a while (a phone call, a sleeping phone): play now, not later.
     if (chime && ctx && chime.start - ctx.currentTime > 0.5) {
       chime.stop();
-      if (!late && ctx.state === "running") chimeIn(0);
+      if (!late && ctx.state === "running") chimeIn(0, m.soft);
     }
-    if (!late) vibrate();
+    if (!late) vibrate(m.soft);
   }
   r.moments = r.moments.filter((x) => x !== m);
   if (r.moments.length === 0) {
