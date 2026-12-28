@@ -133,6 +133,19 @@ describe("a rest that ends", () => {
   });
 });
 
+test("the start of a move is one short beep, and silent off screen (FB-074)", async () => {
+  setAlerts("work", [{ ...moment(5), soft: true }, moment(35)]);
+  expect(chimes.map((c) => Math.round(c.at - t0 / 1000))).toEqual([5, 35, 35, 35]);
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(vibrate).toHaveBeenCalledWith([200]);
+  clearAlerts("work");
+  setAlerts("work", [{ ...moment(10), soft: true }]);
+  show("hidden");
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(alarms()).toBe(0);
+  expect(showNotification).not.toHaveBeenCalled();
+});
+
 test("a walk rings when each part is over", () => {
   alertWalk({ startedAt: new Date(t0).toISOString(), plan: 20, move: "walk" });
   expect(starts()).toEqual([5 * 60, 15 * 60, 20 * 60]);

@@ -18,6 +18,8 @@ import { BackChip } from "./BackChip";
 import { SwapButton } from "./SwapButton";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
+import { partsOf } from "../../domain/session/workTimer";
+import { StartTimer, type StartWork } from "./WorkTimer";
 import { focusFor } from "../../content";
 import type { Avoid } from "../../domain/safety/safety";
 
@@ -30,6 +32,10 @@ type Props = {
   restEnds: number | null;
   /** Start a rest (an end time) or end the one that is running, whichever exercise it was for. */
   onRest: (ends: number | null) => void;
+  /** FB-074: the countdown of this exercise is running. */
+  working: boolean;
+  onWork: StartWork;
+  onCancelWork: () => void;
   onNext: () => void;
   onChoose: (slot: string, exerciseId: string) => void;
   kneeMode?: boolean;
@@ -102,17 +108,16 @@ export function ExerciseStep(props: Props) {
   const setNo = () => logged().length + 1;
   const restLeft = () => restRemaining(props.restEnds, now());
   const calibrating = () => isCalibrating(sessionsDoneOn(props.training, ex().id)) && !isBodyweightOnly(ex().id) && !timed();
-  // Swaps are saved against the open session, so wait until it has loaded.
-  const canSwap = () => !!props.sessionId && logged().length === 0 && !stopped();
+  // Swaps are saved against the open session, so wait until it has loaded. A running countdown would log the old exercise.
+  const canSwap = () => !props.working && !!props.sessionId && logged().length === 0 && !stopped();
 
 
   /** FB-033: reps left is optional. Not answered is saved as null, which never raises the weight (RULES.md). */
-  async function log(rir: number | null) {
+  async function log(rir: number | null, reps = count(), endedAt?: number) {
     const n = setNo();
     if (n <= sent) return;
     sent = n;
     unlockSound(); // still inside the tap
-    const reps = count();
     const used = load();
     const planned = loadOf(n + 1);
     const move = n < total() ? moveAfter(n, used, reps, rir, formBroke()) : null;
@@ -136,8 +141,25 @@ export function ExerciseStep(props: Props) {
     // Up to date first, or the bar would open at 61 s.
     setNow(Date.now());
     // The last set ends any rest still running for another exercise.
-    props.onRest(n < total() ? Date.now() + REST_MIN_S * 1000 : null);
+    props.onRest(n < total() ? (endedAt ?? Date.now()) + REST_MIN_S * 1000 : null);
   }
+
+  /** FB-074: the countdown aims for today's goal; the row keeps last time's number for a set checked by hand. */
+  const holdSeconds = () => {
+    const g = props.item.goal;
+    return picked() ?? (g && "each" in g ? (g.each[setNo() - 1] ?? g.each.at(-1)) : undefined) ?? count();
+  };
+  const eachSide = () => target().per === "side";
+  /** The set is logged when the time is up, so nobody has to put the weight down to tap ✓. */
+  const startTimer = () =>
+    props.onWork({
+      id: ex().id,
+      name: ex().name,
+      parts: partsOf({ seconds: holdSeconds(), eachSide: eachSide(), ready: true }),
+      onEnd: (seconds, endedAt) => {
+        if (!done()) void log(null, seconds, endedAt);
+      },
+    });
 
   /** FB-045: a set that was clearly too heavy or too light moves the next one. Null when the app leaves this weight alone. */
   function moveAfter(n: number, load: Load, reps: number, rir: number | null, broke: boolean): Move | null {
@@ -197,6 +219,7 @@ export function ExerciseStep(props: Props) {
     const next = total() + by;
     setExtra(extra() + by);
     props.onSetsChange?.(next);
+    if (logged().length >= next) props.onCancelWork();
     // The set this rest was for is gone.
     if (props.restEnds !== null && logged().length >= next) props.onRest(null);
   };
@@ -204,6 +227,7 @@ export function ExerciseStep(props: Props) {
   const canRemoveSet = () => total() > Math.max(1, logged().length);
 
   async function stop() {
+    props.onCancelWork();
     await stopExerciseForPain(props.profile, props.sessionId, ex().id);
     setStopped(true);
     if (props.restEnds !== null) props.onRest(null);
@@ -348,6 +372,11 @@ export function ExerciseStep(props: Props) {
                     </button>
                   </Show>
                 </div>
+                <Show when={active() && timed()}>
+                  <div class="px-2 pt-2 pb-1">
+                    <StartTimer seconds={holdSeconds()} eachSide={eachSide()} name={`set ${n}`} running={props.working} disabled={!canLog()} onStart={startTimer} />
+                  </div>
+                </Show>
                 <Show when={loadHint()?.set === n}>
                   <p class="px-3 pt-1 text-sm" role="status">
                     {loadHint()!.text}
