@@ -10,6 +10,7 @@ import type { Profile } from "../../data/types";
 import { finishSession, logSet, markTooEasy, pickNext, savePain, startSession, stopExerciseForPain } from "./actions";
 import { readTraining } from "./history";
 import { buildToday } from "./plan";
+import { isPicked, pickPackage } from "../../test-packages";
 
 // FB-052: the two optional questions after a workout.
 let profile: Profile;
@@ -99,15 +100,13 @@ describe("done screen", () => {
 });
 
 describe("the picked body part on Today", () => {
-  const tab = (screen: ReturnType<typeof app>, name: string) => within(screen.getByTestId("session-picker")).getByRole("radio", { name }) as HTMLInputElement;
-
-  test("is selected, and Recommended is one tap away", async () => {
+  test("is selected, and the package is still there to go back to", async () => {
     await pickNext((await workout()).id, "legs");
     const screen = app("/today");
     await waitFor(() => expect(screen.getByTestId("brief-title").textContent).toBe("Legs & glutes"));
-    expect(tab(screen, "Legs & glutes").checked).toBe(true);
+    expect(isPicked("Legs & glutes")).toBe(true);
     expect(screen.getByTestId("picked-note").textContent).toBe("You picked Legs & glutes after your last workout.");
-    tap(tab(screen, "Recommended"));
+    pickPackage("Full body");
     await waitFor(() => expect(screen.getByTestId("brief-title").textContent).toBe("Recommended"));
     expect(screen.queryByTestId("picked-note")).toBeNull();
   });

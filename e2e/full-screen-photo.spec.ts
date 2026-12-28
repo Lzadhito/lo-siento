@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, pickPackage } from "./helpers";
 
 // FB-069: a tap on a workout photo opens it full screen, offline. SHOTS=dir saves screenshots for review.
 test("workout photos open full screen (FB-069)", async ({ page, context }) => {
@@ -16,7 +16,7 @@ test("workout photos open full screen (FB-069)", async ({ page, context }) => {
   await context.setOffline(true);
 
   await page.goto("/today");
-  await page.getByTestId("session-picker").getByRole("radio", { name: "Legs & glutes" }).check();
+  await pickPackage(page, "Legs & glutes");
   await page.getByTestId("session-carousel").getByRole("button", { name: /, full screen$/ }).first().click();
   const viewer = page.locator("dialog[open]");
   const fills = async (width: number, height: number) => {

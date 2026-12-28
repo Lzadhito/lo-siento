@@ -1,12 +1,25 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { findPackage, fullBody, packages, photosFor } from "../../content";
+import { findPackage, fullBody, packages, photosFor, type FocusSession } from "../../content";
 import { update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 
-/** FB-063: the plan Today's recommendation follows. A button that opens photo cards; saved on tap. */
-export function PackagePicker(props: { profile: Profile; onPicked: () => void }) {
+type Choices = {
+  /** The single day on today, or null when today follows the package. */
+  today: string | null;
+  /** The single days on this person's list. */
+  days: FocusSession[];
+  /** Whether a single day fits today's quick check; one that doesn't is switched off. */
+  fits: (id: string) => boolean;
+};
+
+/**
+ * FB-063, FB-072: everything Today can be, behind one button. A package is saved and followed from then on;
+ * a day under "Just today" (FB-024) is for this session only. `onPick` gets the day, or null for the package's own.
+ */
+export function PackagePicker(props: Choices & { profile: Profile; onPick: (day: string | null) => void }) {
   const [open, setOpen] = createSignal(false);
+  const saved = () => findPackage(props.profile.workout_package)?.id ?? null;
   return (
     <>
       <button type="button" class="btn shrink-0" onClick={() => setOpen(true)}>
@@ -14,12 +27,19 @@ export function PackagePicker(props: { profile: Profile; onPicked: () => void })
       </button>
       <Show when={open()}>
         <PackageSheet
-          current={findPackage(props.profile.workout_package)?.id ?? null}
-          onPick={(id) => {
+          saved={saved()}
+          today={props.today}
+          days={props.days}
+          fits={props.fits}
+          onPackage={(id) => {
             setOpen(false);
             // Null, not left out, so going back to Full body also reaches the server.
-            void update("profiles", props.profile.id, { workout_package: id });
-            props.onPicked();
+            if (id !== saved()) void update("profiles", props.profile.id, { workout_package: id });
+            props.onPick(null);
+          }}
+          onDay={(id) => {
+            setOpen(false);
+            props.onPick(id);
           }}
           onClose={() => setOpen(false)}
         />
@@ -28,40 +48,58 @@ export function PackagePicker(props: { profile: Profile; onPicked: () => void })
   );
 }
 
-function PackageSheet(props: { current: string | null; onPick: (id: string | null) => void; onClose: () => void }) {
+const card = (on: boolean) => `card bg-base-200 overflow-hidden text-left disabled:opacity-40 ${on ? "outline-primary outline-4" : ""}`;
+const pressed = (on: boolean) => (on ? "true" : "false");
+
+function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
-  const cards = [{ ...fullBody, count: 2 }, ...packages.map((p) => ({ ...p, count: p.sessions.length }))];
+  const plans = [{ ...fullBody, count: 2 }, ...packages.map((p) => ({ ...p, count: p.sessions.length }))];
+  const onPlan = (id: string | null) => props.today === null && props.saved === id;
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label="Pick a package" onKeyDown={(e) => e.key === "Escape" && props.onClose()}>
-        <div class="modal-box flex flex-col gap-4 px-4 pb-6">
+        <div class="modal-box flex flex-col gap-3 px-4 pb-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">Pick a package</h3>
             <button ref={close} type="button" class="btn btn-circle btn-ghost" aria-label="Close" onClick={() => props.onClose()}>
               ✕
             </button>
           </div>
-          <For each={cards}>
-            {(c) => (
-              <button
-                type="button"
-                class={`card bg-base-200 overflow-hidden text-left ${props.current === c.id ? "outline-primary outline-4" : ""}`}
-                aria-label={c.name}
-                aria-pressed={props.current === c.id ? "true" : "false"}
-                onClick={() => props.onPick(c.id)}
-              >
-                <img src={photosFor(c.photo)!.start} alt="" class="h-36 w-full object-cover" decoding="async" />
-                <span class="flex flex-col gap-1 p-4">
-                  <span class="flex items-center justify-between gap-2">
-                    <span class="font-bold">{c.name}</span>
-                    <span class={`badge ${props.current === c.id ? "badge-primary" : ""}`}>{props.current === c.id ? "Yours" : `${c.count} sessions`}</span>
+          <div class="grid grid-cols-2 gap-3">
+            <For each={plans}>
+              {(c) => (
+                <button type="button" class={card(onPlan(c.id))} aria-label={c.name} aria-pressed={pressed(onPlan(c.id))} onClick={() => props.onPackage(c.id)}>
+                  <img src={photosFor(c.photo)!.start} alt="" class="h-24 w-full object-cover" decoding="async" />
+                  <span class="flex flex-1 flex-col items-start gap-1 p-3">
+                    <span class="font-bold leading-tight">{c.name}</span>
+                    <span class="flex-1 text-xs opacity-70">{c.why}</span>
+                    <span class={`badge badge-sm ${props.saved === c.id ? "badge-primary" : ""}`}>{props.saved === c.id ? "Yours" : `${c.count} sessions`}</span>
                   </span>
-                  <span class="text-sm opacity-70">{c.why}</span>
-                </span>
-              </button>
-            )}
-          </For>
+                </button>
+              )}
+            </For>
+          </div>
+          <h4 id="just-today" class="mt-2 font-bold">
+            Just today
+          </h4>
+          <div role="group" aria-labelledby="just-today" class="grid grid-cols-3 gap-3">
+            <For each={props.days}>
+              {(d) => (
+                <button
+                  type="button"
+                  class={card(props.today === d.id)}
+                  aria-label={d.name}
+                  aria-pressed={pressed(props.today === d.id)}
+                  disabled={!props.fits(d.id)}
+                  onClick={() => props.onDay(d.id)}
+                >
+                  <img src={photosFor(d.photo)!.start} alt="" class="h-16 w-full object-cover" decoding="async" />
+                  <span class="flex min-h-11 flex-1 items-center justify-center p-1 text-center text-xs font-bold leading-tight">{d.name}</span>
+                </button>
+              )}
+            </For>
+          </div>
         </div>
         <button type="button" class="modal-backdrop" aria-label="Close packages" onClick={() => props.onClose()} />
       </div>

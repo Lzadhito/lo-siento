@@ -112,7 +112,7 @@ Each exercise card is titled by the muscles its movement pattern mostly works, f
 squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · calf raise: Calves · hip abduction: Outer hips · hip adduction: Inner thighs · toe raise: Shins · horizontal push: Chest · vertical push: Shoulders · side raise: Side shoulders · rear fly: Rear shoulders · shrug: Upper traps · elbow flexion: Biceps · elbow extension: Triceps · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core (carries, holds and the moves in "Grip and core moves").
 
 ## Focus sessions (FB-024)
-Picked on the Today page instead of the recommended A or B (Recommended stays the default). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
+Picked on Today under "Packages", in "Just today", instead of the recommended session (which stays the default). It is for that session only; the package stays (FB-072). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
 
 | Focus | Load exercises |
 |---|---|

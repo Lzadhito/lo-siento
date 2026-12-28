@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, pickPackage } from "./helpers";
 
 // FB-019: barbell sessions, and every lift in Swap with its back pain chip, offline. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
@@ -19,18 +19,17 @@ test("Barbell and Powerlifting for everyone, and the squat is in Swap with a chi
 
   // Both picks are open on day one.
   await page.goto("/today");
-  const picker = page.getByTestId("session-picker");
-  await picker.getByRole("radio", { name: "Barbell" }).check();
+  await pickPackage(page, "Barbell");
   await expect(page.getByTestId("brief-title")).toHaveText("Barbell");
   await expect(page.getByTestId("session-card").getByText("Not safe for back pain")).toHaveCount(0);
-  await picker.getByRole("radio", { name: "Powerlifting" }).check();
+  await pickPackage(page, "Powerlifting");
   await expect(page.getByTestId("brief-title")).toHaveText("Powerlifting");
   await expect(page.getByTestId("session-card").getByText("Not safe for back pain")).toHaveCount(3);
   await page.getByTestId("session-carousel").scrollIntoViewIfNeeded();
   await shot(page, "today-powerlifting");
 
   // The usual session: swap the leg press for the squat.
-  await picker.getByRole("radio", { name: "Recommended" }).check();
+  await pickPackage(page, "Full body");
   await page.getByRole("button", { name: "Start session" }).click();
   await page.getByRole("article", { name: "Leg press", exact: true }).getByRole("button", { name: "Swap" }).click();
   const sheet = page.getByRole("dialog", { name: "Swap Leg press" });
