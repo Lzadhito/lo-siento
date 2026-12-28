@@ -5,7 +5,7 @@
 ## Session order (±50-55 minutes)
 1. 5-minute warm-up, easy pace: pick one from "Warm-up options" (easy bike recommended).
 2. McGill Big 3, 3 x hold 10 seconds each: curl-up, side plank on knees, bird dog.
-3. Five load exercises (A or B), 10-12 reps, leave 2-3 in reserve. Suggested order is the table order; any order works (`RULES.md` "Session order").
+3. Five load exercises (A or B, see "Full body mix"), and from the second week two more for the muscles A and B miss, 10-12 reps, leave 2-3 in reserve. Suggested order is the table order; any order works (`RULES.md` "Session order").
 4. Zone 2 cardio, 10-15 minutes (bike or incline walk).
 
 Dito: A-B-A, then B-A-B. Wife: A, then B.
@@ -111,6 +111,36 @@ The Swap button on Core changes the whole section for this session. In `src/cont
 Each exercise card is titled by the muscles its movement pattern mostly works, from `src/content/focus.ts`:
 squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · calf raise: Calves · hip abduction: Outer hips · hip adduction: Inner thighs · toe raise: Shins · horizontal push: Chest · vertical push: Shoulders · side raise: Side shoulders · rear fly: Rear shoulders · shrug: Upper traps · elbow flexion: Biceps · elbow extension: Triceps · vertical pull: Back · horizontal pull: Upper back · carry: Grip & core (carries, holds and the moves in "Grip and core moves").
 
+## Full body mix (FB-073) **(assumption)**
+The recommended session keeps the muscles of A or B and changes the moves. The move that waited longest is next (`RULES.md` "Full body mix"). Only back-friendly moves already in this file. Source: `src/content/variants.ts`.
+
+| Muscle | Session | Moves that take turns |
+|---|---|---|
+| Legs | A | Leg press, split squat |
+| Chest | A | Machine chest press, dumbbell floor press, standing cable chest press |
+| Back | A | Lat pulldown, single-arm cable pulldown |
+| Glutes & hamstrings | A | Glute bridge (hip thrust offer), glute drive machine |
+| Grip & core | A | Farmer carry, Pallof press |
+| Legs | B | Goblet squat to bench, dumbbell step-up, landmine squat to bench |
+| Shoulders | B | Machine shoulder press, seated dumbbell shoulder press, half-kneeling landmine press |
+| Upper back | B | Seated cable row, chest-supported dumbbell row, seated row machine |
+| Hamstrings | B | Seated leg curl, stability ball leg curl, lying leg curl |
+| Grip & core | B | Suitcase carry, dead bug |
+
+Muscles that A and B miss. Each session adds one from each group:
+
+| Group | Muscle | Moves that take turns |
+|---|---|---|
+| Arms | Biceps | Seated dumbbell curl, hammer curl, cable curl |
+| Arms | Triceps | Triceps pushdown, lying dumbbell triceps extension, overhead triceps extension |
+| The rest | Side shoulders | Seated lateral raise, standing lateral raise |
+| The rest | Calves | Standing calf raise, dumbbell calf raise |
+| The rest | Rear shoulders | Incline reverse fly, face pull |
+| The rest | Outer hips | Hip abduction machine, standing side leg raise |
+| The rest | Inner thighs | Hip adduction machine, band inner thigh pull |
+| The rest | Upper traps | Dumbbell shrug |
+| The rest | Shins | Wall toe raise, seated toe raise |
+
 ## Focus sessions (FB-024)
 Picked on Today under "Packages", in "Just today", instead of the recommended session (which stays the default). It is for that session only; the package stays (FB-072). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
 
@@ -212,7 +242,7 @@ Muscle group "Calves". The standing calf raise is in the Legs & glutes session, 
 | Leg press calf raise | 40 kg | 20 kg |
 | Seated calf raise (machine) | 20 kg | 10 kg |
 
-The technique points are common coaching cues, not checked with a trainer. The standing calf machine is left out: its pads press down on the shoulders and spine. A and B stay as they are.
+The technique points are common coaching cues, not checked with a trainer. The standing calf machine is left out: its pads press down on the shoulders and spine.
 
 ## More muscles (FB-068)
 Eight muscle groups that had no exercise of their own. Biceps and triceps are in Upper body and the Arms session. All of them show up in Swap. 10-12 reps. Start loads are **assumptions** (dumbbells: each, except the overhead extension with one dumbbell in both hands).
@@ -243,7 +273,7 @@ Eight muscle groups that had no exercise of their own. Biceps and triceps are in
 | Shins | Wall toe raise | bodyweight | bodyweight |
 | Shins | Seated toe raise | bodyweight | bodyweight |
 
-The technique points are common coaching cues, not checked with a trainer. Left out on purpose: neck moves, and back extensions (see "Not allowed in the first 4 weeks"). A and B stay as they are.
+The technique points are common coaching cues, not checked with a trainer. Left out on purpose: neck moves, and back extensions (see "Not allowed in the first 4 weeks").
 
 ## Replacements (Claude Code task, needs Dito's review)
 Create 2-3 replacements per exercise. Each replacement must have:

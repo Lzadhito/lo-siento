@@ -207,6 +207,23 @@ export function swapFor(t: Training, slot: string, sessionId: string | undefined
   return today ?? permanentSwaps(t).filter((s) => s.from_exercise === slot).at(-1);
 }
 
+/**
+ * FB-073: when any of these exercises last had its turn: done, or swapped for another one that day. Finished sessions
+ * only, so an open session keeps its mix.
+ */
+export function lastTurn(t: Training, exerciseIds: readonly string[]): string | null {
+  const last = finishedSessions(t).findLast(
+    (s) =>
+      t.sets.some((x) => x.session_id === s.id && exerciseIds.includes(x.exercise_id)) ||
+      t.swaps.some((x) => x.session_id === s.id && exerciseIds.includes(x.from_exercise)),
+  );
+  return last?.finished_at ?? null;
+}
+
+/** FB-073: when this muscle (movement pattern) was last trained. */
+export const lastTrained = (t: Training, pattern: string): string | null =>
+  finishedSessions(t).findLast((s) => t.sets.some((x) => x.session_id === s.id && x.pattern === pattern))?.finished_at ?? null;
+
 /** Walks that count as a workout: 15 minutes in a day that has no gym session or class (RULES.md "Walks"). */
 export const countedWalkRows = (t: Training): ClassLog[] =>
   countedWalks(t.walks, new Set([...countedSessionRows(t).map((s) => localDate(s.finished_at!)), ...t.classes.map((c) => c.done_on)]));

@@ -62,7 +62,7 @@ export const packages: WorkoutPackage[] = [
 ];
 
 /** The default: sessions A and B. Not a package, only its card in the picker. */
-export const fullBody = { id: null, name: "Full body", why: "Mostly machines, back supported", photo: "leg_press" };
+export const fullBody = { id: null, name: "Full body", why: "Machines and free weights, easy on the back", photo: "leg_press" };
 
 export const findPackage = (id: string | null | undefined) => (id ? packages.find((p) => p.id === id) : undefined);
 

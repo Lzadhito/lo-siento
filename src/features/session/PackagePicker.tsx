@@ -54,7 +54,7 @@ const pressed = (on: boolean) => (on ? "true" : "false");
 function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
-  const plans = [{ ...fullBody, count: 2 }, ...packages.map((p) => ({ ...p, count: p.sessions.length }))];
+  const plans = [{ ...fullBody, count: 0 }, ...packages.map((p) => ({ ...p, count: p.sessions.length }))];
   const onPlan = (id: string | null) => props.today === null && props.saved === id;
   return (
     <Portal>
@@ -74,7 +74,7 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
                   <span class="flex flex-1 flex-col items-start gap-1 p-3">
                     <span class="font-bold leading-tight">{c.name}</span>
                     <span class="flex-1 text-xs opacity-70">{c.why}</span>
-                    <span class={`badge badge-sm ${props.saved === c.id ? "badge-primary" : ""}`}>{props.saved === c.id ? "Yours" : `${c.count} sessions`}</span>
+                    <span class={`badge badge-sm ${props.saved === c.id ? "badge-primary" : ""}`}>{props.saved === c.id ? "Yours" : c.count ? `${c.count} sessions` : "New mix each time"}</span>
                   </span>
                 </button>
               )}
