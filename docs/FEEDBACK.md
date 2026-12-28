@@ -91,6 +91,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-070 | 2026-12-28 | idea | Add a sound & vibration when the timer is up | session | P2 | in review | timer-alerts | Rest between sets, and each part of a walk. A switch in Settings, on by default. Out of the app (Dito, 28 Dec: "making me stop playing other apps"): an 8-second alarm that pauses their sound, and a notification that stays, if allowed. A web app cannot cover another app. |
 | FB-073 | 2026-12-28 | tweak | Full body should be changed from one session to anohter, fulfilling missing muscle, and trying different variant of workout if the same muscle | session | P1 | in review | vary-full-body | Recommended is a new mix each time: the move that waited longest for each muscle, plus two for muscles A and B miss (arms, and one of side/rear shoulders, traps, calves, hips, shins). No migration. |
 | FB-074 | 2026-12-28 | idea | Add timer for timer based workout | session | P2 | in review | PR 104 | A Start button on carries, holds, stretches, warm-up and cardio. 5 s to get ready, both sides, and the set logs itself. |
+| FB-075 | 2026-12-28 | idea | How to make the workout more progressing leveling? I will progress and I could see the roadmap! | progress | P2 | planned | strength-levels | Dito chose strength levels per muscle group over a road to an old best with dates (28 Dec). Plan only, not built. |
 
 ## Done / Dropped (archive)
 
