@@ -7,6 +7,7 @@ import { DownloadData } from "./DownloadData";
 import { ThemePicker } from "./ThemePicker";
 import { NotifyCard } from "../notify/NotifyCard";
 import type { Profile } from "../../data/types";
+import { TimerAlertSwitch } from "../timer/TimerAlertSwitch";
 import { PageTitle } from "../../app/PageTitle";
 
 /** Account settings, opened from the avatar menu at the top right. */
@@ -42,6 +43,7 @@ function SettingsBody(props: { profile: Profile }) {
           onChange={(e) => void setShareButton(props.profile, e.currentTarget.checked)}
         />
       </label>
+      <TimerAlertSwitch />
       <NotifyCard profile={props.profile} />
       <ThemePicker />
       <DownloadData profile={props.profile} />

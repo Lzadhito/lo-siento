@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -17,6 +17,7 @@ import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
 import { findExercise, patternFocus } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { checkNotes, heavySorenessNote } from "../safety/copy";
+import { clearAlerts, setAlerts } from "../timer/alerts";
 import { Redirect } from "../../app/screens/Redirect";
 
 export function SessionScreen() {
@@ -90,7 +91,13 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   /** FB-014: sets per exercise for today, when "+ Set" or "− Set" was used. */
   const [setCounts, setSetCounts] = createSignal<Record<string, number>>({});
   /** FB-041: one rest at a time, for the exercise that was logged last. It shows in a bar at the bottom of the screen. */
-  const [rest, setRest] = createSignal<{ exerciseId: string; ends: number } | null>(null);
+  const [rest, setRestState] = createSignal<{ exerciseId: string; ends: number } | null>(null);
+  const setRest = (r: { exerciseId: string; ends: number } | null) => {
+    setRestState(r);
+    if (r) setAlerts("rest", [{ at: r.ends, title: "Rest is over", body: findExercise(r.exerciseId)?.name, url: "/session" }], true);
+    else clearAlerts("rest");
+  };
+  onCleanup(() => clearAlerts("rest"));
   const stepKey = (x: ReturnType<typeof steps>[number]) => (x.kind === "load" ? x.item.slot : x.kind);
   const isDone = (x: ReturnType<typeof steps>[number]) => {
     if (doneSteps().has(stepKey(x))) return true;
@@ -132,6 +139,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     if (!s) return;
     // Hold the run screen: once the session is saved as finished there is no open session, which would send this page to /today.
     setPhase("run");
+    setRest(null);
     setFinishedId(s.id);
     const t = training()!;
     const sets = t.sets.filter((x) => x.session_id === s.id).sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -166,7 +174,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   return (
     // Extra bottom padding keeps the last card clear of the rest bar (FB-041).
-    <section class="flex flex-col gap-4 p-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
+    <section class="flex flex-col gap-4 p-4 pb-[calc(4rem+env(safe-area-inset-bottom))]">
       <Show when={mode()} fallback={<span class="loading loading-spinner" />}>
         {(m) => (
           <>
