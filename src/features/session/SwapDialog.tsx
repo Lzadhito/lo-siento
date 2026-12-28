@@ -3,6 +3,7 @@ import { Portal } from "@solidjs/web";
 import type { Profile } from "../../data/types";
 import { photosFor, type Exercise } from "../../content";
 import { BackChip } from "./BackChip";
+import { FullScreenPhoto } from "./FullScreenPhoto";
 import type { PlanItem } from "./plan";
 import { offersFor, swapGroups, swapToday } from "./swap";
 import { swapCopy } from "../safety/copy";
@@ -89,11 +90,14 @@ export function SwapDialog(props: Props) {
                   const p = photosFor(e.id);
                   return (
                     <div class="carousel-item flex w-full flex-col gap-2">
-                      <div class="relative aspect-[3/2] w-full overflow-hidden rounded-box bg-base-200" role="img" aria-label={`${e.name}, moving from start to end`}>
-                        <Show when={p} fallback={<span class="flex h-full items-center justify-center text-sm opacity-70">Photo coming soon</span>}>
-                          <img src={p!.start} alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
-                          <img src={p!.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
-                        </Show>
+                      <div class="relative w-full">
+                        <div class="relative aspect-[3/2] w-full overflow-hidden rounded-box bg-base-200" role="img" aria-label={`${e.name}, moving from start to end`}>
+                          <Show when={p} fallback={<span class="flex h-full items-center justify-center text-sm opacity-70">Photo coming soon</span>}>
+                            <img src={p!.start} alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
+                            <img src={p!.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
+                          </Show>
+                        </div>
+                        <FullScreenPhoto photos={p} name={e.name} />
                       </div>
                       <p class="font-semibold">{e.name}</p>
                       <BackChip exercise={e} />

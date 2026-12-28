@@ -1,5 +1,6 @@
 import { createEffect, createSignal, For, Show } from "solid-js";
 import { BackChip } from "./BackChip";
+import { FullScreenPhoto } from "./FullScreenPhoto";
 import { drawingCredit, mediaCredit, photosFor } from "../../content";
 import type { Exercise } from "../../content/schemas";
 
@@ -47,18 +48,21 @@ export function SessionCarousel(props: { items: CarouselItem[] }) {
                 aria-roledescription="slide"
                 aria-label={`${i() + 1} of ${props.items.length}: ${item.exercise.name}`}
               >
-                <div
-                  class="relative aspect-[3/2] w-full overflow-hidden rounded-box bg-base-100"
-                  role="img"
-                  aria-label={p ? `${item.exercise.name}, moving from start to end` : "Photo coming soon"}
-                >
-                  <Show when={p} fallback={<span class="flex h-full items-center justify-center text-sm opacity-70">Photo coming soon</span>}>
-                    <img src={p!.start} alt="" class="absolute inset-0 h-full w-full object-cover" loading={loading} decoding="async" />
-                    <img src={p!.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-cover" loading={loading} decoding="async" />
-                  </Show>
-                  <span class="badge badge-neutral badge-sm absolute top-2 left-2">
-                    {i() + 1} / {props.items.length}
-                  </span>
+                <div class="relative w-full">
+                  <div
+                    class="relative aspect-[3/2] w-full overflow-hidden rounded-box bg-base-100"
+                    role="img"
+                    aria-label={p ? `${item.exercise.name}, moving from start to end` : "Photo coming soon"}
+                  >
+                    <Show when={p} fallback={<span class="flex h-full items-center justify-center text-sm opacity-70">Photo coming soon</span>}>
+                      <img src={p!.start} alt="" class="absolute inset-0 h-full w-full object-cover" loading={loading} decoding="async" />
+                      <img src={p!.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-cover" loading={loading} decoding="async" />
+                    </Show>
+                    <span class="badge badge-neutral badge-sm absolute top-2 left-2">
+                      {i() + 1} / {props.items.length}
+                    </span>
+                  </div>
+                  <FullScreenPhoto photos={p} name={item.exercise.name} />
                 </div>
                 <p class="font-semibold">
                   {item.exercise.name}
