@@ -72,7 +72,8 @@ describe("cooldown and weak muscles (FB-018, FB-015)", () => {
     expect(cooldown.getAllByRole("group")).toHaveLength(3);
     expect(cooldown.getAllByRole("img", { name: /moving from start to end/ })).toHaveLength(3);
     expect(cooldown.queryByRole("list")).toBeNull();
-    expect(cooldown.queryByRole("button")).toBeNull();
+    // Only the photos can be tapped (FB-069); there is no button to finish it.
+    expect(cooldown.getAllByRole("button").every((b) => b.getAttribute("aria-label")?.endsWith(", full screen"))).toBe(true);
     expect(screen.getByText("0 of 8 done")).toBeTruthy();
   });
 
