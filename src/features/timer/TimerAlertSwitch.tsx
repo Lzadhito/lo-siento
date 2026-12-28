@@ -1,7 +1,7 @@
 import { createSignal } from "solid-js";
 import { alertsOn, setAlertsOn } from "./alerts";
 
-/** FB-069 in Settings. Turning it on plays the alert once. */
+/** FB-070 in Settings. Turning it on plays the alert once. */
 export function TimerAlertSwitch() {
   const [on, setOn] = createSignal(alertsOn());
   const flip = (to: boolean) => {

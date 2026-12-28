@@ -1,13 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { completeSetup, startLink } from "./helpers";
 
-// FB-069: sound and vibration when a timer is up, offline. SHOTS=dir saves screenshots, SHOTS_DARK=1 in the dark theme.
+// FB-070: sound and vibration when a timer is up, offline. SHOTS=dir saves screenshots, SHOTS_DARK=1 in the dark theme.
 const shots = process.env.SHOTS;
 const look = process.env.SHOTS_DARK ? "dark" : "light";
 
 test.use({ viewport: { width: 360, height: 780 }, deviceScaleFactor: shots ? 2 : 1 });
 
-test("the end of a rest rings and vibrates, and Settings turns it off (FB-069)", async ({ page, context }) => {
+test("the end of a rest rings and vibrates, and Settings turns it off (FB-070)", async ({ page, context }) => {
   // Real Web Audio; only what a test can't feel or answer is recorded.
   await page.addInitScript(() => {
     const w = window as unknown as { buzzes: number; notes: number };

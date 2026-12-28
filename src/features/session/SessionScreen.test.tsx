@@ -228,6 +228,12 @@ describe("a session", () => {
     fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
     flush();
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);
+    // FB-071: the section in progress is yellow, on its tab and its card. Nothing logged yet, so it's the first one to do.
+    const doing = () => [
+      u.getAllByRole("tab").filter((t) => t.classList.contains("tab-doing")).map((t) => t.textContent),
+      u.getAllByRole("article").filter((c) => c.classList.contains("card-doing")).map((c) => c.getAttribute("aria-label")),
+    ];
+    expect(doing()).toEqual([["Core"], ["Core"]]);
 
     const card = within(await u.findByRole("article", { name: "Leg press" }));
     expect((card.getByLabelText("Set 1 weight in kg") as HTMLInputElement).value).toBe("40");
@@ -245,6 +251,8 @@ describe("a session", () => {
     // FB-041: the rest sits in a Portal, outside the card.
     await waitFor(() => expect(within(document.body).getByRole("timer", { name: "Rest" }).textContent).toMatch(/60 s.*Next: set 2 at 40 kg.*Leg press/));
     expect(await card.findByRole("button", { name: /^Set 1 logged: 40 kg, 10 reps/ })).toBeTruthy();
+    // One set in: the exercise that was started takes over, also when it's out of order.
+    expect(doing()).toEqual([["Leg press"], ["Leg press"]]);
   });
 
   test("finishing needs at least one logged exercise; otherwise it offers to stop for today", async () => {

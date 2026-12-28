@@ -26,7 +26,7 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) {
         if ("focus" in c) {
-          // FB-069: a timer's notification only brings the app back. Loading the page again would lose the workout's place.
+          // FB-070: a timer's notification only brings the app back. Loading the page again would lose the workout's place.
           if (event.notification.data?.stay) return c.focus();
           c.navigate?.(url);
           return c.focus();
