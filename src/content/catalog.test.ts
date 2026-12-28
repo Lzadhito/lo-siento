@@ -286,6 +286,6 @@ describe("packages (FB-063)", () => {
     }
   });
   test("every card has a picture", () => {
-    for (const c of [fullBody, ...packages]) expect(photosFor(c.photo), c.name).not.toBeNull();
+    for (const c of [fullBody, ...packages, ...focusSessions]) expect(photosFor(c.photo), c.name).not.toBeNull();
   });
 });

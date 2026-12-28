@@ -11,6 +11,7 @@ import type { Profile } from "../../data/types";
 import { finishSession, savePain, startSession } from "./actions";
 import { readTraining } from "./history";
 import { buildToday, dueInPackage, type TodayInput } from "./plan";
+import { isPicked, packageCard, pickPackage } from "../../test-packages";
 
 const base = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
@@ -100,6 +101,27 @@ describe("the picker on Today", () => {
     // Null is sent, not left out. The outbox has no fixed order.
     expect(sent).toContain(null);
     expect((await list("profiles"))[0]!.workout_package).toBeNull();
+  });
+
+  test("a day under Just today is for this session only: the package stays yours", async () => {
+    const u = open();
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional strength"));
+    pickPackage("Chest");
+    expect(u.getByTestId("brief-title").textContent).toBe("Chest");
+    expect(isPicked("Chest")).toBe(true);
+    expect(isPicked("Functional strength")).toBe(false);
+    expect(packageCard("Functional strength").textContent).toContain("Yours");
+    expect((await list("profiles"))[0]!.workout_package).toBe("functional");
+    pickPackage("Functional strength");
+    expect(u.getByTestId("package-place").textContent).toBe("1 of 3");
+  });
+
+  test("Powerlifting is not on the list while pregnant or breastfeeding", async () => {
+    await update("profiles", profile.id, { is_pregnant_or_breastfeeding: true });
+    const u = open();
+    await waitFor(() => u.getByTestId("brief-title"));
+    expect(packageCard("Barbell")).toBeTruthy();
+    expect(() => packageCard("Powerlifting")).toThrow();
   });
 
   test("a hurt hand turns today into Legs & glutes", async () => {

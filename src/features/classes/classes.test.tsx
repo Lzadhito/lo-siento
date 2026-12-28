@@ -14,6 +14,7 @@ import { readAchievements } from "../achievements/data";
 import { readProgress } from "../progress/data";
 import { saveClass } from "./actions";
 import * as copy from "./copy";
+import { isPicked } from "../../test-packages";
 
 const base = {
   user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 167, weight_kg: 76,
@@ -122,7 +123,7 @@ describe("the suggestion on Today", () => {
     const u = renderAt("/today");
     const tip = await u.findByTestId("class-tip");
     expect(tip.textContent).toContain("Spin worked your legs yesterday. Upper body is a good pick today.");
-    expect((u.getByRole("radio", { name: "Recommended" }) as HTMLInputElement).checked).toBe(true);
+    expect(isPicked("Full body")).toBe(true);
     click(within(tip).getByRole("button", { name: "Use it" }));
     expect(u.getByTestId("brief-title").textContent).toBe("Upper body");
   });

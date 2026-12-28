@@ -6,7 +6,7 @@ Let a person pick today's session before starting: the recommended A or B, or a 
 ## ADDED Requirements
 
 ### Requirement: Pick today's session
-The today page SHALL show a session choice with Recommended selected by default, followed by the focus sessions Upper body, Chest, Legs & glutes, Core and Functional. The brief SHALL update to the chosen session's exercises before the person starts.
+The today page SHALL open on the recommended session. The Packages sheet SHALL hold every other choice: the packages, and the focus sessions as photo cards under "Just today". A focus session SHALL apply to this session only and SHALL NOT change the picked package. One that does not fit the quick check SHALL be switched off. The brief SHALL update to the chosen session's exercises before the person starts.
 
 #### Scenario: Default
 - **WHEN** the person opens /today and taps Start session without choosing

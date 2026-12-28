@@ -9,6 +9,7 @@ import { create, list } from "../../data/repo";
 import { finishedSessions, readTraining } from "./history";
 import { savePain, saveScreening } from "./actions";
 import { DANGER_SIGNS } from "../../domain/safety/safety";
+import { isPicked, packageCard, pickPackage } from "../../test-packages";
 import { BODY_CHECKS } from "../safety/copy";
 
 const profile = {
@@ -125,8 +126,6 @@ describe("pre-session check", () => {
 
 describe("the quick check changes the workout as you tap (FB-029)", () => {
   const slides = (u: U) => within(u.getByTestId("session-carousel")).getAllByRole("group").map((g) => g.getAttribute("aria-label")!.replace(/^.*: /, ""));
-  const tab = (u: U, name: string) => u.getByRole("radio", { name }) as HTMLInputElement;
-
   test("one tap each: no follow-up questions", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
@@ -142,24 +141,23 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     expect(slides(u)).toContain("Leg press");
     tap(u, "Knee hurts");
     expect(slides(u)).toEqual(["Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]);
-    expect(tab(u, "Legs & glutes").disabled).toBe(true);
+    expect(packageCard("Legs & glutes").disabled).toBe(true);
     expect(u.getByTestId("check-notes").textContent).toMatch(/needs a rest day/);
     tap(u, "Knee hurts");
     expect(slides(u)).toContain("Leg press");
-    expect(tab(u, "Legs & glutes").disabled).toBe(false);
+    expect(packageCard("Legs & glutes").disabled).toBe(false);
     expect(u.queryByTestId("check-notes")).toBeNull();
   });
 
   test("a hurt hand moves an Upper body pick to Legs & glutes, and back when untapped", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    fireEvent.click(tab(u, "Upper body"));
-    flush();
+    pickPackage("Upper body");
     tap(u, "Hand or wrist hurts");
     expect(u.getByTestId("brief-title").textContent).toBe("Legs & glutes");
-    expect(tab(u, "Legs & glutes").checked).toBe(true);
-    expect(tab(u, "Upper body").disabled).toBe(true);
-    expect(tab(u, "Chest").disabled).toBe(true);
+    expect(isPicked("Legs & glutes")).toBe(true);
+    expect(packageCard("Upper body").disabled).toBe(true);
+    expect(packageCard("Chest").disabled).toBe(true);
     expect(slides(u)).toEqual(["Leg press", "Bodyweight squat to bench", "Glute bridge", "Seated leg curl", "Standing calf raise", "Dead bug"]);
     tap(u, "Hand or wrist hurts");
     expect(u.getByTestId("brief-title").textContent).toBe("Upper body");
@@ -170,8 +168,8 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     await u.findByRole("heading", { name: "Quick check first" });
     tap(u, "Knee hurts");
     tap(u, "Hand or wrist hurts");
-    expect(tab(u, "Core").checked).toBe(true);
-    expect(tab(u, "Recommended").disabled).toBe(true);
+    expect(isPicked("Core")).toBe(true);
+    expect(isPicked("Full body")).toBe(false);
     expect(slides(u)).toEqual(["Glute bridge", "Dead bug", "Plank"]);
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
@@ -182,8 +180,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
   test("a sore back drops carries, swaps the cable row for a supported row and holds the weights", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    fireEvent.click(tab(u, "Functional"));
-    flush();
+    pickPackage("Functional");
     tap(u, "Back hurts");
     expect(slides(u)).toEqual(["Bodyweight squat to bench", "Glute bridge", "Chest-supported dumbbell row", "Dead bug"]);
     expect(u.getByTestId("check-notes").textContent).toMatch(/no carries/);
@@ -315,16 +312,11 @@ test("an open session is resumed on the next visit", async () => {
 });
 
 describe("session focus (FB-024)", () => {
-  const pick = async (u: U, name: string) => {
-    fireEvent.click(await u.findByRole("radio", { name: new RegExp(`^${name}`) }));
-    flush();
-  };
-
   test("Recommended is picked by default; picking a focus changes the brief", async () => {
     const u = renderAt("/today");
-    const rec = await u.findByRole("radio", { name: "Recommended" });
-    expect((rec as HTMLInputElement).checked).toBe(true);
-    await pick(u, "Chest");
+    expect((await u.findByTestId("brief-title")).textContent).toBe("Recommended");
+    expect(isPicked("Full body")).toBe(true);
+    pickPackage("Chest");
     expect(u.getByTestId("brief-title").textContent).toBe("Chest");
     expect(u.getByText("Incline push-up on a bench")).toBeTruthy();
     expect(u.queryByText("Leg press")).toBeNull();
@@ -338,7 +330,7 @@ describe("session focus (FB-024)", () => {
     expect(within(slides()[0]!).getByRole("img", { name: "Leg press, moving from start to end" })).toBeTruthy();
     expect([...slides()[0]!.querySelectorAll("img")].map((i) => i.getAttribute("src"))).toEqual(["/media/exercises/Leg_Press/0.webp", "/media/exercises/Leg_Press/1.webp"]);
     expect(within(carousel).getByRole("button", { name: "Previous exercise" })).toHaveProperty("disabled", true);
-    await pick(u, "Chest");
+    pickPackage("Chest");
     expect(slides()[0]!.getAttribute("aria-label")).toMatch(/^1 of \d+: Machine chest press$/);
     expect(within(u.getByTestId("session-carousel")).getByRole("button", { name: "Show Incline push-up on a bench" })).toBeTruthy();
   });
@@ -346,7 +338,7 @@ describe("session focus (FB-024)", () => {
   test("starting a focus session saves it and opens its list; A/B stays next", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    await pick(u, "Core");
+    pickPackage("Core");
     click(u, "Start session");
     expect(await u.findByRole("heading", { name: "Core" })).toBeTruthy();
     expect(await u.findByRole("article", { name: "Suitcase carry" })).toBeTruthy();
@@ -358,7 +350,7 @@ describe("session focus (FB-024)", () => {
   test("a knee that says stop legs turns Legs & glutes into Upper body", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    await pick(u, "Legs & glutes");
+    pickPackage("Legs & glutes");
     tap(u, "Knee hurts");
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
@@ -370,11 +362,6 @@ describe("session focus (FB-024)", () => {
 });
 
 describe("hurt hand (quick check)", () => {
-  const pick = async (u: U, name: string) => {
-    fireEvent.click(await u.findByRole("radio", { name: new RegExp(`^${name}`) }));
-    flush();
-  };
-
   test("both hands are saved, gripping moves sit out, legs stay", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
@@ -391,7 +378,7 @@ describe("hurt hand (quick check)", () => {
   test("an Upper body pick becomes Legs & glutes", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    await pick(u, "Upper body");
+    pickPackage("Upper body");
     fireEvent.click(u.getByLabelText("Hand or wrist hurts"));
     flush();
     click(u, "Start session");
