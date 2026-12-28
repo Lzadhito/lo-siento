@@ -26,7 +26,7 @@ export function saveTimer(profileId: string, timer: Timer | null): void {
   }
 }
 
-/** FB-069: every time the countdown reaches zero: brisk, cool down, done. */
+/** FB-070: every time the countdown reaches zero: brisk, cool down, done. */
 export function alertWalk(timer: Timer | null): void {
   if (!timer) return clearAlerts("walk");
   const phases = phasesOf(timer.plan);

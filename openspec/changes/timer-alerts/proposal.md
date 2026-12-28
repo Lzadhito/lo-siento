@@ -1,7 +1,7 @@
 # Proposal
 
 ## Why
-FB-069: "Add a sound & vibration when the timer is up". The rest bar just disappears at zero, so the person has to keep looking at the phone.
+FB-070: "Add a sound & vibration when the timer is up". The rest bar just disappears at zero, so the person has to keep looking at the phone.
 
 ## What Changes
 - A chime and a vibration when the rest between sets is over, and when each part of a walk is (brisk, cool down, done).
