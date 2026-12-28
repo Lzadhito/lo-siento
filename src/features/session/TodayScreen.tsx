@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onSettled, Show, untrack } from "solid-js";
+import { createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -20,7 +20,7 @@ import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { PackagePicker } from "./PackagePicker";
 import { buildToday, dueInPackage } from "./plan";
-import { activities, findFocus, findMove, focusSessions, packageOf, patternFocus, WORKOUT } from "../../content";
+import { activities, findFocus, findFocusDay, findMove, focusSessions, packageOf, patternFocus, WORKOUT } from "../../content";
 import { alertWalk, saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
 import { ActivityIcon } from "./ActivityIcon";
@@ -87,9 +87,9 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
   const [checked, setChecked] = createSignal<CheckAnswers>(allGood);
   const open = () => (training() ? openSession(training()!) : undefined);
   const isShort = () => (open() ? open()!.variant === "short" : props.short);
-  /** FB-024: the tab tapped here; null is the recommended A or B, undefined is no tap yet. An open session keeps its own. */
+  /** FB-024: the session tapped here; null is the recommended A or B, undefined is no tap yet. An open session keeps its own. */
   const [tapped, setPicked] = createSignal<string | null | undefined>(undefined);
-  /** Until a tab is tapped, the body part picked after the last workout is selected (FB-052). */
+  /** Until one is tapped, the body part picked after the last workout is selected (FB-052). */
   const picked = () => {
     const tap = tapped();
     return tap !== undefined ? tap : (findFocus(training() ? pickedNext(training()!) : null)?.id ?? null);
@@ -186,7 +186,7 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                 <Show when={!openSession(t())}>
                   <BodyWeightToday profile={props.profile} value={weight()} onChange={setWeight} />
                 </Show>
-                {/* FB-024 + feedback 20 Dec: the pick is a tab row inside the brief card; the title is the pick's name. */}
+                {/* FB-024, FB-072: the title is the pick's name; every choice is behind the Packages button. */}
                 <section class="card bg-base-200 p-4" data-testid="session-card" aria-labelledby="brief-title">
                   <Show when={!open() && afterClass(t())}>
                     {(tip) => (
@@ -200,14 +200,6 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                       </div>
                     )}
                   </Show>
-                  <Show when={!open()}>
-                    <SessionTabs
-                      picked={fitted(t(), picked())}
-                      fits={(id) => fitted(t(), id) === id}
-                      hidden={pregnant() ? ["powerlifting"] : []}
-                      onPick={setPicked}
-                    />
-                  </Show>
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                       <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
@@ -216,7 +208,13 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                       </Show>
                     </div>
                     <Show when={!open()}>
-                      <PackagePicker profile={props.profile} onPicked={() => setPicked(null)} />
+                      <PackagePicker
+                        profile={props.profile}
+                        today={findFocusDay(fitted(t(), picked() ?? dueInPackage(props.profile, t())))?.id ?? null}
+                        days={focusSessions.filter((f) => !(pregnant() && f.id === "powerlifting"))}
+                        fits={(id) => fitted(t(), id) === id}
+                        onPick={setPicked}
+                      />
                     </Show>
                   </div>
                   <p class="text-sm opacity-70">
@@ -356,42 +354,3 @@ const pickWhy = (f: { id: string } | null | undefined) => {
   const why = findFocus(f?.id)?.why;
   return why ? `${why}.` : recommended.why;
 };
-
-/**
- * FB-024: pick today's session before starting, as a row of tabs at the top of the brief card. Recommended is
- * selected by default, and a pick that doesn't fit today's quick check is switched off; the ready-made focus sessions come from src/content/focus-sessions.ts. daisyUI radio tabs
- * (a radio group: one choice, arrow keys move it); the row scrolls sideways on narrow phones.
- */
-function SessionTabs(props: { picked: string | null; fits: (id: string | null) => boolean; hidden: string[]; onPick: (id: string | null) => void }) {
-  const all = [{ id: null as string | null, name: recommended.name }, ...focusSessions.map((f) => ({ id: f.id as string | null, name: f.name }))];
-  // Not on this person's list at all (pregnant or breastfeeding), so there is no switched-off tab to wonder about.
-  const choices = () => all.filter((c) => c.id === null || !props.hidden.includes(c.id));
-  let row: HTMLDivElement | undefined;
-  // The quick check can move the pick to a tab that is off screen: bring it into view, sideways only.
-  createEffect(
-    () => props.picked,
-    (id) => {
-      const tab = row?.querySelectorAll<HTMLElement>("input")[choices().findIndex((c) => c.id === id)];
-      if (row && tab) row.scrollTo?.({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
-    },
-  );
-  return (
-    <div ref={row} class="relative -mx-4 mb-3 overflow-x-auto px-4" data-testid="session-picker">
-      <div role="radiogroup" aria-label="Pick your session" class="tabs tabs-box w-max flex-nowrap gap-1">
-        <For each={choices()}>
-          {(c) => (
-          <input
-            type="radio"
-            name="session-focus"
-            class="tab min-h-11 whitespace-nowrap"
-            aria-label={c.name}
-            checked={props.picked === c.id}
-            disabled={!props.fits(c.id)}
-            onChange={() => props.onPick(c.id)}
-          />
-          )}
-        </For>
-      </div>
-    </div>
-  );
-}

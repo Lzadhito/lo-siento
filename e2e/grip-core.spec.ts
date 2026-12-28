@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, pickPackage } from "./helpers";
 
 // FB-040: the Grip & core session and its swaps, offline. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
@@ -18,8 +18,7 @@ test("pick Grip & core, log a hold, swap a carry for a wrist move (FB-040)", asy
   await context.setOffline(true);
 
   await page.goto("/today");
-  const picker = page.getByTestId("session-picker");
-  await picker.getByRole("radio", { name: "Grip & core" }).check();
+  await pickPackage(page, "Grip & core");
   await expect(page.getByTestId("brief-title")).toHaveText("Grip & core");
   await page.getByTestId("brief-title").scrollIntoViewIfNeeded();
   await shot(page, "today");

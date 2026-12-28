@@ -71,7 +71,7 @@ export function shortItems<T extends { skipped: boolean }>(items: T[], max: numb
  * FB-024: the focus to start with today. When the knee check says stop legs, a Legs & glutes pick becomes
  * Upper body for today (RULES.md "Knees": continue upper body + core). A hurt hand does the opposite.
  * With both, only the bridge and the core section are left, so every pick becomes Core.
- * A pick that comes back unchanged fits today; the Today page switches the other tabs off.
+ * A pick that comes back unchanged fits today; the Today page switches the other picks off.
  */
 export function focusForToday<F extends string>(
   picked: F | null,

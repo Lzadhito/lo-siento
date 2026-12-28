@@ -27,3 +27,11 @@ export async function celebrate(page: Page, title: string) {
   await moment.getByRole("button", { name: "Nice!" }).click();
   await expect(moment).toBeHidden();
 }
+
+/** Today's Packages sheet: picks a package, or a day under "Just today". */
+export async function pickPackage(page: Page, name: string) {
+  await page.getByRole("button", { name: "Packages", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Pick a package" });
+  await sheet.getByRole("button", { name, exact: true }).click();
+  await expect(sheet).toBeHidden();
+}

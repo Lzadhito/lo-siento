@@ -27,6 +27,8 @@ for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Packages", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Pick a package" });
     await expect.poll(() => sheet.locator("img").last().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    // Every name fits its card on a narrow phone (FB-072).
+    expect(await sheet.locator("button.card").evaluateAll((all) => all.filter((c) => c.scrollWidth > c.clientWidth).map((c) => c.textContent))).toEqual([]);
     await shot("package-sheet");
     await sheet.getByRole("button", { name: "Functional strength" }).click();
     await expect(sheet).toBeHidden();

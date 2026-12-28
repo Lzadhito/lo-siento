@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, pickPackage } from "./helpers";
 
 // FB-024: pick a ready-made focus session on /today, offline. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
@@ -11,14 +11,13 @@ test("pick a focus session on Today and start it offline (FB-024)", async ({ pag
   await context.setOffline(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/today");
-  const picker = page.getByTestId("session-picker");
-  await expect(picker.getByRole("radio", { name: "Recommended" })).toBeChecked();
+  await expect(page.getByTestId("brief-title")).toHaveText("Recommended");
   if (shots) {
     await page.waitForTimeout(800);
-    await picker.scrollIntoViewIfNeeded();
+    await page.getByTestId("session-card").scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${shots}/picker.png` });
   }
-  await picker.getByRole("radio", { name: /^Chest/ }).check();
+  await pickPackage(page, "Chest");
   await expect(page.getByTestId("brief-title")).toHaveText("Chest");
   // Today carousel: the picked session shows as a carousel with a photo per exercise, offline too.
   const carousel = page.getByTestId("session-carousel");
