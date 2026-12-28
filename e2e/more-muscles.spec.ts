@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, pickPackage } from "./helpers";
 
 // FB-068: the Arms session and the new muscle groups in Swap, offline. SHOTS=dir saves screenshots for review.
 test("arms can be trained, and Swap has the other new muscles (FB-068)", async ({ page, context }) => {
@@ -16,7 +16,7 @@ test("arms can be trained, and Swap has the other new muscles (FB-068)", async (
   await context.setOffline(true);
 
   await page.goto("/today");
-  await page.getByTestId("session-picker").getByRole("radio", { name: "Arms" }).check();
+  await pickPackage(page, "Arms");
   await expect(page.getByTestId("brief-title")).toHaveText("Arms");
   await shot("today-arms");
   await page.getByRole("button", { name: "Start session" }).click();

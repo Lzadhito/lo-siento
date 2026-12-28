@@ -9,7 +9,7 @@ export const focusIds = ["upper", "chest", "arms", "legs", "core", "grip", "func
 export type FocusId = (typeof focusIds)[number];
 
 export type FocusItem = { exercise: string; target: Target };
-export type FocusSession = { id: FocusId; name: string; why: string; items: FocusItem[] };
+export type FocusSession = { id: FocusId; name: string; why: string; /** The exercise whose photo is on its card. */ photo: string; items: FocusItem[] };
 
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
 const farmer: Target = { reps: null, seconds: 30, per: "hand" };
@@ -21,6 +21,7 @@ export const focusSessions: FocusSession[] = [
     id: "upper",
     name: "Upper body",
     why: "Push, pull and carry for chest, back, shoulders and arms",
+    photo: "lat_pulldown",
     items: [
       { exercise: "chest_press", target: reps },
       { exercise: "lat_pulldown", target: reps },
@@ -36,6 +37,7 @@ export const focusSessions: FocusSession[] = [
     name: "Chest",
     // Two pulls keep pushing and pulling balanced (posture, long sitting). Assumption.
     why: "Three chest presses, two pulls to keep the balance",
+    photo: "cable_chest_press",
     items: [
       { exercise: "chest_press", target: reps },
       { exercise: "incline_pushup", target: reps },
@@ -49,6 +51,7 @@ export const focusSessions: FocusSession[] = [
     id: "arms",
     name: "Arms",
     why: "Biceps and triceps, taking turns",
+    photo: "db_curl",
     items: [
       { exercise: "db_curl", target: reps },
       { exercise: "triceps_pushdown", target: reps },
@@ -61,6 +64,7 @@ export const focusSessions: FocusSession[] = [
     id: "legs",
     name: "Legs & glutes",
     why: "Legs, glutes and calves, back supported",
+    photo: "goblet_squat",
     items: [
       { exercise: "leg_press", target: reps },
       { exercise: "goblet_squat", target: reps },
@@ -75,6 +79,7 @@ export const focusSessions: FocusSession[] = [
     // Same Big 3 (3 rounds of 10 s holds, McGill): no extra rounds, no loaded crunches. Every move resists arching, twisting or leaning. Assumption.
     name: "Core",
     why: "Hold steady against arching, twisting and leaning",
+    photo: "dead_bug",
     items: [
       { exercise: "glute_bridge", target: reps },
       { exercise: "dead_bug", target: reps },
@@ -88,6 +93,7 @@ export const focusSessions: FocusSession[] = [
     id: "grip",
     name: "Grip & core",
     why: "Stronger hands and a steady middle, taking turns",
+    photo: "dead_hang",
     items: [
       { exercise: "farmer_carry", target: farmer },
       { exercise: "dead_bug", target: reps },
@@ -100,6 +106,7 @@ export const focusSessions: FocusSession[] = [
     id: "functional",
     name: "Functional",
     why: "Everyday moves: sit and stand, lift, pull, carry",
+    photo: "farmer_carry",
     items: [
       { exercise: "goblet_squat", target: reps },
       { exercise: "glute_bridge", target: reps },
@@ -113,6 +120,7 @@ export const focusSessions: FocusSession[] = [
     id: "barbell",
     name: "Barbell",
     why: "Full body with the bar, easy on the back",
+    photo: "barbell_bench_press",
     items: [
       { exercise: "landmine_squat", target: reps },
       { exercise: "barbell_bench_press", target: reps },
@@ -126,6 +134,7 @@ export const focusSessions: FocusSession[] = [
     id: "powerlifting",
     name: "Powerlifting",
     why: "Squat, bench and deadlift, plus a shoulder press and a row",
+    photo: "back_squat",
     items: [
       { exercise: "back_squat", target: reps },
       { exercise: "barbell_bench_press", target: reps },

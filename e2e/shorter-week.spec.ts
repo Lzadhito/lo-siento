@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { celebrate, completeSetup } from "./helpers";
+import { celebrate, completeSetup, pickPackage } from "./helpers";
 
 // FB-039: 4 a week, last workout Tuesday, today Saturday. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
@@ -45,7 +45,6 @@ for (const dark of [false, true]) {
     await seed(page, ["2026-12-08", "2026-12-15"]);
     await page.goto("/today");
     await celebrate(page, "First workout"); // the seeded history unlocks it
-    await expect(page.getByTestId("session-picker").getByRole("radio", { name: "Recommended" })).toBeChecked();
     await expect(page.getByTestId("brief-title")).toHaveText("Upper body");
     const note = page.getByTestId("catch-up-note");
     await expect(note).toHaveText("2 days left this week: Upper body today, Legs & glutes next. One extra set on the main lifts.");
@@ -57,9 +56,9 @@ for (const dark of [false, true]) {
     }
 
     // The person's own pick wins and says nothing about the week.
-    await page.getByTestId("session-picker").getByRole("radio", { name: "Chest" }).check();
+    await pickPackage(page, "Chest");
     await expect(note).toBeHidden();
-    await page.getByTestId("session-picker").getByRole("radio", { name: "Recommended" }).check();
+    await pickPackage(page, "Full body");
 
     await page.getByRole("button", { name: "Start session" }).click();
     await expect(page.getByRole("heading", { name: "Upper body", exact: true })).toBeVisible();

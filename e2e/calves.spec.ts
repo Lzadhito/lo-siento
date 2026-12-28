@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, pickPackage } from "./helpers";
 
 // FB-062: a calf raise in Legs & glutes, and a Calves group in Swap, offline. SHOTS=dir saves screenshots for review.
 test("calves are in Legs & glutes and in Swap (FB-062)", async ({ page, context }) => {
@@ -16,7 +16,7 @@ test("calves are in Legs & glutes and in Swap (FB-062)", async ({ page, context 
   await context.setOffline(true);
 
   await page.goto("/today");
-  await page.getByTestId("session-picker").getByRole("radio", { name: "Legs & glutes" }).check();
+  await pickPackage(page, "Legs & glutes");
   await page.getByRole("button", { name: "Start session" }).click();
   const card = page.getByRole("article", { name: "Standing calf raise", exact: true });
   await expect(card.getByRole("heading", { name: "Calves" })).toBeVisible();
