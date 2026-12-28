@@ -63,7 +63,7 @@ Reps first, then weight (FB-045). Every number here marked **(assumption)** is a
 Body weight is only for the initial guess and never changes the load afterward.
 Start of a set (FB-016): the reps done in the same set last time when the load is the same, otherwise the bottom of the range. A set added last time comes back unless today removes a set.
 Sets: week 1 = 2, weeks 2-4 = 3. Rest 60-90 seconds.
-A rest that ends chimes and vibrates (FB-069), and so does each part of a walk. Off screen it is an 8-second alarm that pauses other apps' sound. Never when it was skipped or the person comes back later.
+A rest that ends chimes and vibrates (FB-070), and so does each part of a walk. Off screen it is an 8-second alarm that pauses other apps' sound. Never when it was skipped or the person comes back later.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
 ## Body weight (FB-050)

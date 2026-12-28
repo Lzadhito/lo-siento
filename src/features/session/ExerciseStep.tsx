@@ -461,7 +461,7 @@ function RestBar(props: { left: number; exercise: string; next: string; onSkip: 
         aria-label="Rest"
         aria-live="off"
       >
-        {/* FB-069: with the app off screen, only a notification can vibrate. */}
+        {/* FB-070: with the app off screen, only a notification can vibrate. */}
         <Show when={asking()}>
           <div class="mb-2 flex items-center gap-2 text-sm">
             <span class="min-w-0 flex-1">🔔 Buzz me outside the app too?</span>

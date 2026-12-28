@@ -114,6 +114,15 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
   const firstOpen = (done: Set<string>) =>
     steps().find((x) => x.kind !== "finish" && x.kind !== "cooldown" && !done.has(stepKey(x)) && !isDone(x)) ?? steps().at(-1);
+  /** FB-071: sections with a set logged but not all of them; before any, the first section still to do. */
+  const inProgress = () => {
+    const t = training();
+    const s = open();
+    if (!t || !s) return new Set<string>();
+    const started = steps().filter((x) => x.kind === "load" && !isDone(x) && setsInSession(t, s.id, x.item.exercise.id).length > 0);
+    const first = firstOpen(doneSteps());
+    return new Set((started.length > 0 ? started : first && first.kind !== "finish" ? [first] : []).map(cardId));
+  };
   /** "Next": mark this section done, then go to the first section not done yet, in program order, then to finish. */
   const next = (x: ReturnType<typeof steps>[number]) => {
     const done = new Set(doneSteps()).add(stepKey(x));
@@ -240,7 +249,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
             {doneCount()} of {total()} done
           </span>
         </header>
-        {/* FB-014: every section on one page. The bar stays at the top; a tap scrolls to that section. Done tabs turn green. */}
+        {/* FB-014: every section on one page. The bar stays at the top; a tap scrolls to that section. Done tabs turn green, the one in progress yellow. */}
         <nav ref={bar} class="sticky top-0 z-20 -mx-4 flex flex-col gap-2 bg-base-100 px-4 pt-2 pb-2 shadow-sm" aria-label="Sections">
           <div ref={tabs} class="-mx-4 overflow-x-auto px-4">
             <div role="tablist" class="tabs tabs-box tabs-sm w-max flex-nowrap gap-1">
@@ -249,13 +258,16 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                   let last = stepFor(id)!;
                   const sec = () => (last = stepFor(id) ?? last);
                   const done = () => sec().kind !== "finish" && isDone(sec());
+                  const doing = () => inProgress().has(id);
                   const on = () => active() === id;
+                  const color = () => (done() ? "bg-success text-success-content" : doing() ? "tab-doing" : "");
+                  const ring = () => (done() ? "ring-2 ring-success" : "ring-2 ring-(--doing-line)") + " ring-offset-1 ring-offset-base-200";
                   return (
                     <button
                       type="button"
                       role="tab"
                       data-card={id}
-                      class={`tab whitespace-nowrap ${done() ? "bg-success text-success-content" : ""} ${on() ? (done() ? "ring-2 ring-success ring-offset-1 ring-offset-base-200" : "tab-active") : ""}`}
+                      class={`tab whitespace-nowrap ${color()} ${on() ? (color() ? ring() : "tab-active") : ""}`}
                       aria-selected={String(on()) as "true" | "false"}
                       onClick={() => {
                         setActive(id);
@@ -286,7 +298,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
             return (
               <article
                 id={id}
-                class={`card scroll-mt-20 bg-base-100 ${done() ? "card-done" : ""}`}
+                class={`card scroll-mt-20 bg-base-100 ${done() ? "card-done" : inProgress().has(id) ? "card-doing" : ""}`}
                 aria-label={sectionLabel(sec())}
               >
                 <div class="card-body gap-3 p-4">
