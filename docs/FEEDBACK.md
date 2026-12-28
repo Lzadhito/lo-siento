@@ -85,7 +85,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-062 | 2026-12-27 | content | Have you add calves workout? I can't see them | session | P2 | in review | calf-raises | There was only the calf stretch. Five calf moves: one in Legs & glutes, all of them in Swap under "Calves". |
 | FB-068 | 2026-12-27 | content | My bicep and tricep are very undertrained, i dont think there are choices in the app for that muscles; "Also find out another muscles that doesn't listed" | session | P1 | in review | more-muscles | 23 moves with pictures for biceps, triceps, side and rear shoulders, upper traps, outer hips, inner thighs and shins (Dito picked "All of them"). New Arms session, a curl and a pushdown in Upper body, all in Swap. |
 | FB-064 | 2026-12-27 | idea | I want core workouts to be swapable with another bundle of core workout. One of the core i think its the gripping in the pull up machine then leg raise | session | P2 | in review | core-bundles | Swap on the Core card: Hang + leg raise, Planks or Ab wheel, for that session |
-| FB-069 | 2026-12-28 | tweak | In progress workout tab and border should be highlighted in yellow | session | P2 | in review | | Tab and card border turn yellow, next to green for done. In progress = a set logged but not all of them; before any, the first section still to do |
+| FB-069 | 2026-12-28 | tweak | In progress workout tab and border should be highlighted in yellow | session | P2 | in review | PR 101 | Tab and card border turn yellow, next to green for done. In progress = a set logged but not all of them; before any, the first section still to do |
 
 ## Done / Dropped (archive)
 
