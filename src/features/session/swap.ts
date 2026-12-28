@@ -71,7 +71,9 @@ export const swapGroups = (t: Training, current: Exercise, o: SwapLimits): { pat
 export function otherMachines(t: Training, slot: string, currentMachineId: string | null) {
   const current = machines.find((m) => m.id === currentMachineId);
   const pattern = findExercise(slot)?.pattern;
-  const allowed = new Set([slot, ...candidatesFor(slot).map((c) => c.id)]);
+  // A slot can hold a replacement itself (FB-073): then the program exercises it stands in for count too.
+  const roots = replacements.find((r) => r.id === slot)?.replaces ?? [slot];
+  const allowed = new Set([slot, ...roots.flatMap((r) => [r, ...candidatesFor(r).map((c) => c.id)])]);
   return machines
     .filter((m) => m.id !== currentMachineId && (!current || m.body_group === current.body_group))
     .filter((m) => machineStatus(t, m.id) !== "absent")

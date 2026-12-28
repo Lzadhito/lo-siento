@@ -27,6 +27,12 @@ const seed = (page: Page, days: string[]) =>
       for (const [exercise_id, pattern, kg, reps] of [["leg_press", "squat", 40, 11 + Math.min(n, 1)], ["chest_press", "horizontal_push", 20, 10]] as const)
         for (const set_no of [1, 2, 3]) tx.objectStore("set_logs").put({ ...at, id: crypto.randomUUID(), session_id: id, exercise_id, pattern, set_no, weight_kg: kg, reps, reps_in_reserve: null });
     }
+    // FB-073: the other leg and chest moves of A had their turn since, so the leg press and chest press are next again.
+    const later = { created_at: `${days.at(-1)}T05:00:00.000Z`, updated_at: `${days.at(-1)}T06:00:00.000Z`, deleted_at: null, profile_id: profile["id"] };
+    const id = crypto.randomUUID();
+    tx.objectStore("workout_sessions").put({ ...later, id, template: "B", variant: "full", focus: "chest", low_energy: false, started_at: later.created_at, finished_at: later.updated_at, soreness: 1, back_note: null });
+    for (const [exercise_id, pattern] of [["split_squat", "squat"], ["db_floor_press", "horizontal_push"], ["cable_chest_press", "horizontal_push"]])
+      tx.objectStore("set_logs").put({ ...later, id: crypto.randomUUID(), session_id: id, exercise_id, pattern, set_no: 1, weight_kg: 8, reps: 10, reps_in_reserve: null });
     await new Promise((ok) => (tx.oncomplete = ok));
     db.close();
   }, days);

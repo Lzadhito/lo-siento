@@ -87,6 +87,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-069 | 2026-12-28 | tweak | Clicking image in workout should full screen the image | session | P2 | in review | PR 99 | Every workout photo opens full screen on a tap: session, Today carousel, walk, swap sheets. Package cards keep their tap, which picks the package. |
 | FB-064 | 2026-12-27 | idea | I want core workouts to be swapable with another bundle of core workout. One of the core i think its the gripping in the pull up machine then leg raise | session | P2 | in review | core-bundles | Swap on the Core card: Hang + leg raise, Planks or Ab wheel, for that session |
 | FB-069 | 2026-12-28 | idea | Add a sound & vibration when the timer is up | session | P2 | in review | timer-alerts | Rest between sets, and each part of a walk. A switch in Settings, on by default. Out of the app (Dito, 28 Dec: "making me stop playing other apps"): an 8-second alarm that pauses their sound, and a notification that stays, if allowed. A web app cannot cover another app. |
+| FB-073 | 2026-12-28 | tweak | Full body should be changed from one session to anohter, fulfilling missing muscle, and trying different variant of workout if the same muscle | session | P1 | in review | vary-full-body | Recommended is a new mix each time: the move that waited longest for each muscle, plus two for muscles A and B miss (arms, and one of side/rear shoulders, traps, calves, hips, shins). No migration. |
 
 ## Done / Dropped (archive)
 

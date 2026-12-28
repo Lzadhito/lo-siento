@@ -139,7 +139,7 @@ describe("weak muscles (FB-015)", () => {
   const logged = (session: string, exerciseId: string, pattern: string, n: number) =>
     Array.from({ length: n }, (_, i) => ({ ...row, id: `${session}${exerciseId}${i}`, session_id: session, exercise_id: exerciseId, pattern, set_no: i + 1, weight_kg: 20, reps: 10, reps_in_reserve: 2 }));
   const chestWeak: Training = { ...emptyTraining, sessions: [marked(["horizontal_push"])], sets: logged("s1", "chest_press", "horizontal_push", 2) };
-  const chest = (t: ReturnType<typeof buildToday>) => t.items.find((i) => i.exercise.id === "chest_press");
+  const chest = (t: ReturnType<typeof buildToday>) => t.items.find((i) => i.exercise.pattern === "horizontal_push");
 
   test("an exercise already in the session gets one more set", () => {
     const t = buildToday({ ...base, training: chestWeak });

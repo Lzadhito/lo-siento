@@ -19,7 +19,7 @@ beforeEach(async () => {
   await savePain(profile, null, "screening");
 });
 
-/** One finished A with chest presses of 12 and 11, then B, so A is next again. */
+/** One finished A with chest presses of 12 and 11, then B, so A is next again. The other chest moves had their turn since (FB-073). */
 async function history() {
   const a = await startSession(profile, "A", false);
   await logSet(profile, a.id, "chest_press", "horizontal_push", 1, 20, 12, 2);
@@ -27,6 +27,7 @@ async function history() {
   await finishSession(profile, a.id, 1);
   const b = await startSession(profile, "B", false);
   await logSet(profile, b.id, "cable_row", "horizontal_pull", 1, 25, 10, 2);
+  for (const id of ["db_floor_press", "cable_chest_press"]) await logSet(profile, b.id, id, "horizontal_push", 1, 8, 10, 2);
   await finishSession(profile, b.id, 1);
 }
 

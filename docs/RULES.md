@@ -101,11 +101,11 @@ After a workout the person can mark exercises that felt too easy. It counts once
 ## Weak muscles (FB-015) **(assumption)**
 A muscle marked "still feels weak" at the finish gets more work, never less, until it is unmarked.
 - Its exercises get 1 set on top of the plan. The extra set never stacks.
-- If the recommended session has no exercise for it, one is added from the other session, or the first move on the list for muscles that A and B don't have (at most one). Focus sessions get the extra set only.
+- If the recommended session has no exercise for it, one is added from the other session, or the first move on the list for muscles that A and B don't have (at most one). From the second week, muscles that A and B miss come in through "Full body mix" instead. Focus sessions get the extra set only.
 - Nothing extra on a low-energy, very sore, sore-back or short day, and nothing extra for the legs while the knee hurts.
 
 ## Levels (FB-003) **(assumption)**
-A level changes the starting load and first-week volume, never the exercises of A and B or the warm-up options (`CONTENT.md` "Levels").
+A level changes the starting load and first-week volume, never the full body mix or the warm-up options (`CONTENT.md` "Levels").
 | Level | Starting load | First week |
 |---|---|---|
 | Just starting | Tier 2 (lighter) | 2 sets |
@@ -177,6 +177,16 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - The recommendation is the opposite of the last finished A or B, A when there is none. A week with too few days left can change it ("Shorter week" below).
 - Focus sessions (FB-024) count for the week but don't move the A/B rotation.
 - With a package picked (FB-063), the recommendation is the session after the last finished one of that package, the first when there is none. Other workouts and days off don't move it, and A and B keep their own turn. A shorter week can still recommend Upper body or Legs & glutes for a day; the package waits.
+
+## Full body mix (FB-073) **(assumption)**
+The recommended full body session is a new mix each time. A and B still take turns and set the muscles; lists are in `CONTENT.md` "Full body mix".
+- **Same muscle, another move:** each slot takes the move that waited longest, one never done first. Any finished session counts, focus sessions too. A move swapped away that day has had its turn.
+- **Missing muscles:** two exercises on top, for muscles A and B don't train. One for the arms (biceps and triceps in turn), one for the muscle of the rest that waited longest. A weak muscle goes first. The session is then about 60 minutes.
+- Nothing is added in the first week, on a low-energy, very sore, sore-back or short day, or when a shorter week adds sets. No leg muscle is added while the knee hurts.
+- A move that the quick check or knee mode rules out, or whose machine is absent, loses its turn to one that fits. With none that fits, the first of the list follows the usual stand-in or skip rule.
+- Each move keeps its own weight and progress. A swap for good stands in whenever that move's turn comes.
+- An open session keeps its mix until it is finished.
+- Focus sessions, packages and the shorter week's Upper body and Legs & glutes keep their fixed lists.
 
 ## Shorter week (FB-039) **(assumption)**
 When the workouts left this week are more than the days left (today included), every day left is a training day. The recommendation then changes so the days left still cover the whole body:

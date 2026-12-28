@@ -31,7 +31,7 @@ export function PackagePicker(props: { profile: Profile; onPicked: () => void })
 function PackageSheet(props: { current: string | null; onPick: (id: string | null) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
-  const cards = [{ ...fullBody, count: 2 }, ...packages.map((p) => ({ ...p, count: p.sessions.length }))];
+  const cards = [{ ...fullBody, count: 0 }, ...packages.map((p) => ({ ...p, count: p.sessions.length }))];
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label="Pick a package" onKeyDown={(e) => e.key === "Escape" && props.onClose()}>
@@ -55,7 +55,7 @@ function PackageSheet(props: { current: string | null; onPick: (id: string | nul
                 <span class="flex flex-col gap-1 p-4">
                   <span class="flex items-center justify-between gap-2">
                     <span class="font-bold">{c.name}</span>
-                    <span class={`badge ${props.current === c.id ? "badge-primary" : ""}`}>{props.current === c.id ? "Yours" : `${c.count} sessions`}</span>
+                    <span class={`badge ${props.current === c.id ? "badge-primary" : ""}`}>{props.current === c.id ? "Yours" : c.count ? `${c.count} sessions` : "New mix each time"}</span>
                   </span>
                   <span class="text-sm opacity-70">{c.why}</span>
                 </span>

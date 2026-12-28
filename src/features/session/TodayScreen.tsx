@@ -220,7 +220,7 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                     </Show>
                   </div>
                   <p class="text-sm opacity-70">
-                    {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
+                    {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.some((i) => i.extra && !i.skipped) || (!today().focus && today().items.filter((i) => !i.skipped).length > 5) ? "About 60 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
                   </p>
                   <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
                   {/* FB-052: the pick made after the last workout. */}
@@ -349,7 +349,7 @@ const pushedNames = (plan: { items: { pushed: boolean; skipped: boolean; exercis
   ...new Set(plan.items.filter((i) => i.pushed && !i.skipped).map((i) => patternFocus[i.exercise.pattern!]!)),
 ];
 
-const recommended = { name: "Recommended", why: "Your next full-body session." };
+const recommended = { name: "Recommended", why: "Full body, a new mix each time." };
 /** The card's title: the picked focus, or Recommended (the next A or B; the letter stays internal). */
 const pickName = (f: { id: string; name: string } | null | undefined) => (f ? (packageOf(f.id)?.pkg.name ?? f.name) : recommended.name);
 const pickWhy = (f: { id: string } | null | undefined) => {

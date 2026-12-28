@@ -1,10 +1,11 @@
-import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, programs, replacements, sessionOrder, type Exercise, type StartLoad, type Target } from "../../content";
+import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, missingMuscles, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets } from "../../domain/week/week";
-import { allowedToday, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
+import { allowedToday, isRuledOut, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
 import { glutePick, nextInPackage, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
+import { waitedLongest } from "../../domain/session/variety";
 import { pushToday } from "../../domain/session/weak";
-import { KNEE_SQUAT_ID, KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
+import { KNEE_SQUAT_ID, KNEE_WARMUP_ID, SETS_FIRST_WEEK, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
 import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
 import { prefill, type LastSet } from "../../domain/progression/guide";
@@ -19,8 +20,12 @@ import {
   heavySorenessLast,
   kneeModeNow,
   lastSetsFor,
+  lastTrained,
+  lastTurn,
   loadFromKg,
+  machineRow,
   machineStatus,
+  permanentSwaps,
   pushedLastTime,
   sessionsDoneOn,
   setHistory,
@@ -189,6 +194,27 @@ export const coreDose = (id: string): string => {
   return t?.reps ? `${t.reps.min}-${t.reps.max} reps` : `Hold ${t?.seconds ?? sessionOrder.core.hold_seconds} s`;
 };
 
+/**
+ * FB-073: picks whose turn it is among moves for the same muscle (docs/RULES.md "Full body mix"). It reads everything
+ * as of the start of the session, so nothing logged, swapped or marked missing halfway changes the mix.
+ */
+function turnPicker(t: Training, o: { startedAt: string; sessionId: string | undefined; avoid: Avoid; knee: KneeStatus }) {
+  // Without this session's own knee row, so Today and the open session read the same knee mode.
+  const kneeMode = o.knee !== "none" || kneeModeNow({ ...t, pains: t.pains.filter((p) => !o.sessionId || p.session_id !== o.sessionId) });
+  const swapped = permanentSwaps(t).filter((s) => s.created_at < o.startedAt);
+  /** What a move really is for this person: a permanent swap follows it here too. */
+  const actual = (id: string) => swapped.findLast((s) => s.from_exercise === id)?.to_exercise ?? id;
+  const fits = (id: string) => {
+    const e = exercise(actual(id));
+    const machine = e.machine_id === null ? undefined : machineRow(t, e.machine_id);
+    const absent = machine?.status === "absent" && machine.updated_at < o.startedAt;
+    return !absent && !isRuledOut(e, o.avoid) && !(kneeMode && e.knee_heavy);
+  };
+  // The hip thrust is the bridge's next step, so it takes the bridge's turn.
+  const turn = (id: string) => lastTurn(t, [...new Set([id, actual(id)])].flatMap((x) => (x === "glute_bridge" ? [x, "hip_thrust"] : [x])));
+  return (options: readonly string[]) => waitedLongest(options.filter(fits), turn);
+}
+
 export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {}, sessionId, short = false, focus = null, hand = "none", back = false }: TodayInput): Today {
   const noHeavy = profile.is_pregnant_or_breastfeeding === true;
   const avoid: Avoid = { hand, back, noHeavy };
@@ -211,13 +237,20 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const eased = new Map(easedSettings(training, now).map((e) => [e.exerciseId, e.kg]));
   const reduced = lowEnergy || heavySorenessLast(training);
 
-  const source: { exercise: string | { recommended: string }; target: Target; start_load?: Record<string, unknown> }[] =
-    focusSession ? focusSession.items : program.items;
-
   const push = pushToday(weakMusclesNow(training), { reduced, back, short, knee: knee !== "none" });
   // FB-039: only the session the shorter week recommends gets the extra sets, on the same safe days as weak muscles.
   // An open session is read as of its start, so it doesn't change halfway or past midnight.
   const startedAt = training.sessions.find((s) => s.id === sessionId)?.started_at ?? now;
+  const inTurn = turnPicker(training, { startedAt, sessionId, avoid, knee });
+  type Source = { exercise: string | { recommended: string }; target: Target; start_load?: Record<string, unknown> };
+  // FB-073: full body keeps the muscles of A or B, with the move that waited longest for each.
+  const source: Source[] = focusSession
+    ? focusSession.items
+    : program.items.map((item) => {
+        const id = pickChoice(item.exercise);
+        const pick = inTurn(slotVariants[id] ?? [id]) ?? id;
+        return pick === id ? item : { exercise: pick, target: targetFor(pick)! };
+      });
   const week = short ? null : catchUpAt(training, profile.sessions_per_week, startedAt);
   const catchUp = week && week.pick === weekPickOf(focus) ? week : null;
   const gets = (pattern: string | null) => {
@@ -279,6 +312,18 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     };
   };
   const mapped = source.map(toItem);
+  // FB-073: and the muscles that A and B miss, one from each group, a weak one first. Not in the first week, not on the
+  // days without extra work (RULES.md "Weak muscles"), and not on top of a shorter week's extra sets.
+  const firstWeek = baseSets(finished[0]?.finished_at ?? null, startedAt) === SETS_FIRST_WEEK;
+  if (!focusSession && !firstWeek && !catchUp?.extra.length) {
+    for (const group of missingMuscles) {
+      const open = pushToday(Object.keys(group), { reduced, back, short, knee: knee !== "none" }).filter((p) => inTurn(group[p]!));
+      const weak = open.filter((p) => push.includes(p));
+      const muscle = waitedLongest(weak.length ? weak : open, (p) => lastTrained(training, p));
+      const pick = muscle && inTurn(group[muscle]!);
+      if (pick) mapped.push(toItem({ exercise: pick, target: targetFor(pick)! }));
+    }
+  }
   // A weak muscle that the recommended session doesn't train gets one exercise for it, from the other session,
   // or from a focus session when neither has it (calves, FB-062), or straight from the exercise list (FB-068).
   // Focus sessions were picked by the person, so nothing is added to them.
