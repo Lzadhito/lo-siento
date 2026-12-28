@@ -354,7 +354,7 @@ for (const theme of ["light", "dark"] as const) {
     // FB-043: the theme's ink outline used to hide the green one on a finished exercise.
     const line = (name: string) => card(page, name).evaluate((el) => getComputedStyle(el).borderTopColor);
     const open = await line("Machine chest press");
-    // FB-069: half done is yellow, not the plain outline of a section not started.
+    // FB-071: half done is yellow, not the plain outline of a section not started.
     const yellow = "oklch(0.86 0.17 92)";
     expect(await line("Leg press")).toBe(yellow);
     expect(open).not.toBe(yellow);

@@ -105,7 +105,7 @@
   --stripe: transparent;
   /* Deeper than the pastel success fill, which is too light for a line on a white card. */
   --done-line: oklch(56% 0.14 155);
-  /* FB-069: the section in progress. */
+  /* FB-071: the section in progress. */
   --doing-line: oklch(86% 0.17 92);
   /* Same reason: the primary fill is too light for a chart line. */
   --chart-line: oklch(52% 0.16 262);

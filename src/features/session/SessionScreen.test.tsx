@@ -231,7 +231,7 @@ describe("a session", () => {
     fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
     flush();
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);
-    // FB-069: the section in progress is yellow, on its tab and its card. Nothing logged yet, so it's the first one to do.
+    // FB-071: the section in progress is yellow, on its tab and its card. Nothing logged yet, so it's the first one to do.
     const doing = () => [
       u.getAllByRole("tab").filter((t) => t.classList.contains("tab-doing")).map((t) => t.textContent),
       u.getAllByRole("article").filter((c) => c.classList.contains("card-doing")).map((c) => c.getAttribute("aria-label")),

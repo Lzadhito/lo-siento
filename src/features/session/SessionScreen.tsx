@@ -107,7 +107,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
   const firstOpen = (done: Set<string>) =>
     steps().find((x) => x.kind !== "finish" && x.kind !== "cooldown" && !done.has(stepKey(x)) && !isDone(x)) ?? steps().at(-1);
-  /** FB-069: sections with a set logged but not all of them; before any, the first section still to do. */
+  /** FB-071: sections with a set logged but not all of them; before any, the first section still to do. */
   const inProgress = () => {
     const t = training();
     const s = open();
