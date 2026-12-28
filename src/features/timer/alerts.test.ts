@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { alertWalk } from "../walk/timer";
 import { canAskAway, clearAlerts, setAlerts, setAlertsOn, unlockSound } from "./alerts";
 
-/** FB-069. The audio clock below follows the fake timers, unless a test holds it still. */
+/** FB-070. The audio clock below follows the fake timers, unless a test holds it still. */
 let chimes: { at: number; stopped: boolean }[] = [];
 let held: number | null = null;
 class FakeAudio {

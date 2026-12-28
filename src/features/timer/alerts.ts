@@ -1,4 +1,4 @@
-// FB-069: a chime and a vibration when a timer is up. Everything happens on this phone, so it works without signal.
+// FB-070: a chime and a vibration when a timer is up. Everything happens on this phone, so it works without signal.
 //
 // - Sound on screen: Web Audio, booked ahead on the audio clock. It plays over the person's music.
 // - Sound off screen: a long alarm (alarm.ts) that pauses whatever else is playing, so the person comes back.

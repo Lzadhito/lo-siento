@@ -8,7 +8,7 @@ FB-074: "Add timer for timer based workout". Carries, holds and stretches are co
 - 5 seconds to get ready, then the countdown, in a bar at the bottom of the screen.
 - Moves done on each side run both sides, with 5 seconds to switch.
 - For a set, the end logs it with the seconds done and starts the rest. ✓ by hand still works.
-- A short beep to go, the FB-069 chime to stop.
+- A short beep to go, the FB-070 chime to stop.
 
 ## Out of scope
 - Counting the 3 core rounds, or saving core holds, warm-up and cardio.
