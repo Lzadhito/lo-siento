@@ -105,6 +105,8 @@
   --stripe: transparent;
   /* Deeper than the pastel success fill, which is too light for a line on a white card. */
   --done-line: oklch(56% 0.14 155);
+  /* FB-069: the section in progress. */
+  --doing-line: oklch(86% 0.17 92);
   /* Same reason: the primary fill is too light for a chart line. */
   --chart-line: oklch(52% 0.16 262);
 }
@@ -114,6 +116,7 @@
   --backdrop: oklch(19% 0.035 262);
   --stripe: oklch(30% 0.04 262 / 0.35);
   --done-line: oklch(76% 0.14 155);
+  --doing-line: oklch(86% 0.17 92);
   --chart-line: var(--color-primary);
 }
 
@@ -226,6 +229,14 @@
   .card.card-done {
     border-color: var(--done-line);
     --card-edge: var(--done-line);
+  }
+  .card.card-doing {
+    border-color: var(--doing-line);
+    --card-edge: var(--doing-line);
+  }
+  .tab.tab-doing {
+    background-color: var(--doing-line);
+    color: var(--color-warning-content);
   }
   .card {
     animation: cartoon-pop 340ms var(--pop) both;
