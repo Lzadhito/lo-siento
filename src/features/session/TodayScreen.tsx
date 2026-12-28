@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { useLocation, useNavigate } from "@solidjs/router";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
@@ -21,7 +21,7 @@ import { beginSession } from "./begin";
 import { PackagePicker } from "./PackagePicker";
 import { buildToday, dueInPackage } from "./plan";
 import { activities, findFocus, findMove, focusSessions, packageOf, patternFocus, WORKOUT } from "../../content";
-import { saveTimer, type Timer } from "../walk/timer";
+import { alertWalk, saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
 import { ActivityIcon } from "./ActivityIcon";
 import { focusForToday } from "../../domain/session/session";
@@ -60,8 +60,11 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
   const [timer, setTimerState] = createSignal<Timer | null>(currentTimer(props.profile.id));
   const setTimer = (t: Timer | null) => {
     saveTimer(props.profile.id, t);
+    alertWalk(t);
     setTimerState(t);
   };
+  // After a reload the walk goes on, and so do its alerts.
+  alertWalk(untrack(timer));
   const [activity, setActivity] = createSignal(activities.find((a) => a.id === props.start)?.id ?? WORKOUT);
   /** An open gym session is what today is, until it is finished. */
   const doing = () => (open() ? WORKOUT : activity());

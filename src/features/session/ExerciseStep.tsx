@@ -2,6 +2,7 @@ import { createSignal, For, onCleanup, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { Profile, SetLog } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
+import { answerAway, canAskAway, unlockSound } from "../timer/alerts";
 import { restRemaining } from "../../domain/session/session";
 import { afterSet, applyMove, isCalibrating, kgOf, parseLoad, stepDown, stepUp, type Load, type Move } from "../../domain/progression/progression";
 import { barIncluded, goalText, platesOnly } from "../safety/copy";
@@ -110,6 +111,7 @@ export function ExerciseStep(props: Props) {
     const n = setNo();
     if (n <= sent) return;
     sent = n;
+    unlockSound(); // still inside the tap
     const reps = count();
     const used = load();
     const planned = loadOf(n + 1);
@@ -195,6 +197,8 @@ export function ExerciseStep(props: Props) {
     const next = total() + by;
     setExtra(extra() + by);
     props.onSetsChange?.(next);
+    // The set this rest was for is gone.
+    if (props.restEnds !== null && logged().length >= next) props.onRest(null);
   };
   /** Logged sets are never taken away, and one set always stays. */
   const canRemoveSet = () => total() > Math.max(1, logged().length);
@@ -444,25 +448,44 @@ export function ExerciseStep(props: Props) {
  * In a Portal: a card keeps a transform after its pop animation, which would trap this fixed bar inside it.
  */
 function RestBar(props: { left: number; exercise: string; next: string; onSkip: () => void }) {
+  const [asking, setAsking] = createSignal(canAskAway());
+  const answer = (yes: boolean) => {
+    setAsking(false);
+    void answerAway(yes);
+  };
   return (
     <Portal>
       <div
-        class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 bg-neutral px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-neutral-content shadow-lg"
+        class="fixed inset-x-0 bottom-0 z-20 bg-neutral px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-neutral-content shadow-lg"
         role="timer"
         aria-label="Rest"
         aria-live="off"
       >
-        <div class="w-14 shrink-0">
-          <p class="text-xs">Rest</p>
-          <strong class="text-2xl leading-none tabular-nums">{props.left} s</strong>
+        {/* FB-070: with the app off screen, only a notification can vibrate. */}
+        <Show when={asking()}>
+          <div class="mb-2 flex items-center gap-2 text-sm">
+            <span class="min-w-0 flex-1">🔔 Buzz me outside the app too?</span>
+            <button type="button" class="btn btn-ghost h-11 shrink-0 text-inherit!" onClick={() => answer(false)}>
+              No
+            </button>
+            <button type="button" class="btn h-11 shrink-0" onClick={() => answer(true)}>
+              Yes
+            </button>
+          </div>
+        </Show>
+        <div class="flex items-center gap-3">
+          <div class="w-14 shrink-0">
+            <p class="text-xs">Rest</p>
+            <strong class="text-2xl leading-none tabular-nums">{props.left} s</strong>
+          </div>
+          <div class="min-w-0 flex-1 text-sm">
+            <p class="truncate font-semibold">{props.next}</p>
+            <p class="truncate">{props.exercise}</p>
+          </div>
+          <button type="button" class="btn h-11 shrink-0" onClick={props.onSkip}>
+            Skip rest
+          </button>
         </div>
-        <div class="min-w-0 flex-1 text-sm">
-          <p class="truncate font-semibold">{props.next}</p>
-          <p class="truncate">{props.exercise}</p>
-        </div>
-        <button type="button" class="btn h-11 shrink-0" onClick={props.onSkip}>
-          Skip rest
-        </button>
       </div>
     </Portal>
   );

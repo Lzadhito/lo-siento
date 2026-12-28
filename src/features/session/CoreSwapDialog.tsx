@@ -4,6 +4,7 @@ import type { Profile } from "../../data/types";
 import { photosFor } from "../../content";
 import { swapCopy } from "../safety/copy";
 import { BackChip } from "./BackChip";
+import { FullScreenPhoto } from "./FullScreenPhoto";
 import { CORE_SLOT, type CoreChoice } from "./core";
 import type { Today } from "./plan";
 import { swapToday } from "./swap";
@@ -42,7 +43,10 @@ export function CoreSwapDialog(props: { profile: Profile; sessionId: string; cor
                   <For each={c.exercises}>
                     {(e) => (
                       <li class="flex flex-col gap-1 text-center text-xs font-semibold">
-                        <img src={photosFor(e.id)?.end} alt="" class="aspect-square w-full rounded-box bg-base-200 object-cover" loading="lazy" decoding="async" />
+                        <div class="relative w-full">
+                          <img src={photosFor(e.id)?.end} alt="" class="aspect-square w-full rounded-box bg-base-200 object-cover" loading="lazy" decoding="async" />
+                          <FullScreenPhoto photos={photosFor(e.id)} name={e.name} />
+                        </div>
                         {e.name}
                       </li>
                     )}

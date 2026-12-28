@@ -1,0 +1,261 @@
+// FB-070: a chime and a vibration when a timer is up. Everything happens on this phone, so it works without signal.
+//
+// - Sound on screen: Web Audio, booked ahead on the audio clock. It plays over the person's music.
+// - Sound off screen: a long alarm (alarm.ts) that pauses whatever else is playing, so the person comes back.
+// - Vibration: only allowed while the app is on screen. Behind another app or a locked screen, a notification takes
+//   over (the phone vibrates for it), if the person allowed those.
+// Android may still pause the whole browser in the background; nothing in a web app can prevent that.
+
+export type Moment = { at: number; title: string; body?: string; url: string };
+
+import { ringAlarm, stopAlarm, unlockAlarm } from "./alarm";
+
+const KEY = "side-quest:timer-alerts";
+const ASKED_KEY = "side-quest:timer-alerts-asked";
+const VIBRATION = [300, 150, 300, 150, 500];
+/** Seconds after the start of the chime, and the pitch. */
+const NOTES = [
+  [0, 880],
+  [0.22, 880],
+  [0.44, 1318.5],
+] as const;
+/** A page that slept through the end shouldn't ring when the person is already back. */
+const LATE_MS = 2000;
+
+const get = (key: string) => {
+  try {
+    return globalThis.localStorage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+};
+const put = (key: string, value: string) => {
+  try {
+    globalThis.localStorage?.setItem(key, value);
+  } catch {
+    // Private mode or full storage: the choice holds until the app closes.
+  }
+};
+
+/** A choice for this phone, like Dark mode. On by default. */
+export const alertsOn = () => get(KEY) !== "off";
+export function setAlertsOn(on: boolean): void {
+  put(KEY, on ? "on" : "off");
+  if (on) testAlert();
+  else {
+    stopAlarm();
+    for (const id of [...running.keys()]) clearAlerts(id);
+  }
+}
+
+let ctx: AudioContext | undefined;
+
+/** Browsers only allow sound after a tap, so call this from one. */
+export function unlockSound(): void {
+  if (!alertsOn()) return;
+  unlockAlarm();
+  if (!globalThis.AudioContext) return;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
+  } catch {
+    // No sound on this phone: the vibration and the timer on screen still work.
+  }
+}
+
+type Chime = { start: number; stop: () => void };
+
+function chimeIn(seconds: number): Chime | null {
+  if (!ctx) return null;
+  const start = ctx.currentTime + Math.max(0, seconds);
+  const notes = NOTES.map(([after, pitch]) => {
+    const osc = ctx!.createOscillator();
+    const gain = ctx!.createGain();
+    const at = start + after;
+    osc.type = "triangle";
+    osc.frequency.value = pitch;
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(0.9, at + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.4);
+    osc.connect(gain).connect(ctx!.destination);
+    osc.start(at);
+    osc.stop(at + 0.45);
+    return osc;
+  });
+  return { start, stop: () => notes.forEach((o) => o.stop()) };
+}
+
+const visible = () => globalThis.document?.visibilityState !== "hidden";
+const vibrate = () => void globalThis.navigator?.vibrate?.(VIBRATION);
+
+/** Lets the person hear and feel what they turned on. */
+function testAlert(): void {
+  unlockSound();
+  chimeIn(0);
+  vibrate();
+  restIfIdle();
+}
+
+type Running = { moments: Moment[]; keepAwake: boolean; timers: ReturnType<typeof setTimeout>[]; chimes: Map<Moment, Chime> };
+/** By timer ("rest", "walk"), outside the screens: a walk goes on while the person looks at another page. */
+const running = new Map<string, Running>();
+
+/** Replaces the alerts of one timer. Moments that already passed are left out. */
+export function setAlerts(id: string, moments: Moment[], keepAwake = false): void {
+  clearAlerts(id);
+  const ahead = moments.filter((m) => m.at > Date.now());
+  if (!alertsOn() || ahead.length === 0) return;
+  unlockSound();
+  const r: Running = { moments: ahead, keepAwake, timers: [], chimes: new Map() };
+  running.set(id, r);
+  book(id, r);
+  void updateWakeLock();
+}
+
+export function clearAlerts(id: string): void {
+  const r = running.get(id);
+  if (!r) return;
+  stopAlarm();
+  unbook(r);
+  running.delete(id);
+  void updateWakeLock();
+  restIfIdle();
+}
+
+function book(id: string, r: Running): void {
+  for (const m of r.moments) {
+    const wait = m.at - Date.now();
+    const chime = chimeIn(wait / 1000);
+    if (chime) r.chimes.set(m, chime);
+    r.timers.push(setTimeout(() => fire(id, r, m), wait));
+  }
+}
+
+function unbook(r: Running): void {
+  r.timers.forEach(clearTimeout);
+  r.timers = [];
+  r.chimes.forEach((c) => c.stop());
+  r.chimes.clear();
+}
+
+function fire(id: string, r: Running, m: Moment): void {
+  const late = Date.now() - m.at > LATE_MS;
+  const chime = r.chimes.get(m);
+  r.chimes.delete(m);
+  if (!visible()) {
+    // Even a bit late, it's still worth calling the person back.
+    chime?.stop();
+    void ringAlarm().then((rang) => {
+      if (!rang) chimeIn(0);
+    });
+    void notify(id, m);
+  } else {
+    // The audio clock stood still for a while (a phone call, a sleeping phone): play now, not later.
+    if (chime && ctx && chime.start - ctx.currentTime > 0.5) {
+      chime.stop();
+      if (!late && ctx.state === "running") chimeIn(0);
+    }
+    if (!late) vibrate();
+  }
+  r.moments = r.moments.filter((x) => x !== m);
+  if (r.moments.length === 0) {
+    running.delete(id);
+    void updateWakeLock();
+    restIfIdle();
+  }
+}
+
+/** An idle audio context costs battery. The wait lets the last chime finish. */
+function restIfIdle(): void {
+  setTimeout(() => {
+    if (running.size === 0 && ctx?.state === "running") void ctx.suspend().catch(() => {});
+  }, 1500);
+}
+
+const tag = (id: string) => `timer-${id}`;
+
+async function notify(id: string, m: Moment): Promise<void> {
+  try {
+    if (Notification.permission !== "granted") return;
+    const reg = await navigator.serviceWorker.ready;
+    const options = { body: m.body, tag: tag(id), renotify: true, requireInteraction: true, vibrate: VIBRATION, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: m.url, stay: true } };
+    await reg.showNotification(m.title, options);
+  } catch {
+    // Not supported here: the chime is all there is.
+  }
+}
+
+/** Back in the app: the notifications did their job. */
+async function closeNotifications(): Promise<void> {
+  try {
+    if (Notification.permission !== "granted") return;
+    const reg = await navigator.serviceWorker.ready;
+    for (const n of await reg.getNotifications()) if (n.tag.startsWith(tag(""))) n.close();
+  } catch {
+    // Not supported here, so there are none.
+  }
+}
+
+let lock: WakeLockSentinel | undefined;
+
+/** Keeps the screen on during a rest, which is short: a dark screen would swallow the vibration. */
+async function updateWakeLock(): Promise<void> {
+  const wanted = () => visible() && [...running.values()].some((r) => r.keepAwake);
+  try {
+    if (!wanted()) {
+      const old = lock;
+      lock = undefined;
+      await old?.release();
+    } else if (!lock || lock.released) {
+      const got = await navigator.wakeLock?.request("screen");
+      if (!got) return;
+      // The rest may have ended, or another request may have won, while this one was pending.
+      if (!wanted() || (lock && !lock.released)) await got.release();
+      else lock = got;
+    }
+  } catch {
+    // Battery saver or no support: the screen goes dark as usual.
+  }
+}
+
+/** The phone may have slept, or the sound was still locked: book everything again by the real clock. */
+function rebook(): void {
+  for (const [id, r] of [...running]) {
+    unbook(r);
+    r.moments = r.moments.filter((m) => m.at > Date.now());
+    if (r.moments.length) book(id, r);
+    else running.delete(id);
+  }
+}
+
+globalThis.document?.addEventListener("visibilitychange", () => {
+  if (visible()) {
+    stopAlarm();
+    if (running.size) unlockSound();
+    rebook();
+    restIfIdle();
+    void closeNotifications();
+  }
+  void updateWakeLock();
+});
+
+// After a reload mid-walk the sound is locked until the first tap.
+globalThis.document?.addEventListener("click", () => {
+  if (running.size === 0 || ctx?.state === "running") return;
+  unlockSound();
+  rebook();
+});
+
+/** Whether to offer alerts for when the app isn't on screen: once, until answered. */
+export const canAskAway = () =>
+  alertsOn() && get(ASKED_KEY) === null && "Notification" in globalThis && Notification.permission === "default" && !!globalThis.navigator?.serviceWorker;
+
+export async function answerAway(yes: boolean): Promise<void> {
+  put(ASKED_KEY, "1");
+  if (!yes) return;
+  try {
+    await Notification.requestPermission();
+  } catch {
+    // Same as a no.
+  }
+}
