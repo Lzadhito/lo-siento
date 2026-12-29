@@ -46,6 +46,17 @@ export class FakeSupabase {
     if (!this.friends) return [];
     if (name === "my_friends") return [{ ...who, friendship_id: "f1", avatar: profile.avatar ?? null, status: "active", since: profile.created_at }];
     if (name === "friend_progress") return { display_name: profile.display_name, shared: false };
+    if (name === "friend_feed" && profile.share_with_friends) {
+      return this.rows("workout_sessions").filter((s) => s.user_id === friend.id && s.finished_at && !s.deleted_at).map((s) => ({ ...who, session_id: s.id, template: s.template, variant: s.variant, finished_at: s.finished_at, exercises: 6, sets: 18 }));
+    }
+    if (name === "friend_level_ups" && profile.share_with_friends && profile.share_progress) {
+      return this.rows("workout_sessions").filter((s) => s.user_id === friend.id && s.finished_at && s.level_ups).map((s) => ({ session_id: s.id, user_id: friend.id, level_ups: s.level_ups }));
+    }
+    if (name === "friend_quiet" && profile.share_with_friends && profile.share_quiet !== false) {
+      const day = (t: number) => new Date(t + 7 * 3_600_000).toISOString().slice(0, 10);
+      const last = this.rows("workout_sessions").filter((s) => s.user_id === friend.id && s.finished_at).map((s) => day(Date.parse(String(s.finished_at)))).sort().at(-1);
+      return last && last <= day(Date.now() - 4 * 86_400_000) ? [{ user_id: friend.id, last_day: last }] : [];
+    }
     if (name === "friend_moves" && profile.share_with_friends && profile.share_classes_with_friends) {
       return this.rows("class_logs")
         .filter((c) => c.user_id === friend.id && !c.deleted_at)

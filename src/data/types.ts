@@ -1,4 +1,5 @@
-import type { Answer, AskKind } from "../domain/friends/ask";
+import type { Answer, QuestionKind } from "../domain/friends/ask";
+import type { LevelUp } from "../domain/friends/feed";
 import type { BodyPart, Effort } from "../domain/classes/classes";
 
 // Row shapes for every table in docs/DATA_MODEL.md. Timestamps are ISO strings.
@@ -41,6 +42,8 @@ export interface Profile extends BaseRow {
   share_with_friends?: boolean;
   /** FB-049: classes and walks reach friends too. Null or missing: not asked yet, which the database treats as no. */
   share_classes_with_friends?: boolean | null;
+  /** FB-083: friends see in the feed that I have been quiet, and can poke me. On unless turned off; only counts while `share_with_friends` is on. */
+  share_quiet?: boolean;
   /** FB-053: friends can open the profile and see workouts so far and the lifting charts. Off unless turned on (enforced in the database). */
   share_progress?: boolean;
   /** FB-053: the body weight chart too. Only counts while `share_progress` is on. */
@@ -79,6 +82,8 @@ export interface WorkoutSession extends Personal {
   too_easy?: string[];
   /** FB-052: the focus session to open Today with next time. Null once taken back. */
   next_focus?: string | null;
+  /** FB-083: strength levels this workout raised. Friends see them only while progress is shared. Left out when none. */
+  level_ups?: LevelUp[];
 }
 
 export interface SetLog extends Personal {
@@ -212,7 +217,7 @@ export interface Poke extends BaseRow {
   line_id: number;
   day: string;
   /** Missing on pokes from before FB-049. */
-  kind?: AskKind | null;
+  kind?: QuestionKind | null;
   answer?: Answer | null;
 }
 
@@ -261,6 +266,8 @@ export interface FriendEntry {
   /** pending: they asked me. requested: I asked them. */
   status: "pending" | "requested" | "active";
   since: string;
+  /** FB-083: the day of their last workout, only for friends the server calls quiet. */
+  quiet_since?: string | null;
 }
 
 /** FB-057: what find_people() returns, and all that anyone can see of someone they aren't friends with. */

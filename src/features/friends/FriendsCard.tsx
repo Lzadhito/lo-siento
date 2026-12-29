@@ -66,7 +66,7 @@ export function FriendsCardBody(props: { me: string; now?: () => Date }) {
               <QuestionCard
                 name={nameOf(from())}
                 avatar={friend(from())?.avatar}
-                question={copy.question(c().ask.kind)}
+                kind={c().ask.kind}
                 onAnswer={(a) => {
                   setDone(copy.youTold(nameOf(from()), copy.ANSWER_LABELS[a]));
                   void answer(c().ask, a);

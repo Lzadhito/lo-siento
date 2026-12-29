@@ -88,11 +88,11 @@ describe("friends page", () => {
     await db.friend_list.put(friend("bo", "Bo"));
     await db.friend_feed.put(item);
     const { u } = await renderBody({ share_with_friends: true });
-    expect(await u.findByText("Session A (30 min) · 4 exercises · 12 sets")).toBeTruthy();
-    expect(u.getByText(/3 h ago/)).toBeTruthy();
+    expect(await u.findByText("Bo finished a workout")).toBeTruthy();
+    expect(u.getByText("Session A · 12 sets · 3 h ago")).toBeTruthy();
     expect(u.queryByText(/kg/)).toBeNull();
-    click(u.getByRole("button", { name: "Cheer 💪" }));
-    await waitFor(async () => expect(await list("reactions")).toMatchObject([{ from_user: "me", to_user: "bo", session_id: "s1", emoji: "💪" }]));
+    click(u.getByRole("button", { name: copy.highFiveFor("Bo") }));
+    await waitFor(async () => expect(await list("reactions")).toMatchObject([{ from_user: "me", to_user: "bo", session_id: "s1", emoji: "✋" }]));
     expect(await u.findByLabelText("Your cheer")).toBeTruthy();
     expect((await db.outbox.toArray()).some((o) => o.table === "reactions")).toBe(true);
   });
@@ -103,6 +103,50 @@ describe("friends page", () => {
     const { u } = await renderBody();
     expect(await u.findByText(copy.friendsEmpty)).toBeTruthy();
     expect(u.queryByText(/Session A/)).toBeNull();
+  });
+
+  test("a level that went up is the headline; ones this phone can't name are ignored (FB-083)", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.friend_feed.bulkPut([
+      { ...item, session_id: "one", level_ups: [{ group: "legs", level: 4 }] },
+      { ...item, session_id: "two", level_ups: [{ group: "legs", level: 4 }, { group: "chest", level: 2 }] },
+      { ...item, session_id: "odd", level_ups: [{ group: "<b>hi</b>", level: 4 }] },
+    ]);
+    const { u } = await renderBody();
+    expect(await u.findByText("Bo's legs reached level 4")).toBeTruthy();
+    expect(u.getByText("Bo's legs and chest leveled up")).toBeTruthy();
+    expect(u.getByText("Bo finished a workout")).toBeTruthy();
+    expect(u.getAllByRole("button", { name: copy.highFiveFor("Bo") })).toHaveLength(3);
+  });
+
+  test("a quiet friend is poked with one tap, offline (FB-083)", async () => {
+    await db.friend_list.put({ ...friend("bo", "Bo"), quiet_since: "2026-12-15" });
+    const { u } = await renderBody();
+    expect(await u.findByText("Bo has been quiet for 5 days")).toBeTruthy();
+    click(u.getByRole("button", { name: copy.pokeFriend("Bo") }));
+    expect(await u.findByText(copy.poked)).toBeTruthy();
+    expect(await list("pokes")).toMatchObject([{ from_user: "me", to_user: "bo", kind: "poke", day: "2026-12-20" }]);
+    expect((await db.outbox.toArray()).some((o) => o.table === "pokes")).toBe(true);
+    await db.pokes.update((await list("pokes"))[0]!.id, { answer: "in" });
+    expect(await u.findByText("I'm in 💪")).toBeTruthy();
+  });
+
+  test("a poked person sees who and answers, never a number of days (FB-083)", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.pokes.put(question("k", { kind: "poke" }));
+    const u = render(() => <FriendsCardBody me="me" now={now} />);
+    const card = await u.findByLabelText("Bo poked you!");
+    expect(card.textContent).toContain(copy.pokeAsks);
+    expect(card.textContent).not.toMatch(/\d|day[^s]*s\b|quiet/);
+    click(u.getByRole("button", { name: "Next time 👋" }));
+    await waitFor(async () => expect((await list("pokes"))[0]).toMatchObject({ answer: "next" }));
+  });
+
+  test("a day we both trained has its own card (FB-083)", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    await db.together_days.put({ day: "2026-12-20", user_id: "bo", display_name: "Bo" });
+    const { u } = await renderBody();
+    expect(await u.findByText("You and Bo trained together")).toBeTruthy();
   });
 
   test("Moving today? once a day, offline, then the answer shows in its place", async () => {

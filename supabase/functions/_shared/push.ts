@@ -41,8 +41,12 @@ export const ANSWER_LABELS = { in: "I'm in 💪", later: "Later today 👍", nex
 /** A question from an older app version has no kind. */
 export const question = (kind: string | null | undefined) => QUESTIONS[kind as keyof typeof QUESTIONS] ?? QUESTIONS.any;
 
+export const POKE_ASKS = "Up for a workout?";
+export const pokedYou = (name: string) => `${name.trim() || "A friend"} poked you!`;
+
 export function askPayload(name: string, kind: string | null): PushPayload {
   const who = name.trim() || "A friend";
+  if (kind === "poke") return { title: `👉 ${pokedYou(name)}`, body: POKE_ASKS, url: "/friends", tag: "friend-question" };
   return { title: `${who}: ${question(kind)}`, body: "Tap to answer.", url: "/friends", tag: "friend-question" };
 }
 

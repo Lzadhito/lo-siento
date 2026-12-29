@@ -86,12 +86,12 @@ One level each for legs, glutes, chest, back, shoulders and arms, on Profile and
 - The muscle has the level of its best main move. Side raises, calves, hips, shins, shrugs, carries, core, and moves the app never adds weight to have none.
 - A level never goes down. Only correcting or deleting a set changes it back.
 - The road shows the weights ahead that each give a higher level, without dates. In the workout, no next weight shows on a "No increases" day, nor on a move that doesn't hold the level.
-- Levels never change the weights or goals above. Friends don't see them.
+- Levels never change the weights or goals above. Friends only see that one went up, and only while progress is shared (FB-083).
 
 ## Progress on Profile (FB-053)
 - Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the road, this week, the calendar and the plan.
 - Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.
-- Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Nobody can see who hasn't trained.
+- Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Time away shows only as described under Friends (FB-083).
 - The shared picture (FB-067) is made on the phone and holds no name, body weight or exercise. It shows workouts, a square per day (per week past 26 weeks), and up to three numbers, for all time, this month or picked days:
   - Weeks in a row: the longest run of complete weeks. A week belongs to the range that has its Thursday.
   - Time moving: gym sessions, classes and walks. A gym session over 180 minutes was left open, so it ends at its last set **(assumption)**.
@@ -272,7 +272,10 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - Together day: two friends who share each have a workout that counts on the same Asia/Jakarta day. One celebration per person per day, also a day later, never older. A class or walk only counts here if its owner shares those; a gym session counts with at least one logged set.
 - At most two friend notifications per person per day (starts, questions, answers and high fives together). "Next time" sends none.
 - Following (FB-057): a request, and once accepted both are friends. Either one can unfollow, which ends it for both. A rejection is silent: the other person keeps seeing "Requested", and asking again within 30 days doesn't come through. At most 50 open requests per person.
-- Never shown: who hasn't answered, counts per friend, rankings, time away.
+- Feed (FB-083): newest first. A workout that raised a strength level says so, only while its owner shares progress. A day a friend and I both trained gets a card; two friends of mine training together does not.
+- Quiet friends: last shared workout 4 to 30 Asia/Jakarta days ago, at most 3, after the first card. Needs "Friends can see my sessions" and "Friends can see when I'm quiet" (on by default). If a newer class or walk is private, nothing shows. Friends see the number of days; the person never does.
+- A poke counts as that day's question. The same friend isn't offered again for 3 days.
+- Never shown: who hasn't answered, counts per friend, a ranking of friends.
 
 ## Session order
 - The warm-up always comes first.

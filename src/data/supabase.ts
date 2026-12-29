@@ -41,6 +41,14 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
       const r = await client.rpc("together_days");
       return r.error?.code === "PGRST202" ? [] : check(r); // not on this server yet, as above
     },
+    async friendLevelUps() {
+      const r = await client.rpc("friend_level_ups");
+      return r.error?.code === "PGRST202" ? [] : check(r); // not on this server yet, as above
+    },
+    async friendQuiet() {
+      const r = await client.rpc("friend_quiet");
+      return r.error?.code === "PGRST202" ? [] : check(r);
+    },
     async pokes(userId) {
       const since = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
       return check(await client.from("pokes").select("*").or(`from_user.eq.${userId},to_user.eq.${userId}`).gt("created_at", since).is("deleted_at", null));
