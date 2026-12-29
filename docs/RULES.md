@@ -89,7 +89,7 @@ One level each for legs, glutes, chest, back, shoulders and arms, on Profile and
 - Levels never change the weights or goals above. Friends don't see them.
 
 ## Progress on Profile (FB-053)
-- Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the calendar, the plan and this week.
+- Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the road, this week, the calendar and the plan.
 - Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.
 - Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Nobody can see who hasn't trained.
 - The shared picture (FB-067) is made on the phone and holds no name, body weight or exercise. It shows workouts, a square per day (per week past 26 weeks), and up to three numbers, for all time, this month or picked days:

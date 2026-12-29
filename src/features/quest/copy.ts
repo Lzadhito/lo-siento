@@ -2,12 +2,12 @@ import { findExercise, findMove } from "../../content";
 import type { Win } from "../../domain/quest/quest";
 
 // FB-048. True and short; never a drop, a gap or a comparison (CLAUDE.md rule 3).
-export const title = "Your path";
-export const step = (at: number, of: number) => `${at} of ${of}`;
+export const step = (at: number, of: number) => `Step ${at} of ${of}`;
+export const firstCrown = "First crown: 1 workout";
 export const pathsDone = (n: number) => (n === 1 ? "1 path finished" : `${n} paths finished`);
 export const toStop = (left: number) => `${left} more to the next stop`;
 export const toReward = (left: number, text: string) => `${left} more to: ${text}`;
-export const addReward = "Pick a treat for the path";
+export const addReward = "Pick a treat";
 
 export const momentTitle = (at: number) => `Step ${at}!`;
 export const pathDone = "Path finished!";
