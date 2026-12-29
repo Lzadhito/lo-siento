@@ -7,9 +7,11 @@ import { AvatarMenu } from "./AvatarMenu";
 import { cameBackFromGoogle, signInProblem } from "../data/authReturn";
 import { awaitingRestore, syncState } from "../data/syncRunner";
 import { gate } from "./gate";
+import { InstallToast } from "./InstallToast";
+import type { InstallPrompt } from "./install";
 import { RewardMoment } from "../features/achievements/RewardMoment";
 
-export function Layout(props: { children?: JSX.Element }) {
+export function Layout(props: { children?: JSX.Element; install?: InstallPrompt }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { loading, profile } = useProfile();
@@ -50,6 +52,10 @@ export function Layout(props: { children?: JSX.Element }) {
       <main>
         <Show when={ready()}>{props.children}</Show>
       </main>
+      {/* The install offer shows on Home only: not on the setup or login screens, not mid-workout. */}
+      <Show when={ready() && location.pathname === "/" && profile() ? props.install : undefined}>
+        {(prompt) => <InstallToast prompt={prompt()} />}
+      </Show>
       <Show when={showBottomNav()}>
         <BottomNav />
       </Show>
