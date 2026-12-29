@@ -12,4 +12,5 @@
 - [x] 2.2 Open a friend's workout from its feed card (asked 29 Dec)
 
 ## 3. Race (third PR)
-- [ ] 3.1 Tests, then pure functions; migration with RLS tests; screens; e2e; docs
+- [x] 3.1 Tests, then pure functions; migration with RLS tests; screens; e2e; docs
+- [x] 3.2 Strength levels on a friend's profile (asked 29 Dec)

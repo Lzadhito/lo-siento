@@ -57,9 +57,10 @@ Everyone has their own account; nobody shares a household. Friends are a circle 
 | friend_invites | Not used since FB-057. Invites that were open still reach the person when they join, until they expire (14 days) |
 | pokes | "Moving today?" (FB-049): from_user, to_user, kind (gym/walk/any, or poke for one from the feed, FB-083; null from older app versions), answer (in/later/next, null = none), day (Asia/Jakarta), line_id (the line older versions show). Once per friend per day, no free text. Read by sender and receiver. Only the receiver answers, through `answer_poke`, once and on that day; a sent question can't change |
 | train_invites | Inviting a friend to train (FB-083): from_user, to_user, kind (gym/walk/any), day (Asia/Jakarta), part (morning/afternoon/evening), answer (in/next, null = none), canceled_at. No direct access: `invite_to_train`, `answer_train_invite`, `cancel_train_invite`, `my_train_invites` |
+| races | A race between two friends (FB-083): from_user, to_user, goal (2-30), proposed_by, started_on (Asia/Jakarta, null until both agree), ended_at. No direct access: `start_race`, `answer_race`, `my_races` (both counts, worked out from workouts each time). A trigger on friendships ends it |
 | friend_push_counts | user_id, day (Asia/Jakarta), sent. At most two friend pushes per person per day. Server only (FB-049) |
 
-On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `train_invites`, `together_days` (today and yesterday, from the function of the same name) are caches replaced on every fetch (never exported, never sent back).
+On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `train_invites`, `races`, `together_days` (today and yesterday, from the function of the same name) are caches replaced on every fetch (never exported, never sent back).
 
 ## Static content (in `src/content/`, not in the database)
 exercises, programs, machines, replacements, foods, warteg_packs, menus.
@@ -81,7 +82,8 @@ exercises, programs, machines, replacements, foods, warteg_packs, menus.
 | `friend_level_ups()`: muscle group and level a workout raised, last 14 days (FB-083) | | only if `share_with_friends` and `share_progress` |
 | `friend_quiet()`: the day of the last workout friends can see, only when it was 4 to 30 days ago (FB-083) | | only if `share_with_friends` and `share_quiet` (default on), and no newer private class or walk |
 | `friend_workout(session)`: exercises and set counts of one gym session, or type and minutes of a class or walk (FB-083) | | same rules as `friend_feed()` / `friend_moves()`; weights and reps only if `share_progress` |
-| `friend_progress(user)`: name, finished workouts, heaviest set per exercise per day (last 365 days) | | only if `share_progress` |
+| `friend_progress(user)`: name, finished workouts, heaviest set per exercise per day (last 365 days), and per exercise the set that holds its strength level (FB-083) | | only if `share_progress` |
+| `my_races()`: how many days with a workout that counts since the race started (FB-083) | | only the other racer, after both agreed; no sharing switch needed |
 | `friend_progress(user)`: body weight per day | | only if `share_progress` and `share_body_weight` |
 | Profile | read + write | name and avatar, through `my_friends()` / `friend_feed()`. Any signed-in person gets the same two through `find_people()`, at least 2 letters and at most 20 results (FB-057) |
 | Household, partner | | never |

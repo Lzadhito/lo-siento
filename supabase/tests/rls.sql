@@ -360,7 +360,7 @@ reset role;
 select pg_temp.as_user(:C);
 select pg_temp.check((friend_progress(:A) ->> 'shared')::boolean and jsonb_array_length(friend_progress(:A) -> 'lifts') = 2, 'progress shared: one row per exercise and day');
 select pg_temp.check(friend_progress(:A) -> 'body' = 'null'::jsonb, 'body weight stays hidden until its own switch is on');
-select pg_temp.check((select array_agg(k order by k) from jsonb_object_keys(friend_progress(:A)) k) = '{body,display_name,lifts,shared,workouts}', 'progress has only the safe parts');
+select pg_temp.check((select array_agg(k order by k) from jsonb_object_keys(friend_progress(:A)) k) = '{body,display_name,level_sets,lifts,shared,workouts}', 'progress has only the safe parts');
 select pg_temp.check((friend_progress(:A) ->> 'workouts')::int = 2, 'workouts count finished sessions with sets, and classes');
 reset role;
 select pg_temp.as_user(:B);
@@ -672,6 +672,98 @@ update profiles set share_with_friends = true, share_progress = true, share_clas
 delete from class_logs where id = 'ad000000-0000-0000-0000-000000000002';
 delete from set_logs where session_id = 'ad000000-0000-0000-0000-000000000001';
 delete from workout_sessions where id = 'ad000000-0000-0000-0000-000000000001';
+
+-- Levels on a friend's profile (FB-083). A shares progress here.
+insert into workout_sessions (id, user_id, template, variant, started_at, finished_at, created_at, updated_at) values
+  ('ae000000-0000-0000-0000-000000000001', :A, 'A', 'full', now() - interval '500 days', now() - interval '500 days', now(), now());
+insert into set_logs (id, user_id, session_id, exercise_id, set_no, weight_kg, reps, created_at, updated_at) values
+  ('ae000000-0000-0000-0000-000000000011', :A, 'ae000000-0000-0000-0000-000000000001', 'test_move', 1, 400, 10, now(), now()),
+  ('ae000000-0000-0000-0000-000000000012', :A, 'ae000000-0000-0000-0000-000000000001', 'test_move', 2, 300, 10, now(), now()),
+  ('ae000000-0000-0000-0000-000000000013', :A, 'ae000000-0000-0000-0000-000000000001', 'test_move', 3, 200, 10, now(), now()),
+  ('ae000000-0000-0000-0000-000000000014', :A, 'ae000000-0000-0000-0000-000000000001', 'one_set', 1, 50, 10, now(), now());
+select pg_temp.as_user(:C);
+select pg_temp.check((select jsonb_agg(l) from jsonb_array_elements(friend_progress(:A) -> 'level_sets') l where l ->> 'exercise_id' in ('test_move', 'one_set'))
+  = '[{"exercise_id": "test_move", "kg": 300, "reps": 10}]'::jsonb, 'friend levels: the second-best set, also from long ago, and none from a single set');
+reset role;
+update profiles set share_progress = false where user_id = :A;
+select pg_temp.as_user(:C);
+select pg_temp.check(not (friend_progress(:A) ? 'level_sets'), 'friend levels: nothing without progress');
+reset role;
+update profiles set share_progress = true where user_id = :A;
+delete from set_logs where session_id = 'ae000000-0000-0000-0000-000000000001';
+delete from workout_sessions where id = 'ae000000-0000-0000-0000-000000000001';
+
+-- Races (FB-083). A and C are friends, B is not.
+select (now() at time zone 'Asia/Jakarta')::date as today \gset
+select pg_temp.as_user(:B);
+select pg_temp.check(start_race(:A, 3) is null, 'race: only with a friend');
+reset role;
+select pg_temp.as_user(:A);
+select start_race(:C, 5) as race \gset
+select pg_temp.check(start_race(:C, 4) is null, 'race: one open race per pair');
+select pg_temp.check(not answer_race(:'race', 'yes', 5), 'race: the one who named the goal cannot say yes to it');
+select pg_temp.check((select not my_turn and started_on is null from my_races()), 'race: the asker waits');
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from my_races()) = 0 and not answer_race(:'race', 'yes', 5) and not answer_race(:'race', 'leave'), 'race: nobody else sees or touches it');
+do $$ begin
+  perform 1 from races; raise exception 'FAIL: races can be read';
+exception when insufficient_privilege then raise notice 'ok: race: the table cannot be read'; end $$;
+do $$ begin
+  perform race_days('00000000-0000-0000-0000-000000000000', current_date); raise exception 'FAIL: race_days can be called';
+exception when insufficient_privilege then raise notice 'ok: race: nobody can ask for the workout days'; end $$;
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select my_turn from my_races()), 'race: the friend gets the question');
+select pg_temp.check(answer_race(:'race', 'change', 2), 'race: the friend names another goal');
+select pg_temp.check(not answer_race(:'race', 'yes', 2), 'race: and cannot accept their own');
+reset role;
+select pg_temp.as_user(:A);
+select pg_temp.check(not answer_race(:'race', 'yes', 5), 'race: a yes to a goal that changed does not count');
+select pg_temp.check(answer_race(:'race', 'yes', 2), 'race: a yes starts it');
+reset role;
+-- Running since 3 days ago. A: a gym day before the start, two workouts on one day, a 10-minute walk. C: nothing shared, two days.
+update races set started_on = :'today'::date - 3 where id = :'race';
+create temp table before_race as select id, finished_at from workout_sessions where user_id in (:A, :C);
+update workout_sessions set finished_at = now() - interval '10 days' where user_id in (:A, :C) and finished_at is not null;
+create temp table before_class as select id, deleted_at from class_logs where user_id in (:A, :C);
+update class_logs set deleted_at = now() where user_id in (:A, :C);
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
+  ('af000000-0000-0000-0000-000000000001', :A, :'today'::date - 2, now(), 'padel', '{full}', 60, 'solid', now(), now()),
+  ('af000000-0000-0000-0000-000000000002', :A, :'today'::date - 2, now(), 'yoga', '{core}', 30, 'easy', now(), now()),
+  ('af000000-0000-0000-0000-000000000003', :A, :'today'::date - 1, now(), 'walk', '{legs}', 10, 'easy', now(), now()),
+  ('af000000-0000-0000-0000-000000000004', :C, :'today'::date - 1, now(), 'walk', '{legs}', 20, 'easy', now(), now());
+select pg_temp.as_user(:A);
+select pg_temp.check((select mine = 1 and theirs = 1 and result is null from my_races()), 'race: one a day, only what counts, only since the start');
+reset role;
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
+  ('af000000-0000-0000-0000-000000000005', :C, :'today', now(), 'padel', '{full}', 60, 'solid', now(), now());
+select pg_temp.as_user(:A);
+select pg_temp.check((select mine = 1 and theirs = 2 and result = 'them' from my_races()), 'race: the friend got there first');
+reset role;
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
+  ('af000000-0000-0000-0000-000000000006', :A, :'today', now(), 'padel', '{full}', 60, 'solid', now(), now());
+select pg_temp.as_user(:C);
+select pg_temp.check((select result = 'both' from my_races()), 'race: the same day is a win for both');
+select start_race(:A, 5) as again \gset
+select pg_temp.check(:'again' <> '' and (select count(*) from my_races()) = 2, 'race: a finished one can be raced again');
+reset role;
+select pg_temp.as_user(:A);
+select pg_temp.check(answer_race(:'again', 'leave'), 'race: not now ends it');
+select pg_temp.check((select count(*) from my_races()) = 1, 'race: and it is gone');
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from my_races()) = 1, 'race: for both');
+reset role;
+update friendships set deleted_at = now() where user_a = least(:A::uuid, :C::uuid) and user_b = greatest(:A::uuid, :C::uuid);
+update friendships set deleted_at = null where user_a = least(:A::uuid, :C::uuid) and user_b = greatest(:A::uuid, :C::uuid);
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from my_races()) = 0, 'race: ends with the friendship, also when they follow again');
+reset role;
+delete from races;
+delete from class_logs where id::text like 'af000000%';
+update class_logs c set deleted_at = b.deleted_at from before_class b where b.id = c.id;
+update workout_sessions w set finished_at = b.finished_at from before_race b where b.id = w.id;
 
 -- Invites to train (FB-083). A and C are friends, B is not.
 select (now() at time zone 'Asia/Jakarta')::date as today \gset

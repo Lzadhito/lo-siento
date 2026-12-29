@@ -15,6 +15,7 @@ import { LoginScreen } from "../features/login/LoginScreen";
 import { Redirect } from "./screens/Redirect";
 import { FriendsScreen } from "../features/friends/FriendsScreen";
 import { WorkoutScreen } from "../features/friends/WorkoutScreen";
+import { RaceNewScreen } from "../features/friends/RaceNewScreen";
 import { TrainScreen } from "../features/friends/TrainScreen";
 import { LiftsScreen } from "../features/progress/LiftsScreen";
 import { FriendProfileScreen } from "../features/friends/FriendProfileScreen";
@@ -40,6 +41,7 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/friends", component: FriendsScreen },
       { path: "/friends/train", component: TrainScreen },
       { path: "/friends/workout/:id", component: WorkoutScreen },
+      { path: "/friends/race", component: RaceNewScreen },
       { path: "/friends/:id", component: FriendProfileScreen },
       // F42: the household partner page became Friends; old links and pushes land there.
       { path: "/partner", component: () => <Redirect to="/friends" /> },

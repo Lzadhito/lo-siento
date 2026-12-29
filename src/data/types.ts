@@ -274,6 +274,7 @@ export interface FriendEntry {
 export type Person = Pick<FriendEntry, "user_id" | "display_name" | "avatar">;
 
 export type { FeedItem, Move } from "../domain/friends/feed";
+export type { Race } from "../domain/friends/race";
 export type { TrainInvite } from "../domain/friends/invite";
 export type { TogetherDay } from "../domain/friends/ask";
 
@@ -291,6 +292,8 @@ export type FriendProgress =
       workouts: number;
       /** The heaviest set per exercise and day. */
       lifts: { exercise_id: string; day: string; kg: number | null; reps: number }[];
+      /** FB-083: per exercise the set that holds its level. Missing until the server knows it. */
+      level_sets?: { exercise_id: string; kg: number; reps: number }[];
       /** Null when body weight isn't shared. */
       body: { day: string; kg: number }[] | null;
     };

@@ -4,6 +4,7 @@
  */
 import { newAnswers, toMe, type Ask } from "./ask";
 import { invitesToMe, newInviteAnswers, type TrainInvite } from "./invite";
+import { newResults, racesToAnswer, type Race } from "./race";
 import { shapeFeed, type FeedItem } from "./feed";
 
 export const HIGH_FIVE = "✋";
@@ -51,10 +52,10 @@ export function newClaps(all: readonly Cheer[], me: string, friends: ReadonlySet
   return out;
 }
 
-export type HomeCard = { kind: "clap"; claps: Clap[] } | { kind: "question"; ask: Ask } | { kind: "answer"; ask: Ask } | { kind: "invite"; invite: TrainInvite } | { kind: "inviteAnswer"; invite: TrainInvite } | { kind: "back"; cheer: Cheer } | { kind: "workout"; item: FeedItem };
+export type HomeCard = { kind: "clap"; claps: Clap[] } | { kind: "question"; ask: Ask } | { kind: "answer"; ask: Ask } | { kind: "invite"; invite: TrainInvite } | { kind: "inviteAnswer"; invite: TrainInvite } | { kind: "race"; race: Race } | { kind: "raceDone"; race: Race } | { kind: "back"; cheer: Cheer } | { kind: "workout"; item: FeedItem };
 
 /** The one friends card on Home: a clap first, then today's questions and answers, else the newest thing I can answer, else nothing. */
-export function homeCard(d: { feed: readonly FeedItem[]; cheers: readonly Cheer[]; asks: readonly Ask[]; invites?: readonly TrainInvite[]; me: string; friends: ReadonlySet<string>; seen: readonly string[] }, now: Date): { card: HomeCard | null; more: boolean } {
+export function homeCard(d: { feed: readonly FeedItem[]; cheers: readonly Cheer[]; asks: readonly Ask[]; invites?: readonly TrainInvite[]; races?: readonly Race[]; me: string; friends: ReadonlySet<string>; seen: readonly string[] }, now: Date): { card: HomeCard | null; more: boolean } {
   const claps = newClaps(d.cheers, d.me, d.friends, d.seen, now);
   const cheered = new Set(d.cheers.filter((r) => !r.deleted_at && r.from_user === d.me).map((r) => r.session_id));
   const open = [
@@ -67,6 +68,8 @@ export function homeCard(d: { feed: readonly FeedItem[]; cheers: readonly Cheer[
     ...(claps.length ? [{ kind: "clap", claps } as const] : []),
     ...toMe(d.asks, d.me, d.friends, now).map((ask) => ({ kind: "question", ask }) as const),
     ...invitesToMe(d.invites ?? [], d.friends, now).map((invite) => ({ kind: "invite", invite }) as const),
+    ...racesToAnswer(d.races ?? [], d.friends).map((race) => ({ kind: "race", race }) as const),
+    ...newResults(d.races ?? [], d.friends, d.seen).map((race) => ({ kind: "raceDone", race }) as const),
     ...newInviteAnswers(d.invites ?? [], d.friends, d.seen, now).map((invite) => ({ kind: "inviteAnswer", invite }) as const),
     ...newAnswers(d.asks, d.me, d.friends, d.seen, now).map((ask) => ({ kind: "answer", ask }) as const),
     ...open.map((o) => o.card),

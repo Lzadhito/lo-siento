@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { FeedItem, FriendEntry, OutboxEntry, Tables, TogetherDay, TrainInvite } from "./types";
+import type { FeedItem, FriendEntry, OutboxEntry, Tables, TogetherDay, TrainInvite, Race } from "./types";
 
 export const TABLE_NAMES = [
   "households",
@@ -55,6 +55,7 @@ export class SideQuestDB extends Dexie {
   together_days!: Table<TogetherDay, [string, string]>;
   /** FB-083: invites to train, both ways, from today on. Replaced on every fetch, like the feed. */
   train_invites!: Table<TrainInvite, string>;
+  races!: Table<Race, string>;
   /** Restore bookkeeping for this account on this phone: "pulled up to" per table, and whether it was ever restored. */
   sync_meta!: Table<{ key: string; value: string }, string>;
 
@@ -106,6 +107,8 @@ export class SideQuestDB extends Dexie {
     this.version(8).stores({ friend_invites: null });
     // FB-083: invites to train together.
     this.version(9).stores({ train_invites: "id" });
+    // FB-083: races with a friend.
+    this.version(10).stores({ races: "id" });
   }
 }
 

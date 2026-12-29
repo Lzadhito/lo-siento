@@ -86,11 +86,11 @@ One level each for legs, glutes, chest, back, shoulders and arms, on Profile and
 - The muscle has the level of its best main move. Side raises, calves, hips, shins, shrugs, carries, core, and moves the app never adds weight to have none.
 - A level never goes down. Only correcting or deleting a set changes it back.
 - The road shows the weights ahead that each give a higher level, without dates. In the workout, no next weight shows on a "No increases" day, nor on a move that doesn't hold the level.
-- Levels never change the weights or goals above. Friends only see that one went up, and only while progress is shared (FB-083).
+- Levels never change the weights or goals above. Friends see them on your profile and when one goes up, only while progress is shared (FB-083). They never see the next weight.
 
 ## Progress on Profile (FB-053)
 - Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the road, this week, the calendar and the plan.
-- Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Progress starts on for new profiles (FB-083, 29 Dec) and stayed as it was for those from before; body weight starts off.
+- Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far, strength levels and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Progress starts on for new profiles (FB-083, 29 Dec) and stayed as it was for those from before; body weight starts off.
 - Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Time away shows only as described under Friends (FB-083).
 - The shared picture (FB-067) is made on the phone and holds no name, body weight or exercise. It shows workouts, a square per day (per week past 26 weeks), and up to three numbers, for all time, this month or picked days:
   - Weeks in a row: the longest run of complete weeks. A week belongs to the range that has its Thursday.
@@ -277,6 +277,8 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - A poke counts as that day's question. The same friend isn't offered again for 3 days.
 - Opening a friend's workout (FB-083): the exercises and how many sets, or the sport and its minutes, from the last 14 days. Weights and reps only while its owner shares progress. Never effort, notes, pain, soreness, swaps or a name typed by hand.
 - Inviting to train (FB-083): one or more friends, gym, walk or anything, a day within a week and morning, afternoon or evening. Answers: "I'm in" or "Next time". An invite without an answer only says "Invited". Either side can call it off; it ends with its day.
+- Race (FB-083): one friend you pick, first to 2 to 30 workouts. The friend says yes, names another goal (then you say yes) or "Not now"; an ask lasts 14 days. It starts the day both agree.
+- A race moves at most one step per Asia/Jakarta day, for a workout that counts as under Together day, also a private one: saying yes to the race is the yes to that number. The first day somebody reaches the goal ends it; the same day is a win for both. The result shows for 7 days. It says who got there first, nothing about the other. Only the two racers see it, and it ends for both when one leaves or unfollows. One open race per pair.
 - Never shown: who hasn't answered a question, counts per friend, a ranking of friends.
 
 ## Session order

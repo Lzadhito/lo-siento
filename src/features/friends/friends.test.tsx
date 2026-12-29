@@ -12,7 +12,10 @@ import { saveProfile } from "../profile/profileStore";
 import { FriendProfileBody } from "./FriendProfileScreen";
 import { FriendsBody } from "./FriendsScreen";
 import { WorkoutBody } from "./WorkoutScreen";
+import { RaceAsk } from "./RaceCards";
+import { RaceNewBody } from "./RaceNewScreen";
 import { TrainBody } from "./TrainScreen";
+import { groupStrengths } from "../progress/strength";
 import * as copy from "./copy";
 import { FriendsCardBody } from "./FriendsCard";
 import { waitingIds } from "./waiting";
@@ -37,7 +40,7 @@ async function renderBody(over: Partial<Profile> = {}, people = false, found: Pe
   const act = vi.fn(async (_: FriendAction) => true);
   const find = vi.fn(async (_: string) => found);
   const p = await create("profiles", { ...base, ...over });
-  const u = render(() => <FriendsBody me="me" profile={p} people={people} act={act} find={find} now={now} />);
+  const u = render(() => <FriendsBody me="me" profile={p} tab={people ? "people" : "feed"} act={act} find={find} now={now} />);
   return { u, act, find, p };
 }
 const renderPeople = (found: Person[] = []) => renderBody({}, true, found);
@@ -388,6 +391,16 @@ describe("progress on a profile (FB-053)", () => {
     expect(await withBody.findByRole("img", { name: /^Body weight, kg: .* 76$/ })).toBeTruthy();
   });
 
+  test("their strength levels show, by the same rule as mine (FB-083)", async () => {
+    const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => ({ ...shared, level_sets: [{ exercise_id: "leg_press", kg: 60, reps: 10 }, { exercise_id: "from_a_newer_app", kg: 60, reps: 10 }] })} />);
+    const card = await u.findByLabelText("Strength levels");
+    expect(card.querySelectorAll("li")).toHaveLength(1);
+    const training = { sessions: [{ id: "s", finished_at: "2026-12-01T00:00:00Z", started_at: "2026-12-01T00:00:00Z", deleted_at: null }], sets: [10, 10].map((reps) => ({ session_id: "s", exercise_id: "leg_press", weight_kg: 60, reps, deleted_at: null })), classes: [] };
+    const mine = groupStrengths(training as never)[0]!.best.now;
+    expect(mine.level).toBeGreaterThan(1);
+    expect(card.textContent).toContain(`Legs level ${mine.level}`);
+  });
+
   test("unfollow is on their profile and asks for a second tap", async () => {
     const unfollow = vi.fn(async () => false);
     const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={unfollow} load={async () => ({ display_name: "Bo", shared: false })} />);
@@ -468,5 +481,38 @@ describe("train together (FB-083)", () => {
     click(u.getByRole("button", { name: "Invite Bo and Cy" }));
     await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "invite", users: ["bo", "cy"], what: "gym", day: "2026-12-20", part: "afternoon" }));
     expect(await u.findByText("Invited Bo and Cy")).toBeTruthy();
+  });
+});
+
+describe("a race (FB-083)", () => {
+  const race = { id: "r1", user_id: "bo", goal: 5, my_turn: true, started_on: null, mine: 0, theirs: 0, finished_on: null, result: null };
+
+  test("the tab is always there; an ask can be answered with another goal", async () => {
+    await db.friend_list.put(friend("bo", "Bo"));
+    const me = { display_name: "Sam", avatar: null };
+    const act = vi.fn(async () => true);
+    const { u } = await renderBody();
+    expect(await u.findByRole("link", { name: copy.raceTab })).toBeTruthy();
+    u.unmount();
+    const a = render(() => <RaceAsk race={race} me={me} them={{ display_name: "Bo", avatar: null }} act={act} />);
+    click(a.getByRole("button", { name: copy.changeGoal }));
+    expect(a.getByRole("button", { name: copy.suggest(5) }).hasAttribute("disabled")).toBe(true);
+    click(a.getByRole("button", { name: copy.more }));
+    click(a.getByRole("button", { name: copy.suggest(6) }));
+    await waitFor(() => expect(act).toHaveBeenCalledWith({ kind: "change", id: "r1", goal: 6 }));
+  });
+
+  test("a new race: one friend, not one I already race, and it says when it didn't go through", async () => {
+    await db.friend_list.bulkPut([friend("bo", "Bo"), friend("cy", "Cy")]);
+    await db.races.put(race);
+    const act = vi.fn(async () => false);
+    const done = vi.fn();
+    const u = render(() => <RaceNewBody act={act} onDone={done} />);
+    click(await u.findByRole("button", { name: "Cy" }));
+    expect(u.queryByRole("button", { name: "Bo" })).toBeNull();
+    click(u.getByRole("button", { name: "Challenge Cy" }));
+    expect(await u.findByText(copy.needsSignal)).toBeTruthy();
+    expect(act).toHaveBeenCalledWith({ kind: "start", user: "cy", goal: 5 });
+    expect(done).not.toHaveBeenCalled();
   });
 });

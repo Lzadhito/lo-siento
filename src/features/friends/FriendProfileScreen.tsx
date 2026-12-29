@@ -9,6 +9,8 @@ import type { FriendProgress } from "../../data/types";
 import { DayChart } from "../progress/DayChart";
 import { dayHint } from "../progress/copy";
 import { liftsFrom } from "../progress/lifts";
+import { friendStrengths } from "../progress/strength";
+import { FriendLevels } from "../progress/StrengthLevels";
 import { LiftPicker } from "../progress/WeightProgress";
 import * as body from "../body/copy";
 import { FriendActivity } from "./FriendActivity";
@@ -76,12 +78,10 @@ export function FriendProfileBody(props: { user: string; now?: () => Date; load:
     return d?.shared ? d : null;
   };
   const lifts = createMemo(() => liftsFrom((shared()?.lifts ?? []).map((l) => ({ id: l.exercise_id, day: l.day, kg: l.kg, reps: l.reps }))));
+  const levels = createMemo(() => friendStrengths(shared()?.level_sets ?? []));
   const weights = () => shared()?.body ?? [];
   return (
     <Page title={data()?.display_name ?? copy.title}>
-      <Show when={data()}>
-        <FriendActivity user={props.user} now={props.now} />
-      </Show>
       <Switch>
         <Match when={state().is === "loading"}>
           <span class="loading loading-spinner" />
@@ -104,6 +104,7 @@ export function FriendProfileBody(props: { user: string; now?: () => Date; load:
           <div class="card bg-base-200 p-4">
             <p class="text-xl font-bold">{copy.friendWorkouts(shared()!.workouts)}</p>
           </div>
+          <FriendLevels groups={levels()} />
           <LiftPicker lifts={lifts()} empty={copy.friendNoLifts} />
           <Show when={weights().length > 0}>
             <div class="card bg-base-200 p-4" aria-label={body.title}>
@@ -119,6 +120,9 @@ export function FriendProfileBody(props: { user: string; now?: () => Date; load:
           </Show>
         </Match>
       </Switch>
+      <Show when={data()}>
+        <FriendActivity user={props.user} now={props.now} />
+      </Show>
       <a href="/friends?tab=people" class="btn">
         Back to friends
       </a>

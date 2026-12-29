@@ -36,3 +36,10 @@ Tapping a friend's workout SHALL show its exercises and number of sets, or the s
 #### Scenario: Progress not shared
 - **WHEN** a friend shares sessions but not progress
 - **THEN** each exercise shows its sets, and no weight or reps leave the server
+
+### Requirement: Levels on a profile
+A friend's profile SHALL show their strength levels while they share progress, by the same rule as their own.
+
+#### Scenario: Progress not shared
+- **WHEN** a friend does not share progress
+- **THEN** no level and no set it comes from leaves the server
