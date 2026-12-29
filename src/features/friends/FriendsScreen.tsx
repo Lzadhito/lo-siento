@@ -3,7 +3,7 @@ import { useLocation } from "@solidjs/router";
 import { db } from "../../data/db";
 import { findPeople, friendAction, supabase, type FriendAction } from "../../data/supabase";
 import { syncNow, syncState } from "../../data/syncRunner";
-import type { FeedItem, FriendEntry, Person, Poke, Profile, Reaction, TogetherDay, TrainInvite } from "../../data/types";
+import type { FeedItem, FriendEntry, Person, Poke, Profile, Race, Reaction, TogetherDay, TrainInvite } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { finishedWhat, shortLine } from "../../domain/friends/feed";
 import { feedEntries, type FeedEntry } from "../../domain/friends/stream";
@@ -13,6 +13,8 @@ import { inviteKey, invitesToMe, newInviteAnswers, plans } from "../../domain/fr
 import { InviteCard, PlanList } from "./Plans";
 import { useProfile } from "../profile/profileStore";
 import { answer, ask, highFiveBack } from "./actions";
+import { newResults, raceKey, racesToAnswer } from "../../domain/friends/race";
+import { RaceTab } from "./RaceTab";
 import { PeopleTab } from "./PeopleTab";
 import * as copy from "./copy";
 import { Avatar } from "../../app/Avatar";
@@ -28,7 +30,10 @@ import { waitingIds } from "./waiting";
 export function FriendsScreen() {
   const { profile } = useProfile();
   const location = useLocation();
-  const people = () => new URLSearchParams(location.search).get("tab") === "people";
+  const tab = (): FriendsTab => {
+    const t = new URLSearchParams(location.search).get("tab");
+    return t === "people" || t === "race" ? t : "feed";
+  };
   return (
     <section class="flex flex-col gap-4 p-4">
       <h1 class="text-2xl font-bold">{copy.title}</h1>
@@ -46,7 +51,7 @@ export function FriendsScreen() {
         >
           {(me) => (
             <Show when={profile()}>
-              {(p) => <FriendsBody me={me()} profile={p()} people={people()} find={(q) => findPeople(supabase!, q)} act={(a) => friendAction(supabase!, a).then(async (ok) => (ok && (await syncNow()), ok))} />}
+              {(p) => <FriendsBody me={me()} profile={p()} tab={tab()} find={(q) => findPeople(supabase!, q)} act={(a) => friendAction(supabase!, a).then(async (ok) => (ok && (await syncNow()), ok))} />}
             </Show>
           )}
         </Show>
@@ -55,13 +60,15 @@ export function FriendsScreen() {
   );
 }
 
-type Data = { friends: FriendEntry[]; feed: FeedItem[]; together: TogetherDay[]; pokes: Poke[]; invites: TrainInvite[]; reactions: Reaction[] };
+export type FriendsTab = "feed" | "race" | "people";
+
+type Data = { friends: FriendEntry[]; feed: FeedItem[]; together: TogetherDay[]; pokes: Poke[]; invites: TrainInvite[]; races: Race[]; reactions: Reaction[] };
 
 type BodyProps = {
   me: string;
   profile: Profile;
-  /** The People tab (?tab=people). Otherwise the Feed: what friends did, and what waits for my tap. */
-  people: boolean;
+  /** ?tab=. The Feed is what friends did, and what waits for my tap. */
+  tab: FriendsTab;
   act: (a: FriendAction) => Promise<boolean>;
   find: (query: string) => Promise<Person[]>;
   now?: () => Date;
@@ -75,11 +82,12 @@ export function FriendsBody(props: BodyProps) {
       friends: await db.friend_list.toArray(),
       feed: await db.friend_feed.toArray(),
       invites: await db.train_invites.toArray(),
+      races: await db.races.toArray(),
       together: await db.together_days.toArray(),
       pokes: (await db.pokes.toArray()).filter((p) => p.deleted_at === null),
       reactions: (await db.reactions.toArray()).filter((r) => r.deleted_at === null),
     }),
-    { friends: [], feed: [], together: [], invites: [], pokes: [], reactions: [] },
+    { friends: [], feed: [], together: [], invites: [], races: [], pokes: [], reactions: [] },
   );
   const [online, setOnline] = createSignal(navigator.onLine);
   const on = () => setOnline(true);
@@ -111,11 +119,14 @@ export function FriendsBody(props: BodyProps) {
   // Opening a tab takes what it shows off the dot, and answers shown here don't need Home's card any more.
   createEffect(
     () => {
+      const waiting = waitingIds(data().friends, data().reactions, data().pokes, props.me, now(), data().invites, data().races);
       const requested = new Set(requests().map((f) => f.friendship_id));
-      const waiting = waitingIds(data().friends, data().reactions, data().pokes, props.me, now(), data().invites).filter((id) => requested.has(id) === props.people);
-      return props.people
-        ? [...waiting, ...newAnswers(data().pokes, props.me, activeIds(), [], now()).map(answerKey)]
-        : [...waiting, ...newInviteAnswers(data().invites, activeIds(), [], now()).map(inviteKey)];
+      const raced = new Set(data().races.map(raceKey));
+      const mine = waiting.filter((id) => (requested.has(id) ? "people" : raced.has(id) ? "race" : "feed") === props.tab);
+      if (props.tab === "race") return [...mine, ...newResults(data().races, activeIds(), []).map(raceKey)];
+      return props.tab === "people"
+        ? [...mine, ...newAnswers(data().pokes, props.me, activeIds(), [], now()).map(answerKey)]
+        : [...mine, ...newInviteAnswers(data().invites, activeIds(), [], now()).map(inviteKey)];
     },
     (ids) => markSeen(props.me, ids),
   );
@@ -125,11 +136,11 @@ export function FriendsBody(props: BodyProps) {
     setNote(ok ? null : copy.needsSignal);
     return ok;
   }
-  const tab = (href: string, on: () => boolean, label: string, dot: () => boolean) => (
+  const tab = (href: string, on: () => boolean, label: string, dot: () => boolean, dotLabel: string = copy.requestsTitle) => (
     <a href={href} class={`tab flex-1 ${on() ? "tab-active" : ""}`} aria-current={on() ? "page" : undefined}>
       {label}
       <Show when={dot()}>
-        <span class="status status-lg status-secondary ml-2" role="img" aria-label={copy.requestsTitle} />
+        <span class="status status-lg status-secondary ml-2" role="img" aria-label={dotLabel} />
       </Show>
     </a>
   );
@@ -171,8 +182,9 @@ export function FriendsBody(props: BodyProps) {
   return (
     <div class="flex flex-col gap-4">
       <nav class="tabs tabs-box main-tabs w-full" aria-label={copy.title}>
-        {tab("/friends", () => !props.people, copy.feedTab, () => false)}
-        {tab("/friends?tab=people", () => props.people, copy.peopleTab, () => !props.people && requests().length > 0)}
+        {tab("/friends", () => props.tab === "feed", copy.feedTab, () => false)}
+        {tab("/friends?tab=race", () => props.tab === "race", copy.raceTab, () => props.tab !== "race" && racesToAnswer(data().races, activeIds()).length > 0, copy.raceDot)}
+        {tab("/friends?tab=people", () => props.tab === "people", copy.peopleTab, () => props.tab !== "people" && requests().length > 0)}
       </nav>
 
       <Show when={note()}>
@@ -182,8 +194,8 @@ export function FriendsBody(props: BodyProps) {
       </Show>
 
       <Show
-        when={!props.people}
-        fallback={<PeopleTab me={props.me} friends={data().friends} pokes={data().pokes} online={online()} now={now} run={run} find={props.find} />}
+        when={props.tab === "feed"}
+        fallback={<Show when={props.tab === "people"} fallback={<RaceTab races={data().races} friends={active()} me={props.profile} person={person} onDone={setNote} />}><PeopleTab me={props.me} friends={data().friends} pokes={data().pokes} online={online()} now={now} run={run} find={props.find} /></Show>}
       >
           <For each={questions()}>
             {(q) => (

@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { RefusedError, type SyncApi } from "./sync";
 import type { AskKind } from "../domain/friends/ask";
 import type { InviteAnswer, Part } from "../domain/friends/invite";
-import { announceInvite } from "../features/notify/push";
+import { announceInvite, announceRace } from "../features/notify/push";
 import type { FriendProgress, FriendWorkout, Person } from "./types";
 
 // Public by design: privacy is enforced by RLS, not by hiding these (ARCHITECTURE.md).
@@ -54,6 +54,10 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
     },
     async trainInvites() {
       const r = await client.rpc("my_train_invites");
+      return r.error?.code === "PGRST202" ? [] : check(r);
+    },
+    async races() {
+      const r = await client.rpc("my_races");
       return r.error?.code === "PGRST202" ? [] : check(r);
     },
     async pokes(userId) {
@@ -119,6 +123,21 @@ export async function inviteAction(client: SupabaseClient, a: InviteAction): Pro
   const r = a.kind === "answer" ? await client.rpc("answer_train_invite", { p_id: a.id, p_answer: a.answer }) : await client.rpc("cancel_train_invite", { p_id: a.id });
   if (a.kind === "answer" && r.data === true && a.answer === "in") void announceInvite(client, a.id);
   return !r.error;
+}
+
+/** FB-083: like invites, a race needs signal. `goal` with a yes: the one I saw, so a newer suggestion isn't accepted unseen. */
+export type RaceAction = { kind: "start"; user: string; goal: number } | { kind: "yes" | "change"; id: string; goal: number } | { kind: "leave"; id: string };
+
+/** False when it couldn't be done: no signal, or the race changed meanwhile. */
+export async function raceAction(client: SupabaseClient, a: RaceAction): Promise<boolean> {
+  if (a.kind === "start") {
+    const { data } = await client.rpc("start_race", { p_user: a.user, p_goal: a.goal });
+    if (data) void announceRace(client, data as string);
+    return !!data;
+  }
+  const { data } = await client.rpc("answer_race", { p_id: a.id, p_action: a.kind, ...(a.kind === "leave" ? {} : { p_goal: a.goal }) });
+  if (data === true && a.kind !== "leave") void announceRace(client, a.id);
+  return data === true;
 }
 
 /** FB-057: people whose name has these letters. Throws when it can't be reached. */

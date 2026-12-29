@@ -1,10 +1,10 @@
 // Edge Function (FB-008, F42): "<name> is working out", questions, answers and high fives. The app calls it when a session starts
-// ({ session_id }) or after a question, answer or high five reached the server ({ poke_id }, { answer_id }, { high_five_id }, { invite_id }).
+// ({ session_id }) or after a question, answer or high five reached the server ({ poke_id }, { answer_id }, { high_five_id }, { invite_id }, { race_id }).
 // Who gets it is decided by the database (partner_push_targets, friend_push_targets, poke_push_targets,
-// high_five_push_targets, train_invite_push_targets), and claim_friend_push keeps it to two friend pushes a day:
+// high_five_push_targets, train_invite_push_targets, race_push_targets), and claim_friend_push keeps it to two friend pushes a day:
 // both sides opted in, the sender shares, they are friends. The service key never leaves the server.
 import { createClient } from "@supabase/supabase-js";
-import { answerPayload, askPayload, friendPayload, highFivePayload, invitePayload, partnerPayload } from "../_shared/push.ts";
+import { answerPayload, askPayload, friendPayload, highFivePayload, invitePayload, partnerPayload, racePayload } from "../_shared/push.ts";
 import { sendAll, setupVapid } from "../_deno/webpush.ts";
 
 const cors = {
@@ -32,7 +32,8 @@ Deno.serve(async (req) => {
   const answer = uuid(body?.answer_id);
   const highFive = uuid(body?.high_five_id);
   const invite = uuid(body?.invite_id);
-  if (!session && !poke && !answer && !highFive && !invite) return json(400, { error: "input" });
+  const race = uuid(body?.race_id);
+  if (!session && !poke && !answer && !highFive && !invite && !race) return json(400, { error: "input" });
 
   const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!);
   setupVapid(env);
@@ -81,6 +82,11 @@ Deno.serve(async (req) => {
     const r = await admin.rpc("train_invite_push_targets", { sender: user.user.id, invite });
     if (r.error) return json(500, { error: "targets" });
     await send(await withRoom(r.data), invitePayload(r.data?.[0]?.sender_name ?? "", r.data?.[0]?.answered ?? false));
+  }
+  if (race) {
+    const r = await admin.rpc("race_push_targets", { sender: user.user.id, race });
+    if (r.error) return json(500, { error: "targets" });
+    await send(await withRoom(r.data), racePayload(r.data?.[0]?.sender_name ?? "", r.data?.[0]?.goal ?? 0, r.data?.[0]?.started ?? false));
   }
   if (gone.length) await admin.from("push_subscriptions").delete().in("endpoint", gone);
   return json(200, { sent });

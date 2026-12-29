@@ -63,3 +63,11 @@ export function invitePayload(name: string, answered: boolean): PushPayload {
     ? { title: `${who} is in 💪`, body: "You have a workout together.", url: "/friends", tag: "friend-invite" }
     : { title: `${who} wants to train with you`, body: "Tap to see when.", url: "/friends", tag: "friend-invite" };
 }
+
+/** FB-083: an ask to race (or another goal), or the yes that starts it. */
+export function racePayload(name: string, goal: number, started: boolean): PushPayload {
+  const who = name.trim() || "A friend";
+  return started
+    ? { title: `You and ${who} are racing!`, body: `First to ${goal} workouts.`, url: "/friends?tab=race", tag: "friend-race" }
+    : { title: `${who} wants to race you!`, body: `First to ${goal} workouts.`, url: "/friends?tab=race", tag: "friend-race" };
+}

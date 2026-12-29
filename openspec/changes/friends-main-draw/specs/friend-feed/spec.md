@@ -36,3 +36,17 @@ Tapping a friend's workout SHALL show its exercises and number of sets, or the s
 #### Scenario: Progress not shared
 - **WHEN** a friend shares sessions but not progress
 - **THEN** each exercise shows its sets, and no weight or reps leave the server
+
+### Requirement: Levels on a profile
+A friend's profile SHALL show their strength levels while they share progress, by the same rule as their own.
+
+#### Scenario: Progress not shared
+- **WHEN** a friend does not share progress
+- **THEN** no level and no set it comes from leaves the server
+
+### Requirement: Crown and achievements on a profile
+A friend's profile SHALL show their crown and the achievements they earned while they share progress. It SHALL NOT show food achievements, dates or what is still ahead.
+
+#### Scenario: Progress switched off
+- **WHEN** a friend turns off sharing their progress
+- **THEN** neither the crown nor any achievement leaves the server

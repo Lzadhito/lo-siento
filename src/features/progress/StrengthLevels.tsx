@@ -53,6 +53,34 @@ export function StrengthCard(props: { training: Training }) {
   );
 }
 
+/** FB-083: the same levels on a friend's profile. Nothing to tap, and no next weight: that is theirs to go for. */
+export function FriendLevels(props: { groups: GroupStrength[] }) {
+  return (
+    <Show when={props.groups.length > 0}>
+      <div class="card bg-base-200 p-4" aria-label={copy.levelsTitle}>
+        <h2 class="font-bold">{copy.levelsTitle}</h2>
+        <ul class="mt-1 flex flex-col divide-y divide-base-300">
+          <For each={props.groups}>
+            {(g) => (
+              <li class="flex items-center gap-3 py-2.5">
+                <LevelBadge level={g.best.now.level} />
+                <span class="min-w-0 flex-1">
+                  <strong class="sr-only">{copy.levelUp(g.name, g.best.now.level)}</strong>
+                  <strong class="block" aria-hidden="true">{g.name}</strong>
+                  <LevelBar move={g.best} />
+                  <span class="block truncate text-xs opacity-70">
+                    {g.best.exercise.name} · {setText(g.best.now.set)}
+                  </span>
+                </span>
+              </li>
+            )}
+          </For>
+        </ul>
+      </div>
+    </Show>
+  );
+}
+
 /**
  * FB-075: in the workout, above the sets: the level of the muscle this exercise trains. The next weight shows only on
  * the move that holds the level, and not on days when weights don't go up; other moves name the one that holds it.

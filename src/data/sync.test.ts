@@ -22,6 +22,7 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     friendLevelUps: async () => [],
     friendQuiet: async () => [],
     trainInvites: async () => [],
+    races: async () => [],
     pokes: async () => [],
     answerPoke: async () => {},
     togetherDays: async () => [],
@@ -254,6 +255,14 @@ describe("pullShared", () => {
     await pullShared(fakeApi().api, ctx);
     expect(await db.friend_feed.count()).toBe(0);
     expect(await db.friend_list.count()).toBe(0);
+  });
+
+  test("races are kept only with friends, and replaced each time (FB-083)", async () => {
+    const race = { id: "r1", user_id: friend().user_id, goal: 5, my_turn: false, started_on: "2026-12-20", mine: 1, theirs: 2, finished_on: null, result: null };
+    await pullShared(fakeApi({ friends: async () => [friend()], races: async () => [race, { ...race, id: "r2", user_id: "zed" }] }).api, ctx);
+    expect(await db.races.toArray()).toEqual([race]);
+    await pullShared(fakeApi({ friends: async () => [friend()] }).api, ctx);
+    expect(await db.races.count()).toBe(0);
   });
 
   test("invites are kept only from friends, and replaced each time (FB-083)", async () => {

@@ -89,7 +89,10 @@ export function WorkoutBody(props: { id: string; me: string; load: () => Promise
                 <span>{whenLabel(c().item.finished_at, now())}</span>
                 <Show when={levelText(c().item.level_ups)}>{(l) => <span class="badge badge-accent mt-2 h-auto">{copy.levelUp(c().item.display_name, l())}</span>}</Show>
               </span>
-              <span class="flex justify-end">
+              <span class="flex items-center justify-between gap-2">
+                <a href={`/friends/${c().item.user_id}`} class="btn btn-ghost min-w-0 px-2">
+                  <span class="truncate">{copy.profileOf(c().item.display_name)}</span> ›
+                </a>
                 <HighFive me={props.me} item={c().item} sent={c().cheer?.emoji} />
               </span>
             </div>

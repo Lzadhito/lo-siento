@@ -111,6 +111,29 @@ export class FakeSupabase {
       if (name === "answer_train_invite") return json(!!Object.assign(invites.get(body.p_id!)!, { answer: body.p_answer }));
       if (name === "cancel_train_invite") return json(invites.delete(body.p_id!));
       if (name === "my_train_invites") return json([...invites.values()].filter((i) => [i.from_user, i.to_user].includes(user.id)).map((i) => ({ ...i, mine: i.from_user === user.id, user_id: i.from_user === user.id ? i.to_user : i.from_user })));
+      const races = this.tables.get("races") ?? new Map<string, Row>();
+      this.tables.set("races", races);
+      if (name === "start_race") {
+        const id = `r${races.size + 1}`;
+        races.set(id, { id, updated_at: "", from_user: user.id, to_user: body.p_user, goal: body.p_goal, proposed_by: user.id, started_on: null });
+        return json(id);
+      }
+      if (name === "answer_race") {
+        const race = races.get(body.p_id!);
+        if (body.p_action === "leave") return json(races.delete(body.p_id!));
+        if (!race || race.proposed_by === user.id || race.started_on) return json(false);
+        Object.assign(race, body.p_action === "yes" ? { started_on: "2026-12-01" } : { goal: body.p_goal, proposed_by: user.id });
+        return json(true);
+      }
+      if (name === "my_races") {
+        return json([...races.values()].map((r) => {
+          const mine = r.from_user === user.id;
+          const [a, b] = [Number(r.from_count ?? 0), Number(r.to_count ?? 0)];
+          const [me, them] = mine ? [a, b] : [b, a];
+          const result = me >= Number(r.goal) ? "me" : them >= Number(r.goal) ? "them" : null;
+          return { id: r.id, user_id: mine ? r.to_user : r.from_user, goal: r.goal, my_turn: !r.started_on && r.proposed_by !== user.id, started_on: r.started_on, mine: me, theirs: them, finished_on: result && "2026-12-20", result };
+        }));
+      }
       if (name === "friend_workout") {
         const s = this.rows("workout_sessions").find((r) => r.id === body.p_session);
         const c = this.rows("class_logs").find((r) => r.id === body.p_session);

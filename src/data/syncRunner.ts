@@ -5,6 +5,7 @@ import { list, update } from "./repo";
 import { pullOwn, pullProfile, pullShared, pushOutbox, wasRestored } from "./sync";
 import { deleteAccountOnServer, supabase, supabaseApi, supabaseEstimator } from "./supabase";
 import { estimatePending } from "../features/food/estimate";
+import { shareTrophies } from "../features/achievements/trophies";
 import { clearPendingReminder } from "../features/onboarding/storage";
 import { announceAnswer, announceHighFive, announceQuestion } from "../features/notify/push";
 import { db, dbNameFor } from "./db";
@@ -73,6 +74,8 @@ export async function syncNow(): Promise<void> {
     for (const id of cheers) if (!cheersLeft.has(id) && (await db.reactions.get(id))?.emoji === HIGH_FIVE) void announceHighFive(supabase, id);
     await pullOwn(api, user.id);
     patch({ restored: true });
+    // Now that this phone has everything: the crown and achievements friends may see (FB-083).
+    if (profile && (await shareTrophies(profile.id))) await pushOutbox(api, ctx);
     // The first push creates the profile; ask again for the household it was placed in.
     if (!ctx.householdId) ctx.householdId = (await pullProfile(api, user.id)).householdId;
     await pullShared(api, ctx);

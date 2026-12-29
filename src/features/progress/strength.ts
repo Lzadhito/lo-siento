@@ -31,7 +31,11 @@ function moveStrength(t: Training, exerciseId: string, sessionIds: readonly stri
   if (!exercise || base === null) return null;
   const workouts = new Map<string, LevelSet[]>(sessionIds.map((id) => [id, []]));
   for (const s of t.sets) if (s.exercise_id === exerciseId) workouts.get(s.session_id)?.push({ kg: s.weight_kg ?? 0, reps: s.reps });
-  const now = strengthOf([...workouts.values()], base);
+  return strengthFrom(exercise, base, [...workouts.values()]);
+}
+
+function strengthFrom(exercise: Exercise, base: number, workouts: LevelSet[][]): MoveStrength | null {
+  const now = strengthOf(workouts, base);
   return now && { exercise, base, kind: equipmentKind(exercise), now };
 }
 
@@ -41,6 +45,20 @@ const finishedIds = (t: Training) => finishedSessions(t).map((s) => s.id);
 export function groupStrengths(t: Training, sessionIds: readonly string[] = finishedIds(t)): GroupStrength[] {
   const done = new Set(t.sets.map((s) => s.exercise_id));
   const moves = allExercises.filter((e) => done.has(e.id)).flatMap((e) => moveStrength(t, e.id, sessionIds) ?? []);
+  return byGroup(moves);
+}
+
+/** FB-083: a friend's groups, from the one set per move that friend_progress() picked by the same rule. */
+export const friendStrengths = (sets: readonly (LevelSet & { exercise_id: string })[]): GroupStrength[] =>
+  byGroup(
+    sets.flatMap(({ exercise_id, kg, reps }) => {
+      const exercise = findExercise(exercise_id);
+      const base = exercise ? baseOf(exercise) : null;
+      return exercise && base !== null ? (strengthFrom(exercise, base, [[{ kg, reps }, { kg, reps }]]) ?? []) : [];
+    }),
+  );
+
+function byGroup(moves: MoveStrength[]): GroupStrength[] {
   return strengthGroups.flatMap(({ id, name, patterns }) => {
     const mine = moves.filter((m) => (patterns as readonly (string | null)[]).includes(m.exercise.pattern));
     return mine.length === 0 ? [] : [{ id, name, best: mine.reduce((a, b) => (b.now.score > a.now.score ? b : a)) }];

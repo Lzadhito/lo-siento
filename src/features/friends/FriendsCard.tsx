@@ -2,12 +2,14 @@ import { createSignal, Match, Show, Switch } from "solid-js";
 import { Avatar } from "../../app/Avatar";
 import { db } from "../../data/db";
 import { syncState } from "../../data/syncRunner";
-import type { FeedItem, FriendEntry, Poke, Reaction, TrainInvite } from "../../data/types";
+import type { FeedItem, FriendEntry, Poke, Profile, Race, Reaction, TrainInvite } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { finishedWhat, whenLabel } from "../../domain/friends/feed";
 import { HIGH_FIVE, homeCard, type HomeCard } from "../../domain/friends/highFive";
 import { answerKey } from "../../domain/friends/ask";
 import { inviteKey } from "../../domain/friends/invite";
+import { raceKey } from "../../domain/friends/race";
+import { RaceAsk, RaceCard } from "./RaceCards";
 import { InviteCard, planLine } from "./Plans";
 import { answer, cheer, highFiveBack } from "./actions";
 import { CheerButtons } from "./CheerButtons";
@@ -21,20 +23,22 @@ export function FriendsCard() {
   return <Show when={syncState().signedIn ? syncState().userId : null}>{(me) => <FriendsCardBody me={me()} />}</Show>;
 }
 
-type Data = { friends: FriendEntry[]; feed: FeedItem[]; cheers: Reaction[]; asks: Poke[]; invites: TrainInvite[] };
+type Data = { friends: FriendEntry[]; feed: FeedItem[]; cheers: Reaction[]; asks: Poke[]; invites: TrainInvite[]; races: Race[]; profile?: Profile };
 
 /** Exported for tests. */
 export function FriendsCardBody(props: { me: string; now?: () => Date }) {
   const now = () => props.now?.() ?? new Date();
-  const data = useLiveQuery<Data>(async () => ({ friends: await db.friend_list.toArray(), feed: await db.friend_feed.toArray(), cheers: await db.reactions.toArray(), asks: await db.pokes.toArray(), invites: await db.train_invites.toArray() }), { friends: [], feed: [], cheers: [], asks: [], invites: [] });
+  const data = useLiveQuery<Data>(async () => ({ friends: await db.friend_list.toArray(), feed: await db.friend_feed.toArray(), cheers: await db.reactions.toArray(), asks: await db.pokes.toArray(), invites: await db.train_invites.toArray(), races: await db.races.toArray(), profile: (await db.profiles.toArray()).find((p) => !p.deleted_at) }), { friends: [], feed: [], cheers: [], asks: [], invites: [], races: [] });
   const [seen, setSeen] = createSignal<readonly string[]>(seenIds(props.me));
   /** What the last tap did, once nothing else is left to show. */
   const [done, setDone] = createSignal<string | null>(null);
 
   const friend = (id: string) => data().friends.find((f) => f.user_id === id);
+  const person = (id: string) => friend(id) ?? { display_name: copy.aFriend, avatar: null };
+  const mine = () => data().profile ?? { display_name: "", avatar: null };
   const nameOf = (id: string) => friend(id)?.display_name ?? copy.aFriend;
   const view = () =>
-    homeCard({ feed: data().feed, cheers: data().cheers, asks: data().asks, invites: data().invites, me: props.me, friends: new Set(data().friends.filter((f) => f.status === "active").map((f) => f.user_id)), seen: seen() }, now());
+    homeCard({ feed: data().feed, cheers: data().cheers, asks: data().asks, invites: data().invites, races: data().races, me: props.me, friends: new Set(data().friends.filter((f) => f.status === "active").map((f) => f.user_id)), seen: seen() }, now());
   const as = <K extends HomeCard["kind"]>(kind: K) => {
     const c = view().card;
     return c?.kind === kind ? (c as Extract<HomeCard, { kind: K }>) : undefined;
@@ -110,6 +114,31 @@ export function FriendsCardBody(props: { me: string; now?: () => Date }) {
             <InviteCard invite={c().invite} name={nameOf(c().invite.user_id)} avatar={friend(c().invite.user_id)?.avatar} now={now()} onAnswered={(a) => setDone(copy.youTold(nameOf(c().invite.user_id), copy.planAnswers[a]))} />
             {rest()}
           </div>
+        )}
+      </Match>
+      <Match when={as("race")}>
+        {(c) => (
+          <div class="flex flex-col gap-2">
+            <RaceAsk race={c().race} me={mine()} them={person(c().race.user_id)} onDone={setDone} />
+            {rest()}
+          </div>
+        )}
+      </Match>
+      <Match when={as("raceDone")}>
+        {(c) => (
+          <RaceCard race={c().race} me={mine()} them={person(c().race.user_id)}>
+            <button
+              type="button"
+              class="btn btn-primary w-full"
+              onClick={() => {
+                const key = raceKey(c().race);
+                markSeen(props.me, [key]);
+                setSeen((s) => [...s, key]);
+              }}
+            >
+              {copy.clapDone}
+            </button>
+          </RaceCard>
         )}
       </Match>
       <Match when={as("inviteAnswer")}>

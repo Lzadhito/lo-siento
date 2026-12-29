@@ -90,6 +90,15 @@ export async function announceInvite(client: SupabaseClient, inviteId: string): 
   }
 }
 
+/** FB-083: after asking for a race, naming another goal, or a yes. The server checks the friend opted in. */
+export async function announceRace(client: SupabaseClient, raceId: string): Promise<void> {
+  try {
+    await client.functions.invoke("notify-partner", { body: { race_id: raceId } });
+  } catch {
+    // Not deployed: they still see it in the app.
+  }
+}
+
 /** FB-049: after a high five (or a hand back) reaches the server. The server checks the friend opted in. */
 export async function announceHighFive(client: SupabaseClient, reactionId: string): Promise<void> {
   try {

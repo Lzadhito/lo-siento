@@ -396,7 +396,8 @@
   height: 100%;
   background: repeating-conic-gradient(from 0deg, var(--gold) 0 15deg, var(--gold-soft) 15deg 30deg);
 }
-.crowning .avatar-crown { animation: crown-drop 900ms 200ms var(--pop) both; }
+.crowning .avatar-crown,
+.crown-in .avatar-crown { animation: crown-drop 900ms 200ms var(--pop) both; }
 @keyframes crown-drop {
   from { transform: translate(-50%, -5rem) rotate(-14deg); opacity: 0; }
 }
@@ -477,7 +478,7 @@
   50% { transform: translateY(-6px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .road-me, .crowning .avatar-crown, .journey-hop, .journey-crown { animation: none; }
+  .road-me, .crowning .avatar-crown, .crown-in .avatar-crown, .journey-hop, .journey-crown { animation: none; }
 }
 /* Happy motion only: pop and boing. Never a shake (rule 3). */
 @keyframes cartoon-pop {
