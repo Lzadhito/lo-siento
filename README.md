@@ -13,21 +13,21 @@ If you use Amp: copy `CLAUDE.md` to `AGENTS.md`.
 Read the items marked **(assumption)** in `docs/RULES.md` and `docs/CONTENT.md`, then approve or change them.
 
 ## Run, test and build
-Needs Node 22 or newer.
+Needs [Bun](https://bun.sh) and Node 22 or newer. Bun installs and runs the scripts; Vite, Vitest and Playwright still run on Node.
 
 ```bash
-pnpm install
+bun install
 ```
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Dev server with hot reload |
-| `pnpm typecheck` | TypeScript strict check |
-| `pnpm test` | Unit and component tests (Vitest) |
-| `pnpm build` | Production build into `dist/` |
-| `pnpm preview` | Serve `dist/` locally on port 4173 |
-| `pnpm e2e` | Playwright tests at 390 px, including offline. Builds first and starts its own preview server |
+| `bun run dev` | Dev server with hot reload |
+| `bun run typecheck` | TypeScript strict check |
+| `bun run test` | Unit and component tests (Vitest) |
+| `bun run build` | Production build into `dist/` |
+| `bun run preview` | Serve `dist/` locally on port 4173 |
+| `bun run e2e` | Playwright tests at 390 px, including offline. Builds first and starts its own preview server |
 
 The first time, Playwright needs a browser: `npx playwright install chromium`.
 If a Chromium is already installed (for example in a cloud session), point to it instead:
-`PW_CHROMIUM_PATH=/path/to/chromium pnpm e2e`.
+`PW_CHROMIUM_PATH=/path/to/chromium bun run e2e`.

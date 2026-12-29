@@ -1,7 +1,7 @@
 # Launch readiness (cp10)
 
 The human checkpoint before the full feature set (4 Jan). Code can't decide these; a person ticks each box.
-Run every automated check with one command: `pnpm check:all` (typecheck, unit tests, build, Playwright offline at 390 px, RLS tests).
+Run every automated check with one command: `bun run check:all` (typecheck, unit tests, build, Playwright offline at 390 px, RLS tests).
 
 ## 1. Sign off the assumptions
 Each line is a number nobody has confirmed. Change it in the file named, or tick it as fine.
@@ -68,7 +68,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 
 ## 2. Check nutrition sources
 - [ ] All 33 foods in `src/content/foods.ts` are estimates (`source: null, verified: false`; the app labels them "estimate"). For each one checked against TKPI or a package label, set `source` and `verified: true`. Unchecked items stay estimates (CLAUDE.md rule 7).
-- [ ] Fill the 20 known values in `supabase/tests/ai-foods.json`, then run `pnpm test:ai` against the deployed function.
+- [ ] Fill the 20 known values in `supabase/tests/ai-foods.json`, then run `bun run test:ai` against the deployed function.
 
 ## 3. Review content
 - [ ] Replacement table (cp04 design) and the photo matches (CONTENT.md "Media").
@@ -77,7 +77,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 ## 4. Deploy and install
 - [ ] Supabase project set up as in `docs/SETUP_BACKEND.md` (migrations, Edge Functions, `MODEL_API_KEY` as a function secret only).
 - [ ] Cloudflare Worker from the repo (`docs/SETUP_BACKEND.md` step 3), with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set.
-- [ ] `pnpm check:all` passes on the commit that is deployed.
+- [ ] `bun run check:all` passes on the commit that is deployed.
 - [ ] Installed to the home screen on both phones; each opened once online, then once in airplane mode.
 - [ ] Each person signs in; sharing stays off until they turn it on.
 - [ ] Open sign-up: apply `supabase/migrations/20270105000000_open_signup.sql`, deploy `delete-account`, and publish the Google consent screen (needs the `/privacy` page). Then check that a Google account that isn't a test user can sign in, that a second phone gets the history back, and that "Delete my account" works on a throwaway account.

@@ -8,9 +8,15 @@ import { App } from "./App";
 import { initial } from "./Avatar";
 import { fireEvent } from "@solidjs/testing-library";
 import { createAppRouter } from "./router";
+import type { InstallPrompt } from "./install";
 
 function renderAt(path: string) {
   return render(() => <App Router={createAppRouter(memoryHistory(path))} />);
+}
+
+const offer: InstallPrompt = { mode: () => "ios", install: async () => {}, dismiss: () => {} };
+function renderWithInstall(path: string) {
+  return render(() => <App Router={createAppRouter(memoryHistory(path))} install={offer} />);
 }
 
 const profile = {
@@ -46,6 +52,15 @@ describe("with a profile", () => {
   ])("%s shows %s", async (path, heading) => {
     const { findByRole } = renderAt(path);
     expect(await findByRole("heading", { name: heading })).toBeTruthy();
+  });
+
+  test("the install toast shows on Home only", async () => {
+    const home = renderWithInstall("/");
+    expect(await home.findByText("Add to Home Screen")).toBeTruthy();
+    home.unmount();
+    const today = renderWithInstall("/today");
+    await today.findByRole("heading", { name: "Today's session" });
+    expect(today.queryByText("Add to Home Screen")).toBeNull();
   });
 
   test("Home and Food are top tabs, the bottom bar has Journey and Friends, current ones marked", async () => {
@@ -125,4 +140,12 @@ test("avatar initial falls back to a dot without a name", () => {
   expect(initial("  budi")).toBe("B");
   expect(initial("")).toBe("·");
   expect(initial(undefined)).toBe("·");
+});
+
+describe("without a profile", () => {
+  test("the install toast stays off the setup screen", async () => {
+    const { findByText, queryByText } = renderWithInstall("/setup");
+    await findByText("Who goes there?");
+    expect(queryByText("Add to Home Screen")).toBeNull();
+  });
 });

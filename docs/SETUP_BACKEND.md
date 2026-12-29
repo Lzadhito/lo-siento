@@ -17,9 +17,9 @@ The app works fully offline without any of this. These steps turn on login, sync
 ## 3. Cloudflare (hosting)
 Workers static assets; `wrangler.jsonc` sets what is served, `public/_headers` sets caching.
 1. Cloudflare dashboard → Workers & Pages → Create → import the GitHub repo. Project name: `side-quest` (same as `wrangler.jsonc`).
-2. Build command `pnpm build`, deploy command `npx wrangler@4.176.2 deploy`, production branch `master`.
+2. Build command `bun run build`, deploy command `npx wrangler@4.176.2 deploy`, production branch `master`.
 3. Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (and `VITE_VAPID_PUBLIC_KEY` for push). All public by design; privacy is enforced by RLS. Never put `MODEL_API_KEY` or the service role key in Cloudflare.
-4. Previews: branch builds run `npx wrangler preview` (needs the `previews` block in `wrangler.jsonc`). Each gets its own `workers.dev` address. Google sign-in comes back to a preview only if `<preview address>/login` is in Supabase Redirect URLs.
+4. Previews: branch builds have their own build command setting; use `bun run build` there too. They deploy with `npx wrangler preview` (needs the `previews` block in `wrangler.jsonc`). Each gets its own `workers.dev` address. Google sign-in comes back to a preview only if `<preview address>/login` is in Supabase Redirect URLs.
 5. Custom domain: Worker → Settings → Domains & Routes → Add → Custom Domain → `sidequest.lzadhito.com`. Needs `lzadhito.com` as a zone on Cloudflare, and no existing `sidequest` CNAME record.
 
 ### Moving from Netlify
@@ -31,7 +31,7 @@ After the move is confirmed: delete `netlify.toml`, the Netlify site, and the ba
 1. Read Meta's official Model API docs, pricing and data-use terms (couldn't be loaded from the build environment; the request format follows third-party docs and must be checked).
 2. Secrets (Supabase → Edge Functions → Secrets, or `supabase secrets set`): `MODEL_API_KEY` (required), `MODEL_NAME` (default `muse-ember-1.1`), `MODEL_BASE_URL` (default `https://api.meta.ai/v1`), `MODEL_REASONING_EFFORT` (default `low`), `AI_DAILY_LIMIT` (default 10 per person per day), `AI_GLOBAL_DAILY_LIMIT` (default 200 per day for the whole app).
 3. Deploy: `supabase functions deploy estimate-food`.
-4. Fill `supabase/tests/ai-foods.json` with 20 known values (labels or TKPI, with the source), then `MODEL_API_KEY=... pnpm test:ai`. Pass = median difference ≤ 25%.
+4. Fill `supabase/tests/ai-foods.json` with 20 known values (labels or TKPI, with the source), then `MODEL_API_KEY=... bun run test:ai`. Pass = median difference ≤ 25%.
 
 ## 5. Notifications (FB-007, FB-008), optional
 Everything is off until each person turns it on in Settings → Notifications. Who gets a push is decided in the database (`partner_push_targets`, `friend_push_targets`, `poke_push_targets`, `answer_push_targets`, `high_five_push_targets`, `due_workout_reminders`), callable only with the service role.
@@ -62,7 +62,7 @@ Istiqamah ticks its "Workout" habit on days with a workout here, and adds that h
 - Friends (bottom bar, People): find the other person by name and follow, accept on the other phone. **Friends can see my sessions** (Profile, My details) is on for new accounts and stays off for older ones until turned on. Finish a session, then on the other phone tap Sync now and see it in the feed.
 
 ## 7. Run the privacy tests yourself
-`pnpm test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.
+`bun run test:rls` runs the RLS checks on a throwaway local Postgres (needs Postgres 16 installed). It doesn't touch your Supabase project.
 
 ## Limit to understand
 RLS doesn't restrict the Supabase project owner. Anyone with dashboard access or the service key can read all data. Talk this through before turning sharing on (ARCHITECTURE.md "Privacy").

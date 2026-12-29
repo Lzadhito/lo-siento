@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the RLS tests on a throwaway local Postgres (no Supabase account needed).
-# Needs Postgres server binaries (initdb, pg_ctl). Usage: pnpm test:rls
+# Needs Postgres server binaries (initdb, pg_ctl). Usage: bun run test:rls
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BIN="${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}"
