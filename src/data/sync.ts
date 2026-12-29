@@ -2,7 +2,7 @@ import { db } from "./db";
 import { list, softDelete } from "./repo";
 import { extraRows, pulledUpTo, pullSince, rowsToWrite } from "../domain/sync/merge";
 import type { Answer } from "../domain/friends/ask";
-import { fromMove } from "../domain/friends/feed";
+import { fromMove, type LevelUp } from "../domain/friends/feed";
 import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, GymMachine, Move, OutboxEntry, Profile, TableName, TogetherDay, WeekPlan } from "./types";
 
 /**
@@ -19,6 +19,9 @@ export interface SyncApi {
   friendMoves(): Promise<Move[]>;
   /** FB-049: today and yesterday, where a friend and I both trained. */
   togetherDays(): Promise<TogetherDay[]>;
+  /** FB-083: levels friends' workouts raised, and friends who have been quiet. */
+  friendLevelUps(): Promise<{ session_id: string; user_id: string; level_ups: LevelUp[] }[]>;
+  friendQuiet(): Promise<{ user_id: string; last_day: string }[]>;
   pokes(userId: string): Promise<Record<string, unknown>[]>;
   /** My answer to a friend's question. The server ignores one that comes too late. */
   answerPoke(id: string, answer: Answer): Promise<void>;
@@ -60,7 +63,7 @@ export function toServer(table: TableName, row: Record<string, unknown>, ctx: Sy
 /** Postgres writes times as "...+00:00" and trims zeros; the phone compares and sorts ISO "...Z" strings. */
 const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "eaten_at", "claimed_at", "replied_at", "done_at"];
 /** Columns the phone leaves out when unset (`?` in types.ts). On the server they are null. */
-const OPTIONAL_COLUMNS = ["who", "tier", "level", "share_classes_with_friends", "workout_package", "side_quests", "low_energy", "focus", "weak_muscles", "too_easy", "next_focus", "permanent", "kcal_min", "kcal_max"];
+const OPTIONAL_COLUMNS = ["who", "tier", "level", "share_classes_with_friends", "workout_package", "side_quests", "low_energy", "focus", "weak_muscles", "too_easy", "next_focus", "level_ups", "permanent", "kcal_min", "kcal_max"];
 
 /** Server row → local row: the reverse of `toServer`. Personal rows get the local profile's id back. */
 export function fromServer(table: TableName, row: Record<string, unknown>, profileId: string): BaseRow & Record<string, unknown> {
@@ -144,8 +147,11 @@ export const newer = (a: { updated_at: string }, b: { updated_at: string } | und
  * (ARCHITECTURE.md "removed from Dexie").
  */
 export async function pullShared(api: SyncApi, ctx: SyncContext): Promise<void> {
-  const friends = await api.friends();
-  const feed = [...(await api.friendFeed()), ...(await api.friendMoves()).map(fromMove)];
+  const quiet = new Map((await api.friendQuiet()).map((q) => [q.user_id, q.last_day]));
+  const friends = (await api.friends()).map((f) => (quiet.has(f.user_id) ? { ...f, quiet_since: quiet.get(f.user_id) } : f));
+  const levels = new Map((await api.friendLevelUps()).map((l) => [l.session_id, l.level_ups]));
+  const sessions = (await api.friendFeed()).map((i) => (levels.has(i.session_id) ? { ...i, level_ups: levels.get(i.session_id) } : i));
+  const feed = [...sessions, ...(await api.friendMoves()).map(fromMove)];
   const together = await api.togetherDays();
   const active = new Set(friends.filter((f) => f.status === "active").map((f) => f.user_id));
   await db.transaction("rw", [db.friend_list, db.friend_feed, db.together_days], async () => {

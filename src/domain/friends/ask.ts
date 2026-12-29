@@ -13,11 +13,13 @@ export function jakartaDay(at: Date | string): string {
 
 export const ASK_KINDS = ["gym", "walk", "any"] as const;
 export type AskKind = (typeof ASK_KINDS)[number];
+/** FB-083: a poke is a question too: same limit, same answers. */
+export type QuestionKind = AskKind | "poke";
 export const ANSWERS = ["in", "later", "next"] as const;
 export type Answer = (typeof ANSWERS)[number];
 
 /** `kind` is missing on pokes from older app versions, which read as "anything". */
-export type Ask = { id: string; from_user: string; to_user: string; day: string; kind?: AskKind | null; answer?: Answer | null; created_at: string; deleted_at?: string | null };
+export type Ask = { id: string; from_user: string; to_user: string; day: string; kind?: QuestionKind | null; answer?: Answer | null; created_at: string; deleted_at?: string | null };
 
 const newestFirst = (a: Ask, b: Ask) => b.created_at.localeCompare(a.created_at);
 const today = (all: readonly Ask[], now: Date) => all.filter((a) => !a.deleted_at && a.day === jakartaDay(now));

@@ -26,6 +26,7 @@ export function FriendSharing(props: { profile: Profile }) {
       )}
       <p class="text-sm">{copy.shareHelp}</p>
       <Show when={sessions()}>
+        <div>{toggle(copy.shareQuietLabel, props.profile.share_quiet ?? true, (share_quiet) => void update("profiles", props.profile.id, { share_quiet }))}</div>
         {toggle(copy.shareClassesLabel, props.profile.share_classes_with_friends ?? false, (share_classes_with_friends) => void update("profiles", props.profile.id, { share_classes_with_friends }))}
       </Show>
       {toggle(copy.shareProgressLabel, on(), (share_progress) =>

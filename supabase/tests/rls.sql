@@ -590,6 +590,59 @@ select pg_temp.as_user(:A);
 select pg_temp.check((select count(*) from together_days()) = 0, 'sharing off on one side ends it for both');
 reset role;
 
+-- Level ups and quiet friends (FB-083). A and C are friends. A's classes go; the only gym session is 5 days old.
+update class_logs set deleted_at = now() where user_id = :A;
+update workout_sessions set level_ups = '[{"group":"legs","level":4}]' where id = 'a0000000-0000-0000-0000-000000000001';
+update workout_sessions set finished_at = now() - interval '5 days' where user_id = :A and finished_at is not null;
+update profiles set share_with_friends = true, share_progress = true, share_classes_with_friends = false where user_id = :A;
+do $$ begin
+  update workout_sessions set level_ups = '{"group":"legs"}' where id = 'a0000000-0000-0000-0000-000000000001';
+  raise exception 'FAIL: level_ups took something that is not a list';
+exception when check_violation then null; end $$;
+select pg_temp.as_user(:C);
+select pg_temp.check((select level_ups -> 0 ->> 'level' from friend_level_ups()) = '4', 'a friend sees the level a workout raised');
+select pg_temp.check((select last_day from friend_quiet() where user_id = :A) = (now() at time zone 'Asia/Jakarta')::date - 5, 'a friend quiet for 5 days shows, with the day');
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from friend_level_ups()) = 0 and (select count(*) from friend_quiet()) = 0, 'someone who is not a friend sees neither');
+reset role;
+select pg_temp.as_user(:A);
+select pg_temp.check((select count(*) from friend_quiet()) = 0, 'C shares nothing, so A learns nothing about C');
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
+  ('ac000000-0000-0000-0000-000000000021', :A, (now() at time zone 'Asia/Jakarta')::date - 1, now() - interval '1 day', 'walk', '{legs}', 10, 'easy', now(), now());
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_quiet()) = 0, 'a newer walk they keep private: nothing, not a wrong number');
+reset role;
+update profiles set share_classes_with_friends = true where user_id = :A;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_quiet()) = 0, 'a shared walk yesterday: not quiet');
+reset role;
+delete from class_logs where id = 'ac000000-0000-0000-0000-000000000021';
+update profiles set share_quiet = false, share_progress = false where user_id = :A;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_quiet()) = 0, 'switched off: nobody gets the day');
+select pg_temp.check((select count(*) from friend_level_ups()) = 0, 'progress not shared: no levels');
+reset role;
+update profiles set share_quiet = true, share_progress = true where user_id = :A;
+update workout_sessions set finished_at = now() - interval '3 days' where user_id = :A and finished_at is not null;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_quiet()) = 0, '3 days is not quiet yet');
+reset role;
+update workout_sessions set finished_at = now() - interval '40 days' where user_id = :A and finished_at is not null;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_quiet()) = 0, 'after 30 days nobody is pointed at any more');
+reset role;
+update workout_sessions set finished_at = now() - interval '5 days' where user_id = :A and finished_at is not null;
+update profiles set share_with_friends = false where user_id = :A;
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from friend_quiet()) = 0 and (select count(*) from friend_level_ups()) = 0, 'sharing off hides both');
+insert into pokes (id, from_user, to_user, line_id, kind, day, created_at, updated_at)
+values ('e0000000-0000-0000-0000-000000000009', :C, :A, 0, 'poke', (now() at time zone 'Asia/Jakarta')::date - 2, now(), now());
+select pg_temp.check((select kind from pokes where id = 'e0000000-0000-0000-0000-000000000009') = 'poke', 'a poke is saved with its kind');
+reset role;
+update profiles set share_with_friends = true where user_id = :A;
+
 -- Someone invited before they have an account gets the request when they join.
 insert into auth.users values (:D, 'd@example.com');
 insert into friend_invites (invited_by, email) values (:C, 'd@example.com');

@@ -3,18 +3,20 @@ import { useLocation } from "@solidjs/router";
 import { db } from "../../data/db";
 import { findPeople, friendAction, supabase, type FriendAction } from "../../data/supabase";
 import { syncNow, syncState } from "../../data/syncRunner";
-import type { FeedItem, FriendEntry, Person, Poke, Profile, Reaction } from "../../data/types";
+import type { FeedItem, FriendEntry, Person, Poke, Profile, Reaction, TogetherDay } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
-import { feedLine, shapeFeed, whenLabel } from "../../domain/friends/feed";
-import { HIGH_FIVE, newClaps, toAnswer } from "../../domain/friends/highFive";
+import { finishedWhat, shortLine } from "../../domain/friends/feed";
+import { feedEntries, type FeedEntry } from "../../domain/friends/stream";
+import { HIGH_FIVE, nameList, newClaps, toAnswer } from "../../domain/friends/highFive";
 import { answerKey, newAnswers, toMe } from "../../domain/friends/ask";
 import { useProfile } from "../profile/profileStore";
-import { answer, cheer, highFiveBack } from "./actions";
+import { answer, ask, cheer, highFiveBack } from "./actions";
 import { PeopleTab } from "./PeopleTab";
 import * as copy from "./copy";
 import { Avatar } from "../../app/Avatar";
 import { ClapCard } from "./ClapCard";
-import { CheerButtons } from "./CheerButtons";
+import { FeedCard } from "./FeedCard";
+import { levelText } from "./levels";
 import { QuestionCard } from "./QuestionCard";
 import { markSeen, seenIds } from "./seen";
 import { waitingIds } from "./waiting";
@@ -50,12 +52,12 @@ export function FriendsScreen() {
   );
 }
 
-type Data = { friends: FriendEntry[]; feed: FeedItem[]; pokes: Poke[]; reactions: Reaction[] };
+type Data = { friends: FriendEntry[]; feed: FeedItem[]; together: TogetherDay[]; pokes: Poke[]; reactions: Reaction[] };
 
 type BodyProps = {
   me: string;
   profile: Profile;
-  /** The People tab (?tab=people). Otherwise Activity: what friends did, and what waits for my tap. */
+  /** The People tab (?tab=people). Otherwise the Feed: what friends did, and what waits for my tap. */
   people: boolean;
   act: (a: FriendAction) => Promise<boolean>;
   find: (query: string) => Promise<Person[]>;
@@ -69,10 +71,11 @@ export function FriendsBody(props: BodyProps) {
     async () => ({
       friends: await db.friend_list.toArray(),
       feed: await db.friend_feed.toArray(),
+      together: await db.together_days.toArray(),
       pokes: (await db.pokes.toArray()).filter((p) => p.deleted_at === null),
       reactions: (await db.reactions.toArray()).filter((r) => r.deleted_at === null),
     }),
-    { friends: [], feed: [], pokes: [], reactions: [] },
+    { friends: [], feed: [], together: [], pokes: [], reactions: [] },
   );
   const [online, setOnline] = createSignal(navigator.onLine);
   const on = () => setOnline(true);
@@ -89,7 +92,7 @@ export function FriendsBody(props: BodyProps) {
   const requests = () => data().friends.filter((f) => f.status === "pending");
   const names = () => new Map(data().friends.map((f) => [f.user_id, f.display_name]));
   const avatars = () => new Map(data().friends.map((f) => [f.user_id, f.avatar]));
-  const feed = () => shapeFeed(data().feed, activeIds(), now());
+  const entries = () => feedEntries({ friends: data().friends, feed: data().feed, together: data().together, asks: data().pokes, me: props.me }, now());
   const myCheer = (sessionId: string) => data().reactions.find((r) => r.from_user === props.me && r.session_id === sessionId)?.emoji;
   const activeIds = () => new Set(active().map((f) => f.user_id));
   const nameOf = (id: string) => names().get(id) ?? copy.aFriend;
@@ -125,10 +128,57 @@ export function FriendsBody(props: BodyProps) {
     </a>
   );
 
+  const person = (id: string) => ({ display_name: nameOf(id), avatar: avatars().get(id) });
+  const entry = (e: FeedEntry) => {
+    if (e.kind === "together") {
+      const names = nameList(e.users.map(nameOf));
+      return <FeedCard look="together" people={[props.profile, person(e.users[0]!)]} title={copy.trainedTogether(names)} sub={copy.togetherSub} />;
+    }
+    if (e.kind === "quiet") {
+      const answered = e.sent?.answer;
+      return (
+        <FeedCard look="quiet" people={[person(e.user)]} title={copy.quiet(nameOf(e.user), e.days)} sub={copy.quietWho(nameOf(e.user))}>
+          <Show
+            when={e.sent}
+            fallback={
+              <button type="button" class="btn btn-primary" aria-label={copy.pokeFriend(nameOf(e.user))} onClick={() => void ask(props.me, e.user, "poke", now())}>
+                <span aria-hidden="true">👉</span> {copy.poke}
+              </button>
+            }
+          >
+            <span role="status" class="flex min-h-10 items-center font-bold">
+              {answered ? copy.ANSWER_LABELS[answered] : e.sent?.kind === "poke" ? copy.poked : copy.askedToday}
+            </span>
+          </Show>
+        </FeedCard>
+      );
+    }
+    const item = e.item;
+    const levels = levelText(item.level_ups);
+    return (
+      <FeedCard look={levels ? "level" : "workout"} people={[person(item.user_id)]} title={levels ? copy.levelUp(item.display_name, levels) : copy.finished(item.display_name, finishedWhat(item))} sub={shortLine(item, now())}>
+        <Show
+          when={myCheer(item.session_id)}
+          fallback={
+            <button type="button" class="btn btn-secondary" aria-label={copy.highFiveFor(item.display_name)} onClick={() => void cheer(props.me, item, HIGH_FIVE)}>
+              <span aria-hidden="true">{HIGH_FIVE}</span> {copy.highFive}
+            </button>
+          }
+        >
+          {(emoji) => (
+            <span aria-label="Your cheer" class="flex min-h-10 items-center font-bold">
+              {emoji()} {copy.sent}
+            </span>
+          )}
+        </Show>
+      </FeedCard>
+    );
+  };
+
   return (
     <div class="flex flex-col gap-4">
       <nav class="tabs tabs-box main-tabs w-full" aria-label={copy.title}>
-        {tab("/friends", () => !props.people, copy.activityTab, () => false)}
+        {tab("/friends", () => !props.people, copy.feedTab, () => false)}
         {tab("/friends?tab=people", () => props.people, copy.peopleTab, () => !props.people && requests().length > 0)}
       </nav>
 
@@ -147,7 +197,7 @@ export function FriendsBody(props: BodyProps) {
               <QuestionCard
                 name={nameOf(q.from_user)}
                 avatar={avatars().get(q.from_user)}
-                question={copy.question(q.kind)}
+                kind={q.kind}
                 onAnswer={(a) => {
                   setNote(copy.youTold(nameOf(q.from_user), copy.ANSWER_LABELS[a]));
                   void answer(q, a);
@@ -194,48 +244,29 @@ export function FriendsBody(props: BodyProps) {
             </p>
           </Show>
 
-          <div class="card bg-base-200 p-4" aria-label={copy.feedTitle}>
-            <h2 class="font-bold">{copy.feedTitle}</h2>
-            <Show when={feed().length > 0} fallback={
-                  <Show
-                    when={active().length > 0}
-                    fallback={
-                      <>
-                        <p class="mt-1 text-sm">{copy.friendsEmpty}</p>
-                        <a href="/friends?tab=people" class="btn btn-primary mt-3">
-                          {copy.findFriends}
-                        </a>
-                      </>
-                    }
-                  >
-                    <p class="mt-1 text-sm">{copy.feedEmpty}</p>
-                  </Show>
+          <div class="flex flex-col gap-4" role="feed" aria-label={copy.feedTitle}>
+            <For each={entries()} fallback={
+                  <div class="card bg-base-200 p-4">
+                    <Show when={active().length > 0} fallback={
+                        <>
+                          <p class="text-sm">{copy.friendsEmpty}</p>
+                          <a href="/friends?tab=people" class="btn btn-primary mt-3">
+                            {copy.findFriends}
+                          </a>
+                        </>
+                      }>
+                      <p class="text-sm">{copy.feedEmpty}</p>
+                    </Show>
+                  </div>
                 }>
-              <ul class="mt-2 flex flex-col gap-3">
-                <For each={feed()}>
-                  {(item) => (
-                    <li class="flex flex-col gap-2">
-                      <span class="flex items-center gap-3">
-                        <Avatar name={item.display_name} avatar={avatars().get(item.user_id)} />
-                        <span class="flex min-w-0 flex-col">
-                          <span>
-                            <span class="font-medium">{item.display_name}</span> <span class="text-sm opacity-70">· {whenLabel(item.finished_at, now())}</span>
-                          </span>
-                          <span class="text-sm">{feedLine(item)}</span>
-                        </span>
-                      </span>
-                      <Show
-                        when={myCheer(item.session_id)}
-                        fallback={
-                          <CheerButtons onCheer={(emoji) => void cheer(props.me, item, emoji)} />
-                        }
-                      >
-                        {(emoji) => <span aria-label="Your cheer">{emoji()}</span>}
-                      </Show>
-                    </li>
-                  )}
-                </For>
-              </ul>
+              {(e) => entry(e)}
+            </For>
+            <Show when={entries().length > 0}>
+              <FeedCard look="me" people={[props.profile]} title={copy.allSeen} sub={copy.allSeenSub}>
+                <a href="/" class="btn btn-secondary">
+                  {copy.start}
+                </a>
+              </FeedCard>
             </Show>
           </div>
 

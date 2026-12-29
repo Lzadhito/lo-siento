@@ -1,5 +1,5 @@
-// F42 friends copy. Casual and short. Never judges, counts, ranks or mentions time away (CLAUDE.md rule 3).
-export { ANSWER_LABELS, question } from "../../../supabase/functions/_shared/push";
+// F42 friends copy. Casual and short. Never judges, counts or ranks. Only `quiet` mentions time away (CLAUDE.md rule 3).
+export { ANSWER_LABELS, pokedYou, POKE_ASKS as pokeAsks, question } from "../../../supabase/functions/_shared/push";
 
 export const title = "Friends";
 export const needsAccount = "Friends need an account. Sign in from Settings, then find people you train with.";
@@ -7,9 +7,11 @@ export const notConfigured = "Friends aren't set up in this version, so everythi
 export const shareLabel = "Friends can see my sessions";
 export const shareHelp = "Only people you accepted: the session, how many exercises and sets, and when. Never weights, food or body numbers.";
 export const shareClassesLabel = "Include walks, sports and classes";
+export const shareQuietLabel = "Friends can see when I'm quiet";
 export const privateNote = "Friends can't see your sessions.";
 export const privateLink = "Change it";
 export const activityTab = "Activity";
+export const feedTab = "Feed";
 export const peopleTab = "People";
 export const feedTitle = "From your friends";
 export const feedEmpty = "Nothing new from friends yet.";
@@ -42,6 +44,20 @@ export const togetherToday = "You both moved today.";
 export const togetherYesterday = "You both moved yesterday.";
 export const togetherManyToday = "You all moved today.";
 export const togetherManyYesterday = "You all moved yesterday.";
+// FB-083: the feed.
+export const levelUp = (name: string, what: string) => `${name}'s ${what}`;
+export const quiet = (name: string, days: number | string) => `${name} has been quiet for ${days} days`;
+export const quietWho = (name: string) => `Only friends of ${name} see this`;
+export const poke = "Poke";
+export const pokeFriend = (name: string) => `Poke ${name}`;
+export const poked = "Poked!";
+export const trainedTogether = (names: string) => `You and ${names} trained together`;
+export const togetherSub = "Together day";
+export const highFiveFor = (name: string) => `High five ${name}`;
+export const sent = "Sent";
+export const allSeen = "That's everyone. Your turn?";
+export const allSeenSub = "Your workout shows up here";
+export const start = "Start";
 export const highFivesTitle = "High fives for you";
 export const highFive = "High five";
 export const highFiveBack = "High five back";

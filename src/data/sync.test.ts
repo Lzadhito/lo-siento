@@ -19,6 +19,8 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     friends: async () => [],
     friendFeed: async () => [],
     friendMoves: async () => [],
+    friendLevelUps: async () => [],
+    friendQuiet: async () => [],
     pokes: async () => [],
     answerPoke: async () => {},
     togetherDays: async () => [],
@@ -251,6 +253,17 @@ describe("pullShared", () => {
     await pullShared(fakeApi().api, ctx);
     expect(await db.friend_feed.count()).toBe(0);
     expect(await db.friend_list.count()).toBe(0);
+  });
+
+  test("levels and quiet friends are joined to the caches, and gone when the server stops naming them (FB-083)", async () => {
+    const level_ups = [{ group: "legs", level: 4 }];
+    const quiet = { friendLevelUps: async () => [{ session_id: item.session_id, user_id: item.user_id, level_ups }], friendQuiet: async () => [{ user_id: friend().user_id, last_day: "2026-12-10" }] };
+    await pullShared(fakeApi({ friends: async () => [friend()], friendFeed: async () => [item], ...quiet }).api, ctx);
+    expect((await db.friend_feed.toArray())[0]).toMatchObject({ level_ups });
+    expect((await db.friend_list.toArray())[0]).toMatchObject({ quiet_since: "2026-12-10" });
+    await pullShared(fakeApi({ friends: async () => [friend()], friendFeed: async () => [item] }).api, ctx);
+    expect((await db.friend_feed.toArray())[0]).not.toHaveProperty("level_ups");
+    expect((await db.friend_list.toArray())[0]).not.toHaveProperty("quiet_since");
   });
 
   test("feed items from someone who is not an active friend are never cached", async () => {

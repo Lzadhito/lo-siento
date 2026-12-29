@@ -7,6 +7,9 @@ export const FEED_DAYS = 14;
 /** Friends learn the kind of a class or walk, nothing else about it (FB-049). */
 export type MoveKind = "class" | "walk" | "bike" | "elliptical";
 
+/** FB-083: a strength level this workout raised. `group` is an id; the reader's phone knows the names. */
+export type LevelUp = { group: string; level: number };
+
 export type FeedItem = {
   session_id: string;
   user_id: string;
@@ -18,6 +21,8 @@ export type FeedItem = {
   sets: number;
   /** Missing for gym sessions. */
   kind?: MoveKind;
+  /** Only from friends who share their progress. */
+  level_ups?: LevelUp[];
 };
 
 /** A friend's class or walk, as friend_moves() returns it. */
@@ -48,6 +53,12 @@ const KIND_NAMES: Record<MoveKind, string> = { class: "Activity", walk: "Walk", 
 /** "a workout", "a walk": the end of "Bo finished …". */
 export const finishedWhat = (i: Pick<FeedItem, "kind">): string =>
   i.kind === "elliptical" ? "an elliptical ride" : i.kind === "class" ? "an activity" : i.kind ? `a ${KIND_NAMES[i.kind].toLowerCase()}` : "a workout";
+
+/** The feed's second line: short enough for a slim card. */
+export function shortLine(i: Pick<FeedItem, "template" | "sets" | "kind" | "finished_at">, now: Date): string {
+  const when = whenLabel(i.finished_at, now);
+  return i.kind ? when : `Session ${i.template} · ${i.sets} ${i.sets === 1 ? "set" : "sets"} · ${when}`;
+}
 
 /** One line per item: what they did, never how heavy. */
 export function feedLine(i: Pick<FeedItem, "template" | "variant" | "exercises" | "sets" | "kind">): string {

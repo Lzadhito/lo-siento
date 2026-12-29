@@ -4,6 +4,7 @@ import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { increasesHeld, kgOf, nextLoad, tooEasyLoad, workingLoad, type Load, type Reason } from "../../domain/progression/progression";
 import type { Template } from "../../domain/session/session";
 import { findExercise } from "../../content";
+import { newLevels } from "../progress/strength";
 import { automaticLoad, targetFor } from "./plan";
 import { isLegExercise } from "../../domain/safety/safety";
 import {
@@ -165,6 +166,9 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
   }
   // Every weighted exercise is listed, so "Next time" also says what stayed (FB-017).
   await update("workout_sessions", sessionId, { finished_at: now, soreness, ...(weakMuscles.length ? { weak_muscles: weakMuscles } : {}) });
+  // FB-083: read again, because a level counts only finished sessions.
+  const levels = newLevels(await readTraining(profile.id), sessionId).map((g) => ({ group: g.id, level: g.best.now.level }));
+  if (levels.length) await update("workout_sessions", sessionId, { level_ups: levels });
   return changes;
 }
 
