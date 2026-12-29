@@ -9,6 +9,7 @@ import { saveReward, type Baseline, type MilestoneType } from "./actions";
 import * as copy from "./copy";
 import { readProgress, type Progress } from "./data";
 import { compare, summarize } from "./summary";
+import { StrengthCard } from "./StrengthLevels";
 import { WeightProgressCard } from "./WeightProgress";
 
 type Extra = Pick<Parameters<typeof summarize>[0], "logs" | "metrics">;
@@ -27,6 +28,7 @@ export function ProgressCards(props: { profile: Profile }) {
     <Show when={data()}>
       {(d) => (
         <>
+          <StrengthCard training={d().training} />
           <WeightProgressCard training={d().training} />
           <SummaryCard data={d()} extra={extra()} />
         </>

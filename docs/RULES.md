@@ -79,6 +79,15 @@ Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low 
 - An exercise that never had a weight shows its best reps (seconds for carries). Once it has one, the days before count as 0 kg.
 - A lighter day is shown as a number, never commented on.
 
+## Strength levels (FB-075) **(assumption)**
+One level each for legs, glutes, chest, back, shoulders and arms, on Profile and above the sets in the workout.
+- A set scores kg x (1 + reps / 30), with at most 25 reps. Level 1 is 10 reps at the move's Tier 2 start (`CONTENT.md`), 4 kg for a dumbbell move and 10 kg for a barbell move that start at bodyweight. Each 10% more is one level.
+- Each workout counts with its second-best set of a move, so one lucky set or a typo makes no level.
+- The muscle has the level of its best main move. Side raises, calves, hips, shins, shrugs, carries, core, and moves the app never adds weight to have none.
+- A level never goes down. Only correcting or deleting a set changes it back.
+- The road shows the weights ahead that each give a higher level, without dates. In the workout, no next weight shows on a "No increases" day, nor on a move that doesn't hold the level.
+- Levels never change the weights or goals above. Friends don't see them.
+
 ## Progress on Profile (FB-053)
 - Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the calendar, the plan and this week.
 - Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.

@@ -92,7 +92,7 @@ export function WorkBar(props: { work: Work; onChange: (work: Work | null) => vo
   return (
     <Portal>
       <div
-        class={`fixed inset-x-0 bottom-0 z-20 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg ${ready() ? "bg-neutral text-neutral-content" : "bg-primary text-primary-content"}`}
+        class={`fixed inset-x-0 bottom-0 z-40 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg ${ready() ? "bg-neutral text-neutral-content" : "bg-primary text-primary-content"}`}
         role="timer"
         aria-label="Exercise timer"
         aria-live="off"

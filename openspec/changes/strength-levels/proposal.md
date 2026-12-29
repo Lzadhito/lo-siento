@@ -5,9 +5,9 @@ FB-075: "How to make the workout more progressing leveling? [...] I will progres
 
 ## What Changes
 - A strength level for six muscle groups: legs, glutes, chest, back, shoulders, arms.
-- In the workout, above the sets of each exercise: its level, a bar to the next one, and the weight that gets there ("it should be able to see it while working out", 29 Dec). A tap opens the road over the workout.
+- In the workout, above the sets of each exercise: the level of its muscle, a bar to the next one, and the weight that gets there ("it should be able to see it while working out", 29 Dec). A tap opens the road over the workout.
 - A Strength levels card on Profile, under Progress: the level, a bar to the next one, and the weight that gets there.
-- A road per exercise: the weights ahead, with the level each one gives.
+- A road per muscle: the weights ahead on the move that holds the level, with the level each one gives.
 - A new level shows right after the set that reached it, and again on the finish screen.
 - Workouts already logged count from the first day.
 
