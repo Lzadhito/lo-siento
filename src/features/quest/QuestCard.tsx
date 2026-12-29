@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import { wantsGym } from "../../content";
 import type { Profile, Reward } from "../../data/types";
 import { list } from "../../data/repo";
 import { useLiveQuery } from "../../data/useLiveQuery";
@@ -45,7 +46,7 @@ export function QuestCard(props: { profile: Profile }) {
             <Show when={path().done > 0}>
               <p class="text-sm">🏁 {copy.pathsDone(path().done)}</p>
             </Show>
-            <Show when={d().quest.offerStrength && !quiet()}>
+            <Show when={d().quest.offerStrength && wantsGym(props.profile.side_quests) && !quiet()}>
               <div class="flex flex-col gap-2" aria-label="Next quest">
                 <p class="font-bold">{copy.strengthOffer}</p>
                 <div class="flex gap-2">

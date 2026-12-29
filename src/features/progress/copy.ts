@@ -5,6 +5,7 @@ export const streak = (n: number) => (n === 0 ? "Your first complete week is clo
 export const totalSessions = (n: number) => (n === 1 ? "1 workout so far" : `${n} workouts so far`);
 export const shortOffer = "Short on time? 30-minute version";
 export const freshStart = "New week. A 30-minute session is a great start.";
+export const freshSports = "New week. Any quest is a great start.";
 export const rewardReached = "You reached a milestone you set a reward for";
 export const rewardIdeas = "Ideas, if you want them: workout gear, time for yourself, a date night or padel, something you've wanted, a reward to share.";
 export const foodRewardNote = "Enjoy it. Maybe share it, and the next day is a normal day.";
@@ -60,7 +61,9 @@ export const calendarLegendPlanned = "Plan";
 export const startToday = "Start today's session";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";
-export const firstSession = "Your first session is ready. Start with light weights, or pick a walk or a sport.";
+/** FB-077: the first session or quest, by what the person came for. */
+export const firstQuest = (gym: boolean, several: boolean) =>
+  !gym ? "Your first quest is ready. Play, then log it here." : several ? "Your first quest is ready. Gym or sport, both count." : "Your first session is ready. Start with light weights, or pick a walk or a sport.";
 
 // FB-023: Everyday strength is saved by the Start session button, only when all four are answered.
 export const baselineDone = "All four in. They're saved when you start.";

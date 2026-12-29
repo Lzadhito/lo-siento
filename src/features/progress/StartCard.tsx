@@ -1,4 +1,5 @@
 import { For, Show } from "solid-js";
+import { questsOf, wantsGym } from "../../content";
 import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { lastWeekBelowTarget, reached } from "../../domain/consistency/consistency";
@@ -7,12 +8,13 @@ import { currentTimer } from "../walk/WalkPanel";
 import * as walkCopy from "../walk/copy";
 import { claimReward, type MilestoneType } from "./actions";
 import * as copy from "./copy";
+import { StartButtons } from "./StartButtons";
 import { readProgress, type Progress } from "./data";
 
 /**
  * Home's one place to start: this week's count, the start button and the short version (FB-059). A reward that was
  * reached sits above it. A running walk or an unfinished session resumes straight away, so then there is no short
- * version; otherwise /today comes first, where the person picks what to do (FB-056).
+ * version; otherwise StartButtons offers what the person came for (FB-077).
  */
 export function StartCard(props: { profile: Profile }) {
   const data = useLiveQuery<Progress | null>(() => readProgress(props.profile), null);
@@ -28,8 +30,7 @@ export function StartCard(props: { profile: Profile }) {
         const resuming = () => walking || open();
         // Onboarding ends here: until the first session exists, the card says what to expect.
         const first = () => d().training.sessions.length === 0;
-        // After a quiet week the short version leads, so it gets the gold button.
-        const shortLeads = () => fresh() && !resuming();
+        const gym = () => wantsGym(props.profile.side_quests);
         return (
           <>
             <For each={due()}>
@@ -47,18 +48,18 @@ export function StartCard(props: { profile: Profile }) {
               <div>
                 <p class="text-xl font-bold">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</p>
                 <Show when={fresh()}>
-                  <p class="mt-1">{copy.freshStart}</p>
+                  <p class="mt-1">{gym() ? copy.freshStart : copy.freshSports}</p>
                 </Show>
                 <Show when={first() && !resuming()}>
-                  <p class="mt-1 text-sm opacity-70">{copy.firstSession}</p>
+                  <p class="mt-1 text-sm opacity-70">{copy.firstQuest(gym(), questsOf(props.profile.side_quests).length > 1)}</p>
                 </Show>
               </div>
-              <a href={!walking && open() ? "/session" : "/today"} class={`btn btn-lg w-full ${shortLeads() ? "btn-outline" : "btn-primary"}`}>
-                {walking ? walkCopy.resume : open() ? copy.resumeToday : first() ? copy.startFirst : copy.startToday}
-              </a>
-              <Show when={!resuming()}>
-                <a href="/today?short=1" class={`btn home-short w-full ${shortLeads() ? "btn-primary" : "btn-outline"}`}>
-                  {copy.shortOffer}
+              <Show
+                when={resuming()}
+                fallback={<StartButtons profile={props.profile} first={first()} shortLeads={fresh()} />}
+              >
+                <a href={!walking && open() ? "/session" : "/today"} class="btn btn-lg btn-primary w-full">
+                  {walking ? walkCopy.resume : copy.resumeToday}
                 </a>
               </Show>
             </div>
