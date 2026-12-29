@@ -65,6 +65,7 @@ export const cancelSure = "Cancel?";
 
 // FB-083: a race with one friend. Who got there first is said, never who didn't.
 export const raceTab = "Race";
+export const feedDot = "Someone asked you something";
 export const raceDot = "Someone wants to race";
 export const newRace = "New race";
 export const raceWho = "Race who?";

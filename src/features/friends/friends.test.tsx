@@ -18,7 +18,7 @@ import { TrainBody } from "./TrainScreen";
 import { groupStrengths } from "../progress/strength";
 import * as copy from "./copy";
 import { FriendsCardBody } from "./FriendsCard";
-import { waitingIds } from "./waiting";
+import { waitingTabs } from "./waiting";
 import { seenIds } from "./seen";
 import { highFivePayload } from "../../../supabase/functions/_shared/push";
 
@@ -273,16 +273,21 @@ describe("high fives (FB-049)", () => {
     expect((await u.findByLabelText(copy.cheersTitle)).textContent).toMatch(/🔥\s*Bo/);
   });
 
-  test("each tab counts what it shows as seen; a follow request keeps the dot until People is opened", async () => {
-    await db.friend_list.bulkPut([friend("bo", "Bo"), friend("cy", "Cy", "pending"), friend("di", "Di", "requested")]);
+  test("the dot means something needs my answer: looking doesn't clear it, and feed updates and high fives never set it", async () => {
+    const waiting = async () => waitingTabs(await db.friend_list.toArray(), await db.pokes.toArray(), await db.train_invites.toArray(), await db.races.toArray(), "me", now());
+    await db.friend_list.bulkPut([friend("bo", "Bo"), friend("di", "Di", "requested")]);
     await db.reactions.put(hand("r1", "bo", "me"));
+    expect(await waiting()).toEqual({ feed: false, race: false, people: false });
+    await db.friend_list.put(friend("cy", "Cy", "pending"));
     await db.pokes.put(question("k"));
-    expect(waitingIds(await db.friend_list.toArray(), await db.reactions.toArray(), await db.pokes.toArray(), "me", now()).sort()).toEqual(["f-cy", "k", "r1"]);
+    expect(await waiting()).toEqual({ feed: true, race: false, people: true });
     const { u } = await renderBody();
-    await waitFor(() => expect(seenIds("me").sort()).toEqual(["k", "r1"]));
+    expect(await u.findByRole("img", { name: copy.requestsTitle })).toBeTruthy();
+    expect(u.queryByRole("img", { name: copy.feedDot })).toBeNull();
     u.unmount();
-    await renderPeople();
-    await waitFor(() => expect(seenIds("me").sort()).toEqual(["f-cy", "k", "r1"]));
+    const people = await renderPeople();
+    expect(await people.u.findByRole("img", { name: copy.feedDot })).toBeTruthy();
+    expect((await waiting()).people).toBe(true);
   });
 
   test("new profiles share sessions and progress with friends; ones from before stay off until turned on in Profile (FB-057)", async () => {

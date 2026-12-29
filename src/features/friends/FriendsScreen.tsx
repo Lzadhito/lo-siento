@@ -24,7 +24,7 @@ import { levelText } from "./levels";
 import { HighFive } from "./HighFive";
 import { QuestionCard } from "./QuestionCard";
 import { markSeen, seenIds } from "./seen";
-import { waitingIds } from "./waiting";
+import { waitingTabs } from "./waiting";
 
 /** F42 friends: a circle like Hevy. Everyone has their own account; this page reads only the phone's caches. */
 export function FriendsScreen() {
@@ -116,17 +116,13 @@ export function FriendsBody(props: BodyProps) {
       .slice(0, 10);
   const [seen, setSeen] = createSignal<readonly string[]>(seenIds(props.me));
   const claps = () => newClaps(data().reactions, props.me, activeIds(), seen(), now());
-  // Opening a tab takes what it shows off the dot, and answers shown here don't need Home's card any more.
+  // Answers and results shown here don't need Home's card any more.
   createEffect(
     () => {
-      const waiting = waitingIds(data().friends, data().reactions, data().pokes, props.me, now(), data().invites, data().races);
-      const requested = new Set(requests().map((f) => f.friendship_id));
-      const raced = new Set(data().races.map(raceKey));
-      const mine = waiting.filter((id) => (requested.has(id) ? "people" : raced.has(id) ? "race" : "feed") === props.tab);
-      if (props.tab === "race") return [...mine, ...newResults(data().races, activeIds(), []).map(raceKey)];
+      if (props.tab === "race") return newResults(data().races, activeIds(), []).map(raceKey);
       return props.tab === "people"
-        ? [...mine, ...newAnswers(data().pokes, props.me, activeIds(), [], now()).map(answerKey)]
-        : [...mine, ...newInviteAnswers(data().invites, activeIds(), [], now()).map(inviteKey)];
+        ? newAnswers(data().pokes, props.me, activeIds(), [], now()).map(answerKey)
+        : newInviteAnswers(data().invites, activeIds(), [], now()).map(inviteKey);
     },
     (ids) => markSeen(props.me, ids),
   );
@@ -136,11 +132,12 @@ export function FriendsBody(props: BodyProps) {
     setNote(ok ? null : copy.needsSignal);
     return ok;
   }
-  const tab = (href: string, on: () => boolean, label: string, dot: () => boolean, dotLabel: string = copy.requestsTitle) => (
+  const waiting = () => waitingTabs(data().friends, data().pokes, data().invites, data().races, props.me, now());
+  const tab = (href: string, on: () => boolean, label: string, dot: () => boolean, dotLabel: string) => (
     <a href={href} class={`tab flex-1 ${on() ? "tab-active" : ""}`} aria-current={on() ? "page" : undefined}>
       {label}
       <Show when={dot()}>
-        <span class="status status-lg status-secondary ml-2" role="img" aria-label={dotLabel} />
+        <span class="status status-lg bg-red-600 text-red-600 ml-2" role="img" aria-label={dotLabel} />
       </Show>
     </a>
   );
@@ -182,9 +179,9 @@ export function FriendsBody(props: BodyProps) {
   return (
     <div class="flex flex-col gap-4">
       <nav class="tabs tabs-box main-tabs w-full" aria-label={copy.title}>
-        {tab("/friends", () => props.tab === "feed", copy.feedTab, () => false)}
-        {tab("/friends?tab=race", () => props.tab === "race", copy.raceTab, () => props.tab !== "race" && racesToAnswer(data().races, activeIds()).length > 0, copy.raceDot)}
-        {tab("/friends?tab=people", () => props.tab === "people", copy.peopleTab, () => props.tab !== "people" && requests().length > 0)}
+        {tab("/friends", () => props.tab === "feed", copy.feedTab, () => props.tab !== "feed" && waiting().feed, copy.feedDot)}
+        {tab("/friends?tab=race", () => props.tab === "race", copy.raceTab, () => props.tab !== "race" && waiting().race, copy.raceDot)}
+        {tab("/friends?tab=people", () => props.tab === "people", copy.peopleTab, () => props.tab !== "people" && waiting().people, copy.requestsTitle)}
       </nav>
 
       <Show when={note()}>
