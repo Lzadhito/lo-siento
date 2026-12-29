@@ -65,7 +65,7 @@ for (const width of [360, 390, 430]) {
       expect(box.width).toBeLessThanOrEqual(width);
       // Cards fill in from the phone's data, so scroll to the end until the page stops growing.
       const last = () =>
-        page.locator("main > section").evaluate((s) => {
+        page.locator("main > section").last().evaluate((s) => {
           window.scrollTo(0, document.documentElement.scrollHeight);
           return s.lastElementChild!.getBoundingClientRect().bottom;
         });

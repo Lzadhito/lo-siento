@@ -58,7 +58,7 @@ describe("logging a class", () => {
     click(saveButton(u));
     expect(await u.findByText("1 of 3 this week")).toBeTruthy();
     expect(u.getByText(copy.logged)).toBeTruthy();
-    expect(u.getByTestId("calendar-note").textContent).toBe("Activity done ✓");
+    await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe("Activity done ✓"));
     expect((await classes())[0]).toMatchObject({ class_type: "muay_thai", custom_name: null, body_parts: ["full"], duration_min: 60, effort: "hard", done_on: dayBefore(new Date(), 0) });
     expect(await db.outbox.where("table").equals("class_logs").count()).toBe(1);
   });
