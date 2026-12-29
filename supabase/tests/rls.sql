@@ -620,6 +620,32 @@ reset role;
 select pg_temp.check((select count(*) from friend_push_targets(:A, 'a0000000-0000-0000-0000-000000000002')) = 0, 'no friend push after unfriend');
 select pg_temp.check((select count(*) from poke_push_targets(:C, 'e0000000-0000-0000-0000-000000000001')) = 0, 'no poke push after unfriend');
 
+-- Istiqamah: the workout days of one account, found by email. B shares nothing with friends here and still gets their own.
+do $$ declare who text; begin
+  foreach who in array array['anon', 'authenticated'] loop
+    if has_function_privilege(who, 'workout_days_by_email(text, date)', 'execute') then raise exception 'FAIL: % can call workout_days_by_email', who; end if;
+  end loop;
+end $$;
+begin;
+delete from class_logs where user_id = :B;
+delete from set_logs where user_id = :B;
+delete from workout_sessions where user_id = :B;
+update profiles set share_with_friends = false, share_classes_with_friends = false where user_id = :B;
+insert into workout_sessions (id, user_id, template, variant, started_at, finished_at, created_at, updated_at) values
+  ('b1000000-0000-0000-0000-000000000001', :B, 'A', 'full', '2026-12-20 17:30+00', '2026-12-20 18:00+00', now(), now()), -- 21 Dec in Jakarta
+  ('b1000000-0000-0000-0000-000000000002', :B, 'A', 'full', '2026-12-22 03:00+00', '2026-12-22 04:00+00', now(), now()), -- no sets
+  ('b1000000-0000-0000-0000-000000000003', :B, 'A', 'full', '2026-12-23 03:00+00', null, now(), now()); -- not finished
+insert into set_logs (id, session_id, user_id, exercise_id, set_no, reps, created_at, updated_at)
+select gen_random_uuid(), id, :B, 'leg_press', 1, 10, now(), now() from workout_sessions where user_id = :B and id <> 'b1000000-0000-0000-0000-000000000002';
+insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
+  (gen_random_uuid(), :B, '2026-12-24', now(), 'yoga', '{full}', 30, 'easy', now(), now()),
+  (gen_random_uuid(), :B, '2026-12-25', now(), 'walk', '{legs}', 10, 'easy', now(), now());
+select pg_temp.check(workout_days_by_email('b@EXAMPLE.com', '2026-12-01') = '{2026-12-21,2026-12-24}',
+  'workout days by email: finished with a set or a class, Jakarta day, whatever is shared');
+select pg_temp.check(workout_days_by_email('b@example.com', '2026-12-25') = '{}', 'workout days start at the asked day');
+select pg_temp.check(workout_days_by_email('nobody@example.com', '2026-12-01') = '{}', 'an unknown email has no workout days');
+rollback;
+
 -- Delete my account: C goes completely, everyone else's rows are untouched.
 select pg_temp.as_user(:C);
 do $$ begin

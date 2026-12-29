@@ -50,6 +50,13 @@ Everything is off until each person turns it on in Settings → Notifications. W
 6. iPhone: push works only after Add to Home Screen (iOS 16.4+), opened from the Home Screen icon.
 7. Check: be friends on two phones. Turn on "Friends' starts, questions and high fives" on one and "Tell my friends when I start" (with "Friends can see my sessions" on) on the other, then start a session. Ask "Moving today?", answer and high five from the other phone too. Friend pushes stop after two a day per person.
 
+## Istiqamah workout habit, optional
+Istiqamah ticks its "Workout" habit on days with a workout here, and adds that habit with the whole history the first time. Only sessions synced to an account count, so the person must be signed in here too. It only gets dates, and only for the person asking: their Istiqamah sign-in is checked and matched by Google email, so both apps need the same Google account.
+1. Run the migration `20270115000000_istiqamah.sql` (step 1).
+2. Secrets: `ISTIQAMAH_SUPABASE_URL` and `ISTIQAMAH_SUPABASE_ANON_KEY`, the values Istiqamah is built with.
+3. Deploy: `supabase functions deploy workout-days --no-verify-jwt` (the caller's token is from Istiqamah; the function checks it itself).
+4. In Istiqamah's hosting, set `VITE_SIDE_QUEST_DAYS_URL` to `https://<project-ref>.supabase.co/functions/v1/workout-days` and build again.
+
 ## 6. Check on both phones
 - Install from Safari/Chrome → Add to Home Screen.
 - Avatar (top right) → Settings → **Sign in with Google**. On iPhone, check whether the redirect comes back to the installed app or opens Safari (known risk).
