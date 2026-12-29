@@ -8,7 +8,7 @@ test("pick a ready-made avatar on Profile; it shows at the top right, also offli
   await page.goto("/profile?tab=details");
   await page.getByRole("button", { name: "Change avatar" }).click();
   const sheet = page.getByRole("dialog", { name: "Pick your avatar" });
-  await expect(sheet.locator("img")).toHaveCount(14);
+  await expect(sheet.locator("img")).toHaveCount(15);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await sheet.getByRole("button", { name: "Owl" }).click();

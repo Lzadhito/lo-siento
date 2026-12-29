@@ -99,6 +99,14 @@ const AVATARS = {
     oval(60, 64, 38, 37, "#ffd84d"),
     oval(60, 73, 21, 11, "#ff9d3c"),
   ]],
+  goat: ["#d8e8a8", [
+    both(path("M45 40C42 24 32 13 16 14C11 15 11 22 17 22C27 23 31 32 32 45Z", "#c9a477")),
+    both(path("M32 53C20 49 9 53 6 65C17 71 29 68 36 61Z", "#e8ddcc")),
+    path("M50 92Q60 96 70 92L60 114Z", "#cbbba3"),
+    path("M60 32C80 32 92 43 90 60L81 87C77 97 69 101 60 101C51 101 43 97 39 87L30 60C28 43 40 32 60 32Z", "#f7f1e6"),
+    oval(60, 84, 18, 13, "#e8ddcc", false),
+    both(stroke("M52 80L55 83", 3)),
+  ]],
 };
 
 mkdirSync(OUT, { recursive: true });
