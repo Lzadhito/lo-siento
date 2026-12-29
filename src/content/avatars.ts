@@ -17,6 +17,7 @@ export const AVATARS = [
   { id: "owl", label: "Owl" },
   { id: "raccoon", label: "Raccoon" },
   { id: "duck", label: "Duck" },
+  { id: "goat", label: "Goat" },
 ] as const;
 
 /** The image for a saved id. Undefined when none is picked, or when a newer app version saved one this version doesn't know. */
