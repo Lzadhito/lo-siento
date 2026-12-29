@@ -53,9 +53,7 @@ Everything is off until each person turns it on in Settings → Notifications. W
 ## Istiqamah workout habit, optional
 Istiqamah ticks its "Workout" habit on days with a workout here, and adds that habit with the whole history the first time. Only sessions synced to an account count, so the person must be signed in here too. It only gets dates, and only for the person asking: their Istiqamah sign-in is checked and matched by Google email, so both apps need the same Google account.
 1. Run the migration `20270115000000_istiqamah.sql` (step 1).
-2. Secrets: `ISTIQAMAH_SUPABASE_URL` and `ISTIQAMAH_SUPABASE_ANON_KEY`, the values Istiqamah is built with.
-3. Deploy: `supabase functions deploy workout-days --no-verify-jwt` (the caller's token is from Istiqamah; the function checks it itself).
-4. In Istiqamah's hosting, set `VITE_SIDE_QUEST_DAYS_URL` to `https://<project-ref>.supabase.co/functions/v1/workout-days` and build again.
+2. Deploy: `supabase functions deploy workout-days --no-verify-jwt` (the caller's token is from Istiqamah; the function checks it itself). No secrets needed: Istiqamah's public address and key are in `_shared/istiqamah.ts`.
 
 ## 6. Check on both phones
 - Install from Safari/Chrome → Add to Home Screen.
