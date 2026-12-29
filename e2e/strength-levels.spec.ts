@@ -116,7 +116,7 @@ for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Finish session" }).click();
     await expect(page.getByLabel("New strength levels")).toContainText("Chest level 9");
     await expect(page.getByLabel("New strength levels").getByRole("button")).toHaveCount(1);
-    const nice = page.getByRole("button", { name: "Nice!" });
+    const nice = page.getByRole("button", { name: "Tune next workout" });
     await nice.click();
     await expect(nice).toBeHidden();
     await page.getByLabel("New strength levels").evaluate((e) => e.scrollIntoView({ block: "center" }));

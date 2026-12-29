@@ -23,8 +23,10 @@ export async function completeSetup(page: Page, days = ["Mon", "Wed", "Fri"]) {
 /** cp11: something new unlocked. Checks the reward moment names it, then closes it. */
 export async function celebrate(page: Page, title: string) {
   const moment = page.getByRole("dialog", { name: "Reward moment" });
-  await expect(moment).toContainText(title);
-  await moment.getByRole("button", { name: "Nice!" }).click();
+  // The hop and a new crown play first (FB-079).
+  await expect(moment).toContainText(title, { timeout: 10_000 });
+  // After a gym session the way on is the questions; anywhere else it is "Nice!".
+  await moment.getByRole("button", { name: /^(Nice!|Tune next workout)$/ }).click();
   await expect(moment).toBeHidden();
 }
 

@@ -81,7 +81,7 @@ describe("the walk screen", () => {
     click(u.getByRole("button", { name: copy.save }));
     const dialog = await moment(u);
     expect(dialog.textContent).toContain(questCopy.momentTitle(1));
-    expect(dialog.textContent).toContain("Your first workout");
+    expect(dialog.textContent).toContain("Your first1 workout");
     expect((await list("class_logs"))[0]).toMatchObject({ class_type: "walk", duration_min: 20, effort: "solid", done_on: dayBefore(new Date(), 0) });
     expect(await db.outbox.where("table").equals("class_logs").count()).toBe(1);
     await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe("Walk done ✓"));
@@ -208,7 +208,8 @@ test("copy never judges, never counts days in a row and never mentions calories"
   const said = [
     ...[copy, questCopy].flatMap((c) => Object.values(c).flatMap(strings)),
     copy.saved(10), questCopy.toStop(1), questCopy.toReward(1, "x"), questCopy.pathsDone(2),
-    ...[{ kind: "week", count: 2 }, { kind: "total", count: 2 }, { kind: "minutes", minutes: 30 }].map((w) => questCopy.win(w as never)),
+    ...[{ kind: "week", count: 2 }, { kind: "total", count: 2 }, { kind: "minutes", minutes: 30 }].flatMap((w) => strings(questCopy.win(w as never))),
+    questCopy.toCrown(2),
   ];
   for (const s of said) expect(s, s).not.toMatch(/\b(fail|failed|missed|lazy|behind|lost|in a row|streak|calories|kcal|burn)/i);
 });

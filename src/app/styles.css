@@ -625,6 +625,80 @@
   .reward-burst, .reward-burst > span, .reward-moment { animation: none; }
 }
 
+/*
+ * FB-079: the finish moment. The whole screen, the road on top and what was won on the grass under it. While a crown
+ * lands, the sunburst has the screen to itself.
+ */
+.finish-moment {
+  --hill-3: #a7e08c;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 430px;
+  height: 100dvh;
+  overflow: hidden auto;
+  background: var(--color-base-100);
+}
+[data-theme="arcade-dark"] .finish-moment { --hill-3: #357062; }
+.finish-moment .font-display { font-family: var(--font-display); font-weight: 400; }
+.finish-scene, .finish-sky { flex: none; }
+.finish-scene .road-me { animation: none; }
+.finish-sky {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1rem;
+  overflow: hidden;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+}
+.finish-crown .finish-sky { flex: 1; }
+.finish-sky .reward-burst { inset: -40rem; width: auto; height: auto; }
+.finish-sky p { position: relative; }
+.finish-panel {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  text-align: center;
+  background: linear-gradient(var(--hill-3) 5rem, transparent 5rem);
+}
+.finish-panel > * { animation: cartoon-pop 420ms var(--pop) both; }
+.finish-panel > :nth-child(3) { animation-delay: 250ms; }
+.finish-panel > :nth-child(n + 4) { animation-delay: 450ms; }
+.finish-win {
+  width: 100%;
+  padding: 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 1.1rem;
+  background: var(--color-base-100);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.finish-dot {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--color-base-100);
+}
+.finish-dot-on { background: var(--gold); }
+.finish-dot-new { animation: cartoon-boing 420ms 700ms var(--pop) both; }
+.finish-bit {
+  position: absolute;
+  z-index: 3;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--art-ink);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .finish-panel > *, .finish-dot-new { animation: none; }
+}
+
 /* FB-075: strength levels. A gold badge, and a road of weights under the rest and countdown bars. */
 .level-badge,
 .level-stop {

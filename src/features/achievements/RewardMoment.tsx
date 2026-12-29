@@ -9,31 +9,45 @@ import { nameList } from "../../domain/friends/highFive";
 import * as friends from "../friends/copy";
 import { markSeen as markFriendsSeen, seenIds } from "../friends/seen";
 import { claimReward } from "../progress/actions";
-import { openSession, readTraining } from "../session/history";
-import { PATH_STEPS } from "../../domain/constants";
-import { newCrown } from "../../domain/quest/crown";
-import { stepOnPath } from "../../domain/quest/quest";
+import { findFocus } from "../../content";
+import { weeks } from "../../domain/consistency/consistency";
+import { SaveProgressCard } from "../onboarding/SaveProgressCard";
+import { levelUp, sessionName, shareText } from "../progress/copy";
+import { newLevels, type GroupStrength } from "../progress/strength";
+import { backHome, share, tuneNext } from "../session/copy";
+import { countedWorkouts, finishedSessions, openSession, readTraining, type Training } from "../session/history";
+import { toNextCrown } from "../../domain/quest/crown";
 import * as quest from "../quest/copy";
 import { questOf, type Quest } from "../quest/data";
-import { Crowning } from "../quest/Crowning";
-import { Road } from "../quest/Road";
+import { nextTreat } from "../quest/NextStop";
 import { markStepsSeen, readStepsSeen } from "../quest/seen";
 import * as copy from "./copy";
+import { FinishMoment } from "./FinishMoment";
 import { readAchievements, type AchievementsData } from "./data";
 import { markSeen, readSeen } from "./seen";
 
-type Data = AchievementsData & { inSession: boolean; quest: Quest; together: TogetherDay[] };
+/** The gym session that was just finished: what it raised, and what Share says. */
+type LastSession = { levels: GroupStrength[]; share: string };
+type Data = AchievementsData & { inSession: boolean; quest: Quest; week: number; together: TogetherDay[]; session: LastSession | null };
+
+function lastSession(t: Training): LastSession | null {
+  const s = finishedSessions(t).at(-1);
+  if (!s) return null;
+  const sets = t.sets.filter((x) => x.session_id === s.id);
+  const name = sessionName({ template: s.template, focus: findFocus(s.focus)?.name ?? null });
+  return { levels: newLevels(t, s.id), share: shareText(name, new Set(sets.map((x) => x.exercise_id)).size, sets.length) };
+}
 
 /**
  * cp11 reward moment: a short celebration after every workout (FB-048: the step, one true win) and when something new
- * unlocks or a friend trained the same day (FB-049), all in one dialog. Waits until no session is open,
+ * unlocks or a friend trained the same day (FB-049), all in one dialog. A workout gets the whole screen (FB-079). Waits until no session is open,
  * so it never interrupts sets; right after "Finish session" it shows over the done screen.
  */
 export function RewardMoment(props: { profile: Profile }) {
   const location = useLocation();
   const data = useLiveQuery<Data | null>(async () => {
     const [d, t] = await Promise.all([readAchievements(props.profile), readTraining(props.profile.id)]);
-    return { ...d, inSession: !!openSession(t), quest: questOf(t), together: await db.together_days.toArray() };
+    return { ...d, inSession: !!openSession(t), quest: questOf(t), week: weeks(countedWorkouts(t), props.profile.sessions_per_week, new Date()).at(-1)?.count ?? 0, session: lastSession(t), together: await db.together_days.toArray() };
   }, null);
   // localStorage isn't reactive; bump this after writing to it.
   const [tick, setTick] = createSignal(0);
@@ -87,83 +101,128 @@ export function RewardMoment(props: { profile: Profile }) {
     setTick((n) => n + 1);
   };
 
+  /** Right after "Finish session" the questions wait on the screen below; everywhere else there is nothing behind it. */
+  const afterSession = () => location.pathname.startsWith("/session");
+  /** The closest thing ahead: their own treat, else the next crown or stop, whichever is nearer. */
+  const next = () => {
+    const q = data()!.quest;
+    const treat = nextTreat(q.steps, data()!.rewards);
+    if (treat) return quest.toReward(treat.left, treat.text!);
+    const stop = q.path.next - q.path.at;
+    const crown = toNextCrown(q.steps);
+    return crown !== null && crown <= stop ? quest.toCrown(crown) : quest.toStop(stop);
+  };
+
+  /** Everything new besides the step, as short rows, then their own treats. */
+  const news = () => (
+    <>
+      <ul class="flex w-full flex-col gap-2">
+        <Show when={together()}>{(t) => <Row icon="🤝" title={friends.togetherWith(nameList(t().names))} line={t().line} />}</Show>
+        <For each={newSteps() && afterSession() ? (data()?.session?.levels ?? []) : []}>
+          {(g) => <Row icon="💪" title={levelUp(g.name, g.best.now.level)} line={g.best.exercise.name} />}
+        </For>
+        <For each={items()}>{(x) => <Row icon={x.icon} title={x.title} line={x.how} />}</For>
+      </ul>
+      <For each={rewards()}>
+        {(r) => (
+          <div class="alert alert-success alert-soft text-base-content flex w-full flex-col items-start text-left" aria-label="Your reward">
+            <p class="text-sm">{copy.yourReward}</p>
+            <p class="text-lg font-bold">{r.text}</p>
+            <button type="button" class="btn btn-sm" onClick={() => void claimReward(r)}>
+              {copy.claim}
+            </button>
+          </div>
+        )}
+      </For>
+    </>
+  );
+  const seeAll = () => (
+    <a href="/achievements" class="btn btn-ghost w-full" onClick={close}>
+      {copy.seeAll}
+    </a>
+  );
+  const niceButton = () => (
+    <button type="button" class="btn btn-primary btn-lg w-full" onClick={close}>
+      {copy.nice}
+    </button>
+  );
+  const shareSession = async () => {
+    if (navigator.share) await navigator.share({ text: data()!.session!.share }).catch(() => undefined);
+  };
+
   return (
     <Show when={show()}>
       <div class="modal modal-open" role="dialog" aria-modal="true" aria-label="Reward moment">
-        <div class="modal-box reward-moment flex flex-col items-center gap-3 text-center">
-          <Show
-            when={newSteps()}
-            fallback={
-              <>
-                <div class="reward-burst" aria-hidden="true">
-                  <span class="text-6xl">{items().at(-1)?.icon ?? "🤝"}</span>
-                </div>
-                <h2 class="text-3xl font-bold">{items().length ? copy.momentHeading(items().length) : friends.togetherTitle}</h2>
-              </>
-            }
-          >
-            {(s) => (
-              <>
-                <h2 class="text-3xl font-bold">{stepOnPath(s().to) === PATH_STEPS ? quest.pathDone : quest.momentTitle(stepOnPath(s().to))}</h2>
-                <Show when={newCrown(s().from, s().to)} fallback={<Road profile={props.profile} steps={s().to} at={stepOnPath(s().to)} />}>
-                  {(stage) => <Crowning profile={props.profile} stage={stage()} />}
-                </Show>
-                <Show when={data()?.quest.doubled}>
-                  <p class="font-bold">{quest.welcomeBack}</p>
-                </Show>
-                <Show when={data()?.quest.win}>{(w) => <p class="text-xl font-bold">{quest.win(w())}</p>}</Show>
-              </>
-            )}
-          </Show>
-          <ul class="flex w-full flex-col gap-2">
-            <Show when={together()}>
-              {(t) => (
-                <li class="rounded-box bg-base-200 flex items-center gap-3 p-3 text-left">
-                  <span class="text-3xl" aria-hidden="true">
-                    🤝
-                  </span>
-                  <span>
-                    <strong class="block text-lg leading-tight">{friends.togetherWith(nameList(t().names))}</strong>
-                    <span class="text-sm opacity-70">{t().line}</span>
-                  </span>
-                </li>
-              )}
-            </Show>
-            <For each={items()}>
-              {(x) => (
-                <li class="rounded-box bg-base-200 flex items-center gap-3 p-3 text-left">
-                  <span class="text-3xl" aria-hidden="true">
-                    {x.icon}
-                  </span>
-                  <span>
-                    <strong class="block text-lg leading-tight">{x.title}</strong>
-                    <span class="text-sm opacity-70">{x.how}</span>
-                  </span>
-                </li>
-              )}
-            </For>
-          </ul>
-          <For each={rewards()}>
-            {(r) => (
-              <div class="alert alert-success alert-soft text-base-content flex w-full flex-col items-start text-left" aria-label="Your reward">
-                <p class="text-sm">{copy.yourReward}</p>
-                <p class="text-lg font-bold">{r.text}</p>
-                <button type="button" class="btn btn-sm" onClick={() => void claimReward(r)}>
-                  {copy.claim}
-                </button>
+        <Show
+          when={newSteps()}
+          fallback={
+            <div class="modal-box reward-moment flex flex-col items-center gap-3 text-center">
+              <div class="reward-burst" aria-hidden="true">
+                <span class="text-6xl">{items().at(-1)?.icon ?? "🤝"}</span>
               </div>
-            )}
-          </For>
-          <button type="button" class="btn btn-primary btn-lg w-full" onClick={close}>
-            {copy.nice}
-          </button>
-          <Show when={items().length > 0 || newSteps()}>
-            <a href="/achievements" class="btn btn-ghost w-full" onClick={close}>
-              {copy.seeAll}
-            </a>
-          </Show>
-        </div>
+              <h2 class="text-3xl font-bold">{items().length ? copy.momentHeading(items().length) : friends.togetherTitle}</h2>
+              {news()}
+              {niceButton()}
+              <Show when={items().length > 0}>{seeAll()}</Show>
+            </div>
+          }
+        >
+          {(s) => (
+            <FinishMoment
+              profile={props.profile}
+              from={s().from}
+              to={s().to}
+              win={data()?.quest.win ?? null}
+              doubled={data()?.quest.doubled ?? false}
+              treat={rewards().length > 0}
+              week={{ count: data()?.week ?? 0, target: props.profile.sessions_per_week }}
+              next={next()}
+              buttons={
+                <Show
+                  when={afterSession()}
+                  fallback={
+                    <>
+                      {niceButton()}
+                      {seeAll()}
+                    </>
+                  }
+                >
+                  <a href="/" class="btn btn-primary btn-lg w-full" onClick={close}>
+                    {backHome}
+                  </a>
+                  <div class="flex gap-2">
+                    <button type="button" class="btn btn-ghost flex-1" onClick={close}>
+                      {tuneNext}
+                    </button>
+                    <Show when={props.profile.share_button}>
+                      <button type="button" class="btn btn-ghost flex-1" onClick={() => void shareSession()}>
+                        {share}
+                      </button>
+                    </Show>
+                  </div>
+                  <SaveProgressCard />
+                </Show>
+              }
+            >
+              {news()}
+            </FinishMoment>
+          )}
+        </Show>
       </div>
     </Show>
+  );
+}
+
+function Row(props: { icon: string; title: string; line: string }) {
+  return (
+    <li class="rounded-box bg-base-200 flex items-center gap-3 p-3 text-left">
+      <span class="text-3xl" aria-hidden="true">
+        {props.icon}
+      </span>
+      <span>
+        <strong class="block text-lg leading-tight">{props.title}</strong>
+        <span class="text-sm opacity-70">{props.line}</span>
+      </span>
+    </li>
   );
 }

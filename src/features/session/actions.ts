@@ -168,6 +168,9 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
   return changes;
 }
 
+/** FB-079: how the workout felt, answered after it is saved. */
+export const saveFeel = (sessionId: string, feel: Partial<Pick<WorkoutSession, "soreness" | "weak_muscles">>) => update("workout_sessions", sessionId, feel);
+
 /** FB-052: marks an exercise as too easy, or takes it back. The next weight follows; an extra set is read from the mark. */
 export async function markTooEasy(profile: Profile, sessionId: string, all: readonly string[], change: LoadChange, on: boolean): Promise<void> {
   await update("workout_sessions", sessionId, { too_easy: [...all] });
