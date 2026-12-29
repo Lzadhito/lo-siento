@@ -14,6 +14,7 @@ import { NewLevels } from "../progress/StrengthLevels";
 import type { GroupStrength } from "../progress/strength";
 import { BodyIcon } from "./BodyIcon";
 import { ScaleRow } from "./ScaleRow";
+import { IstiqamahCard } from "./IstiqamahCard";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
 
 /** FB-037: 0 is not sore, 5 is very sore. */
@@ -209,6 +210,7 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
         </button>
       </Show>
       <SaveProgressCard />
+      <IstiqamahCard profileId={props.profile.id} />
       <a href="/" class="btn btn-primary btn-lg w-full">
         Back home
       </a>
