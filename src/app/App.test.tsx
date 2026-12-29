@@ -121,9 +121,9 @@ describe("with a profile", () => {
 });
 
 describe("without a profile", () => {
-  test.each(["/", "/profile", "/settings"])("%s sends you to setup, with no main tabs", async (path) => {
+  test.each(["/", "/profile", "/settings"])("%s shows the landing page in a browser, with no main tabs", async (path) => {
     const { findByRole, queryByRole } = renderAt(path);
-    expect(await findByRole("heading", { name: "Your throne is waiting" })).toBeTruthy();
+    expect(await findByRole("heading", { name: "Watch yourself level up" })).toBeTruthy();
     expect(queryByRole("navigation", { name: "Main" })).toBeNull();
     expect(queryByRole("button", { name: "Profile and settings" })).toBeNull();
   });

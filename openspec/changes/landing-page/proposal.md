@@ -1,29 +1,24 @@
 # Proposal
 
 ## Why
-
-Dito chose to open Side Quest to the public: anyone who finds the link can sign up and join a Hevy-like friends circle. Today the link has no front door. A visitor with no profile is dropped straight into setup with no idea what the app is, how to install it, or what happens to their data. Strangers need a short pitch, a way to install, a privacy page, and two clear ways in.
+A stranger who opened the link was dropped straight into setup, with no idea what the app is. The owner asked for a page that promotes Side Quest, with a lzadhito trademark footer (29 Dec). The selling points are leveling and friendship.
 
 ## What Changes
+- A public landing page at `/welcome`: strength levels, the friends feed, a poke, training together, the race, crowns, how to keep the app on the phone, a safety note, and a footer with the lzadhito™ mark.
+- Two ways in: "Start your quest" (to `/setup`) and "Have an account? Sign in" (to `/login`).
+- Someone new in a browser opens on `/welcome` instead of `/setup`. The app opened from the home screen, and anyone with a profile, never get sent there.
+- Shared links show a title, a line and a picture.
 
-- New public landing page at `/welcome`: what the app is, what it does (training, food, consistency without judgment, friends), how to install it on Android and iPhone, a safety note, and two buttons: **Get started** (to onboarding at `/setup`) and **Sign in** (to `/login`, built by the `open-signup-login` change).
-- New public privacy page at `/privacy`, linked from the landing page and from Settings, in plain short English. Its wording is reviewed by Dito before launch.
-- First-open routing changes: a browser visitor with no profile on this phone lands on `/welcome` instead of `/setup`. The installed app (standalone display) keeps going straight to setup or Home, so people who installed it never see the pitch. Anyone who already has a profile never sees it either.
-- The landing and privacy pages are part of the app shell: they work offline after one visit, load no third-party files, and follow the mobile-only, one-handed layout and the current theme.
+Food is left out on purpose (owner, 29 Dec).
 
-Out of scope here (owned by other changes): the login screen, open sign-up, AI limits, account delete and Google consent publishing (`open-signup-login`); the setup steps themselves (onboarding change); the friends circle (`friend-accounts`, PR 28).
+## Out of scope
+- A privacy page: its wording needs the owner first.
+- Desktop layout, analytics, a separate marketing site.
 
 ## Capabilities
-
 ### New Capabilities
-- `landing-page`: the public front door for visitors: pitch, install help, entry buttons, privacy page, and when it is shown or skipped.
-
-### Modified Capabilities
-- None. The `onboarding-flow` change modifies the user-profile first-run requirement so public pages stay reachable without a profile; this change relies on that and keeps its own routing rules in `landing-page`.
+- `landing-page`: the front door for new visitors, and who sees it.
 
 ## Impact
-
-- Code: `src/app/Layout.tsx` (first-open redirect), `src/app/router.tsx` (two routes), new `src/features/landing/` (LandingScreen, PrivacyScreen), a small display-mode helper, Settings gets a privacy link.
-- Assets: a few existing app screenshots, optimized, under `public/media/landing/`.
-- No database, sync, or server change. No new dependencies.
-- Netlify `_redirects` already serves the SPA for any path, so `/welcome` and `/privacy` need no hosting change.
+- New `src/features/landing/`, the gate and its tests, one route, `index.html`, `public/share.jpg`. No database, sync or server change. No new dependencies.
+- It shows the feed, poke, invites and race, so it goes live only once they are (FB-083).

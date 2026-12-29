@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, landingTitle, passLanding } from "./helpers";
 
-test("first launch goes to setup from any screen", async ({ page }) => {
+test("first launch in a browser goes to the landing page from any screen, then to setup", async ({ page }) => {
   await page.goto("/profile");
-  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
+  await expect(landingTitle(page)).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+  await passLanding(page);
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
 });
 

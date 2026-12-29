@@ -194,7 +194,8 @@ function RoadSheet(props: { move: MoveStrength; onClose: () => void }) {
   );
 }
 
-function Road(props: { stops: Stop[] }) {
+/** Also on the landing page. */
+export function Road(props: { stops: Stop[] }) {
   const height = () => TOP + props.stops.length * STEP;
   const at = (i: number) => ({ x: X[i % X.length]!, y: height() - STEP / 2 - i * STEP });
   const line = (points: { x: number; y: number }[]) =>

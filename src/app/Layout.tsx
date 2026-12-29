@@ -8,7 +8,7 @@ import { cameBackFromGoogle, signInProblem } from "../data/authReturn";
 import { awaitingRestore, syncState } from "../data/syncRunner";
 import { gate } from "./gate";
 import { InstallToast } from "./InstallToast";
-import type { InstallPrompt } from "./install";
+import { isInstalled, type InstallPrompt } from "./install";
 import { RewardMoment } from "../features/achievements/RewardMoment";
 
 export function Layout(props: { children?: JSX.Element; install?: InstallPrompt }) {
@@ -23,6 +23,7 @@ export function Layout(props: { children?: JSX.Element; install?: InstallPrompt 
       signingIn: cameBackFromGoogle && !syncState().ready,
       loginFirst: awaitingRestore() || signInProblem() !== null,
       choosing: !!syncState().choice,
+      installed: isInstalled(),
     });
 
   createEffect(
@@ -33,7 +34,7 @@ export function Layout(props: { children?: JSX.Element; install?: InstallPrompt 
   );
 
   const ready = () => view().show;
-  const fullScreen = () => location.pathname.startsWith("/setup") || location.pathname.startsWith("/login");
+  const fullScreen = () => ["/welcome", "/setup", "/login"].some((p) => location.pathname.startsWith(p));
   const showNav = () => ready() && !fullScreen();
   // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
   const showAvatar = () => showNav() && !location.pathname.startsWith("/session");

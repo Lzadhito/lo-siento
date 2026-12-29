@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FakeSupabase } from "./fakeSupabase";
-import { completeSetup } from "./helpers";
+import { completeSetup, passLanding } from "./helpers";
 
 const google = (page: Page) => page.getByRole("button", { name: "Sign in with Google" });
 const home = (page: Page) => page.getByRole("heading", { name: "Side Quest", exact: true });
@@ -45,6 +45,7 @@ test("a guest's data goes to the account, and a new phone gets it back without s
   await server.attach(other);
   const phone = await other.newPage();
   await phone.goto("/");
+  await passLanding(phone);
   await phone.getByRole("button", { name: "Have an account? Sign in" }).click();
   await expect(phone.getByRole("heading", { name: "Getting your stuff" })).toBeVisible();
   expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

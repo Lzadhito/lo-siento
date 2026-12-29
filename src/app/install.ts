@@ -36,14 +36,17 @@ export function isIosSafari(userAgent: string): boolean {
   );
 }
 
+/** True when the app runs from the home screen, not in a browser tab. */
+export const isInstalled = () =>
+  (window.matchMedia?.("(display-mode: standalone)").matches ?? false) ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
 export function browserInstallEnv(): InstallEnv {
   return {
     target: window,
     storage: localStorage,
     userAgent: navigator.userAgent,
-    standalone:
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    standalone: isInstalled(),
   };
 }
 
