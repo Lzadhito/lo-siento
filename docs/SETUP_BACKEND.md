@@ -6,7 +6,7 @@ The app works fully offline without any of this. These steps turn on login, sync
 1. Create a project at supabase.com. Note the **Project URL** and the **anon public key** (Project Settings → API).
 2. Open **SQL Editor** and run, in order, the files in `supabase/migrations/` (or use the Supabase CLI: `supabase link` then `supabase db push`).
 3. Sign-up is open to any Google account; there is no list to fill in. Each account gets its own private household by itself.
-4. Deploy the account delete function: `supabase functions deploy delete-account`. It needs no secrets of its own.
+4. Deploy the account delete function: `supabase functions deploy delete-account`. It needs no secrets of its own. After that, GitHub Actions redeploys it when it changes on `master` (`.github/workflows/deploy-delete-account.yml`, needs the repository secret `SUPABASE_ACCESS_TOKEN`).
 
 ## 2. Google login
 1. In Google Cloud Console, create an OAuth client (Web application). Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
