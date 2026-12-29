@@ -5,9 +5,10 @@ FB-075: "How to make the workout more progressing leveling? [...] I will progres
 
 ## What Changes
 - A strength level for six muscle groups: legs, glutes, chest, back, shoulders, arms.
+- In the workout, above the sets of each exercise: its level, a bar to the next one, and the weight that gets there ("it should be able to see it while working out", 29 Dec). A tap opens the road over the workout.
 - A Strength levels card on Profile, under Progress: the level, a bar to the next one, and the weight that gets there.
-- A road per group: the weights ahead, with the level each one gives.
-- After a workout, a new level shows once on the finish screen.
+- A road per exercise: the weights ahead, with the level each one gives.
+- A new level shows right after the set that reached it, and again on the finish screen.
 - Workouts already logged count from the first day.
 
 ## Out of scope
@@ -21,4 +22,4 @@ FB-075: "How to make the workout more progressing leveling? [...] I will progres
 - `strength-levels`: levels per muscle group and the road ahead.
 
 ## Impact
-- New pure functions in `src/domain/progression/`, a card and page in `src/features/progress/`, one line on the finish screen, `docs/RULES.md`, `docs/LAUNCH.md`. No migration, no server, works offline.
+- New pure functions in `src/domain/progression/`, a card and the road in `src/features/progress/`, a row in `ExerciseStep`, one line on the finish screen, `docs/RULES.md`, `docs/LAUNCH.md`. No migration, no server, works offline.
