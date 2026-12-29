@@ -57,7 +57,7 @@ test("invite a friend to train, answered with one tap, and cancelled again", asy
   await sam.getByRole("button", { name: "Cancel Walk with Bo" }).click();
   await sam.getByRole("button", { name: "Cancel Walk with Bo" }).click();
   await expect(sam.getByText("Walk with Bo")).toHaveCount(0);
-  await bo.reload();
+  await bo.goto("/friends");
   await expect(bo.getByRole("link", { name: "Train together" })).toBeVisible();
   await expect(bo.getByText("Walk with Sam")).toHaveCount(0);
   await sam.context().close();
