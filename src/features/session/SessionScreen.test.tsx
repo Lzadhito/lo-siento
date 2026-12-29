@@ -267,9 +267,12 @@ describe("a session", () => {
     fireEvent.click(logBtn);
     flush();
     // FB-033, FB-037: neither reps left nor soreness has to be answered.
-    expect(await u.findByRole("group", { name: "Soreness" })).toBeTruthy();
+    await u.findByRole("button", { name: "Finish session" });
+    // FB-080: nothing is asked before the workout is saved.
+    expect(u.queryByRole("group", { name: "Soreness" })).toBeNull();
     click(u, "Finish session");
     expect(await u.findByRole("heading", { name: "Nice work" })).toBeTruthy();
+    expect(u.getByRole("group", { name: "Soreness" })).toBeTruthy();
     const t = await readTraining((await list("profiles"))[0]!.id);
     expect(finishedSessions(t)[0]!.soreness).toBeNull();
     expect(t.sets[0]!.reps_in_reserve).toBeNull();
@@ -284,19 +287,21 @@ describe("a session", () => {
     await waitFor(() => expect(logBtn.disabled).toBe(false));
     fireEvent.click(logBtn);
     flush();
+    await u.findByRole("button", { name: "Finish session" });
+    click(u, "Finish session");
     const scale = within(await u.findByRole("group", { name: "Soreness" }));
+    const saved = async () => finishedSessions(await readTraining((await list("profiles"))[0]!.id))[0]!.soreness;
     expect(scale.getAllByRole("button").map((b) => b.textContent)).toEqual(["0", "1", "2", "3", "4", "5"]);
     const pick = (n: string) => {
       fireEvent.click(scale.getByRole("button", { name: n }));
       flush();
     };
     pick("4");
+    await waitFor(async () => expect(await saved()).toBe(4));
     pick("4");
     expect(scale.getByRole("button", { name: "4" }).getAttribute("aria-pressed")).toBe("false");
     pick("0");
-    click(u, "Finish session");
-    await u.findByRole("heading", { name: "Nice work" });
-    expect(finishedSessions(await readTraining((await list("profiles"))[0]!.id))[0]!.soreness).toBe(0);
+    await waitFor(async () => expect(await saved()).toBe(0));
   });
 });
 

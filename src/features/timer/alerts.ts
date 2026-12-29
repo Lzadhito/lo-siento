@@ -72,26 +72,51 @@ export function unlockSound(): void {
   }
 }
 
+/** The finish moment's sounds: a tap up for the hop, two notes for a step, a run up for a treat, a fanfare for a crown. */
+const CHEERS = {
+  hop: { notes: [[0, 660]], buzz: [20] },
+  step: { notes: [[0, 659], [0.11, 880]], buzz: [60] },
+  treat: { notes: [[0, 523], [0.11, 659], [0.22, 784], [0.33, 1047]], buzz: [60, 60, 140] },
+  crown: { notes: [[0, 523], [0.13, 659], [0.26, 784], [0.39, 1047], [0.52, 784], [0.65, 1047]], buzz: [80, 60, 80, 60, 260] },
+} as const;
+export type Cheer = keyof typeof CHEERS;
+const CHEER_MS = 3000;
+let cheerUntil = 0;
+
+/** Plays right away, softer than a timer, and follows the same switch. Call unlockSound() from the tap that leads here. */
+export function cheer(kind: Cheer): void {
+  if (!alertsOn() || !visible()) return;
+  unlockSound();
+  cheerUntil = Date.now() + CHEER_MS;
+  if (ctx) strike(ctx.currentTime, CHEERS[kind].notes, 0.3);
+  globalThis.navigator?.vibrate?.([...CHEERS[kind].buzz]);
+  setTimeout(restIfIdle, CHEER_MS);
+}
+
 type Chime = { start: number; stop: () => void };
 
 function chimeIn(seconds: number, soft = false): Chime | null {
   if (!ctx) return null;
   const start = ctx.currentTime + Math.max(0, seconds);
-  const notes = (soft ? SOFT_NOTES : NOTES).map(([after, pitch]) => {
+  const notes = strike(start, soft ? SOFT_NOTES : NOTES, 0.9);
+  return { start, stop: () => notes.forEach((o) => o.stop()) };
+}
+
+function strike(start: number, notes: readonly (readonly [number, number])[], loud: number): OscillatorNode[] {
+  return notes.map(([after, pitch]) => {
     const osc = ctx!.createOscillator();
     const gain = ctx!.createGain();
     const at = start + after;
     osc.type = "triangle";
     osc.frequency.value = pitch;
     gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.9, at + 0.01);
+    gain.gain.linearRampToValueAtTime(loud, at + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, at + 0.4);
     osc.connect(gain).connect(ctx!.destination);
     osc.start(at);
     osc.stop(at + 0.45);
     return osc;
   });
-  return { start, stop: () => notes.forEach((o) => o.stop()) };
 }
 
 const visible = () => globalThis.document?.visibilityState !== "hidden";
@@ -178,7 +203,7 @@ function fire(id: string, r: Running, m: Moment): void {
 /** An idle audio context costs battery. The wait lets the last chime finish. */
 function restIfIdle(): void {
   setTimeout(() => {
-    if (running.size === 0 && ctx?.state === "running") void ctx.suspend().catch(() => {});
+    if (running.size === 0 && Date.now() >= cheerUntil && ctx?.state === "running") void ctx.suspend().catch(() => {});
   }, 1500);
 }
 

@@ -1,3 +1,4 @@
+import { classNameOf } from "../../content";
 import { pathOf, questSteps, trueWin, type Done, type Path, type Win } from "../../domain/quest/quest";
 import { daysBetween, weekStart } from "../../domain/week/week";
 import { topLevelDone, walkLevel } from "../../domain/walk/walk";
@@ -25,7 +26,7 @@ export function questOf(t: Training, now: Date = new Date()): Quest {
       for (const x of t.sets) if (x.session_id === s.id && x.weight_kg) loads[x.exercise_id] = Math.max(loads[x.exercise_id] ?? 0, x.weight_kg);
       return { at: s.finished_at!, loads };
     }),
-    ...t.classes.map((c): Done => ({ at: c.done_at })),
+    ...t.classes.map((c): Done => ({ at: c.done_at, activity: { name: classNameOf(c), minutes: c.duration_min } })),
     ...walks.map((w): Done => ({ at: w.done_at, walk: { kind: w.class_type, minutes: w.duration_min } })),
   ].sort((a, b) => a.at.localeCompare(b.at));
   const last = history.at(-1);

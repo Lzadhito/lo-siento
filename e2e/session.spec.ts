@@ -81,7 +81,6 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
 
   await done(page, "Cardio", "Done");
   await expect(page.getByRole("tab", { name: /Cardio/ })).toHaveClass(/bg-success/);
-  await page.getByRole("group", { name: "Soreness" }).getByRole("button", { name: "2", exact: true }).click();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
   await celebrate(page, "First workout");

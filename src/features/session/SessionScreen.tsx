@@ -14,11 +14,11 @@ import { moveLater } from "../../domain/replacement/replacement";
 import { ExerciseStep } from "./ExerciseStep";
 import { WarmupStep, CoreStep, CardioStep, CooldownStep } from "./SimpleSteps";
 import { showClassToast } from "../classes/ClassToast";
-import { FinishStep, DoneScreen, type SessionRecap } from "./FinishStep";
+import { FinishStep, DoneScreen, type MuscleChoice, type SessionRecap } from "./FinishStep";
 import { findExercise, patternFocus } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { checkNotes, heavySorenessNote } from "../safety/copy";
-import { clearAlerts, setAlerts } from "../timer/alerts";
+import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
 import { ringFor, WorkBar, type StartWork, type Work } from "./WorkTimer";
 import { Redirect } from "../../app/screens/Redirect";
 
@@ -161,19 +161,27 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   };
 
   const [finishedId, setFinishedId] = createSignal("");
+  const [felt, setFelt] = createSignal<{ muscles: MuscleChoice[]; weak: string[] }>({ muscles: [], weak: [] });
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
 
-  async function onFinish(soreness: number | null, weak: string[]) {
+  /** Saved right away with no answers: the reward comes first, the questions after it (FB-080). */
+  async function onFinish() {
     const s = open();
     if (!s) return;
+    unlockSound(); // this tap is what lets the finish moment play
     // Hold the run screen: once the session is saved as finished there is no open session, which would send this page to /today.
     setPhase("run");
     setRest(null);
     setFinishedId(s.id);
     const t = training()!;
+    // A muscle marked as weak stays marked until the person takes it off.
+    const marked = weakMusclesNow(t);
+    const muscles = trainedMuscles(s.id);
+    const weak = muscles.map((m) => m.pattern).filter((x) => marked.includes(x));
+    setFelt({ muscles, weak });
     const sets = t.sets.filter((x) => x.session_id === s.id).sort((a, b) => a.created_at.localeCompare(b.created_at));
     const ids = [...new Set(sets.map((x) => x.exercise_id))];
-    setChanges(await finishSession(props.profile, s.id, soreness, weak));
+    setChanges(await finishSession(props.profile, s.id, null, weak));
     void syncNow(); // so friends see it, and a Together day shows, without opening the app again
     const after = await readTraining(props.profile.id);
     const thisWeek = weeks(countedWorkouts(after), props.profile.sessions_per_week, new Date()).at(-1)!;
@@ -186,9 +194,10 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
       levels: newLevels(after, s.id),
     });
     setPhase("done");
+    window.scrollTo?.(0, 0);
   }
 
-  /** FB-015: the muscles worked in this session, for the optional chips at the finish. */
+  /** FB-015: the muscles worked in this session, for the optional chips after it. */
   const trainedMuscles = (sessionId: string | undefined) =>
     [...new Set(training()!.sets.filter((s) => s.session_id === sessionId && s.pattern).map((s) => s.pattern!))]
       .filter((pattern) => patternFocus[pattern])
@@ -215,7 +224,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
               {(t) => <Run today={t()} notes={notes()} />}
             </Show>
             <Show when={m() === "done"}>
-              <DoneScreen profile={props.profile} sessionId={finishedId()} changes={changes()} recap={recap()} />
+              <DoneScreen profile={props.profile} sessionId={finishedId()} changes={changes()} recap={recap()} muscles={felt().muscles} weak={felt().weak} />
             </Show>
           </>
         )}
@@ -338,8 +347,6 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                       return (
                         <FinishStep
                           canFinish={training()!.sets.some((s) => s.session_id === sessionId())}
-                          muscles={trainedMuscles(sessionId())}
-                          weakBefore={weakMusclesNow(training()!)}
                           onFinish={onFinish}
                           onStop={async () => {
                             await dropSession(sessionId()!);
