@@ -1,6 +1,7 @@
 import { createSignal, For, Show } from "solid-js";
 import { questAction, questsOf, WORKOUT } from "../../content";
 import type { Profile } from "../../data/types";
+import { AddQuest } from "../profile/AddQuest";
 import * as copy from "./copy";
 
 /**
@@ -40,6 +41,8 @@ export function StartButtons(props: { profile: Profile; first: boolean; shortLea
           {copy.shortOffer}
         </a>
       </Show>
+      {/* The new pick leads the gold button, so the next step is right there. */}
+      <AddQuest profile={props.profile} onAdd={setTapped} />
     </>
   );
 }
