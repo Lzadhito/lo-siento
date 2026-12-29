@@ -30,6 +30,7 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
   // Everything missing: the messages fit next to each other too.
   await go.click();
   await expect(page.getByText("Pick one")).toBeVisible();
+  await expect(page.getByText("Pick at least one")).toBeVisible();
   await expect(page.getByLabel("Nickname")).toBeFocused();
   await fits();
 
@@ -50,6 +51,7 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
   await expect(page.getByRole("button", { name: "Female" })).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Height (cm)").fill("155");
   await page.getByLabel("Weight (kg)").fill("62");
+  await page.getByRole("button", { name: "Gym", exact: true }).click();
   for (const day of ["Tue", "Sat"]) await page.getByRole("button", { name: day, exact: true }).click();
   await page.getByRole("button", { name: "Back problems" }).click();
   await expect(page.getByText("isn't medical advice")).toBeVisible();

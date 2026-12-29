@@ -53,3 +53,4 @@ export const focusFor = (e: { pattern: string | null }) => (e.pattern ? (pattern
 export { focusSessions, focusIds, bodyPartFocus, isFocusId, findFocus as findFocusDay, type FocusId, type FocusSession, type FocusItem } from "./focus-sessions";
 export { packages, fullBody, findPackage, packageOf, findFocus, type WorkoutPackage, type PackageSession } from "./packages";
 export { classTypes, findClassType, moveTypes, findMove, classNameOf, activities, WORKOUT, OTHER_CLASS, type ClassType } from "./class-types";
+export { sideQuests, questsOf, wantsGym, toggleQuest, activitiesFor, questAction, type SideQuest } from "./side-quests";
