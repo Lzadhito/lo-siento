@@ -12,7 +12,7 @@ export function PokeCard(props: { name: string; avatar?: string | null; onAnswer
   );
   return (
     <div class="card overflow-hidden bg-base-200" aria-label={copy.pokedYou(props.name)}>
-      <Hills look="quiet" class="h-40 border-b-3 border-(--ink)">
+      <Hills wide look="quiet" class="h-40 border-b-3 border-(--ink)">
         <span class="poke-hand text-6xl">👉</span>
         <Avatar name={props.name} avatar={props.avatar} size="large" />
       </Hills>

@@ -5,7 +5,7 @@ import * as copy from "./copy";
 
 /**
  * Everything friends can see, in one place (FB-057). The database enforces each choice. Sessions start on for new
- * profiles (saveProfile) and only reach people you accepted; progress and body weight start off (FB-053).
+ * profiles (saveProfile), and so does progress (FB-083); both only reach people you accepted. Body weight starts off (FB-053).
  */
 export function FriendSharing(props: { profile: Profile }) {
   const on = () => props.profile.share_progress ?? false;

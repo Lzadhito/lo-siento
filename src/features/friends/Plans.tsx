@@ -33,7 +33,7 @@ export function InviteCard(props: { invite: TrainInvite; name: string; avatar?: 
   };
   return (
     <div class="card overflow-hidden bg-base-200" aria-label={copy.inviteFrom(props.name)}>
-      <Hills look="together" class="h-32 border-b-3 border-(--ink)">
+      <Hills wide look="together" class="h-32 border-b-3 border-(--ink)">
         <Avatar name={props.name} avatar={props.avatar} size="large" />
       </Hills>
       <div class="flex flex-col gap-3 p-4">

@@ -6,12 +6,14 @@ import type { Person } from "../../data/types";
 type Look = "workout" | "level" | "quiet" | "together" | "me";
 
 /** The hills behind a friend's picture, in the colors of the road on Home. */
-export function Hills(props: { look: Look; children: JSX.Element; class?: string }) {
+export function Hills(props: { look: Look; children: JSX.Element; class?: string; /** Across a whole card, where the cloud would be cut in half. */ wide?: boolean }) {
   return (
     <span class={`friend-hills friend-hills-${props.look} relative flex shrink-0 items-center justify-center overflow-hidden ${props.class ?? ""}`} aria-hidden="true">
       <svg viewBox="0 0 104 116" preserveAspectRatio="xMidYMax slice" class="absolute inset-0 size-full">
         <rect width="104" height="116" class="road-sky" />
-        <path d="M12 26h26a7 7 0 00-3-13 11 11 0 00-20 1 7 7 0 00-3 12z" fill="#fff" opacity="0.9" />
+        <Show when={!props.wide}>
+          <path d="M12 26h26a7 7 0 00-3-13 11 11 0 00-20 1 7 7 0 00-3 12z" fill="#fff" opacity="0.9" />
+        </Show>
         <path d="M0 78Q34 58 66 74T104 66V116H0Z" class="road-hill-2" />
         <path d="M0 96Q44 80 104 92V116H0Z" class="road-hill-3" />
       </svg>

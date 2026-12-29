@@ -22,6 +22,7 @@ export function WorkoutScreen() {
   const params = useParams<{ id: string }>();
   return (
     <section class="flex flex-col gap-4 p-4">
+      <h1 class="text-2xl font-bold">{copy.workoutTitle}</h1>
       <Show when={supabase && syncState().signedIn && syncState().userId} fallback={<p>{supabase ? copy.needsAccount : copy.notConfigured}</p>}>
         {(me) => (
           <Show when={params.id} keyed>
@@ -75,16 +76,16 @@ export function WorkoutBody(props: { id: string; me: string; load: () => Promise
   const credits = () => [...new Set((exercises() ?? []).flatMap((e) => photosFor(e.exercise_id) ?? []).map((p) => (p.drawn ? drawingCredit : mediaCredit)))];
 
   return (
-    <>
+    <div class="flex flex-col gap-4">
       <Show when={state().is !== "gone" && cached()}>
         {(c) => (
           <div class="card overflow-hidden bg-base-200">
-            <Hills look={levelText(c().item.level_ups) ? "level" : "workout"} class="h-32 border-b-3 border-(--ink)">
+            <Hills wide look={levelText(c().item.level_ups) ? "level" : "workout"} class="h-32 border-b-3 border-(--ink)">
               <Avatar name={c().item.display_name} avatar={c().friend?.avatar} size="large" />
             </Hills>
             <div class="flex flex-col gap-3 p-4">
               <span class="flex flex-col">
-                <h1 class="text-xl leading-tight wrap-anywhere">{copy.finished(c().item.display_name, finishedWhat(c().item))}</h1>
+                <h2 class="text-xl leading-tight wrap-anywhere">{copy.finished(c().item.display_name, finishedWhat(c().item))}</h2>
                 <span>{whenLabel(c().item.finished_at, now())}</span>
                 <Show when={levelText(c().item.level_ups)}>{(l) => <span class="badge badge-accent mt-2 h-auto">{copy.levelUp(c().item.display_name, l())}</span>}</Show>
               </span>
@@ -148,6 +149,6 @@ export function WorkoutBody(props: { id: string; me: string; load: () => Promise
           )}
         </Match>
       </Switch>
-    </>
+    </div>
   );
 }

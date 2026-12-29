@@ -8,7 +8,8 @@
 - [x] 1.5 CLAUDE.md rule 3, RULES.md, DATA_MODEL.md, LAUNCH.md, FEEDBACK.md
 
 ## 2. Invite (second PR)
-- [ ] 2.1 Tests, then pure functions; migration with RLS tests; screens; e2e; docs
+- [x] 2.1 Tests, then pure functions; migration with RLS tests; screens; e2e; docs
+- [x] 2.2 Open a friend's workout from its feed card (asked 29 Dec)
 
 ## 3. Race (third PR)
 - [ ] 3.1 Tests, then pure functions; migration with RLS tests; screens; e2e; docs

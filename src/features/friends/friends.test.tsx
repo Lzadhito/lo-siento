@@ -282,9 +282,9 @@ describe("high fives (FB-049)", () => {
     await waitFor(() => expect(seenIds("me").sort()).toEqual(["f-cy", "k", "r1"]));
   });
 
-  test("new profiles share sessions with friends; ones from before stay off until turned on in Profile (FB-057)", async () => {
+  test("new profiles share sessions and progress with friends; ones from before stay off until turned on in Profile (FB-057)", async () => {
     const { user_id: _u, household_id: _h, share_with_partner: _s, ...values } = base;
-    expect(await saveProfile(values as never)).toMatchObject({ share_with_friends: true, share_classes_with_friends: true });
+    expect(await saveProfile(values as never)).toMatchObject({ share_with_friends: true, share_classes_with_friends: true, share_progress: true });
     await db.profiles.clear();
     await create("profiles", base);
     const u = render(() => <App Router={createAppRouter(memoryHistory("/profile?tab=details"))} />);
@@ -356,7 +356,7 @@ describe("progress on a profile (FB-053)", () => {
     body: null,
   };
 
-  test("both switches start off; body weight only shows once progress is on, and goes off with it", async () => {
+  test("a profile from before has both switches off; body weight only shows once progress is on, and goes off with it", async () => {
     await create("profiles", base);
     const u = render(() => <App Router={createAppRouter(memoryHistory("/profile?tab=details"))} />);
     const toggle = (await u.findByRole("checkbox", { name: copy.shareProgressLabel })) as HTMLInputElement;
@@ -402,7 +402,7 @@ describe("progress on a profile (FB-053)", () => {
     await db.friend_feed.bulkPut([item, { ...item, session_id: "w", kind: "walk", finished_at: "2026-12-19T02:00:00Z" }, { ...item, session_id: "c", user_id: "cy", kind: "class" }]);
     const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => ({ display_name: "Bo", shared: false })} />);
     const card = await u.findByLabelText(copy.activityTab);
-    await waitFor(() => expect([...card.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Session A (30 min) · 4 exercises · 12 sets3 h ago", "Walkyesterday"]));
+    await waitFor(() => expect([...card.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Session A (30 min) · 4 exercises · 12 sets3 h ago ›", "Walkyesterday ›"]));
     expect(u.getByText(copy.friendNotShared)).toBeTruthy();
   });
 
@@ -429,7 +429,7 @@ describe("a friend's workout (FB-083)", () => {
   test("exercises with only their sets, unless weights are shared", async () => {
     const u = open(async () => ({ exercises: [{ exercise_id: "leg_press", sets: 2 }, { exercise_id: "chest_press", sets: 1, lifts: [{ kg: 20, reps: 12 }] }, { exercise_id: "from_a_newer_app", sets: 1 }] }));
     expect(await u.findByRole("heading", { name: "Bo finished a workout" })).toBeTruthy();
-    await waitFor(() => expect([...u.container.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Leg press2 sets", "Chest press machine20\u00a0kg\u00a0×\u00a012", "Exercise1 set"]));
+    await waitFor(() => expect([...u.container.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Leg press2 sets", "Machine chest press20\u00a0kg\u00a0×\u00a012", "Exercise1 set"]));
   });
 
   test("a sport says which and how long; not shared and no signal each say so", async () => {

@@ -64,6 +64,7 @@ export const cancelPlan = (what: string) => `Cancel ${what}`;
 export const cancelSure = "Cancel?";
 
 // FB-083: one workout, opened from the feed.
+export const workoutTitle = "Workout";
 export const workoutGone = "This workout isn't shared.";
 export const anExercise = "Exercise";
 export const sets = (n: number) => `${n} ${n === 1 ? "set" : "sets"}`;

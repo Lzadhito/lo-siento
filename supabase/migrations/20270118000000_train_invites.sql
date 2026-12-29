@@ -1,7 +1,7 @@
 -- FB-083 (openspec friends-main-draw, step 2): invite friends to train on a day. Fixed choices only, never free text.
 -- One row per invited friend. Nobody reads the table: every way in or out is a function below, so someone invited
 -- never learns who else was.
-create table public.train_invites (
+create table if not exists public.train_invites (
   id uuid primary key default gen_random_uuid(),
   from_user uuid not null references auth.users(id) on delete cascade,
   to_user uuid not null references auth.users(id) on delete cascade,
@@ -13,8 +13,8 @@ create table public.train_invites (
   canceled_at timestamptz,
   check (from_user <> to_user)
 );
-create unique index train_invites_once on public.train_invites (from_user, to_user, day, part) where canceled_at is null;
-create index train_invites_to on public.train_invites (to_user, day);
+create unique index if not exists train_invites_once on public.train_invites (from_user, to_user, day, part) where canceled_at is null;
+create index if not exists train_invites_to on public.train_invites (to_user, day);
 alter table public.train_invites enable row level security;
 revoke all on public.train_invites from anon, authenticated;
 
