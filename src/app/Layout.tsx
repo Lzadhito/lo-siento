@@ -31,7 +31,7 @@ export function Layout(props: { children?: JSX.Element }) {
   );
 
   const ready = () => view().show;
-  const fullScreen = () => location.pathname.startsWith("/setup") || location.pathname.startsWith("/login");
+  const fullScreen = () => location.pathname.startsWith("/welcome") || location.pathname.startsWith("/setup") || location.pathname.startsWith("/login");
   const showNav = () => ready() && !fullScreen();
   // The session screen keeps its own header (step count) at the top right, so the avatar steps aside there.
   const showAvatar = () => showNav() && !location.pathname.startsWith("/session");

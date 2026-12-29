@@ -18,7 +18,7 @@ export type GateInput = {
 export function gate(g: GateInput): { show: boolean; to?: string } {
   const at = (p: string) => g.path === p || g.path.startsWith(`${p}/`);
   if (g.loading) return { show: false };
-  if (at("/login")) return { show: true };
+  if (at("/login") || at("/welcome")) return { show: true };
   // Only from Home, so nobody is pulled out of a workout or a half-typed meal.
   if (g.choosing && g.path === "/") return { show: false, to: "/login" };
   if (g.hasProfile) return at("/setup") ? { show: true, to: "/" } : { show: true };

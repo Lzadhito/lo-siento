@@ -719,3 +719,17 @@
 .level-road-way { stroke: var(--color-base-300); }
 .level-road-passed { stroke: var(--color-success); }
 .road-sheet.modal { z-index: 30; }
+
+/* The landing page: full-width grounds from the same road as onboarding. */
+[data-theme^="arcade"] .landing h1 { font-size: 3.5rem; }
+.landing-pitch { margin-top: 0.5rem; max-width: 13rem; font-size: 1.2rem; line-height: 1.3; font-weight: 800; }
+.landing-meadow { background: var(--hill-3); }
+.landing-forest { background: var(--forest); }
+.landing-peach { background: var(--way); }
+.landing-sky { background: var(--sky); }
+.landing-tile { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.6rem 0; border: 3px solid var(--art-ink); border-radius: 1rem; background: var(--color-base-100); }
+.landing-shot { width: 100%; height: auto; border: 3px solid var(--art-ink); border-bottom-width: 7px; border-radius: 1.5rem; }
+.landing-footer { padding: 2.5rem 1rem max(2rem, env(safe-area-inset-bottom)); border-top: 4px solid var(--art-ink); background: var(--color-base-100); }
+.landing-mark { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 3px solid var(--art-ink); text-align: center; }
+.landing-name { font-family: "Lilita One", sans-serif; font-size: 2rem; line-height: 1; }
+.landing-name sup { font-size: 0.45em; top: -0.9em; }
