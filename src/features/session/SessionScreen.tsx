@@ -8,6 +8,7 @@ import { countedWorkouts, heavySorenessLast, openSession, readTraining, sessionC
 import { buildToday, type PlanItem } from "./plan";
 import { findFocus } from "../../content";
 import { sessionName } from "../progress/copy";
+import { newLevels } from "../progress/strength";
 import { dropSession, finishSession, type LoadChange } from "./actions";
 import { moveLater } from "../../domain/replacement/replacement";
 import { ExerciseStep } from "./ExerciseStep";
@@ -182,6 +183,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
       sets: sets.length,
       week: { count: thisWeek.count, target: props.profile.sessions_per_week },
       shareButton: props.profile.share_button ?? false,
+      levels: newLevels(after, s.id),
     });
     setPhase("done");
   }

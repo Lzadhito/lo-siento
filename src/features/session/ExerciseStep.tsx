@@ -20,6 +20,7 @@ import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
 import { partsOf } from "../../domain/session/workTimer";
 import { StartTimer, type StartWork } from "./WorkTimer";
+import { LevelRow } from "../progress/StrengthLevels";
 import { focusFor } from "../../content";
 import type { Avoid } from "../../domain/safety/safety";
 
@@ -304,6 +305,8 @@ export function ExerciseStep(props: Props) {
         <p class="text-sm font-semibold">Extra set: {focusFor(ex())} still feels weak.</p>
       </Show>
 
+      <LevelRow training={props.training} exerciseId={ex().id} sessionId={props.sessionId} held={props.item.held} />
+
       <LastTime item={props.item} />
 
       {/* FB-014: one compact row per set (set, load, count, check), like a gym log. */}
@@ -485,7 +488,7 @@ function RestBar(props: { left: number; exercise: string; next: string; onSkip: 
   return (
     <Portal>
       <div
-        class="fixed inset-x-0 bottom-0 z-20 bg-neutral px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-neutral-content shadow-lg"
+        class="fixed inset-x-0 bottom-0 z-40 bg-neutral px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-neutral-content shadow-lg"
         role="timer"
         aria-label="Rest"
         aria-live="off"

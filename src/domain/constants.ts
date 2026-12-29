@@ -159,3 +159,10 @@ export const FLEXIBLE_SESSIONS_PER_WEEK = 2;
 /** FB-058 (assumption): a weekday is the person's own day once it was used in this many weeks of the look-back. */
 export const ROUTINE_MIN_WEEKS = 2;
 export const ROUTINE_LOOKBACK_DAYS = 28;
+
+/** ASSUMPTION (FB-075): this much stronger is one strength level. */
+export const LEVEL_SHARE = 0.1;
+/** ASSUMPTION (FB-075): a level is read at this many reps. */
+export const LEVEL_REPS = 10;
+/** ASSUMPTION (FB-075): weights shown ahead on the road. */
+export const ROAD_AHEAD = 4;

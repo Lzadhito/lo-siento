@@ -10,6 +10,8 @@ import * as walkCopy from "../walk/copy";
 import { bodyPartFocus } from "../../content";
 import { markTooEasy, pickNext, type LoadChange } from "./actions";
 import * as copy from "./copy";
+import { NewLevels } from "../progress/StrengthLevels";
+import type { GroupStrength } from "../progress/strength";
 import { BodyIcon } from "./BodyIcon";
 import { ScaleRow } from "./ScaleRow";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
@@ -132,7 +134,7 @@ function Chips(props: { ask: string; choices: { id: string; name: string }[]; on
   );
 }
 
-export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes". */ name: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean };
+export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes". */ name: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean; /** FB-075 */ levels: GroupStrength[] };
 
 /** F25: screenshot-friendly. Never shows body weight or food. */
 export function DoneScreen(props: { profile: Profile; sessionId: string; changes: LoadChange[]; recap?: SessionRecap }) {
@@ -179,6 +181,7 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
           </div>
         )}
       </Show>
+      <NewLevels groups={props.recap?.levels ?? []} />
       <Show when={props.changes.some((c) => c.askTooEasy)}>
         <Chips
           ask={copy.tooEasyAsk}

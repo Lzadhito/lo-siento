@@ -95,3 +95,18 @@ export const shareSend = "Share picture";
 export const shareHow = "Pick Instagram, or any other app, in your phone's share menu.";
 export const shareSave = "Save picture";
 export const shareFailed = "Couldn't make the picture on this phone.";
+
+// FB-075: strength levels. Only ever up, so there is nothing to say about a lighter day.
+export const levelsTitle = "Strength levels";
+export const levelsEmpty = "Finish a workout with weights and your levels show up here.";
+export const levelsNew = "New strength levels";
+export const level = (n: number) => `Level ${n}`;
+export const levelNew = "New";
+export const levelUp = (group: string, n: number) => `${group} level ${n}`;
+export const levelNext = (what: string) => `Next: ${what}`;
+export const levelBar = "To the next level";
+export const levelOpen = (name: string, n: number) => `${name}, strength level ${n}. See the road`;
+export const levelRoad = (name: string) => `${name}, the road ahead`;
+export const levelHere = "You are here";
+export const levelNextStop = "Next";
+export const levelDone = "Done";

@@ -580,3 +580,24 @@
 @media (prefers-reduced-motion: reduce) {
   .reward-burst, .reward-burst > span, .reward-moment { animation: none; }
 }
+
+/* FB-075: strength levels. A gold badge, and a road of weights under the rest and countdown bars. */
+.level-badge,
+.level-stop {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+.level-badge { border-radius: 0.85rem; }
+.level-stop { width: 50px; height: 50px; flex: none; border-radius: 999px; font-size: 1.1rem; }
+.level-stop-done { background: var(--color-success); color: var(--color-success-content); }
+.level-stop-next,
+.level-stop-ahead { background: var(--color-base-100); color: var(--color-base-content); }
+.level-road-line { stroke: var(--ink); }
+.level-road-way { stroke: var(--color-base-300); }
+.level-road-passed { stroke: var(--color-success); }
+.road-sheet.modal { z-index: 30; }
