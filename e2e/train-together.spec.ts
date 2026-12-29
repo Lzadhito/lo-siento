@@ -34,10 +34,18 @@ test("invite a friend to train, answered with one tap, and cancelled again", asy
   await expect(bo.getByText("Walk · Tomorrow evening")).toBeVisible();
   await expect(friendsTab(bo)).toHaveAccessibleName(/someone is waiting/);
   await fits(bo);
+  // Looking is not answering: the dot stays until Bo says something.
   await friendsTab(bo).click();
   await shot(bo, "2-invited");
+  const journey = bo.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey" });
+  await journey.click();
+  await expect(friendsTab(bo)).toHaveAccessibleName(/someone is waiting/);
+  await shot(bo, "2b-dot");
+  await friendsTab(bo).click();
   await bo.getByRole("button", { name: "I'm in" }).click();
   await expect(bo.getByText("You're in")).toBeVisible();
+  await journey.click();
+  await expect(friendsTab(bo)).toHaveAccessibleName("Friends");
 
   // Sam sees the answer on Home, then the plan in the feed, and cancels it.
   await sam.goto("/");

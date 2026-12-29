@@ -36,19 +36,16 @@ test("a class gets a high five sent offline, answered with one tap, and both see
   await bo.context().setOffline(false);
   await expect.poll(() => server.rows("reactions").map((r) => [r.from_user, r.to_user, r.session_id, r.emoji])).toEqual([[server.other.id, server.user.id, "c1", "✋"]]);
 
-  // Sam gets a dot on the tab and the card on Home. Opening Friends clears the dot.
+  // Sam gets the card on Home. A high five asks nothing, so no dot on Friends.
   await sam.goto("/");
   await expect(sam.getByText("Bo high fived you")).toBeVisible();
-  await expect(friendsTab(sam)).toHaveAccessibleName(/someone is waiting/);
+  await expect(friendsTab(sam)).toHaveAccessibleName("Friends");
   await fits(sam);
   await shot(sam, "3-home-answer");
   await friendsTab(sam).click();
   await expect(sam.getByRole("button", { name: "High five back Bo" })).toBeVisible();
   await fits(sam);
   await shot(sam, "4-friends-tab");
-  await sam.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Journey" }).click();
-  await expect(friendsTab(sam)).toHaveAccessibleName("Friends");
-  await friendsTab(sam).click();
   await sam.getByRole("button", { name: "High five back Bo" }).click();
   await expect(sam.getByText("High five with Bo!")).toBeVisible();
   await expect.poll(() => server.rows("reactions").length).toBe(2);

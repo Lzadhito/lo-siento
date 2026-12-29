@@ -25,9 +25,9 @@ export function BottomNav() {
             <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d={item.icon} />
             </svg>
-            {/* A small dot, with no number, while a friend waits for an answer (FB-049). */}
+            {/* A small dot, with no number, only while something needs my answer (FB-049, FB-085). */}
             <Show when={item.href === "/friends" && !active(item.href) && waiting()}>
-              <span class="status status-primary absolute -top-1 -right-2 size-3 border-2 border-base-content" aria-hidden="true" />
+              <span class="status status-error absolute -top-1 -right-2 size-3 border-2 border-base-content" aria-hidden="true" />
             </Show>
           </span>
           <span class="dock-label">{item.label}</span>
