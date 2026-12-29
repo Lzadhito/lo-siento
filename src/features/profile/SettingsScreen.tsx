@@ -8,6 +8,7 @@ import { ThemePicker } from "./ThemePicker";
 import { NotifyCard } from "../notify/NotifyCard";
 import type { Profile } from "../../data/types";
 import { TimerAlertSwitch } from "../timer/TimerAlertSwitch";
+import { ISTIQAMAH_URL, istiqamah } from "../istiqamah/links";
 import { PageTitle } from "../../app/PageTitle";
 
 /** Account settings, opened from the avatar menu at the top right. */
@@ -46,6 +47,15 @@ function SettingsBody(props: { profile: Profile }) {
       <TimerAlertSwitch />
       <NotifyCard profile={props.profile} />
       <ThemePicker />
+      <a href={ISTIQAMAH_URL} target="_blank" rel="noreferrer" aria-label={istiqamah.name} class="flex items-center gap-3 rounded-box border border-base-300 p-3">
+        <img src="/istiqamah.svg" alt="" class="size-10 shrink-0 rounded-xl" />
+        <span class="grow">
+          <span class="block text-sm opacity-70">{istiqamah.also}</span>
+          <span class="block font-bold">{istiqamah.name}</span>
+          <span class="block text-sm">{istiqamah.tagline}</span>
+        </span>
+        <span aria-hidden="true">↗</span>
+      </a>
       <DownloadData profile={props.profile} />
       <DeleteAccount />
       <p class="text-center text-xs opacity-70">

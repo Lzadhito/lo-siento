@@ -116,3 +116,4 @@ Move finished rows here to keep the Inbox short. Keep the ID. Audit of 18 Dec: e
 | FB-013 | Hide scrollbars across the app | done (prompt text from another session) | pushed to master |
 | FB-014 | Workout page too packed: compact set rows (Set N, load, reps, check), smaller "how many more" picker, all sections on one page with a sticky section tab bar, completed sections and tabs highlighted | done: one-page session with sticky section tabs and compact set rows (merged 18 Dec) | PR #27 |
 | FB-021 | Program: add pull-up (example) | dropped: duplicate of FB-022, not a prompt found in the thread | |
+| FB-079 | Advertise Istiqamah inside Side Quest | done: card after a workout (signed in, from the third), Settings row, line at a new crown | istiqamah-promo |
