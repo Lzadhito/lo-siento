@@ -14,6 +14,7 @@ import { PATH_STEPS } from "../../domain/constants";
 import { newCrown } from "../../domain/quest/crown";
 import { stepOnPath } from "../../domain/quest/quest";
 import * as quest from "../quest/copy";
+import { ISTIQAMAH_URL, istiqamah } from "../istiqamah/links";
 import { questOf, type Quest } from "../quest/data";
 import { Crowning } from "../quest/Crowning";
 import { Road } from "../quest/Road";
@@ -106,7 +107,17 @@ export function RewardMoment(props: { profile: Profile }) {
               <>
                 <h2 class="text-3xl font-bold">{stepOnPath(s().to) === PATH_STEPS ? quest.pathDone : quest.momentTitle(stepOnPath(s().to))}</h2>
                 <Show when={newCrown(s().from, s().to)} fallback={<Road profile={props.profile} steps={s().to} at={stepOnPath(s().to)} />}>
-                  {(stage) => <Crowning profile={props.profile} stage={stage()} />}
+                  {(stage) => (
+                    <>
+                      <Crowning profile={props.profile} stage={stage()} />
+                      <a href={ISTIQAMAH_URL} target="_blank" rel="noreferrer" class="flex items-center gap-2 text-left text-sm">
+                        <img src="/istiqamah.svg" alt="" class="size-8 shrink-0 rounded-lg" />
+                        <span>
+                          {istiqamah.crownLine} <strong class="underline">{istiqamah.name}</strong>.
+                        </span>
+                      </a>
+                    </>
+                  )}
                 </Show>
                 <Show when={data()?.quest.doubled}>
                   <p class="font-bold">{quest.welcomeBack}</p>
