@@ -21,6 +21,7 @@ function fakeApi(over: Partial<SyncApi> = {}) {
     friendMoves: async () => [],
     friendLevelUps: async () => [],
     friendQuiet: async () => [],
+    trainInvites: async () => [],
     pokes: async () => [],
     answerPoke: async () => {},
     togetherDays: async () => [],
@@ -253,6 +254,14 @@ describe("pullShared", () => {
     await pullShared(fakeApi().api, ctx);
     expect(await db.friend_feed.count()).toBe(0);
     expect(await db.friend_list.count()).toBe(0);
+  });
+
+  test("invites are kept only from friends, and replaced each time (FB-083)", async () => {
+    const invite = { id: "i1", user_id: friend().user_id, mine: true, kind: "gym" as const, day: "2026-12-22", part: "morning" as const, answer: null };
+    await pullShared(fakeApi({ friends: async () => [friend()], trainInvites: async () => [invite, { ...invite, id: "i2", user_id: "zed" }] }).api, ctx);
+    expect(await db.train_invites.toArray()).toEqual([invite]);
+    await pullShared(fakeApi({ friends: async () => [friend()] }).api, ctx);
+    expect(await db.train_invites.count()).toBe(0);
   });
 
   test("levels and quiet friends are joined to the caches, and gone when the server stops naming them (FB-083)", async () => {

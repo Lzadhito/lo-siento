@@ -17,9 +17,11 @@ export function FriendActivity(props: { user: string; now?: () => Date }) {
         <ul class="mt-2 flex flex-col gap-2">
           <For each={items()}>
             {(item) => (
-              <li class="flex items-baseline justify-between gap-3">
+              <li>
+                <a href={`/friends/workout/${item.session_id}`} class="flex min-h-11 items-center justify-between gap-3">
                 <span class="min-w-0">{feedLine(item)}</span>
-                <span class="shrink-0 text-sm opacity-70">{whenLabel(item.finished_at, now())}</span>
+                <span class="shrink-0 text-sm opacity-70">{whenLabel(item.finished_at, now())} ›</span>
+                </a>
               </li>
             )}
           </For>

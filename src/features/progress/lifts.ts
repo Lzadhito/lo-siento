@@ -28,7 +28,7 @@ export const fullestLift = (all: Lift[]): Lift | undefined => all.reduce<Lift | 
 export const unitOf = (metric: HistoryMetric, timed: boolean) => (metric === "kg" ? "kg" : timed ? "sec" : "reps");
 
 /** "20 kg × 12, 12 · 22.5 kg × 10". The spaces inside a weight don't break, so a line never ends on "×". */
-export function setsText(day: HistoryDay, timed: boolean): string {
+export function setsText(day: Pick<HistoryDay, "sets">, timed: boolean): string {
   const groups: { kg: number | null; reps: number[] }[] = [];
   for (const s of day.sets) {
     const g = groups.at(-1);

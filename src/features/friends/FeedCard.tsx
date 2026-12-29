@@ -21,10 +21,10 @@ export function Hills(props: { look: Look; children: JSX.Element; class?: string
 }
 
 /** FB-083: one slim, wide card of the feed: who on the left, what and one button on the right. */
-export function FeedCard(props: { look: Look; people: Pick<Person, "display_name" | "avatar">[]; title: string; sub?: string; children?: JSX.Element }) {
+export function FeedCard(props: { look: Look; people: Pick<Person, "display_name" | "avatar">[]; title: string; /** Where a tap on the card goes. */ href?: string; sub?: string; children?: JSX.Element }) {
   const two = () => props.people.slice(0, 2);
   return (
-    <div class="card flex-row overflow-hidden bg-base-200">
+    <div class="card relative flex-row overflow-hidden bg-base-200">
       <Hills look={props.look} class="w-24 border-r-3 border-(--ink)">
         <For each={two()}>
           {(p, i) => (
@@ -36,12 +36,19 @@ export function FeedCard(props: { look: Look; people: Pick<Person, "display_name
       </Hills>
       <span class="flex min-h-26 min-w-0 flex-1 flex-col justify-between gap-2 p-3">
         <span class="flex flex-col">
-          <h2 class="text-lg leading-tight wrap-anywhere">{props.title}</h2>
+          <h2 class="text-lg leading-tight wrap-anywhere">
+            <Show when={props.href} fallback={props.title}>
+              {/* Covers the whole card, under its button. */}
+              <a href={props.href} class="after:absolute after:inset-0">
+                {props.title}
+              </a>
+            </Show>
+          </h2>
           <Show when={props.sub}>
             <span class="text-sm">{props.sub}</span>
           </Show>
         </span>
-        <span class="flex justify-end">{props.children}</span>
+        <span class="flex justify-end"><span class="relative z-1">{props.children}</span></span>
       </span>
     </div>
   );
