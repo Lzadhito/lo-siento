@@ -5,11 +5,13 @@ import { walkRoad, type StopId } from "../../domain/onboarding/stops";
 import { LEVELS, recommendLevel } from "../../domain/profile/level";
 import { DAY_NAMES, toggleDay } from "../../domain/week/plan";
 import { Avatar } from "../../app/Avatar";
+import { toggleQuest, WORKOUT } from "../../content";
 import { AVATARS } from "../../content/avatars";
 import { supabase } from "../../data/supabase";
 import { signIn } from "../../data/syncRunner";
 import { formatHour, REMIND_HOURS } from "../notify/push";
 import { CheckIcon, type CheckIconId } from "../safety/CheckIcon";
+import { QuestTiles } from "../profile/QuestTiles";
 import { notMedicalAdvice, screening } from "../safety/copy";
 import * as copy from "./copy";
 import { checkAnswers, finishOnboarding } from "./finish";
@@ -48,6 +50,7 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
     set({ [key]: numOrUndefined(value) });
   };
 
+  const quests = () => a().side_quests ?? [];
   const picked = () => (a().days ?? []).length;
   const recommended = () => (a().sex ? recommendLevel(a().sex!) : undefined);
   const level = () => LEVELS.find((l) => l.id === withLevel(a()).level);
@@ -188,6 +191,12 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
 
         <Stretch place="river" state={road().stops.plan} me={me()} />
         <Stop id="plan">
+          <Group legend={copy.quests.label}>
+            <QuestTiles picked={quests()} onToggle={(id) => set({ side_quests: toggleQuest(quests(), id) })} />
+            {err("side_quests")}
+            <Hint text={copy.quests.hint} />
+          </Group>
+
           <Group legend={copy.days.label}>
             <div class="grid grid-cols-7 gap-1">
               <For each={DAY_NAMES}>
@@ -199,18 +208,21 @@ export function OnboardingScreen(props: { onDone?: () => void }) {
             <Hint text={picked() > 0 ? copy.days.count(picked()) : copy.days.none} />
           </Group>
 
-          <Group legend={copy.level.label}>
-            <div class="grid grid-cols-3 gap-2">
-              <For each={LEVELS}>{(l) => <Pick label={l.label} small on={level()?.id === l.id} onClick={() => set({ level: l.id })} />}</For>
-            </div>
-            {err("level")}
-            <Show when={level()} fallback={<Hint text={copy.level.steady} />}>
-              <p class="text-sm opacity-90" role="status">
-                {level()!.short}
-                <Show when={level()!.id === recommended()}> <span class="badge badge-primary badge-sm">Recommended</span></Show>
-              </p>
-            </Show>
-          </Group>
+          {/* The level sets gym weights. Without the gym the recommended one is saved, ready for later. */}
+          <Show when={quests().includes(WORKOUT)}>
+            <Group legend={copy.level.label}>
+              <div class="grid grid-cols-3 gap-2">
+                <For each={LEVELS}>{(l) => <Pick label={l.label} small on={level()?.id === l.id} onClick={() => set({ level: l.id })} />}</For>
+              </div>
+              {err("level")}
+              <Show when={level()} fallback={<Hint text={copy.level.steady} />}>
+                <p class="text-sm opacity-90" role="status">
+                  {level()!.short}
+                  <Show when={level()!.id === recommended()}> <span class="badge badge-primary badge-sm">Recommended</span></Show>
+                </p>
+              </Show>
+            </Group>
+          </Show>
 
           <Group legend={screening.question}>
             <div class="grid grid-cols-2 gap-3">

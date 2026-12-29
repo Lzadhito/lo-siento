@@ -32,6 +32,7 @@ function fill(u: Utils, sex: "Male" | "Female" = "Female") {
   type(u, "Height (cm)", "155");
   type(u, "Weight (kg)", "62");
   click(u, sex);
+  click(u, "Gym");
   for (const day of ["Mon", "Thu", "Sat"]) click(u, day);
 }
 const pressed = (u: Utils, name: string) => u.getByRole("button", { name }).getAttribute("aria-pressed");
@@ -41,7 +42,7 @@ describe("onboarding", () => {
     const u = render(() => <OnboardingScreen />);
     expect(u.getByRole("heading", { level: 1 }).textContent).toBe("Your throne is waiting");
     for (const label of ["Nickname", "Birth year", "Height (cm)", "Weight (kg)", "Remind me at", "3rd workout treat"]) expect(u.getByLabelText(label), label).toBeTruthy();
-    for (const name of ["Sex", "Training days (optional)", "Your level", "Anything we should know about?"]) expect(u.getByRole("group", { name }), name).toBeTruthy();
+    for (const name of ["Sex", "Your side quests", "Training days (optional)", "Anything we should know about?"]) expect(u.getByRole("group", { name }), name).toBeTruthy();
     expect(u.getByText("This app gives general guidance. It isn't medical advice.")).toBeTruthy();
     expect(u.getByText(/People can find you by nickname\. Friends you accept see your sessions/)).toBeTruthy();
     expect(u.queryByText(/partner|household|share/i)).toBeNull();
@@ -62,6 +63,8 @@ describe("onboarding", () => {
     click(u, "Female");
     expect(stops()).toEqual(["done", "done", "here", "ahead"]);
     click(u, "Mon");
+    expect(stops()[2]).toBe("here");
+    click(u, "Padel");
     expect(atThrone()).toBe(false);
     type(u, "3rd workout treat", "New socks");
     expect(stops()).toEqual(["done", "done", "done", "done"]);
@@ -106,7 +109,7 @@ describe("onboarding", () => {
     const onDone = vi.fn();
     const u = render(() => <OnboardingScreen onDone={onDone} />);
     click(u, "Let's go");
-    for (const message of ["Add a nickname", "Add your birth year", "Add your height", "Add your weight", "Pick one"]) expect(u.getByText(message), message).toBeTruthy();
+    for (const message of ["Add a nickname", "Add your birth year", "Add your height", "Add your weight", "Pick one", "Pick at least one"]) expect(u.getByText(message), message).toBeTruthy();
     expect(u.queryByText("Pick a level")).toBeNull();
     expect(document.activeElement).toBe(u.getByLabelText("Nickname"));
     expect(onDone).not.toHaveBeenCalled();
@@ -152,6 +155,7 @@ describe("onboarding", () => {
 
   test("the level follows the recommendation until another is picked", () => {
     const u = render(() => <OnboardingScreen />);
+    click(u, "Gym");
     click(u, "Male");
     expect(pressed(u, "Getting steady")).toBe("true");
     expect(u.getByText("Recommended")).toBeTruthy();
@@ -161,6 +165,25 @@ describe("onboarding", () => {
     expect(u.queryByText("Recommended")).toBeNull();
     click(u, "Male");
     expect(pressed(u, "Going strong")).toBe("true");
+  });
+
+  test("sports only: no gym level asked, and the picks are saved (FB-077)", async () => {
+    const onDone = vi.fn();
+    const u = render(() => <OnboardingScreen onDone={onDone} />);
+    expect(u.queryByRole("group", { name: "Your level" })).toBeNull();
+    fill(u, "Male");
+    expect(u.getByRole("group", { name: "Your level" })).toBeTruthy();
+    click(u, "Gym");
+    expect(u.queryByRole("group", { name: "Your level" })).toBeNull();
+    click(u, "Let's go");
+    expect(u.getByText("Pick at least one")).toBeTruthy();
+    expect(onDone).not.toHaveBeenCalled();
+    click(u, "Swimming");
+    click(u, "Padel");
+    expect(u.queryByText("Pick at least one")).toBeNull();
+    click(u, "Let's go");
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect((await list("profiles"))[0]).toMatchObject({ side_quests: ["padel", "swimming"], level: "steady", tier: "tier_1" });
   });
 
   test("closing halfway keeps the answers", () => {
