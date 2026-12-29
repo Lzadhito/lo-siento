@@ -4,9 +4,9 @@ import { createSignal, flush } from "solid-js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { SyncState } from "../../data/syncRunner";
 
-const m = vi.hoisted(() => ({ signIn: vi.fn(), syncNow: vi.fn(), deleteAccount: vi.fn(), state: (() => ({})) as () => object, waiting: false, problem: null as string | null, started: false }));
+const m = vi.hoisted(() => ({ signIn: vi.fn(), syncNow: vi.fn(), deleteAccount: vi.fn(), chooseData: vi.fn(), state: (() => ({})) as () => object, waiting: false, problem: null as string | null, started: false }));
 vi.mock("../../data/supabase", () => ({ supabase: {}, supabaseApi: vi.fn(), supabaseEstimator: vi.fn() }));
-vi.mock("../../data/syncRunner", () => ({ signIn: m.signIn, syncNow: m.syncNow, deleteAccount: m.deleteAccount, signOut: vi.fn(), syncState: () => m.state(), awaitingRestore: () => m.waiting }));
+vi.mock("../../data/syncRunner", () => ({ signIn: m.signIn, syncNow: m.syncNow, deleteAccount: m.deleteAccount, signOut: vi.fn(), chooseData: m.chooseData, leaveChoice: vi.fn(), syncState: () => m.state(), awaitingRestore: () => m.waiting }));
 vi.mock("../../data/authReturn", () => ({
   cameBackFromGoogle: false,
   signInProblem: () => m.problem,
@@ -25,7 +25,7 @@ const { db } = await import("../../data/db");
 const { create } = await import("../../data/repo");
 const copy = await import("./copy");
 
-const base: SyncState = { ready: true, signedIn: false, email: null, userId: null, restored: false, lastSync: null, error: null, left: 0 };
+const base: SyncState = { ready: true, signedIn: false, email: null, userId: null, restored: false, lastSync: null, error: null, left: 0, choice: null };
 let set: (p: Partial<SyncState>) => void;
 const renderAt = (path: string) => render(() => <App Router={createAppRouter(memoryHistory(path))} />);
 const addProfile = () =>
@@ -105,6 +105,41 @@ describe("after sign-in", () => {
     fireEvent.click(u.getByRole("button", { name: copy.retry }));
     expect(m.syncNow).toHaveBeenCalled();
     expect(u.getByRole("link", { name: copy.skip })).toBeTruthy();
+  });
+});
+
+describe("data on the phone and in the account", () => {
+  const choice = {
+    account: { name: "Sam", avatar: null, workouts: 12, lastWorkout: "2026-12-20T05:00:00Z", foodDays: 5, weightKg: 75.4, weighIns: 1 },
+    phone: { name: "Guest", avatar: null, workouts: 1, lastWorkout: "2026-12-28T05:00:00Z", foodDays: 0, weightKg: 76, weighIns: 0 },
+  };
+
+  test("Home leads to the choice, which previews both", async () => {
+    await addProfile();
+    set({ signedIn: true, userId: "u1", choice });
+    const u = renderAt("/");
+    const account = await u.findByRole("region", { name: copy.choice.account.title });
+    expect(account.textContent).toContain("12workouts");
+    expect(account.textContent).toContain("Last workout 20 Dec 2026");
+    expect(u.getByRole("region", { name: copy.choice.phone.title }).textContent).toContain("1workout");
+  });
+
+  test("a second tap names what goes, and nothing happens before it", async () => {
+    set({ signedIn: true, userId: "u1", choice });
+    m.chooseData.mockResolvedValue(false);
+    const u = renderAt("/login");
+    fireEvent.click(await u.findByRole("button", { name: copy.choice.phone.use }));
+    flush();
+    expect(u.getByText(/removes 12 workouts, 5 days of food and 1 weigh-in from your account, on every phone/)).toBeTruthy();
+    fireEvent.click(u.getByRole("button", { name: copy.choice.back }));
+    flush();
+    expect(m.chooseData).not.toHaveBeenCalled();
+    fireEvent.click(u.getByRole("button", { name: copy.choice.account.use }));
+    flush();
+    expect(u.getByText(/removes 1 workout from this phone/)).toBeTruthy();
+    fireEvent.click(u.getByRole("button", { name: copy.choice.confirm }));
+    await waitFor(() => expect(u.getByText(copy.choice.failed)).toBeTruthy());
+    expect(m.chooseData).toHaveBeenCalledWith("account");
   });
 });
 

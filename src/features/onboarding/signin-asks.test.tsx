@@ -10,7 +10,7 @@ vi.mock("../../data/syncRunner", () => ({
   syncNow: vi.fn(),
   awaitingRestore: () => false,
   deleteAccount: vi.fn(),
-  syncState: () => ({ ready: true, restored: auth.signedIn, signedIn: auth.signedIn, userId: auth.signedIn ? "u1" : null, email: null, lastSync: null, error: null, left: 0 }),
+  syncState: () => ({ ready: true, restored: auth.signedIn, signedIn: auth.signedIn, userId: auth.signedIn ? "u1" : null, email: null, lastSync: null, error: null, left: 0, choice: null }),
 }));
 vi.mock("../notify/push", async (orig) => ({
   ...(await orig<typeof import("../notify/push")>()),

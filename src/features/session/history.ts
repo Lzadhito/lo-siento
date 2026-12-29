@@ -39,8 +39,11 @@ export async function readTraining(profileId: string): Promise<Training> {
     list("gym_machines"),
     list("class_logs", mine),
   ]);
-  return { sessions, sets, settings, pains, swaps, machines, classes: logs.filter((c) => !findMove(c.class_type)), walks: logs.filter((c) => findMove(c.class_type)) };
+  return { sessions, sets, settings, pains, swaps, machines, ...splitClassLogs(logs) };
 }
+
+/** Classes and walks share a table; only the kind tells them apart. */
+export const splitClassLogs = (logs: ClassLog[]) => ({ classes: logs.filter((c) => !findMove(c.class_type)), walks: logs.filter((c) => findMove(c.class_type)) });
 
 const byTime = <T extends { created_at: string }>(a: T, b: T) => a.created_at.localeCompare(b.created_at);
 

@@ -33,6 +33,8 @@ Picked for M0 (14-15 Dec 2026) after a Solid 2.0 compatibility spike (router, De
 - Friend data (F42) is fetched separately and **removed from Dexie** as soon as a friend unfriends or stops sharing: the caches are replaced on every fetch.
 
 ### Restore on sign-in
+- Signing in on a phone used as a guest first asks the server for the account's profile (`settleAccount` in `src/data/account.ts`). None: the phone's data moves into the account. One, and nothing logged on the phone: the account opens and the setup answers go. Both have logged data: `/login` shows a preview of each and the person picks. Until then nothing is sent, mixed or removed.
+- "Use phone data" soft-deletes the account's rows and adds the phone's through the outbox, all stamped now so other phones follow. The account's profile row keeps its id and its sharing switches.
 - Every sync first asks for the account's own profile. If the server has one, it replaces a profile made on this phone, and logs made here move under it.
 - Then it sends the outbox, then pulls the person's own rows: everything the first time, later only changes (with a 7-day look-back for changes another phone sent late). Rows with an unsent change are never overwritten.
 - Known limit: with two phones, a change one phone kept offline for more than 7 days may not reach the other until it is edited again. The server always has it.

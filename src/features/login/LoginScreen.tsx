@@ -5,6 +5,7 @@ import { supabase } from "../../data/supabase";
 import { signIn, syncNow, syncState } from "../../data/syncRunner";
 import { clearDraft } from "../onboarding/storage";
 import { useProfile } from "../profile/profileStore";
+import { ChooseData } from "./ChooseData";
 import * as copy from "./copy";
 
 /** Google sign-in starts and ends here: it shows any problem, waits for the person's data, then opens the app. */
@@ -91,6 +92,7 @@ export function LoginScreen() {
           </>
         }
       >
+        <Show when={!syncState().choice} fallback={<ChooseData choice={syncState().choice!} />}>
         <div class="flex flex-1 flex-col items-center justify-center gap-3 text-center" role="status">
           <Show when={!stuck()}>
             <span class="loading loading-dots loading-lg text-primary" aria-hidden="true" />
@@ -108,6 +110,7 @@ export function LoginScreen() {
             {copy.skip}
           </a>
         </div>
+        </Show>
       </Show>
     </section>
   );

@@ -1,10 +1,11 @@
 import { createSignal } from "solid-js";
-import { activeAccount, adoptAccount, forgetAccount } from "./account";
+import { activeAccount, forgetAccount, keepAccountData, keepPhoneData, settleAccount, type DataChoice } from "./account";
 import { clearSignInStarted, markSignInStarted } from "./authReturn";
 import { list, update } from "./repo";
 import { pullOwn, pullProfile, pullShared, pushOutbox, wasRestored } from "./sync";
 import { deleteAccountOnServer, supabase, supabaseApi, supabaseEstimator } from "./supabase";
 import { estimatePending } from "../features/food/estimate";
+import { clearPendingReminder } from "../features/onboarding/storage";
 import { announceAnswer, announceHighFive, announceQuestion } from "../features/notify/push";
 import { db, dbNameFor } from "./db";
 import { HIGH_FIVE } from "../domain/friends/highFive";
@@ -20,8 +21,10 @@ export type SyncState = {
   lastSync: string | null;
   error: string | null;
   left: number;
+  /** Signed in with data on this phone and in the account: /login asks which to use, and nothing syncs until then. */
+  choice: DataChoice | null;
 };
-const [state, setState] = createSignal<SyncState>({ ready: !supabase, signedIn: false, email: null, userId: null, restored: false, lastSync: null, error: null, left: 0 });
+const [state, setState] = createSignal<SyncState>({ ready: !supabase, signedIn: false, email: null, userId: null, restored: false, lastSync: null, error: null, left: 0, choice: null });
 const patch = (p: Partial<SyncState>) => setState((s) => ({ ...s, ...p }));
 export const syncState = state;
 
@@ -45,9 +48,16 @@ export async function syncNow(): Promise<void> {
   try {
     const { data } = await supabase.auth.getSession();
     const user = data.session?.user;
-    // Right after sign-in the app may still have the guest database open; it reloads into the account's own.
-    if (!user || db.name !== dbNameFor(user.id)) return;
+    if (!user) return;
     const api = supabaseApi(supabase);
+    // Right after sign-in the app still has the guest database (or another account's) open.
+    if (activeAccount() !== user.id) {
+      const settled = await settleAccount(api, user.id);
+      if (settled === "reload") location.reload();
+      else patch({ choice: settled, error: null });
+      return;
+    }
+    if (db.name !== dbNameFor(user.id)) return; // settled, and about to reload
     // First: if the account already has a profile, it replaces one made on this phone.
     const ctx = { userId: user.id, ...(await pullProfile(api, user.id)) };
     const profile = (await list("profiles"))[0];
@@ -91,10 +101,9 @@ export function startSync(): void {
       if (user) clearSignInStarted();
       // Known before `ready`, so a phone that already has its data never flashes the restore screen.
       const restored = (await restoredBefore) || state().restored;
-      patch({ ready: true, signedIn: !!user, email: user?.email ?? null, userId: user?.id ?? null, restored });
-      if (!user) return;
-      if (await adoptAccount(user.id)) location.reload();
-      else void syncNow();
+      const sameUser = !!user && user.id === state().userId;
+      patch({ ready: true, signedIn: !!user, email: user?.email ?? null, userId: user?.id ?? null, restored, ...(sameUser ? {} : { choice: null }) });
+      if (user) void syncNow();
     }, 0);
   });
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && void syncNow());
@@ -109,6 +118,39 @@ export async function signIn(): Promise<void> {
   markSignInStarted();
   const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/login" } });
   if (error) location.assign("/login?error=failed");
+}
+
+/** Holds sync while `work` changes which data this phone has. Reloads when it worked; false means nothing changed. */
+async function holdingSync(work: () => Promise<void>): Promise<boolean> {
+  stopped = true;
+  while (running) await new Promise((r) => setTimeout(r, 100));
+  try {
+    await work();
+  } catch {
+    stopped = false;
+    return false;
+  }
+  location.reload();
+  return true;
+}
+
+/** The person's answer when both this phone and the account have data. */
+export async function chooseData(use: "account" | "phone"): Promise<boolean> {
+  const user = state().userId;
+  if (!supabase || !user || !state().choice) return false;
+  const api = supabaseApi(supabase);
+  return holdingSync(async () => {
+    if (use === "phone") return keepPhoneData(api, user);
+    await keepAccountData(user);
+    clearPendingReminder(); // a guest answer too; the account has its own reminder settings
+  });
+}
+
+/** Neither for now: signed out again, and this phone keeps its own data. */
+export async function leaveChoice(): Promise<boolean> {
+  const client = supabase;
+  if (!client) return false;
+  return holdingSync(async () => void (await client.auth.signOut({ scope: "local" })));
 }
 
 /** Sign out deletes this account's data from the phone, so it only goes once everything is sent. */

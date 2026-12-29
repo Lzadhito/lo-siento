@@ -57,13 +57,55 @@ test("a guest's data goes to the account, and a new phone gets it back without s
   await other.close();
 });
 
-test("someone who went through setup again keeps their first profile, and sync works", async ({ page, context }) => {
+/** An account that already has a profile, a yoga class and a meal. */
+function usedAccount() {
   const server = new FakeSupabase();
-  await server.attach(context);
   const at = "2026-12-10T05:00:00+00:00";
-  const stamps = { created_at: at, updated_at: at, deleted_at: null };
-  const user_id = server.user.id;
-  server.tables.set("profiles", new Map([["p1", { ...stamps, id: "p1", user_id, household_id: "h1", display_name: "Sari", sex: "F", birth_year: 1993, height_cm: 155, weight_kg: 62, activity_factor: 1.375, sessions_per_week: 3, tier: "tier_2", level: "starting", who: null, is_pregnant_or_breastfeeding: false, share_with_partner: false, share_with_friends: false, share_button: false }]]));
+  const mine = { created_at: at, updated_at: at, deleted_at: null, user_id: server.user.id };
+  const put = (table: string, row: Record<string, unknown> & { id: string }) => server.tables.set(table, new Map([[row.id, { ...mine, ...row }]]));
+  put("profiles", { id: "p1", household_id: "h1", display_name: "Sari", sex: "F", birth_year: 1993, height_cm: 155, weight_kg: 62, activity_factor: 1.375, sessions_per_week: 3, tier: "tier_2", level: "starting", who: null, is_pregnant_or_breastfeeding: false, share_with_partner: false, share_with_friends: false, share_button: false });
+  put("class_logs", { id: "c1", done_on: "2026-12-10", done_at: at, class_type: "yoga", custom_name: null, body_parts: ["full"], duration_min: 60, effort: "easy", note: null });
+  put("food_logs", { id: "f1", eaten_at: at, text: "Old meal", items: [], kcal: 300, protein_g: 10, source: "manual", status: "ok", corrected: false, kcal_min: null, kcal_max: null });
+  return server;
+}
+const live = (server: FakeSupabase, table: string) => server.rows(table).filter((r) => !r.deleted_at).map((r) => r.id);
+
+/** Logs a class on the phone as a guest, straight into its database, through the same outbox as the app. */
+const logClass = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("lo-siento");
+        open.onsuccess = () => {
+          const tx = open.result.transaction(["profiles", "class_logs", "outbox"], "readwrite");
+          const all = tx.objectStore("profiles").getAll();
+          all.onsuccess = () => {
+            const at = new Date().toISOString();
+            const row = { id: "guest-class", profile_id: all.result[0].id, done_on: at.slice(0, 10), done_at: at, class_type: "yoga", custom_name: null, body_parts: ["full"], duration_min: 45, effort: "easy", note: null, created_at: at, updated_at: at, deleted_at: null };
+            tx.objectStore("class_logs").put(row);
+            tx.objectStore("outbox").put({ id: "guest-out", table: "class_logs", row_id: row.id, op: "upsert", payload: row, created_at: at });
+          };
+          tx.oncomplete = () => (open.result.close(), resolve());
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+
+/** A guest with a logged class signs in to an account that has data too. */
+async function bothHaveData(page: Page) {
+  await page.goto("/");
+  await completeSetup(page); // as "Budi"
+  await planSaved(page);
+  await logClass(page);
+  await page.goto("/login");
+  await google(page).click();
+  await expect(page.getByRole("heading", { name: "Which one do you want?" })).toBeVisible();
+}
+const card = (page: Page, name: string) => page.getByRole("region", { name });
+
+test("someone who only went through setup again keeps their account, without a question", async ({ page, context }) => {
+  const server = usedAccount();
+  await server.attach(context);
   await page.goto("/");
   await completeSetup(page); // as "Budi"
   await planSaved(page);
@@ -72,9 +114,96 @@ test("someone who went through setup again keeps their first profile, and sync w
   await expect(home(page)).toBeVisible();
   await page.goto("/profile?tab=details");
   await expect(page.getByLabel("Nickname")).toHaveValue("Sari");
-  // Nothing is stuck: the plan made during the second setup reached the account.
-  await expect.poll(() => server.rows("week_plans").map((r) => r.user_id)).toEqual([user_id]);
   expect(server.rows("profiles")).toHaveLength(1);
+  expect(server.rows("week_plans")).toHaveLength(0);
+});
+
+test("both have data: the choice previews them, survives a reload, and the account can be kept", async ({ page, context }) => {
+  const server = usedAccount();
+  await server.attach(context);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await bothHaveData(page);
+  await expect(card(page, "In your account")).toContainText("Sari");
+  await expect(card(page, "In your account")).toContainText("Last workout 10 Dec 2026");
+  await expect(card(page, "On this phone")).toContainText("Budi");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choice-light.png`, fullPage: true });
+
+  // Closed without answering: nothing moved, and it asks again.
+  await page.goto("/");
+  await expect(card(page, "On this phone")).toBeVisible();
+  expect(live(server, "class_logs")).toEqual(["c1"]);
+
+  await page.getByRole("button", { name: "Use account data" }).click();
+  await expect(page.getByText("This removes 1 workout from this phone.")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/confirm-light.png`, fullPage: true });
+  await page.getByRole("button", { name: "Yes, use this" }).click();
+  await expect(home(page)).toBeVisible();
+  await page.goto("/profile?tab=details");
+  await expect(page.getByLabel("Nickname")).toHaveValue("Sari");
+  expect(live(server, "class_logs")).toEqual(["c1"]);
+  expect(live(server, "food_logs")).toEqual(["f1"]);
+});
+
+test("phone data can replace the account's, and a phone already signed in follows", async ({ page, context, browser, baseURL }) => {
+  const server = usedAccount();
+  await server.attach(context);
+  const other = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  await server.attach(other);
+  const second = await other.newPage();
+  await second.goto("/login");
+  await google(second).click();
+  await expect(home(second)).toBeVisible();
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("lo-siento:theme", "arcade-dark"));
+  await bothHaveData(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choice-dark.png`, fullPage: true });
+  await page.getByRole("button", { name: "Use phone data" }).click();
+  await expect(page.getByText("This removes 1 workout and 1 day of food from your account, on every phone.")).toBeVisible();
+  await page.getByRole("button", { name: "Yes, use this" }).click();
+  await expect(home(page)).toBeVisible();
+  await expect.poll(() => live(server, "class_logs")).toEqual(["guest-class"]);
+  await expect.poll(() => live(server, "food_logs")).toEqual([]);
+  expect(server.rows("profiles").map((p) => [p.id, p.display_name, p.share_with_friends])).toEqual([["p1", "Budi", false]]);
+
+  // The details form keeps what it opened with, so open it again once the sync on open has run.
+  await expect(async () => {
+    await second.goto("/profile?tab=details");
+    await expect(second.getByLabel("Nickname")).toHaveValue("Budi", { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await other.close();
+});
+
+test("not now signs out and keeps the phone as it was", async ({ page, context }) => {
+  const server = usedAccount();
+  await server.attach(context);
+  await bothHaveData(page);
+  await page.getByRole("button", { name: "Not now, sign out" }).click();
+  await page.getByRole("link", { name: "Use without an account" }).click();
+  await expect(home(page)).toBeVisible();
+  await page.goto("/profile?tab=details");
+  await expect(page.getByLabel("Nickname")).toHaveValue("Budi");
+  expect(live(server, "class_logs")).toEqual(["c1"]);
+});
+
+test("no answer from the server: the app keeps working on the phone's data and asks later", async ({ page, context }) => {
+  const server = usedAccount();
+  await server.attach(context);
+  await page.goto("/");
+  await completeSetup(page);
+  await planSaved(page);
+  await logClass(page);
+  await context.route("https://supabase.test/rest/**", (route) => route.abort());
+  await page.goto("/login");
+  await google(page).click();
+  // The Supabase client tries a few times first, about 7 seconds.
+  await expect(page.getByText("Couldn't get your data just now.")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("link", { name: "Skip for now" }).click();
+  await expect(home(page)).toBeVisible();
+  await context.unroute("https://supabase.test/rest/**");
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Which one do you want?" })).toBeVisible();
 });
 
 test("a brand new account goes to setup, and the profile is linked to it", async ({ page, context }) => {

@@ -10,7 +10,8 @@ The first two parts already work: the app opens on onboarding without an account
 - The choice is on `/login`: two cards, **In your account** and **On this phone**. Each shows the avatar and nickname, number of workouts and the last one's date, days with food logged, and the latest body weight.
 - **Use account data**: the phone's guest data is removed and the account opens.
 - **Use phone data**: the phone's data replaces the account's, on every phone. Friends and sharing switches stay as they are in the account.
-- *Open, for approval:* a third button, **Keep both**: the account's profile, with the workouts, food and weight of both. This is what happens silently today.
+- No "keep both": the person asking chose account or phone only (29 Dec 2026).
+- **Not now, sign out** leaves both as they are.
 - A choice that removes something needs a second tap that says what goes ("Removes 12 workouts from your account").
 
 ## When it doesn't ask
@@ -20,7 +21,7 @@ The first two parts already work: the app opens on onboarding without an account
 
 ## What stays
 - No login wall anywhere. Friends, reminders and AI food estimates still need an account, because they need the server.
-- Closing the app at the choice changes nothing. It comes back at the next open.
+- Closing the app at the choice changes nothing. It comes back at the next open, from Home only, so it never interrupts a workout.
 
 ## Capabilities
 ### Modified Capabilities
