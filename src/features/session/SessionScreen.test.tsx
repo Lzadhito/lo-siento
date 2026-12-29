@@ -35,13 +35,13 @@ beforeEach(async () => {
 });
 
 describe("today's brief (FB-023: its own page)", () => {
-  test("Home has the calendar, then a button to the brief", async () => {
+  test("Home has a button to the brief, then the calendar", async () => {
     const u = renderAt("/");
     const start = await u.findByRole("link", { name: "Start your first session" });
     expect(start.getAttribute("href")).toBe("/today");
-    expect(u.getByLabelText("This week").textContent).toContain("Your first session is ready");
+    expect(u.getByLabelText("This week").textContent).toContain("First crown: 1 workout");
     const calendar = u.getByLabelText("Calendar");
-    expect(calendar.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(start.compareDocumentPosition(calendar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(u.queryByText("Leg press")).toBeNull();
   });
 

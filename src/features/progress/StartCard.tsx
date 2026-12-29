@@ -1,8 +1,12 @@
 import { For, Show } from "solid-js";
-import { questsOf, wantsGym } from "../../content";
+import { wantsGym } from "../../content";
 import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { lastWeekBelowTarget, reached } from "../../domain/consistency/consistency";
+import { PATH_STEPS } from "../../domain/constants";
+import * as questCopy from "../quest/copy";
+import { questOf } from "../quest/data";
+import { NextStop, StrengthOffer } from "../quest/NextStop";
 import { openSession } from "../session/history";
 import { currentTimer } from "../walk/WalkPanel";
 import * as walkCopy from "../walk/copy";
@@ -12,7 +16,7 @@ import { StartButtons } from "./StartButtons";
 import { readProgress, type Progress } from "./data";
 
 /**
- * Home's one place to start: this week's count, the start button and the short version (FB-059). A reward that was
+ * Home's one place to start: this week's count, the next stop on the road (FB-078), the start button and the short version (FB-059). A reward that was
  * reached sits above it. A running walk or an unfinished session resumes straight away, so then there is no short
  * version; otherwise StartButtons offers what the person came for (FB-077).
  */
@@ -22,13 +26,13 @@ export function StartCard(props: { profile: Profile }) {
   return (
     <Show when={data()}>
       {(d) => {
+        const quest = () => questOf(d().training);
         const thisWeek = () => d().weeks.at(-1)!;
         const fresh = () => lastWeekBelowTarget(d().weeks) && thisWeek().count === 0;
         const due = () =>
           d().rewards.filter((r) => !r.claimed_at && reached({ type: r.milestone_type as MilestoneType, value: r.milestone_value }, d()));
         const open = () => !!openSession(d().training);
         const resuming = () => walking || open();
-        // Onboarding ends here: until the first session exists, the card says what to expect.
         const first = () => d().training.sessions.length === 0;
         const gym = () => wantsGym(props.profile.side_quests);
         return (
@@ -44,16 +48,17 @@ export function StartCard(props: { profile: Profile }) {
                 </div>
               )}
             </For>
-            <div class="card bg-base-200 gap-3 p-4" aria-label="This week">
+            <div class="card bg-base-100 gap-3 p-4" aria-label="This week">
               <div>
-                <p class="text-xl font-bold">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</p>
+                <div class="flex items-baseline justify-between gap-3">
+                  <h2 class="text-xl">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</h2>
+                  <p class="shrink-0 text-sm opacity-70">{questCopy.step(quest().path.at, PATH_STEPS)}</p>
+                </div>
                 <Show when={fresh()}>
                   <p class="mt-1">{gym() ? copy.freshStart : copy.freshSports}</p>
                 </Show>
-                <Show when={first() && !resuming()}>
-                  <p class="mt-1 text-sm opacity-70">{copy.firstQuest(gym(), questsOf(props.profile.side_quests).length > 1)}</p>
-                </Show>
               </div>
+              <NextStop quest={quest()} rewards={d().rewards} />
               <Show
                 when={resuming()}
                 fallback={<StartButtons profile={props.profile} first={first()} shortLeads={fresh()} />}
@@ -61,6 +66,9 @@ export function StartCard(props: { profile: Profile }) {
                 <a href={!walking && open() ? "/session" : "/today"} class="btn btn-lg btn-primary w-full">
                   {walking ? walkCopy.resume : copy.resumeToday}
                 </a>
+              </Show>
+              <Show when={gym()}>
+                <StrengthOffer profileId={props.profile.id} quest={quest()} />
               </Show>
             </div>
           </>

@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { celebrate, completeSetup } from "./helpers";
 
 const fits = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-const shot = (page: Page, name: string) => (process.env.SHOTS ? page.getByLabel("This week").screenshot({ path: `${process.env.SHOTS}/${name}.png` }) : null);
+const shot = (page: Page, name: string) => (process.env.SHOTS ? page.screenshot({ fullPage: true, path: `${process.env.SHOTS}/${name}.png` }) : null);
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });

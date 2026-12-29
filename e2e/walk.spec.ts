@@ -84,6 +84,6 @@ test("a 15-minute walk offline counts, moves the path and brings the next reward
   await expect(page.getByTestId("path-next")).toHaveText("2 more to: Foot massage");
   await fits();
   await page.clock.runFor(5000);
-  await page.getByLabel("Your path").scrollIntoViewIfNeeded();
+  await page.getByLabel("This week", { exact: true }).scrollIntoViewIfNeeded();
   await shot("home");
 });

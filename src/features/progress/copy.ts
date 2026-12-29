@@ -61,9 +61,6 @@ export const calendarLegendPlanned = "Plan";
 export const startToday = "Start today's session";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";
-/** FB-077: the first session or quest, by what the person came for. */
-export const firstQuest = (gym: boolean, several: boolean) =>
-  !gym ? "Your first quest is ready. Play, then log it here." : several ? "Your first quest is ready. Gym or sport, both count." : "Your first session is ready. Start with light weights, or pick a walk or a sport.";
 
 // FB-023: Everyday strength is saved by the Start session button, only when all four are answered.
 export const baselineDone = "All four in. They're saved when you start.";
