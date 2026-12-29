@@ -4,6 +4,7 @@ import { crownOf } from "../../content/crowns";
 import type { Profile } from "../../data/types";
 import { PATH_REWARD_STEPS, PATH_STEPS, PATH_STOPS } from "../../domain/constants";
 import { castleCrown, crownStage } from "../../domain/quest/crown";
+import { Castle, Tree } from "./Scenery";
 
 // FB-054: the twelve steps as a road to a castle. Colors (day and night) are the .road-* classes in styles.css.
 const W = 326;
@@ -51,14 +52,9 @@ export function Road(props: { profile: Profile; steps: number; at: number }) {
         <path d="M0 196Q110 160 220 192T326 178V258H0Z" class="road-hill-3" />
         <path d={ROAD} class="road-line" fill="none" stroke-width="27" />
         <path d={ROAD} class="road-way" fill="none" stroke-width="21" />
-        <Castle />
+        <Castle at={[230, 42]} />
         <For each={[[22, 166], [308, 236], [150, 136], [20, 104]] as Point[]}>
-          {([x, y]) => (
-            <g transform={`translate(${x} ${y})`} class="road-line">
-              <path d="M0 0v8" stroke-width="4" />
-              <circle cy="-6" r="10" class="road-tree" stroke-width="2.5" />
-            </g>
-          )}
+          {(at) => <Tree at={at} />}
         </For>
         <For each={STEPS.map((p, i) => ({ n: i + 1, x: p[0], y: p[1] }))}>
           {(s) => (
@@ -102,23 +98,4 @@ function Mark(props: { n: number; done: boolean }) {
       </g>
     );
   return <circle r="7.5" class={props.done ? "road-stone-done" : "road-stone"} stroke-width="2.5" />;
-}
-
-function Castle() {
-  const tower = (x: number, y: number, w: number) => (
-    <>
-      <rect x={x} y={y} width={w} height="50" class="road-wall" />
-      <path d={`M${x - 5} ${y}L${x + w / 2} ${y - 26}L${x + w + 5} ${y}Z`} fill="#ff7d6b" />
-      <rect x={x + w / 2 - 3} y={y + 9} width="6" height="10" rx="3" class="road-window" stroke="none" />
-    </>
-  );
-  return (
-    <g transform="translate(230 42)" class="road-line" stroke-width="3">
-      {tower(20, -4, 24)}
-      <path d="M-16 60V7h12v9h12v-9h12v9h14v-9h12v9h12v-9h12V60Z" class="road-wall" />
-      {tower(-32, 10, 22)}
-      {tower(64, 10, 22)}
-      <path d="M16 60V44Q27 30 38 44V60Z" fill="#a85a3a" />
-    </g>
-  );
 }

@@ -1,6 +1,9 @@
 // Onboarding copy. English, casual, short. No judgment words (CLAUDE.md rule 3), no partner talk.
 
-export const title = "Hey, welcome!";
+export const title = "Your throne is waiting";
+/** FB-076: the stops on the road. King or queen is never asked, so the words fit everyone. */
+export const stops = { who: "Who goes there?", body: "Fit your armor", plan: "Plan your route", bag: "Pack your bag" };
+export const throne = { alt: "An empty throne with a crown above it", firstCrown: "First crown: 1 workout" };
 export const signIn = "Have an account? Sign in";
 /** FB-057: new people can be found and share sessions with accepted friends, and this line is where they learn it. */
 export const nickname = "People can find you by nickname. Friends you accept see your sessions. Change it in Profile.";

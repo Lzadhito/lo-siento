@@ -39,12 +39,36 @@ const pressed = (u: Utils, name: string) => u.getByRole("button", { name }).getA
 describe("onboarding", () => {
   test("every question is on one page, with no partner talk", () => {
     const u = render(() => <OnboardingScreen />);
-    expect(u.getByRole("heading", { level: 1 }).textContent).toBe("Hey, welcome!");
+    expect(u.getByRole("heading", { level: 1 }).textContent).toBe("Your throne is waiting");
     for (const label of ["Nickname", "Birth year", "Height (cm)", "Weight (kg)", "Remind me at", "3rd workout treat"]) expect(u.getByLabelText(label), label).toBeTruthy();
     for (const name of ["Sex", "Training days (optional)", "Your level", "Anything we should know about?"]) expect(u.getByRole("group", { name }), name).toBeTruthy();
     expect(u.getByText("This app gives general guidance. It isn't medical advice.")).toBeTruthy();
     expect(u.getByText(/People can find you by nickname\. Friends you accept see your sessions/)).toBeTruthy();
     expect(u.queryByText(/partner|household|share/i)).toBeNull();
+  });
+
+  test("the avatar walks to the next open stop, flags stay behind, and it ends at the throne (FB-076)", () => {
+    const u = render(() => <OnboardingScreen />);
+    const stops = () => [...u.container.querySelectorAll("[data-stop]")].map((el) => el.getAttribute("data-stop"));
+    const atThrone = () => u.container.querySelector("[data-arrived]") !== null;
+    expect(stops()).toEqual(["here", "ahead", "ahead", "ahead"]);
+    type(u, "Nickname", "Sari");
+    type(u, "Birth year", String(new Date().getFullYear() - 16));
+    expect(stops()[0]).toBe("here");
+    type(u, "Birth year", "1993");
+    expect(stops()).toEqual(["done", "here", "ahead", "ahead"]);
+    type(u, "Height (cm)", "155");
+    type(u, "Weight (kg)", "62");
+    click(u, "Female");
+    expect(stops()).toEqual(["done", "done", "here", "ahead"]);
+    click(u, "Mon");
+    expect(atThrone()).toBe(false);
+    type(u, "3rd workout treat", "New socks");
+    expect(stops()).toEqual(["done", "done", "done", "done"]);
+    expect(atThrone()).toBe(true);
+    expect(u.queryAllByRole("alert")).toEqual([]);
+    expect(u.getByText("First crown: 1 workout")).toBeTruthy();
+    expect(u.queryByText(/king|queen/i)).toBeNull();
   });
 
   test("an avatar picked on the page is saved with the profile", async () => {

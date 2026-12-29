@@ -94,7 +94,7 @@ describe("after sign-in", () => {
   test("a brand new account goes to setup", async () => {
     set({ signedIn: true, userId: "u1", restored: true });
     const u = renderAt("/login");
-    expect(await u.findByRole("heading", { name: "Hey, welcome!" })).toBeTruthy();
+    expect(await u.findByRole("heading", { name: "Your throne is waiting" })).toBeTruthy();
   });
 
   test("when the data can't be fetched it says it's safe and offers another try, without the raw error", async () => {

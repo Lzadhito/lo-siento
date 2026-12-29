@@ -66,7 +66,7 @@ describe("Onboarding sign-in link", () => {
     const u = render(() => <OnboardingScreen />);
     fireEvent.click(u.getByRole("button", { name: "Have an account? Sign in" }));
     expect(auth.signIn).toHaveBeenCalled();
-    expect(u.getByRole("heading", { name: "Hey, welcome!" })).toBeTruthy();
+    expect(u.getByRole("heading", { name: "Your throne is waiting" })).toBeTruthy();
   });
 });
 

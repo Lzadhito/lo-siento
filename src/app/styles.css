@@ -331,13 +331,16 @@
 .crown-ahead { filter: brightness(0) opacity(0.18); }
 [data-theme="arcade-dark"] .crown-slot .crown-ahead { filter: brightness(0) invert(1) opacity(0.18); }
 
-.road {
+.road,
+.journey {
   --sky: #bfe3f7; --hill-1: #a9d6f2; --hill-2: #c2ecab; --hill-3: #a7e08c;
   --way: #ffe8c4; --stone: #fff; --tree: #7cc66a; --wall: #fff4e6; --window: var(--art-ink);
+}
+.road {
   border: 3px solid var(--ink);
   border-radius: 1rem;
 }
-[data-theme="arcade-dark"] .road {
+[data-theme="arcade-dark"] :is(.road, .journey) {
   --sky: #26315f; --hill-1: #33508a; --hill-2: #2d5f6b; --hill-3: #357062;
   --way: #c7b28c; --stone: #8d86a0; --tree: #3f8a6c; --wall: #c9cfe8; --window: #ffd35c;
 }
@@ -422,8 +425,41 @@
   --btn-color: var(--gold);
   --btn-fg: var(--gold-ink);
 }
+/*
+ * FB-076: onboarding as a road to the throne. Same day and night colors as the road on Home, plus the places it passes.
+ * The page ends in the throne room, so it covers the space the layout keeps free at the bottom.
+ */
+.journey {
+  --forest: #7cc68e; --pine: #4fa07a; --pine-top: #62b58c; --river: #7fc4ee; --yard: #d9d3ea; --hall: #4a4f94; --ray: #5a60a8; --floor: #c9cfe8;
+  max-width: 430px;
+  margin: 0 auto -4rem;
+  background: var(--hall);
+}
+[data-theme="arcade-dark"] .journey {
+  --forest: #27514f; --pine: #2f6f5c; --pine-top: #3c8069; --river: #2f5c93; --yard: #3b3f63; --hall: #23264f; --ray: #2d3162; --floor: #6f76a0;
+}
+[data-theme^="arcade"] .journey h1 { font-size: 2.5rem; line-height: 1.02; -webkit-text-stroke-width: 9px; text-wrap: balance; }
+.journey-forest { fill: var(--forest); }
+.journey-pine { fill: var(--pine); }
+.journey-pine-top { fill: var(--pine-top); }
+.journey-river { fill: var(--river); }
+.journey-yard { fill: var(--yard); }
+.journey-ray { fill: var(--ray); }
+.journey-floor { fill: var(--floor); }
+.journey-on-meadow, .journey-ground-who, .journey-ground-plan { background: var(--hill-3); }
+.journey-on-forest, .journey-ground-body { background: var(--forest); }
+.journey-ground-bag { background: var(--yard); padding-bottom: 2.5rem; }
+.journey-hall { position: relative; background: var(--hall); border-top: 4px solid var(--art-ink); }
+.journey-hop { display: inline-block; animation: journey-hop 400ms var(--pop); }
+.journey-crown { position: absolute; left: 50%; top: 3.6%; width: 24%; margin-left: -12%; animation: journey-bob 3s ease-in-out infinite; }
+@keyframes journey-hop {
+  from { transform: translateY(-18px) scale(0.8); }
+}
+@keyframes journey-bob {
+  50% { transform: translateY(-6px); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .road-me, .crowning .avatar-crown { animation: none; }
+  .road-me, .crowning .avatar-crown, .journey-hop, .journey-crown { animation: none; }
 }
 /* Happy motion only: pop and boing. Never a shake (rule 3). */
 @keyframes cartoon-pop {

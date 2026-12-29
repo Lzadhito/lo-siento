@@ -3,7 +3,7 @@ import { completeSetup } from "./helpers";
 
 test("first launch goes to setup from any screen", async ({ page }) => {
   await page.goto("/profile");
-  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
 });
 

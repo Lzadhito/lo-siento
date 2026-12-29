@@ -7,7 +7,7 @@ async function visitOnceOnline(page: Page) {
   await page.evaluate(() => navigator.serviceWorker.ready);
   // Reload once online so the page is controlled by the service worker.
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
 }
 
 test("app shell and deep links load offline after one visit", async ({ page, context }) => {
@@ -15,10 +15,10 @@ test("app shell and deep links load offline after one visit", async ({ page, con
   await context.setOffline(true);
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
 
   await page.goto("/profile");
-  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
 });
 
 test("profile setup works offline and survives a reload", async ({ page, context }) => {

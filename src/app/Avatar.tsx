@@ -2,7 +2,7 @@ import { Show } from "solid-js";
 import { avatarSrc } from "../content/avatars";
 import { crownOf } from "../content/crowns";
 
-const SIZES = { small: { box: "w-8", letter: "text-sm" }, normal: { box: "w-11", letter: "text-lg font-bold" }, large: { box: "w-24", letter: "text-4xl" } };
+const SIZES = { small: { box: "w-8", letter: "text-sm" }, normal: { box: "w-11", letter: "text-lg font-bold" }, medium: { box: "w-16", letter: "text-3xl" }, large: { box: "w-24", letter: "text-4xl" } };
 
 /**
  * A person's round avatar: the ready-made image they picked, or the first letter of their name. `crown` (0 to 6, FB-054) is

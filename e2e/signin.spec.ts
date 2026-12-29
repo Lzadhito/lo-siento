@@ -98,7 +98,7 @@ test("cancelling at Google shows a friendly message once", async ({ page, contex
   await expect(google(page)).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.getByRole("link", { name: "Use without an account" }).click();
-  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
 });
 
 test("a friend's profile opens from the Friends page, and is gone once they stop sharing (FB-053)", async ({ page, context }) => {
