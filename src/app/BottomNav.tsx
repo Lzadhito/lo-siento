@@ -27,7 +27,7 @@ export function BottomNav() {
             </svg>
             {/* A small dot, with no number, only while something needs my answer (FB-049, FB-085). */}
             <Show when={item.href === "/friends" && !active(item.href) && waiting()}>
-              <span class="status status-error absolute -top-1 -right-2 size-3 border-2 border-base-content" aria-hidden="true" />
+              <span class="status bg-red-600 text-red-600 absolute -top-1 -right-2 size-3 border-2 border-base-content" aria-hidden="true" />
             </Show>
           </span>
           <span class="dock-label">{item.label}</span>

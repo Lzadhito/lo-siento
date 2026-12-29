@@ -137,7 +137,7 @@ export function FriendsBody(props: BodyProps) {
     <a href={href} class={`tab flex-1 ${on() ? "tab-active" : ""}`} aria-current={on() ? "page" : undefined}>
       {label}
       <Show when={dot()}>
-        <span class="status status-lg status-error ml-2" role="img" aria-label={dotLabel} />
+        <span class="status status-lg bg-red-600 text-red-600 ml-2" role="img" aria-label={dotLabel} />
       </Show>
     </a>
   );
