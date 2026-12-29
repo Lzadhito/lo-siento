@@ -1,13 +1,20 @@
-import { onCleanup } from "solid-js";
+import { onCleanup, Show } from "solid-js";
+import { syncState } from "../data/syncRunner";
 import type { Profile } from "../data/types";
+import { unsentWarning } from "../features/partner/copy";
+import { useSignOut } from "../features/partner/useSignOut";
 import { useCrown } from "../features/quest/useCrown";
 import { Avatar } from "./Avatar";
 
-/** Avatar at the top right. Tapping it opens a small menu: Profile, Achievements or Settings. */
+/** Avatar at the top right. Tapping it opens a small menu: Profile, Achievements, Settings or Sign out. */
 export function AvatarMenu(props: { profile: Profile }) {
   const crown = useCrown(props.profile.id);
   let menu: HTMLDetailsElement | undefined;
-  const close = () => menu?.removeAttribute("open");
+  const { unsent, tap, reset } = useSignOut();
+  const close = () => {
+    menu?.removeAttribute("open");
+    reset(); // a warning seen earlier must not turn the next tap into "anyway"
+  };
 
   // Tapping anywhere outside the menu closes it.
   const onOutside = (e: PointerEvent) => {
@@ -37,6 +44,18 @@ export function AvatarMenu(props: { profile: Profile }) {
             Settings
           </a>
         </li>
+        <Show when={syncState().signedIn}>
+          <li>
+            <button type="button" class="py-3 text-base" onClick={() => void tap()}>
+              {unsent() !== null ? "Sign out anyway" : "Sign out"}
+            </button>
+          </li>
+          <Show when={unsent() !== null}>
+            <li>
+              <p class="text-xs">{unsentWarning(unsent()!)}</p>
+            </li>
+          </Show>
+        </Show>
       </ul>
     </details>
   );

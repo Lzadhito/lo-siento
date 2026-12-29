@@ -159,7 +159,9 @@ export async function signOut(force = false): Promise<{ ok: boolean; left: numbe
   await syncNow();
   const left = await db.outbox.count();
   if (left > 0 && !force) return { ok: false, left };
-  await supabase.auth.signOut();
+  // "local": works without signal and leaves the person's other phones signed in. The default scope keeps
+  // the session when the server can't be reached, after this phone's data is already gone.
+  await supabase.auth.signOut({ scope: "local" });
   await forgetAccount();
   location.reload();
   return { ok: true, left };

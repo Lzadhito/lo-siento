@@ -1,10 +1,11 @@
-import { createSignal, Show } from "solid-js";
+import { Show } from "solid-js";
 import { supabase } from "../../data/supabase";
-import { signIn, signOut, syncNow, syncState } from "../../data/syncRunner";
+import { signIn, syncNow, syncState } from "../../data/syncRunner";
 import * as copy from "./copy";
+import { useSignOut } from "./useSignOut";
 
 export function AccountCard() {
-  const [warn, setWarn] = createSignal<number | null>(null);
+  const { unsent, tap } = useSignOut();
   return (
     <div class="card bg-base-200 p-4" aria-label="Account">
       <h2 class="font-bold">Account and sync</h2>
@@ -32,16 +33,13 @@ export function AccountCard() {
             <button
               type="button"
               class="btn btn-sm btn-ghost"
-              onClick={async () => {
-                const r = await signOut(warn() !== null);
-                if (!r.ok) setWarn(r.left);
-              }}
+              onClick={() => void tap()}
             >
-              {warn() !== null ? "Sign out anyway" : "Sign out"}
+              {unsent() !== null ? "Sign out anyway" : "Sign out"}
             </button>
           </div>
-          <Show when={warn() !== null}>
-            <p class="mt-1 text-sm">{copy.unsentWarning(warn()!)}</p>
+          <Show when={unsent() !== null}>
+            <p class="mt-1 text-sm">{copy.unsentWarning(unsent()!)}</p>
           </Show>
         </Show>
       </Show>
