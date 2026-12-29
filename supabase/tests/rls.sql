@@ -640,10 +640,10 @@ select gen_random_uuid(), id, :B, 'leg_press', 1, 10, now(), now() from workout_
 insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at) values
   (gen_random_uuid(), :B, '2026-12-24', now(), 'yoga', '{full}', 30, 'easy', now(), now()),
   (gen_random_uuid(), :B, '2026-12-25', now(), 'walk', '{legs}', 10, 'easy', now(), now());
-select pg_temp.check((select array_agg(d order by d) from workout_days_by_email('b@EXAMPLE.com', '2026-12-01') d) = '{2026-12-21,2026-12-24}',
+select pg_temp.check(workout_days_by_email('b@EXAMPLE.com', '2026-12-01') = '{2026-12-21,2026-12-24}',
   'workout days by email: finished with a set or a class, Jakarta day, whatever is shared');
-select pg_temp.check((select count(*) from workout_days_by_email('b@example.com', '2026-12-25')) = 0, 'workout days start at the asked day');
-select pg_temp.check((select count(*) from workout_days_by_email('nobody@example.com', '2026-12-01')) = 0, 'an unknown email has no workout days');
+select pg_temp.check(workout_days_by_email('b@example.com', '2026-12-25') = '{}', 'workout days start at the asked day');
+select pg_temp.check(workout_days_by_email('nobody@example.com', '2026-12-01') = '{}', 'an unknown email has no workout days');
 rollback;
 
 -- Delete my account: C goes completely, everyone else's rows are untouched.

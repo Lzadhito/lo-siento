@@ -18,12 +18,8 @@ export async function istiqamahEmail(project: IstiqamahProject, authorization: s
   return google?.email_verified === true && typeof google.email === "string" ? google.email.toLowerCase() : null;
 }
 
-const DAY = 24 * 60 * 60 * 1000;
-const MAX_DAYS = 31;
-
-/** The first day to answer for: `since` when it's a real date in the last month, else a month ago. */
-export function sinceDay(since: string | null, now = Date.now()): string {
-  const oldest = new Date(now - MAX_DAYS * DAY).toISOString().slice(0, 10);
+/** The first day to answer for: `since` when it's a real date, else the whole history (Istiqamah's first import). */
+export function sinceDay(since: string | null): string {
   const valid = since !== null && /^\d{4}-\d{2}-\d{2}$/.test(since) && !Number.isNaN(Date.parse(since));
-  return valid && since > oldest ? since : oldest;
+  return valid ? since : "1970-01-01";
 }

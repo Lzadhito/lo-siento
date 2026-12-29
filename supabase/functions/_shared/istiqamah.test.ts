@@ -27,8 +27,8 @@ describe("istiqamahEmail", () => {
   });
 });
 
-test("sinceDay goes back a month at most and ignores anything that isn't a date", () => {
-  const now = Date.parse("2026-12-29T03:00:00Z");
-  expect(sinceDay("2026-12-15", now)).toBe("2026-12-15");
-  for (const bad of [null, "", "yesterday", "2026-99-99", "2020-01-01"]) expect(sinceDay(bad, now)).toBe("2026-11-28");
+test("sinceDay is the asked date, and the whole history without a real one", () => {
+  expect(sinceDay("2026-12-15")).toBe("2026-12-15");
+  expect(sinceDay("2020-01-01")).toBe("2020-01-01");
+  for (const none of [null, "", "yesterday", "2026-99-99"]) expect(sinceDay(none)).toBe("1970-01-01");
 });
