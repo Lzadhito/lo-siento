@@ -14,3 +14,4 @@
 ## 3. Race (third PR)
 - [x] 3.1 Tests, then pure functions; migration with RLS tests; screens; e2e; docs
 - [x] 3.2 Strength levels on a friend's profile (asked 29 Dec)
+- [x] 3.3 Crown and earned achievements on a friend's profile (asked 29 Dec)

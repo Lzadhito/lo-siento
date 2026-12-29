@@ -262,7 +262,8 @@ Why 15 to 30: a [12-week beginner plan](https://howdyhealth.tamu.edu/wp-content/
 - Time without workouts never changes it. Deleting a workout takes its step back, and the crown follows.
 - The castle at the end of the road shows the crown that finishing this road earns. When it earns none, it shows the next crown as a shape.
 - When one workout passes several crowns, only the highest is celebrated.
-- A crown is private: friends see the avatar without it.
+- A crown shows to friends only on your profile, and only while progress is shared (FB-083). Elsewhere they see the avatar without it.
+- The same goes for achievements: earned ones only, without dates, never the food ones or what is still ahead. The phone saves both on the profile after a sync, and clears them when progress sharing goes off.
 
 ## Friends (FB-049) **(assumption)**
 Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` and `together_days`.

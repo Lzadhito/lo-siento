@@ -43,3 +43,10 @@ A friend's profile SHALL show their strength levels while they share progress, b
 #### Scenario: Progress not shared
 - **WHEN** a friend does not share progress
 - **THEN** no level and no set it comes from leaves the server
+
+### Requirement: Crown and achievements on a profile
+A friend's profile SHALL show their crown and the achievements they earned while they share progress. It SHALL NOT show food achievements, dates or what is still ahead.
+
+#### Scenario: Progress switched off
+- **WHEN** a friend turns off sharing their progress
+- **THEN** neither the crown nor any achievement leaves the server

@@ -30,4 +30,4 @@ export function phoneProfileInAccount<P extends { id: string }>(phone: P, accoun
   // Left out on the phone means "none", and the account's own pick would otherwise stay.
   return { ...account, avatar: null, workout_package: null, side_quests: null, ...Object.fromEntries(mine), updated_at: now };
 }
-const ACCOUNT_OWNED = new Set(["id", "user_id", "household_id", "who", "created_at", "updated_at", "deleted_at"]);
+const ACCOUNT_OWNED = new Set(["id", "trophies", "user_id", "household_id", "who", "created_at", "updated_at", "deleted_at"]);

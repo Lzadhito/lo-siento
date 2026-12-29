@@ -238,7 +238,7 @@ test("a friend's profile opens from the Friends page, and is gone once they stop
   server.rpc["my_friends"] = [{ friendship_id: "f1", user_id: id, display_name: "Sari", status: "active", since: "2026-12-01T00:00:00+00:00" }];
   const day = (n: number) => `2026-12-${String(n).padStart(2, "0")}`;
   server.rpc["friend_progress"] = {
-    display_name: "Sari", shared: true, workouts: 14, level_sets: [{ exercise_id: "leg_press", kg: 55, reps: 10 }, { exercise_id: "chest_press", kg: 22.5, reps: 12 }, { exercise_id: "lat_pulldown", kg: 30, reps: 10 }],
+    display_name: "Sari", shared: true, workouts: 14, trophies: { crown: 3, achievements: ["first-session", "sessions-5", "sessions-10", "first-load-up", "weeks-1", "food-first"] }, level_sets: [{ exercise_id: "leg_press", kg: 55, reps: 10 }, { exercise_id: "chest_press", kg: 22.5, reps: 12 }, { exercise_id: "lat_pulldown", kg: 30, reps: 10 }],
     lifts: [[2, 20], [5, 20], [9, 22.5], [12, 25], [16, 25], [19, 27.5]].map(([d, kg]) => ({ exercise_id: "leg_press", day: day(d!), kg, reps: 10 })),
     body: [[2, 62.4], [9, 62.1], [16, 61.8]].map(([d, kg]) => ({ day: day(d!), kg })),
   };
@@ -251,6 +251,8 @@ test("a friend's profile opens from the Friends page, and is gone once they stop
   await page.getByRole("link", { name: "Sari" }).click();
   await expect(page.getByRole("heading", { name: "Sari" })).toBeVisible();
   await expect(page.getByText("14 workouts so far")).toBeVisible();
+  await expect(page.locator(".crown-in [data-crown=silver]")).toBeVisible();
+  await expect(page.getByLabel("Achievements", { exact: true }).getByRole("listitem")).toHaveCount(5);
   await expect(page.getByLabel("Strength levels").getByRole("listitem")).toHaveCount(3);
   await expect(page.getByRole("img", { name: /^Leg press, kg/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /^Body weight, kg/ })).toBeVisible();

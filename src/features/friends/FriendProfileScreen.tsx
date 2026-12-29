@@ -13,6 +13,8 @@ import { friendStrengths } from "../progress/strength";
 import { FriendLevels } from "../progress/StrengthLevels";
 import { LiftPicker } from "../progress/WeightProgress";
 import * as body from "../body/copy";
+import { useLiveQuery } from "../../data/useLiveQuery";
+import { FriendAchievements, FriendHero } from "./FriendTrophies";
 import { FriendActivity } from "./FriendActivity";
 import * as copy from "./copy";
 
@@ -78,10 +80,12 @@ export function FriendProfileBody(props: { user: string; now?: () => Date; load:
     return d?.shared ? d : null;
   };
   const lifts = createMemo(() => liftsFrom((shared()?.lifts ?? []).map((l) => ({ id: l.exercise_id, day: l.day, kg: l.kg, reps: l.reps }))));
+  const avatar = useLiveQuery<string | null>(async () => (await db.friend_list.where("user_id").equals(props.user).first())?.avatar ?? null, null);
   const levels = createMemo(() => friendStrengths(shared()?.level_sets ?? []));
   const weights = () => shared()?.body ?? [];
   return (
     <Page title={data()?.display_name ?? copy.title}>
+      <Show when={data()}>{(d) => <FriendHero name={d().display_name} avatar={avatar()} crown={shared()?.trophies?.crown} workouts={shared()?.workouts} />}</Show>
       <Switch>
         <Match when={state().is === "loading"}>
           <span class="loading loading-spinner" />
@@ -101,10 +105,8 @@ export function FriendProfileBody(props: { user: string; now?: () => Date; load:
           <p class="text-center text-sm">{copy.friendNotShared}</p>
         </Match>
         <Match when={shared()}>
-          <div class="card bg-base-200 p-4">
-            <p class="text-xl font-bold">{copy.friendWorkouts(shared()!.workouts)}</p>
-          </div>
           <FriendLevels groups={levels()} />
+          <FriendAchievements trophies={shared()!.trophies} />
           <LiftPicker lifts={lifts()} empty={copy.friendNoLifts} />
           <Show when={weights().length > 0}>
             <div class="card bg-base-200 p-4" aria-label={body.title}>

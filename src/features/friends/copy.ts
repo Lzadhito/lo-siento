@@ -148,6 +148,7 @@ export const shareProgressLabel = "Friends can see my progress";
 export const shareProgressHelp = "Workouts so far, and your lifting with weights and reps. Never food, waist, soreness or pain.";
 export const shareBodyLabel = "Body weight too";
 export const friendNotShared = "Lifting progress isn't shared.";
+export const achievementsTitle = "Achievements";
 export const activityEmpty = "Nothing here yet.";
 export const friendGone = "This profile isn't available.";
 export const friendOffline = "Couldn't load this profile. Try again when you have signal.";

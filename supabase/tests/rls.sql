@@ -360,7 +360,7 @@ reset role;
 select pg_temp.as_user(:C);
 select pg_temp.check((friend_progress(:A) ->> 'shared')::boolean and jsonb_array_length(friend_progress(:A) -> 'lifts') = 2, 'progress shared: one row per exercise and day');
 select pg_temp.check(friend_progress(:A) -> 'body' = 'null'::jsonb, 'body weight stays hidden until its own switch is on');
-select pg_temp.check((select array_agg(k order by k) from jsonb_object_keys(friend_progress(:A)) k) = '{body,display_name,level_sets,lifts,shared,workouts}', 'progress has only the safe parts');
+select pg_temp.check((select array_agg(k order by k) from jsonb_object_keys(friend_progress(:A)) k) = '{body,display_name,level_sets,lifts,shared,trophies,workouts}', 'progress has only the safe parts');
 select pg_temp.check((friend_progress(:A) ->> 'workouts')::int = 2, 'workouts count finished sessions with sets, and classes');
 reset role;
 select pg_temp.as_user(:B);
@@ -682,12 +682,16 @@ insert into set_logs (id, user_id, session_id, exercise_id, set_no, weight_kg, r
   ('ae000000-0000-0000-0000-000000000013', :A, 'ae000000-0000-0000-0000-000000000001', 'test_move', 3, 200, 10, now(), now()),
   ('ae000000-0000-0000-0000-000000000014', :A, 'ae000000-0000-0000-0000-000000000001', 'one_set', 1, 50, 10, now(), now());
 select pg_temp.as_user(:C);
+reset role;
+update profiles set trophies = '{"crown": 2, "achievements": ["sessions-5"]}' where user_id = :A;
+select pg_temp.as_user(:C);
+select pg_temp.check(friend_progress(:A) -> 'trophies' ->> 'crown' = '2', 'friend trophies: shown while progress is shared');
 select pg_temp.check((select jsonb_agg(l) from jsonb_array_elements(friend_progress(:A) -> 'level_sets') l where l ->> 'exercise_id' in ('test_move', 'one_set'))
   = '[{"exercise_id": "test_move", "kg": 300, "reps": 10}]'::jsonb, 'friend levels: the second-best set, also from long ago, and none from a single set');
 reset role;
 update profiles set share_progress = false where user_id = :A;
 select pg_temp.as_user(:C);
-select pg_temp.check(not (friend_progress(:A) ? 'level_sets'), 'friend levels: nothing without progress');
+select pg_temp.check(not (friend_progress(:A) ? 'level_sets') and not (friend_progress(:A) ? 'trophies'), 'friend levels and trophies: nothing without progress');
 reset role;
 update profiles set share_progress = true where user_id = :A;
 delete from set_logs where session_id = 'ae000000-0000-0000-0000-000000000001';

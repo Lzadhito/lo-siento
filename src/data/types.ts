@@ -46,6 +46,8 @@ export interface Profile extends BaseRow {
   share_quiet?: boolean;
   /** FB-053: friends can open the profile and see workouts so far and the lifting charts. Off unless turned on (enforced in the database). */
   share_progress?: boolean;
+  /** FB-083: my crown and achievements for friends, kept up to date by shareTrophies. Null unless `share_progress` is on. */
+  trophies?: Trophies | null;
   /** FB-053: the body weight chart too. Only counts while `share_progress` is on. */
   share_body_weight?: boolean;
   /** FB-051: id of a ready-made avatar (src/content/avatars.ts). Null or missing: the first letter of the name. */
@@ -283,6 +285,9 @@ export type FriendWorkout =
   | { type: string; minutes: number }
   | { exercises: { exercise_id: string; sets: number; lifts?: { kg: number | null; reps: number }[] }[] };
 
+/** FB-083: crown 0 to 6 and ids from domain/achievements. */
+export type Trophies = { crown: number; achievements: string[] };
+
 /** FB-053: what friend_progress() returns. Asked each time the page opens and never saved, so turning sharing off works at once. */
 export type FriendProgress =
   | { display_name: string; shared: false }
@@ -294,6 +299,8 @@ export type FriendProgress =
       lifts: { exercise_id: string; day: string; kg: number | null; reps: number }[];
       /** FB-083: per exercise the set that holds its level. Missing until the server knows it. */
       level_sets?: { exercise_id: string; kg: number; reps: number }[];
+      /** FB-083: null until the friend's phone has sent it. */
+      trophies?: Trophies | null;
       /** Null when body weight isn't shared. */
       body: { day: string; kg: number }[] | null;
     };
