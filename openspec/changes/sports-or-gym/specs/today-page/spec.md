@@ -9,7 +9,7 @@ Home SHALL offer a way to start each picked side quest, and SHALL NOT offer gym 
 
 #### Scenario: Both
 - **WHEN** a person with Gym and Running opens Home
-- **THEN** the gym session and Running can both be started from the "This week" card
+- **THEN** the "This week" card has a row with both, and one main button that follows the chosen one
 
 #### Scenario: An open gym session
 - **WHEN** a gym session is unfinished

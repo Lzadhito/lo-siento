@@ -12,7 +12,7 @@ export function QuestTiles(props: { picked: readonly string[]; onToggle: (id: st
       onClick={() => props.onToggle(id)}
     >
       <ActivityIcon id={id} />
-      {name}
+      <span class="whitespace-nowrap">{name}</span>
     </button>
   );
   return (

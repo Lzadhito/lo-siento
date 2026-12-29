@@ -8,10 +8,9 @@ FB-077: "this app should never be exclusive for the gym guys, does on onboarding
 - "Your level" sets gym weights, so it only shows when Gym is picked. Without it the recommended level is saved, ready for later.
 - **Home**, the "This week" card follows the picks:
   - Gym only: as today.
-  - Gym and sports: Start gym session, the 30-minute version, then a button per sport.
-  - Sports only: a button per sport and no gym buttons. One sport gets one big "Log padel" button.
-  - "Something else" opens Today with everything.
-- A sport button opens Today on that sport (`/today?do=padel`, which exists). Today's activity row lists the picks first, and without Gym it opens on the first pick.
+  - Several picks: one row to choose from (Gym, Badminton, Padel) and one gold button that follows it: "Start today's session" or "Log badminton". The 30-minute version shows only while Gym is chosen. This is the row from the road-first Home design, approved 29 Dec, in place of a button per sport.
+  - Sports only: no gym buttons. One sport gets just the gold button.
+- The button opens Today on that sport (`/today?do=padel`, which exists). Today's activity row lists the picks first, and without Gym it opens on the first pick.
 - The light strength offer on "Your path" only shows when Gym is picked.
 - The Home tab icon becomes a flag instead of a dumbbell. The app description says gym, sports and food.
 - The picks can be changed in Profile.
