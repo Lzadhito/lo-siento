@@ -19,7 +19,7 @@ Workers static assets; `wrangler.jsonc` sets what is served, `public/_headers` s
 1. Cloudflare dashboard → Workers & Pages → Create → import the GitHub repo. Project name: `side-quest` (same as `wrangler.jsonc`).
 2. Build command `bun run build`, deploy command `npx wrangler@4.176.2 deploy`, production branch `master`.
 3. Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (and `VITE_VAPID_PUBLIC_KEY` for push). All public by design; privacy is enforced by RLS. Never put `MODEL_API_KEY` or the service role key in Cloudflare.
-4. Previews: branch builds have their own build command setting, which must also be `bun run build`. They deploy with `npx wrangler preview` (needs the `previews` block in `wrangler.jsonc`). Each gets its own `workers.dev` address. Google sign-in comes back to a preview only if `<preview address>/login` is in Supabase Redirect URLs.
+4. Previews: branch builds have their own build command setting; use `bun run build` there too. They deploy with `npx wrangler preview` (needs the `previews` block in `wrangler.jsonc`). Each gets its own `workers.dev` address. Google sign-in comes back to a preview only if `<preview address>/login` is in Supabase Redirect URLs.
 5. Custom domain: Worker → Settings → Domains & Routes → Add → Custom Domain → `sidequest.lzadhito.com`. Needs `lzadhito.com` as a zone on Cloudflare, and no existing `sidequest` CNAME record.
 
 ### Moving from Netlify

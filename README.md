@@ -13,7 +13,7 @@ If you use Amp: copy `CLAUDE.md` to `AGENTS.md`.
 Read the items marked **(assumption)** in `docs/RULES.md` and `docs/CONTENT.md`, then approve or change them.
 
 ## Run, test and build
-Needs [Bun](https://bun.sh) (version in `packageManager`) and Node 22 or newer. Bun installs and runs the scripts; Vite, Vitest and Playwright still run on Node.
+Needs [Bun](https://bun.sh) and Node 22 or newer. Bun installs and runs the scripts; Vite, Vitest and Playwright still run on Node.
 
 ```bash
 bun install
