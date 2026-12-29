@@ -1,8 +1,8 @@
 // Edge Function: the days the caller worked out, for the workout habit in Istiqamah. Read only.
 // The caller is signed in to Istiqamah, not here, so deploy it with --no-verify-jwt; the token is checked below.
-// Secrets: ISTIQAMAH_SUPABASE_URL, ISTIQAMAH_SUPABASE_ANON_KEY (both public values).
+// Needs no secrets of its own. ISTIQAMAH_SUPABASE_URL and ISTIQAMAH_SUPABASE_ANON_KEY point it at another Istiqamah.
 import { createClient } from "@supabase/supabase-js";
-import { istiqamahEmail, sinceDay } from "../_shared/istiqamah.ts";
+import { ISTIQAMAH, istiqamahEmail, sinceDay } from "../_shared/istiqamah.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -15,11 +15,9 @@ const env = (k: string) => Deno.env.get(k);
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "GET") return json(405, { error: "method" });
-  const url = env("ISTIQAMAH_SUPABASE_URL");
-  const anonKey = env("ISTIQAMAH_SUPABASE_ANON_KEY");
-  if (!url || !anonKey) return json(503, { error: "setup" });
+  const istiqamah = { url: env("ISTIQAMAH_SUPABASE_URL") || ISTIQAMAH.url, anonKey: env("ISTIQAMAH_SUPABASE_ANON_KEY") || ISTIQAMAH.anonKey };
   try {
-    const email = await istiqamahEmail({ url, anonKey }, req.headers.get("Authorization"));
+    const email = await istiqamahEmail(istiqamah, req.headers.get("Authorization"));
     if (!email) return json(401, { error: "login" });
     const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data, error } = await admin.rpc("workout_days_by_email", { p_email: email, p_since: sinceDay(new URL(req.url).searchParams.get("since")) });

@@ -2,6 +2,12 @@
 
 export type IstiqamahProject = { url: string; anonKey: string };
 
+/** The live Istiqamah. Public values: the same ones ship inside its app. */
+export const ISTIQAMAH: IstiqamahProject = {
+  url: "https://mpisiqsvlxicfmwvffop.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1waXNpcXN2bHhpY2Ztd3ZmZm9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgyNzA5MTMsImV4cCI6MjA5Mzg0NjkxM30.iTwbWiInb7Rz1c9IBur3qioLQYyFIQ5nOvbT43SDQPI",
+};
+
 type Identity = { provider?: string; identity_data?: { email?: unknown; email_verified?: unknown } };
 
 /**
