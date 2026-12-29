@@ -6,15 +6,16 @@ import * as copy from "./copy";
 import type { Quest } from "./data";
 import { quietStrength, strengthQuiet } from "./seen";
 
+/** The closest own reward still ahead on this path. */
+export function nextTreat(steps: number, rewards: readonly Reward[]) {
+  const ahead = rewardSteps(steps).filter((s) => s > steps);
+  return ahead.map((s) => ({ left: s - steps, text: rewards.find((r) => r.milestone_type === "steps" && r.milestone_value === s)?.text })).find((v) => v.text);
+}
+
 /** What comes next on the road, inside Home's start card: the first crown, the person's own treat, or the next stop. */
 export function NextStop(props: { quest: Quest; rewards: readonly Reward[] }) {
   const path = () => props.quest.path;
-  /** The closest own reward still ahead on this path. */
-  const treat = () => {
-    const ahead = rewardSteps(props.quest.steps).filter((s) => s > props.quest.steps);
-    const values = ahead.map((s) => ({ left: s - props.quest.steps, text: props.rewards.find((r) => r.milestone_type === "steps" && r.milestone_value === s)?.text }));
-    return values.find((v) => v.text);
-  };
+  const treat = () => nextTreat(props.quest.steps, props.rewards);
   const started = () => props.quest.steps > 0;
   return (
     <>

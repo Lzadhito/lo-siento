@@ -13,21 +13,28 @@ export const momentTitle = (at: number) => `Step ${at}!`;
 export const pathDone = "Path finished!";
 export const welcomeBack = "Good to see you! Double step.";
 
+export const newCrown = "New crown!";
+export const toCrown = (left: number) => `${left} more to the next crown`;
+
 const moves: Record<string, string> = { walk: "Longest walk yet", bike: "Longest ride yet" };
-export function win(w: Win): string {
+const workouts = (n: number) => (n === 1 ? "1 workout" : `${n} workouts`);
+/** The one true win: what it is about, the big part, and a short line under it. */
+export function win(w: Win): { about: string; big: string; note?: string } {
   switch (w.kind) {
     case "level":
-      return `Walk level ${w.level} is open: ${w.minutes} minutes`;
+      return { about: "New walk open", big: `${w.minutes} min`, note: `Walk level ${w.level}` };
     case "longest":
-      return `${moves[w.move] ?? `Longest ${findMove(w.move)?.name.toLowerCase() ?? "one"} yet`}: ${w.minutes} minutes`;
+      return { about: moves[w.move] ?? `Longest ${findMove(w.move)?.name.toLowerCase() ?? "one"} yet`, big: `${w.minutes} min` };
     case "load":
-      return `${findExercise(w.exercise)?.name ?? "Your lift"}: ${w.kg} kg, your best yet`;
+      return { about: findExercise(w.exercise)?.name ?? "Your lift", big: `${w.kg} kg`, note: "Your best yet" };
     case "minutes":
-      return `${w.minutes} minutes this week`;
+      return { about: "Moving this week", big: `${w.minutes} min` };
+    case "activity":
+      return { about: w.name, big: `${w.minutes} min`, note: "Done!" };
     case "week":
-      return `${w.count} workouts this week`;
+      return { about: "This week", big: workouts(w.count) };
     case "total":
-      return w.count === 1 ? "Your first workout" : `${w.count} workouts so far`;
+      return w.count === 1 ? { about: "Your first", big: "1 workout" } : { about: "So far", big: workouts(w.count) };
   }
 }
 

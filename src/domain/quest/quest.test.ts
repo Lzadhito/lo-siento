@@ -41,6 +41,9 @@ describe("one true win", () => {
   test("a shorter walk shows the week's minutes, not the drop", () => {
     expect(trueWin({ ...base, history: [w(30), w(15)], weekMinutes: 45 })).toEqual({ kind: "minutes", minutes: 45 });
   });
+  test("a sport or class shows its own minutes", () => {
+    expect(trueWin({ ...base, history: [{ at: "", activity: { name: "Badminton", minutes: 60 } }], weekCount: 2 })).toEqual({ kind: "activity", name: "Badminton", minutes: 60 });
+  });
   test("a best load, then the week, then the total", () => {
     expect(trueWin({ ...base, history: [{ at: "", loads: { leg_press: 40 } }, { at: "", loads: { leg_press: 42.5 } }] })).toEqual({ kind: "load", exercise: "leg_press", kg: 42.5 });
     expect(trueWin({ ...base, history: [{ at: "" }], weekCount: 2 })).toEqual({ kind: "week", count: 2 });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { alertWalk } from "../walk/timer";
-import { canAskAway, clearAlerts, setAlerts, setAlertsOn, unlockSound } from "./alerts";
+import { canAskAway, cheer, clearAlerts, setAlerts, setAlertsOn, unlockSound } from "./alerts";
 
 /** FB-070. The audio clock below follows the fake timers, unless a test holds it still. */
 let chimes: { at: number; stopped: boolean }[] = [];
@@ -166,4 +166,16 @@ test("turned off in Settings: silent, and it doesn't ask about notifications", a
   expect(vibrate).not.toHaveBeenCalled();
   expect(request).not.toHaveBeenCalled();
   expect(canAskAway()).toBe(false);
+});
+
+describe("the finish moment (FB-080)", () => {
+  test("plays and vibrates at once, and not when the switch is off", () => {
+    cheer("treat");
+    expect(chimes).toHaveLength(4);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    setAlertsOn(false);
+    cheer("crown");
+    expect(chimes).toHaveLength(4);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+  });
 });

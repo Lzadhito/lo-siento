@@ -78,13 +78,17 @@ describe("cooldown and weak muscles (FB-018, FB-015)", () => {
     expect(screen.getByText("0 of 8 done")).toBeTruthy();
   });
 
-  test("chips mark a trained muscle when finishing", async () => {
+  test("chips mark a trained muscle after finishing", async () => {
     const { screen, card } = await open();
     tap(card.getByRole("button", { name: "Log set 1" }));
-    const chip = await waitFor(() => screen.getByRole("button", { name: "Chest" }));
+    tap(await waitFor(() => screen.getByRole("button", { name: "Finish session" })));
+    const weak = within(await waitFor(() => screen.getByRole("group", { name: "Any muscle still feel weak?" })));
+    const chip = weak.getByRole("button", { name: "Chest" });
     expect(chip.getAttribute("aria-pressed")).toBe("false");
     tap(chip);
-    tap(screen.getByRole("button", { name: "Finish session" }));
-    await waitFor(async () => expect((await list("workout_sessions")).map((s) => s.weak_muscles)).toContainEqual(["horizontal_push"]));
+    const marks = async () => (await list("workout_sessions")).map((s) => s.weak_muscles);
+    await waitFor(async () => expect(await marks()).toContainEqual(["horizontal_push"]));
+    tap(chip);
+    await waitFor(async () => expect(await marks()).toContainEqual([]));
   });
 });

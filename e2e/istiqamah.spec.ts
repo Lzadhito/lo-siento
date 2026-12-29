@@ -59,7 +59,7 @@ test("a signed-in person sees the card from the third workout, until they close 
   await seedWalks(page);
   await finishSession(page);
   const moment = page.getByRole("dialog", { name: "Reward moment" });
-  await moment.getByRole("button", { name: "Nice!" }).click();
+  await moment.getByRole("button", { name: "Tune next workout" }).click();
   const card = page.getByLabel("Istiqamah", { exact: true });
   await expect(card.getByRole("link", { name: "Open Istiqamah" })).toBeVisible();
   if (shots) {

@@ -12,6 +12,12 @@ export function newCrown(from: number, to: number): number | null {
   return stage > crownStage(from) ? stage : null;
 }
 
+/** Workouts to the next crown, or null once all six are earned. */
+export const toNextCrown = (steps: number): number | null => {
+  const next = CROWN_STEPS.find((s) => s > steps);
+  return next === undefined ? null : next - steps;
+};
+
 /** The crown waiting at the castle, and whether finishing this road earns it. After the last crown it stays there. */
 export function castleCrown(steps: number): { stage: number; thisRoad: boolean } {
   const have = crownStage(steps);

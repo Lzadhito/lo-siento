@@ -8,16 +8,19 @@ import { countedWorkouts, readTraining } from "./history";
 /** Kept on this phone only: "Not now" or opening Istiqamah hides the card for good. */
 const DONE_KEY = "lo-siento:istiqamah-card-done";
 
+// The finish moment lies over the done screen and both show the card, so closing one closes both.
+const [closes, setCloses] = createSignal(0);
+
 /**
- * FB-079: on the done screen, from the third workout. Signed-in only, because Istiqamah can only tick
+ * FB-079: under the finish moment and on the done screen, from the third workout. Signed-in only, because Istiqamah can only tick
  * workouts that are synced. Guests see "Save your progress" in this spot instead.
  */
 export function IstiqamahCard(props: { profileId: string }) {
-  const [closed, setClosed] = createSignal(globalThis.localStorage?.getItem(DONE_KEY) === "1");
+  const closed = () => closes() >= 0 && globalThis.localStorage?.getItem(DONE_KEY) === "1";
   const workouts = useLiveQuery(async () => countedWorkouts(await readTraining(props.profileId)).length, 0);
   const close = () => {
     globalThis.localStorage?.setItem(DONE_KEY, "1");
-    setClosed(true);
+    setCloses((n) => n + 1);
   };
   return (
     <Show when={!closed() && syncState().signedIn && workouts() >= ISTIQAMAH_CARD_WORKOUTS}>

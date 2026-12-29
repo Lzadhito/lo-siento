@@ -8,10 +8,12 @@ export const saveProgress = {
   body: "Sign in with Google to keep your sessions safe if you change or lose your phone. Everything keeps working without it.",
 };
 
-/** Guests only: shown on the session recap until signed in or closed once. Never blocks anything. */
+// Two places show the card, one over the other, so closing it in one closes both.
+const [closes, setCloses] = createSignal(0);
+
+/** Guests only: shown under the finish moment and on the session recap until signed in or closed once. Never blocks anything. */
 export function SaveProgressCard() {
-  const [closed, setClosed] = createSignal(saveProgressDismissed());
-  const show = () => !!supabase && !syncState().signedIn && !closed();
+  const show = () => !!supabase && !syncState().signedIn && closes() >= 0 && !saveProgressDismissed();
   return (
     <Show when={show()}>
       <div class="card bg-base-200 gap-2 p-4" aria-label={saveProgress.title}>
@@ -25,7 +27,7 @@ export function SaveProgressCard() {
           class="btn btn-ghost btn-sm self-start px-0"
           onClick={() => {
             dismissSaveProgress();
-            setClosed(true);
+            setCloses((n) => n + 1);
           }}
         >
           Not now
