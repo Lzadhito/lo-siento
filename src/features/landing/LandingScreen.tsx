@@ -27,7 +27,7 @@ const FEED = [
 const GOAL = 5;
 const RACERS = [{ person: me, done: 3 }, { person: maya, done: 2 }];
 
-const TILES = ["workout", "padel", "running", "walk"];
+const TILES = ["workout", "padel", "running", "walk", "badminton", "swimming", "football", "yoga"];
 
 /** A sample leg press on the real level road: the numbers come from the app's own rules. */
 const legs = () => {
@@ -53,6 +53,19 @@ export function LandingScreen() {
         </svg>
         <Enter />
       </div>
+
+      <Block ground="landing-forest" title={copy.quests.title} line={copy.quests.line}>
+        <ul class="grid grid-cols-4 gap-2">
+          <For each={tiles}>
+            {(q) => (
+              <li class="landing-tile text-base-content">
+                <ActivityIcon id={q.id} />
+                <span class="text-xs font-extrabold">{q.name}</span>
+              </li>
+            )}
+          </For>
+        </ul>
+      </Block>
 
       <Block ground="landing-peach" title={copy.levels.title} line={copy.levels.line}>
         <div class="landing-card px-3 pt-5 pb-4">
@@ -116,19 +129,6 @@ export function LandingScreen() {
             </For>
           </div>
         </div>
-      </Block>
-
-      <Block ground="landing-peach" title={copy.quests.title} line={copy.quests.line}>
-        <ul class="grid grid-cols-4 gap-2">
-          <For each={tiles}>
-            {(q) => (
-              <li class="landing-tile text-base-content">
-                <ActivityIcon id={q.id} />
-                <span class="text-xs font-extrabold">{q.name}</span>
-              </li>
-            )}
-          </For>
-        </ul>
       </Block>
 
       <div class="journey-hall flex flex-col gap-6 px-4 py-10 text-white">

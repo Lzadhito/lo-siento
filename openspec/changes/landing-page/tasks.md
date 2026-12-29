@@ -7,4 +7,4 @@
 - [x] 2.3 Copy test: no judging words, no promise of notifications
 - [x] 3.1 e2e: 360, 390 and 430 px, both buttons, installed app, existing profile, offline, no other hosts
 - [x] 3.2 Typecheck, test, build and e2e
-- [ ] 4.1 Merge after the feed, poke, invites and race are live
+- [x] 4.1 Merge after the feed, poke, invites and race are live
