@@ -82,4 +82,6 @@ exercises, programs, machines, replacements, foods, warteg_packs, menus.
 | Profile | read + write | name and avatar, through `my_friends()` / `friend_feed()`. Any signed-in person gets the same two through `find_people()`, at least 2 letters and at most 20 results (FB-057) |
 | Household, partner | | never |
 
+`workout_days_by_email(email, since)`: only the days with a workout that counts, for the owner's habit in Istiqamah. Server only, through the `workout-days` function, which checks who is asking.
+
 Derived values (complete week, calories left, trends) are computed, not stored.
