@@ -55,3 +55,33 @@ test("gym and sports share one gold button; Profile changes the picks offline (F
   await expect(card.getByRole("link", { name: "Log padel" })).toBeVisible();
   await expect(card.getByRole("group", { name: "What are you doing today?" })).toHaveCount(0);
 });
+
+test("start with only walking, then add the gym, then a sport, all from Home (FB-080)", async ({ page }) => {
+  await completeSetup(page, ["Mon"], ["Walk"]);
+  const card = page.getByLabel("This week");
+  await expect(card.getByRole("link", { name: "Start a walk" })).toBeVisible();
+  const row = card.getByRole("group", { name: "What are you doing today?" });
+  await expect(row).toHaveCount(0);
+
+  const sheet = page.getByRole("dialog", { name: "Add a side quest" });
+  await card.getByRole("button", { name: "+ Add gym or sport" }).click();
+  await fits(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/add-sheet.png` });
+  await sheet.getByRole("button", { name: "Gym", exact: true }).click();
+  await sheet.getByRole("button", { name: "Done" }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(card.getByRole("link", { name: "Start your first session" })).toBeVisible();
+  await expect(row.getByRole("button")).toHaveText(["Gym", "Walk"]);
+
+  await card.getByRole("button", { name: "+ Add gym or sport" }).click();
+  await sheet.getByRole("button", { name: "Padel", exact: true }).click();
+  await sheet.getByRole("button", { name: "Done" }).click();
+  await expect(card.getByRole("link", { name: "Log padel" })).toBeVisible();
+  await expect(row.getByRole("button")).toHaveText(["Gym", "Padel", "Walk"]);
+  await shot(page, "walk-grown");
+
+  // The gym added later opens a ready session, with no extra setup.
+  await row.getByRole("button", { name: "Gym" }).click();
+  await card.getByRole("link", { name: "Start your first session" }).click();
+  await expect(page.getByRole("button", { name: "Start session" })).toBeVisible();
+});
