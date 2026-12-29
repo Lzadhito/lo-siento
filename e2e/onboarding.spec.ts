@@ -25,7 +25,7 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
     expect(width).toBeLessThanOrEqual(360);
   };
 
-  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
   await fits();
   // Everything missing: the messages fit next to each other too.
   await go.click();
@@ -35,6 +35,9 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
 
   await page.getByLabel("Nickname").fill("Sari");
   await page.getByLabel("Birth year").fill("1993");
+  // FB-076: the first stop is done, so the avatar walks to the second.
+  await expect(page.locator("[data-stop]").first()).toHaveAttribute("data-stop", "done");
+  await expect(page.locator("[data-stop]").nth(1)).toHaveAttribute("data-stop", "here");
   // Short answers share a row.
   const [name, year] = [await page.getByLabel("Nickname").boundingBox(), await page.getByLabel("Birth year").boundingBox()];
   expect(year!.x).toBeGreaterThan(name!.x + name!.width);
@@ -52,6 +55,7 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
   await expect(page.getByText("isn't medical advice")).toBeVisible();
   await page.getByLabel("Remind me at").selectOption("18");
   await page.getByLabel("3rd workout treat").fill("New socks");
+  await expect(page.locator("[data-arrived]")).toBeVisible();
   await fits();
   await go.click();
 

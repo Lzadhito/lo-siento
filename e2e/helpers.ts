@@ -5,7 +5,7 @@ export const startLink = /Start (today's|your first) session/;
 
 /** Fills the one-page onboarding with a sample person and opens Home. */
 export async function completeSetup(page: Page, days = ["Mon", "Wed", "Fri"]) {
-  await expect(page.getByRole("heading", { name: "Hey, welcome!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
   await expect(page.getByLabel("Nickname")).toHaveValue("");
   await page.getByLabel("Nickname").fill("Budi");
   await page.getByLabel("Birth year").fill("1990");
