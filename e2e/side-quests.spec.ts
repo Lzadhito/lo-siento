@@ -56,7 +56,7 @@ test("gym and sports share one gold button; Profile changes the picks offline (F
   await expect(card.getByRole("group", { name: "What are you doing today?" })).toHaveCount(0);
 });
 
-test("start with only walking, then add the gym, then a sport, all from Home (FB-080)", async ({ page }) => {
+test("start with only walking, then add the gym, then a sport, all from Home (FB-082)", async ({ page }) => {
   await completeSetup(page, ["Mon"], ["Walk"]);
   const card = page.getByLabel("This week");
   await expect(card.getByRole("link", { name: "Start a walk" })).toBeVisible();

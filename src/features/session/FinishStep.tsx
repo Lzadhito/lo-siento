@@ -1,6 +1,6 @@
 import { shareText, steadyLines, weekProgress } from "../progress/copy";
 import { lineOfTheDay } from "../../domain/consistency/consistency";
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, Show, untrack } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
 import { sessionStopped } from "../safety/copy";
 import type { Profile } from "../../data/types";
@@ -8,7 +8,7 @@ import { syncNow } from "../../data/syncRunner";
 import { WalkSheet } from "../walk/WalkSheet";
 import * as walkCopy from "../walk/copy";
 import { bodyPartFocus } from "../../content";
-import { markTooEasy, pickNext, type LoadChange } from "./actions";
+import { markTooEasy, pickNext, saveFeel, type LoadChange } from "./actions";
 import * as copy from "./copy";
 import { NewLevels } from "../progress/StrengthLevels";
 import type { GroupStrength } from "../progress/strength";
@@ -26,20 +26,13 @@ export type MuscleChoice = { pattern: string; name: string };
 
 export function FinishStep(props: {
   canFinish: boolean;
-  /** FB-015: the muscles trained today, and those marked as weak before. */
-  muscles: MuscleChoice[];
-  weakBefore: readonly string[];
-  onFinish: (soreness: number | null, weak: string[]) => void;
+  onFinish: () => void;
   onStop: () => void;
   /** FB-048: the cardio was done and nothing else, so it is saved as a walk. */
   profile: Profile;
   onWalkSaved: (message: string) => void;
 }) {
   const [walking, setWalking] = createSignal(false);
-  /** Only what the person tapped; the rest follows what was marked before. */
-  const [marks, setMarks] = createSignal<Record<string, boolean>>({});
-  const weak = (pattern: string) => marks()[pattern] ?? props.weakBefore.includes(pattern);
-  const [soreness, setSoreness] = createSignal<number | null>(null);
   return (
     <div class="flex flex-col gap-3">
       <Show
@@ -60,45 +53,8 @@ export function FinishStep(props: {
           </>
         }
       >
-        <h2 class="text-xl font-bold">Wrap up</h2>
-        <div class="flex flex-col gap-1">
-          <p>
-            <span class="font-semibold">How sore are you?</span>
-            <span class="text-sm opacity-70"> · optional, helps plan the next session</span>
-          </p>
-          <ScaleRow label="Soreness" numbers={SORENESS} value={soreness()} onPick={setSoreness} />
-          <div class="flex justify-between text-sm opacity-70">
-            <span>Not sore</span>
-            <span>Very sore</span>
-          </div>
-        </div>
-        <Show when={props.muscles.length > 0}>
-          <div class="flex flex-col gap-1">
-            <p>
-              <span class="font-semibold">Any muscle still feel weak?</span>
-              <span class="text-sm opacity-70"> · optional, it gets extra work next time</span>
-            </p>
-            <div class="flex flex-wrap gap-2" role="group" aria-label="Weak muscles">
-              <For each={props.muscles.map((m) => m.pattern)}>
-                {(pattern: string) => (
-                  <button
-                    type="button"
-                    class={`btn ${weak(pattern) ? "btn-primary" : "btn-outline"}`}
-                    aria-pressed={String(weak(pattern)) as "true" | "false"}
-                    onClick={() => setMarks({ ...marks(), [pattern]: !weak(pattern) })}
-                  >
-                    {props.muscles.find((m) => m.pattern === pattern)?.name}
-                  </button>
-                )}
-              </For>
-            </div>
-          </div>
-        </Show>
-        <button
-          type="button"
-          class="btn btn-primary btn-lg w-full"
-          onClick={() => props.onFinish(soreness(), props.muscles.map((m) => m.pattern).filter(weak))}
-        >
+        <h2 class="text-xl font-bold">All done?</h2>
+        <button type="button" class="btn btn-primary btn-lg w-full" onClick={props.onFinish}>
           Finish session
         </button>
       </Show>
@@ -137,8 +93,11 @@ function Chips(props: { ask: string; choices: { id: string; name: string }[]; on
 
 export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes". */ name: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean; /** FB-075 */ levels: GroupStrength[] };
 
-/** F25: screenshot-friendly. Never shows body weight or food. */
-export function DoneScreen(props: { profile: Profile; sessionId: string; changes: LoadChange[]; recap?: SessionRecap }) {
+/**
+ * F25: screenshot-friendly. Never shows body weight or food. The finish moment (FB-080) covers it; "Tune next workout"
+ * there opens it, so every question here comes after the reward and is optional.
+ */
+export function DoneScreen(props: { profile: Profile; sessionId: string; changes: LoadChange[]; recap?: SessionRecap; /** FB-015: the muscles trained today, and those saved as weak. */ muscles: MuscleChoice[]; weak: readonly string[] }) {
   // FB-052: two optional questions. Every tap is saved, and "Next time" below follows.
   const [easy, setEasy] = createSignal<string[]>([]);
   const [nextFocus, setNextFocus] = createSignal<string | null>(null);
@@ -147,6 +106,17 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
     const all = on ? [...easy(), c.exerciseId] : easy().filter((id) => id !== c.exerciseId);
     setEasy(all);
     void markTooEasy(props.profile, props.sessionId, all, c, on).then(() => syncNow());
+  };
+  const [soreness, setSoreness] = createSignal<number | null>(null);
+  const [weak, setWeak] = createSignal(untrack(() => [...props.weak]));
+  const pickSoreness = (n: number | null) => {
+    setSoreness(n);
+    void saveFeel(props.sessionId, { soreness: n }).then(() => syncNow());
+  };
+  const toggleWeak = (id: string) => {
+    const all = weak().includes(id) ? weak().filter((x) => x !== id) : [...weak(), id];
+    setWeak(all);
+    void saveFeel(props.sessionId, { weak_muscles: all }).then(() => syncNow());
   };
   const toggleNext = (id: string) => {
     const to = nextFocus() === id ? null : id;
@@ -183,6 +153,17 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
         )}
       </Show>
       <NewLevels groups={props.recap?.levels ?? []} />
+      <div class="flex flex-col gap-1">
+        <p>
+          <span class="font-semibold">How sore are you?</span>
+          <span class="text-sm opacity-70"> · optional</span>
+        </p>
+        <ScaleRow label="Soreness" numbers={SORENESS} value={soreness()} onPick={pickSoreness} />
+        <div class="flex justify-between text-sm opacity-70">
+          <span>Not sore</span>
+          <span>Very sore</span>
+        </div>
+      </div>
       <Show when={props.changes.some((c) => c.askTooEasy)}>
         <Chips
           ask={copy.tooEasyAsk}
@@ -190,6 +171,9 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
           on={(id) => easy().includes(id)}
           onTap={(id) => toggleEasy(props.changes.find((c) => c.exerciseId === id)!)}
         />
+      </Show>
+      <Show when={props.muscles.length > 0}>
+        <Chips ask={copy.weakAsk} choices={props.muscles.map((m) => ({ id: m.pattern, name: m.name }))} on={(id) => weak().includes(id)} onTap={toggleWeak} />
       </Show>
       <Chips icons ask={copy.trainNextAsk} choices={bodyPartFocus} on={(id) => nextFocus() === id} onTap={toggleNext} />
       <Show when={props.changes.length > 0}>
@@ -206,13 +190,13 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
       </Show>
       <Show when={props.recap?.shareButton}>
         <button type="button" class="btn btn-outline btn-lg w-full" onClick={() => void share()}>
-          Share
+          {copy.share}
         </button>
       </Show>
       <SaveProgressCard />
       <IstiqamahCard profileId={props.profile.id} />
       <a href="/" class="btn btn-primary btn-lg w-full">
-        Back home
+        {copy.backHome}
       </a>
     </div>
   );

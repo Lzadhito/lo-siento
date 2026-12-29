@@ -74,7 +74,7 @@ test("the end of a rest rings and vibrates, and Settings turns it off (FB-070)",
   await page.evaluate(() => (window as never as { hide: (h: boolean) => void }).hide(false));
 
   await page.goto("/settings");
-  const toggle = page.getByRole("switch", { name: /Timer sound and vibration/ });
+  const toggle = page.getByRole("switch", { name: /Sound and vibration/ });
   await expect(toggle).toBeChecked();
   await toggle.scrollIntoViewIfNeeded();
   await shot("settings");

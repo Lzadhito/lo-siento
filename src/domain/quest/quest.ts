@@ -49,6 +49,8 @@ export type Done = {
   at: string;
   /** Minutes when it was a walk, by kind (walk, bike, elliptical). */
   walk?: { kind: string; minutes: number };
+  /** A sport or a class: what it's called and how long. */
+  activity?: { name: string; minutes: number };
   /** Best kg per exercise in a gym session. */
   loads?: Record<string, number>;
 };
@@ -58,6 +60,7 @@ export type Win =
   | { kind: "longest"; move: string; minutes: number }
   | { kind: "load"; exercise: string; kg: number }
   | { kind: "minutes"; minutes: number }
+  | { kind: "activity"; name: string; minutes: number }
   | { kind: "week"; count: number }
   | { kind: "total"; count: number };
 
@@ -79,6 +82,7 @@ export function trueWin(o: { history: readonly Done[]; opened: { level: number; 
     const best = Math.max(0, ...before.map((d) => d.loads?.[exercise] ?? 0));
     if (best > 0 && kg > best) return { kind: "load", exercise, kg };
   }
+  if (last?.activity) return { kind: "activity", ...last.activity };
   if (o.weekCount > 1) return { kind: "week", count: o.weekCount };
   return { kind: "total", count: o.total };
 }

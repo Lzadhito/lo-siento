@@ -3,7 +3,7 @@ import { Portal } from "@solidjs/web";
 import type { Profile } from "../../data/types";
 import { SideQuestPicker } from "./SideQuestPicker";
 
-/** FB-080: grow from Home. Someone who started with only walking adds the gym or a sport here, without hunting in Profile. */
+/** FB-082: grow from Home. Someone who started with only walking adds the gym or a sport here, without hunting in Profile. */
 export function AddQuest(props: { profile: Profile; onAdd: (id: string) => void }) {
   const [open, setOpen] = createSignal(false);
   return (
