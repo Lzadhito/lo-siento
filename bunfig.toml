@@ -1,0 +1,4 @@
+[install]
+# Only take package versions that are at least a day old.
+minimumReleaseAge = 86400
+exact = true

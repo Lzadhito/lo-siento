@@ -1,6 +1,6 @@
 # Kept until the move to Cloudflare is confirmed (docs/SETUP_BACKEND.md). Headers are in public/_headers.
 [build]
-  command = "pnpm build"
+  command = "bun run build"
   publish = "dist"
 
 # Not a public/_redirects file: Cloudflare reads that too and rejects this rule as a loop.
