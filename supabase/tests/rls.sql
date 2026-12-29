@@ -316,10 +316,20 @@ do $$ begin
   update profiles set workout_package = 'Any free text' where user_id = auth.uid();
   raise exception 'FAIL: a workout package that is not an id was saved';
 exception when check_violation then null; end $$;
+update profiles set side_quests = '{workout,padel,muay_thai}' where user_id = :A;
+do $$ begin
+  update profiles set side_quests = '{padel,"Any free text"}' where user_id = auth.uid();
+  raise exception 'FAIL: a side quest that is not an id was saved';
+exception when check_violation then null; end $$;
+do $$ begin
+  update profiles set side_quests = '{}' where user_id = auth.uid();
+  raise exception 'FAIL: an empty list of side quests was saved';
+exception when check_violation then null; end $$;
 update profiles set share_with_friends = true where user_id = :A;
 reset role;
 
 select pg_temp.as_user(:C);
+select pg_temp.check((select count(side_quests) from profiles where user_id = :A) = 0, 'friend cannot read side quests');
 select pg_temp.check((select avatar from my_friends() where user_id = :A) = 'fox', 'C sees the avatar A picked');
 select pg_temp.check((select count(*) from friend_feed()) = 1, 'C sees only A finished session in the feed');
 select pg_temp.check((select exercises from friend_feed()) = 2 and (select sets from friend_feed()) = 3, 'feed counts exercises and sets');

@@ -45,6 +45,8 @@ export function makeProfileSchema(currentYear: number) {
         .min(1, "At least 1 a week")
         .max(7, "Max 7 a week"),
       level: z.enum(LEVELS.map((l) => l.id) as ["starting", "steady", "strong"], required("Pick a level")),
+      // FB-077: asked in onboarding. Left out by the profile form, where the picks save on tap.
+      side_quests: z.array(z.string()).min(1, "Pick at least one").optional(),
       activity_factor: z.number().positive().default(DEFAULT_ACTIVITY_FACTOR),
       is_pregnant_or_breastfeeding: z.boolean().default(false),
       // Hidden from the partner until the owner turns it on (CLAUDE.md rule 1).

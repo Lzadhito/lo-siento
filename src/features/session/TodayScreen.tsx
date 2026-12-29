@@ -20,7 +20,7 @@ import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { PackagePicker } from "./PackagePicker";
 import { buildToday, dueInPackage } from "./plan";
-import { activities, findFocus, findFocusDay, findMove, focusSessions, packageOf, patternFocus, WORKOUT } from "../../content";
+import { activitiesFor, findFocus, findFocusDay, findMove, focusSessions, packageOf, patternFocus, wantsGym, WORKOUT } from "../../content";
 import { alertWalk, saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
 import { ActivityIcon } from "./ActivityIcon";
@@ -37,7 +37,7 @@ const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
  * the workout (picker and brief), then the optional Everyday strength. Each quick check tap changes the workout right away: which picks fit, which
  * exercises are on and how many sets. A danger sign takes the workout's place. One Start session button is fixed at
  * the bottom: it saves the Everyday strength answers (when all four are in) and the check, then opens the session.
- * FB-056: the activity picker on top starts on Workout. A walk gets its length and timer instead, a sport or a class
+ * FB-056: the activity picker on top starts on Workout, or on the first pick of a person without the gym (FB-077). A walk gets its length and timer instead, a sport or a class
  * a short form to log it (FB-026). A running walk takes the whole page.
  * `?short=1` is the short version from Home, `?do=walk` opens with an activity picked. Home links here.
  */
@@ -65,7 +65,11 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
   };
   // After a reload the walk goes on, and so do its alerts.
   alertWalk(untrack(timer));
-  const [activity, setActivity] = createSignal(activities.find((a) => a.id === props.start)?.id ?? WORKOUT);
+  /** FB-077: the person's own picks lead, and without the gym among them Today opens on the first. */
+  const activities = () => activitiesFor(props.profile.side_quests);
+  const [activity, setActivity] = createSignal(
+    untrack(() => activities().find((a) => a.id === props.start)?.id ?? (props.short || wantsGym(props.profile.side_quests) ? WORKOUT : activities()[0]!.id)),
+  );
   /** An open gym session is what today is, until it is finished. */
   const doing = () => (open() ? WORKOUT : activity());
   /** A walk, a sport or a class is saved: back to Home, where it shows. */
@@ -274,7 +278,7 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
               fallback={
                 <>
                   <Show when={!openSession(t())}>
-                    <ActivityPicker picked={activity()} onPick={setActivity} />
+                    <ActivityPicker activities={activities()} picked={activity()} onPick={setActivity} />
                   </Show>
                   <Show when={doing() !== WORKOUT} fallback={workout()}>
                     <BodyWeightToday profile={props.profile} value={weight()} onChange={setWeight} />
@@ -285,7 +289,7 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                           {(id) => (
                             <section class="card bg-base-200 gap-4 p-4" aria-labelledby="activity-title">
                               <h2 id="activity-title" class="text-xl font-bold">
-                                {activities.find((a) => a.id === id)!.name}
+                                {activities().find((a) => a.id === id)!.name}
                               </h2>
                               <ClassForm profile={props.profile} classes={t().classes} type={id} onSaved={() => saved(classCopy.logged)} />
                             </section>
@@ -318,7 +322,7 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
 }
 
 /** FB-056: what today is, on top of the page. Icons in one row that scrolls sideways; a radio group, so one choice. */
-function ActivityPicker(props: { picked: string; onPick: (id: string) => void }) {
+function ActivityPicker(props: { activities: { id: string; name: string }[]; picked: string; onPick: (id: string) => void }) {
   let row: HTMLDivElement | undefined;
   // Only for a pick that starts off screen (`?do=`); a tapped one is already in view.
   onSettled(() => {
@@ -328,7 +332,7 @@ function ActivityPicker(props: { picked: string; onPick: (id: string) => void })
   return (
     <div ref={row} class="relative -mx-4 overflow-x-auto px-4 py-1" data-testid="activity-picker">
       <div role="radiogroup" aria-label="What are you doing today?" class="flex w-max gap-2">
-        <For each={activities}>
+        <For each={props.activities}>
           {(a) => (
             <label class={`btn h-auto w-18 flex-col gap-1 px-0 py-2 text-xs ${props.picked === a.id ? "btn-primary" : ""}`}>
               <input type="radio" name="activity" class="sr-only" aria-label={a.name} checked={props.picked === a.id} onChange={() => props.onPick(a.id)} />

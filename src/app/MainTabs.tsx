@@ -1,8 +1,8 @@
 import { useLocation } from "@solidjs/router";
 
-// Home holds the training (calendar, today's session), so its icon is a dumbbell.
+// Home holds the road and today's quest, gym or not (FB-077), so its icon is a flag.
 const items = [
-  { href: "/", label: "Home", icon: "M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" },
+  { href: "/", label: "Home", icon: "M6 21V4h13l-3.5 4.5L19 13H6" },
   { href: "/food", label: "Food", icon: "M6 3v8a3 3 0 006 0V3M9 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8" },
 ];
 

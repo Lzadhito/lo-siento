@@ -15,6 +15,8 @@ export type Answers = {
   weight_kg?: number;
   old_back?: boolean;
   old_knee?: boolean;
+  /** FB-077: gym, sports or both, ids from src/content/side-quests.ts. At least one is needed. */
+  side_quests?: string[];
   /** 0 = Monday ... 6 = Sunday. Optional: empty means no fixed days yet. */
   days?: number[];
   level?: "starting" | "steady" | "strong";
@@ -57,6 +59,7 @@ export function finishAnswers(a: Answers) {
       weight_kg: a.weight_kg,
       sessions_per_week: days.length || FLEXIBLE_SESSIONS_PER_WEEK,
       level: a.level,
+      side_quests: a.side_quests ?? [],
       is_pregnant_or_breastfeeding: a.sex === "F" ? (a.pregnant ?? false) : false,
       share_with_partner: false,
     },

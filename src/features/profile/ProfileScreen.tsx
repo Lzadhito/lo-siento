@@ -11,6 +11,7 @@ import { ShareProgress } from "../progress/ShareProgress";
 import { AvatarPicker } from "./AvatarPicker";
 import { ProfileForm } from "./ProfileForm";
 import { PermanentSwaps } from "../session/PermanentSwaps";
+import { SideQuestPicker } from "./SideQuestPicker";
 import { useProfile } from "./profileStore";
 import { PageTitle } from "../../app/PageTitle";
 
@@ -68,6 +69,7 @@ function Details(props: { profile: Profile }) {
         </div>
       </Show>
       <AvatarPicker profile={props.profile} />
+      <SideQuestPicker profile={props.profile} />
       <FriendSharing profile={props.profile} />
       <ProfileForm initial={props.profile} submitLabel="Save" onSaved={() => setSaved(true)} />
       <PermanentSwaps profile={props.profile} />
