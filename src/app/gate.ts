@@ -7,6 +7,8 @@ export type GateInput = {
   signingIn: boolean;
   /** This phone has an account whose data hasn't arrived, or a sign-in problem to show. */
   loginFirst: boolean;
+  /** Data on this phone and in the account: /login asks which to use. */
+  choosing: boolean;
 };
 
 /**
@@ -17,6 +19,8 @@ export function gate(g: GateInput): { show: boolean; to?: string } {
   const at = (p: string) => g.path === p || g.path.startsWith(`${p}/`);
   if (g.loading) return { show: false };
   if (at("/login")) return { show: true };
+  // Only from Home, so nobody is pulled out of a workout or a half-typed meal.
+  if (g.choosing && g.path === "/") return { show: false, to: "/login" };
   if (g.hasProfile) return at("/setup") ? { show: true, to: "/" } : { show: true };
   // Don't navigate yet: that would wipe Google's answer from the URL.
   if (g.signingIn) return { show: false };

@@ -34,7 +34,7 @@ export class RefusedError extends Error {}
 
 export type SyncContext = { userId: string; householdId: string | null };
 
-const PERSONAL_TABLES = [
+export const PERSONAL_TABLES = [
   "workout_sessions", "set_logs", "exercise_settings", "swaps", "pain_checks", "doubts",
   "food_logs", "my_foods", "body_metrics", "checkins", "rewards", "week_plans", "class_logs",
 ] as const satisfies readonly TableName[];

@@ -20,6 +20,7 @@ export function Layout(props: { children?: JSX.Element }) {
       path: location.pathname,
       signingIn: cameBackFromGoogle && !syncState().ready,
       loginFirst: awaitingRestore() || signInProblem() !== null,
+      choosing: !!syncState().choice,
     });
 
   createEffect(

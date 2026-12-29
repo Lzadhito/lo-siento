@@ -21,6 +21,29 @@ export const restoreOffline = "No signal right now. Your data is safe in your ac
 export const retry = "Try again";
 export const skip = "Skip for now";
 
+/** The phone and the account both have data (openspec choose-saved-data). */
+export const choice = {
+  title: "Which one do you want?",
+  body: "You have data in both places. Pick the one to keep.",
+  account: { title: "In your account", use: "Use account data" },
+  phone: { title: "On this phone", use: "Use phone data" },
+  workouts: (n: number) => (n === 1 ? "workout" : "workouts"),
+  foodDays: (n: number) => (n === 1 ? "food day" : "food days"),
+  lastWorkout: (day: string | null) => (day ? `Last workout ${day}` : "No workouts yet"),
+  /** `gone`: the set that isn't kept. */
+  removes: (gone: { workouts: number; foodDays: number; weighIns: number }, from: "account" | "phone") => {
+    const n = (count: number, one: string, many: string) => (count === 0 ? [] : [`${count} ${count === 1 ? one : many}`]);
+    const parts = [...n(gone.workouts, "workout", "workouts"), ...n(gone.foodDays, "day of food", "days of food"), ...n(gone.weighIns, "weigh-in", "weigh-ins")];
+    const what = parts.length === 0 ? "what's there" : parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+    return `This removes ${what} from ${from === "account" ? "your account, on every phone" : "this phone"}. It can't be undone.`;
+  },
+  confirm: "Yes, use this",
+  back: "Go back",
+  busy: "One moment",
+  notNow: "Not now, sign out",
+  failed: "Couldn't do that just now. Nothing changed. Check your signal and try again.",
+};
+
 export const deleteTitle = "Delete my account";
 export const deleteBody = "Removes your profile, sessions, food, weight, photos and friends from the server and from this phone. It can't be undone. Want a copy? Download your data first.";
 export const deleteConfirm = "Yes, delete everything";
