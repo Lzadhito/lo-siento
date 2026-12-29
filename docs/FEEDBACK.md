@@ -93,6 +93,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-074 | 2026-12-28 | idea | Add timer for timer based workout | session | P2 | in review | PR 104 | A Start button on carries, holds, stretches, warm-up and cardio. 5 s to get ready, both sides, and the set logs itself. |
 | FB-075 | 2026-12-28 | idea | How to make the workout more progressing leveling? I will progress and I could see the roadmap! | progress | P2 | in review | PR 105 (strength-levels) | Dito chose strength levels per muscle group over a road to an old best with dates (28 Dec). "it should be able to see it while working out (in the workout section)" (29 Dec): level row above the sets. |
 | FB-076 | 2026-12-29 | idea | lets redesign the onboarding so it have the vibe of a journey to become a king/queen/reach the throne | profile | P2 | in review | throne-onboarding | Same questions on one page (FB-058), drawn as a road with four stops from a far castle to an empty throne. The first crown still takes one workout. |
+| FB-078 | 2026-12-29 | idea | do you think we need to redesign the homepage with current onboarding theme? [...] Love it! Lets complete it, buld it, merge it | app | P1 | done | road-first-home | Home opens on the road, edge to edge, with the start card on its grass. The calendar and the week plan moved below. Reverses the calendar-first order of FB-023. |
 
 ## Done / Dropped (archive)
 

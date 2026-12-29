@@ -15,6 +15,8 @@ const STEPS: readonly Point[] = [[34, 226], [86, 232], [140, 226], [194, 230], [
 const CASTLE: readonly Point[] = [[196, 108], [262, 100]];
 /** Where the avatar waits before the first step. */
 const START: Point = [20, 208];
+/** The same on the wide road, where the avatar is bigger and must stay inside the screen. */
+const WIDE_START: Point = [26, 208];
 
 /** A smooth line through the points. */
 function curve(points: readonly Point[]): string {
@@ -30,13 +32,13 @@ const ROAD = curve([...STEPS, ...CASTLE]);
 
 const has = (list: readonly number[], n: number) => list.includes(n);
 
-/** The person's avatar on their step, chests where a treat waits, and the next crown at the castle. `steps` is the total; `at` the step on this road. */
-export function Road(props: { profile: Profile; steps: number; at: number }) {
-  const me = () => (props.at > 0 ? STEPS[props.at - 1]! : START);
+/** The person's avatar on their step, chests where a treat waits, and the next crown at the castle. `steps` is the total; `at` the step on this road. `wide` is Home's: edge to edge, no frame, a bigger avatar. */
+export function Road(props: { profile: Profile; steps: number; at: number; wide?: boolean }) {
+  const me = () => (props.at > 0 ? STEPS[props.at - 1]! : props.wide ? WIDE_START : START);
   // After the 12th step the picture still shows the finished road, so the castle is the one of the road that ends here.
   const castle = () => (props.at === PATH_STEPS ? { stage: crownStage(props.steps), thisRoad: true } : castleCrown(props.steps));
   return (
-    <div class="road relative w-full overflow-hidden" role="img" aria-label={`Step ${props.at} of ${PATH_STEPS}`}>
+    <div class={`road relative w-full overflow-hidden ${props.wide ? "road-wide" : ""}`} role="img" aria-label={`Step ${props.at} of ${PATH_STEPS}`}>
       <svg viewBox={`0 0 ${W} ${H}`} class="block w-full" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
         <rect width={W} height={H} class="road-sky" />
         <g class="road-day" fill="#fff">
@@ -71,7 +73,7 @@ export function Road(props: { profile: Profile; steps: number; at: number }) {
         </g>
       </svg>
       <span class="road-me" style={{ left: `${(me()[0] / W) * 100}%`, top: `${((me()[1] + 7) / H) * 100}%` }}>
-        <Avatar name={props.profile.display_name} avatar={props.profile.avatar} size="small" crown={crownStage(props.steps)} />
+        <Avatar name={props.profile.display_name} avatar={props.profile.avatar} size={props.wide ? "normal" : "small"} crown={crownStage(props.steps)} />
       </span>
     </div>
   );

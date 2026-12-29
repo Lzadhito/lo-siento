@@ -332,6 +332,7 @@
 [data-theme="arcade-dark"] .crown-slot .crown-ahead { filter: brightness(0) invert(1) opacity(0.18); }
 
 .road,
+.home-land,
 .journey {
   --sky: #bfe3f7; --hill-1: #a9d6f2; --hill-2: #c2ecab; --hill-3: #a7e08c;
   --way: #ffe8c4; --stone: #fff; --tree: #7cc66a; --wall: #fff4e6; --window: var(--art-ink);
@@ -340,10 +341,15 @@
   border: 3px solid var(--ink);
   border-radius: 1rem;
 }
-[data-theme="arcade-dark"] :is(.road, .journey) {
+[data-theme="arcade-dark"] :is(.road, .home-land, .journey) {
   --sky: #26315f; --hill-1: #33508a; --hill-2: #2d5f6b; --hill-3: #357062;
   --way: #c7b28c; --stone: #8d86a0; --tree: #3f8a6c; --wall: #c9cfe8; --window: #ffd35c;
 }
+/* FB-078: Home opens on the road, edge to edge: sky behind the title and tabs, grass under the start card. */
+.road.road-wide { border: 0; border-radius: 0; }
+.home-land { background: linear-gradient(var(--sky) 50%, transparent 50%); }
+.home-road { background: linear-gradient(var(--sky) 45%, var(--hill-3) 45%); }
+.home-grass { margin-top: -1px; background: var(--hill-3); border-radius: 0 0 1.75rem 1.75rem; }
 .road-sky { fill: var(--sky); }
 .road-hill-1 { fill: var(--hill-1); }
 .road-hill-2 { fill: var(--hill-2); }
@@ -545,6 +551,8 @@
     &:nth-child(5n + 4) { --stripe-color: var(--sticker-4); }
     &:nth-child(5n) { --stripe-color: var(--sticker-5); }
   }
+  /* On Home the calendar keeps its pistachio edge, whether or not a friends card is above it (FB-078). */
+  main > .home-page > .card[aria-label="Calendar"]:not(.bg-primary, .bg-secondary, .bg-accent) { --stripe-color: var(--sticker-3); }
   /* Plain (outline) buttons get pastel fills in turn instead of all-white. Selected and join buttons keep their own look. */
   main .btn-outline:not(.join-item, [role="radio"], [aria-checked], [aria-pressed], .btn-active) {
     background-color: var(--sticker-2);
