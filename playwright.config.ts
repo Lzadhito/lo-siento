@@ -19,13 +19,13 @@ export default defineConfig({
   // Two builds served side by side on purpose, so Vite's one-preview-per-project check is bypassed.
   webServer: [
     {
-      command: "pnpm build && pnpm preview --port 4173 --strictPort --bypass-lock",
+      command: "bun run build && bun run preview --port 4173 --strictPort --bypass-lock",
       url: "http://localhost:4173",
       reuseExistingServer: false,
       timeout: 120_000,
     },
     {
-      command: "pnpm build --outDir dist-signin && pnpm preview --outDir dist-signin --port 4174 --strictPort --bypass-lock",
+      command: "bun run build --outDir dist-signin && bun run preview --outDir dist-signin --port 4174 --strictPort --bypass-lock",
       env: { VITE_SUPABASE_URL: "https://supabase.test", VITE_SUPABASE_ANON_KEY: "anon" },
       url: "http://localhost:4174",
       reuseExistingServer: false,
