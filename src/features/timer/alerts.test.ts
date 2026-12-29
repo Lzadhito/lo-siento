@@ -168,7 +168,7 @@ test("turned off in Settings: silent, and it doesn't ask about notifications", a
   expect(canAskAway()).toBe(false);
 });
 
-describe("the finish moment (FB-079)", () => {
+describe("the finish moment (FB-080)", () => {
   test("plays and vibrates at once, and not when the switch is off", () => {
     cheer("treat");
     expect(chimes).toHaveLength(4);

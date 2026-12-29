@@ -164,7 +164,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const [felt, setFelt] = createSignal<{ muscles: MuscleChoice[]; weak: string[] }>({ muscles: [], weak: [] });
   const [recap, setRecap] = createSignal<SessionRecap | undefined>(undefined);
 
-  /** Saved right away with no answers: the reward comes first, the questions after it (FB-079). */
+  /** Saved right away with no answers: the reward comes first, the questions after it (FB-080). */
   async function onFinish() {
     const s = open();
     if (!s) return;

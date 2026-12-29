@@ -166,3 +166,6 @@ export const LEVEL_SHARE = 0.1;
 export const LEVEL_REPS = 10;
 /** ASSUMPTION (FB-075): weights shown ahead on the road. */
 export const ROAD_AHEAD = 4;
+
+/** FB-079: the Istiqamah card waits for this many workouts, so new people get to know Side Quest first. */
+export const ISTIQAMAH_CARD_WORKOUTS = 3;

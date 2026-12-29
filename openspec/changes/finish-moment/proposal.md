@@ -1,7 +1,7 @@
 # Proposal
 
 ## Why
-FB-079: "how to make every session completion feels very rewarding?" Two questions came before the reward and two more after it. The reward was a silent popup with the avatar already on its new step, and most days it said "3 workouts so far". The demo was approved on 29 Dec ("holy love it! [...] Complete it and merge it").
+FB-080: "how to make every session completion feels very rewarding?" Two questions came before the reward and two more after it. The reward was a silent popup with the avatar already on its new step, and most days it said "3 workouts so far". The demo was approved on 29 Dec ("holy love it! [...] Complete it and merge it").
 
 ## What Changes
 - Finishing asks nothing. "Finish session" saves the workout and the reward comes at once, on the whole screen.

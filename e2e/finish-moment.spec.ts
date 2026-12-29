@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { completeSetup } from "./helpers";
 
-// FB-079: every finished workout ends on the finish moment, with motion, offline. SHOTS=dir saves screenshots.
+// FB-080: every finished workout ends on the finish moment, with motion, offline. SHOTS=dir saves screenshots.
 const shots = process.env.SHOTS;
 test.use({ viewport: { width: 360, height: 740 } });
 

@@ -14,6 +14,7 @@ import { NewLevels } from "../progress/StrengthLevels";
 import type { GroupStrength } from "../progress/strength";
 import { BodyIcon } from "./BodyIcon";
 import { ScaleRow } from "./ScaleRow";
+import { IstiqamahCard } from "./IstiqamahCard";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
 
 /** FB-037: 0 is not sore, 5 is very sore. */
@@ -93,7 +94,7 @@ function Chips(props: { ask: string; choices: { id: string; name: string }[]; on
 export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes". */ name: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean; /** FB-075 */ levels: GroupStrength[] };
 
 /**
- * F25: screenshot-friendly. Never shows body weight or food. The finish moment (FB-079) covers it; "Tune next workout"
+ * F25: screenshot-friendly. Never shows body weight or food. The finish moment (FB-080) covers it; "Tune next workout"
  * there opens it, so every question here comes after the reward and is optional.
  */
 export function DoneScreen(props: { profile: Profile; sessionId: string; changes: LoadChange[]; recap?: SessionRecap; /** FB-015: the muscles trained today, and those saved as weak. */ muscles: MuscleChoice[]; weak: readonly string[] }) {
@@ -193,6 +194,7 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
         </button>
       </Show>
       <SaveProgressCard />
+      <IstiqamahCard profileId={props.profile.id} />
       <a href="/" class="btn btn-primary btn-lg w-full">
         {copy.backHome}
       </a>

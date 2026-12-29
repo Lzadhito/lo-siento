@@ -23,7 +23,7 @@ const BITS = ["var(--gold)", "#ff7d6b", "var(--color-primary)", "var(--color-suc
 type Stage = "hop" | "crown" | "rest";
 
 /**
- * FB-079: what every finished workout ends on. The avatar hops to its new step, lands with a sound and confetti, and
+ * FB-080: what every finished workout ends on. The avatar hops to its new step, lands with a sound and confetti, and
  * one true win shows big. A tap skips ahead. Reduced motion goes straight to the end, with the sound.
  */
 export function FinishMoment(props: {

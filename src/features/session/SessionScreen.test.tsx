@@ -268,7 +268,7 @@ describe("a session", () => {
     flush();
     // FB-033, FB-037: neither reps left nor soreness has to be answered.
     await u.findByRole("button", { name: "Finish session" });
-    // FB-079: nothing is asked before the workout is saved.
+    // FB-080: nothing is asked before the workout is saved.
     expect(u.queryByRole("group", { name: "Soreness" })).toBeNull();
     click(u, "Finish session");
     expect(await u.findByRole("heading", { name: "Nice work" })).toBeTruthy();

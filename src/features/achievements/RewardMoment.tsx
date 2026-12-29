@@ -15,9 +15,11 @@ import { SaveProgressCard } from "../onboarding/SaveProgressCard";
 import { levelUp, sessionName, shareText } from "../progress/copy";
 import { newLevels, type GroupStrength } from "../progress/strength";
 import { backHome, share, tuneNext } from "../session/copy";
+import { IstiqamahCard } from "../session/IstiqamahCard";
 import { countedWorkouts, finishedSessions, openSession, readTraining, type Training } from "../session/history";
-import { toNextCrown } from "../../domain/quest/crown";
+import { newCrown, toNextCrown } from "../../domain/quest/crown";
 import * as quest from "../quest/copy";
+import { ISTIQAMAH_URL, istiqamah } from "../istiqamah/links";
 import { questOf, type Quest } from "../quest/data";
 import { nextTreat } from "../quest/NextStop";
 import { markStepsSeen, readStepsSeen } from "../quest/seen";
@@ -40,7 +42,7 @@ function lastSession(t: Training): LastSession | null {
 
 /**
  * cp11 reward moment: a short celebration after every workout (FB-048: the step, one true win) and when something new
- * unlocks or a friend trained the same day (FB-049), all in one dialog. A workout gets the whole screen (FB-079). Waits until no session is open,
+ * unlocks or a friend trained the same day (FB-049), all in one dialog. A workout gets the whole screen (FB-080). Waits until no session is open,
  * so it never interrupts sets; right after "Finish session" it shows over the done screen.
  */
 export function RewardMoment(props: { profile: Profile }) {
@@ -134,6 +136,14 @@ export function RewardMoment(props: { profile: Profile }) {
           </div>
         )}
       </For>
+      <Show when={newSteps() && newCrown(newSteps()!.from, newSteps()!.to)}>
+        <a href={ISTIQAMAH_URL} target="_blank" rel="noreferrer" class="flex items-center gap-2 text-left text-sm">
+          <img src="/istiqamah.svg" alt="" class="size-8 shrink-0 rounded-lg" />
+          <span>
+            {istiqamah.crownLine} <strong class="underline">{istiqamah.name}</strong>.
+          </span>
+        </a>
+      </Show>
     </>
   );
   const seeAll = () => (
@@ -201,6 +211,7 @@ export function RewardMoment(props: { profile: Profile }) {
                     </Show>
                   </div>
                   <SaveProgressCard />
+                  <IstiqamahCard profileId={props.profile.id} />
                 </Show>
               }
             >
