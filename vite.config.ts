@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: "Side Quest",
         short_name: "Side Quest",
-        description: "Pocket coach for gym, food and consistency.",
+        description: "Pocket coach for gym, sports, food and consistency.",
         start_url: "/",
         scope: "/",
         display: "standalone",

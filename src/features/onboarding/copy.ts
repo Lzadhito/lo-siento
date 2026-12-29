@@ -10,6 +10,7 @@ export const nickname = "People can find you by nickname. Friends you accept see
 /** Why we ask for the numbers and sex: one line for all of them. */
 export const why = "Sets your starting weights and daily calories.";
 export const avatar = { label: "Your avatar", letter: "Use the first letter", hint: "You can change it later in Profile." };
+export const quests = { label: "Your side quests", hint: "Pick as many as you like. Change them in Profile." };
 export const days = {
   label: "Training days (optional)",
   none: "No routine yet? Leave it empty. We'll start with 2 a week and suggest the next good day.",

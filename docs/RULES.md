@@ -219,7 +219,8 @@ Training days are optional in onboarding, for people without a routine yet.
 - It never says anything about days that went by.
 
 ## Today's activity (FB-056)
-- "Start today's session" is the one way in. The activity picker on top of Today always starts on Workout.
+- "Start today's session" is the one way in. The activity picker on top of Today starts on Workout, or on the first pick of a person who came only for sports (FB-077).
+- Side quests (FB-077): at least one of the gym and the sports is picked in onboarding. They decide what Home offers and what leads the picker, never what counts. Without the gym no level is asked; the recommended one is saved for later. Back and knee problems are asked of everyone.
 - Walk, bike and elliptical follow "Walks" below. A sport or a class follows "Class day": the same rules, logged on Today for today.
 - An unfinished gym session hides the picker. A running walk takes the whole page until it is saved or left, and leaving takes two taps.
 

@@ -39,6 +39,7 @@ describe("finishing", () => {
     old_knee: false,
     days: [5, 0, 2],
     level: "steady",
+    side_quests: ["workout", "padel"],
     remind_hour: 19,
   };
 
@@ -57,6 +58,7 @@ describe("finishing", () => {
       height_cm: 160,
       weight_kg: 60,
       level: "steady",
+      side_quests: ["workout", "padel"],
       is_pregnant_or_breastfeeding: true,
       share_with_partner: false,
     });
