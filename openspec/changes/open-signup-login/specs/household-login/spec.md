@@ -33,7 +33,7 @@ On sign-in, the app SHALL pull the account's own personal rows from the server i
 
 #### Scenario: Guest data on the phone
 - **WHEN** a person used the app without an account and then signs in to an account that already has a profile
-- **THEN** the server profile is kept, the guest's sessions and logs are added to the account, and nothing is lost
+- **THEN** the person picks which to use when both have logged data (change choose-saved-data); otherwise the account opens
 
 ### Requirement: Delete account
 Settings SHALL offer "Delete my account". After a confirm step, the server SHALL delete the account's rows, photos and user, and the phone SHALL then delete its local database.
