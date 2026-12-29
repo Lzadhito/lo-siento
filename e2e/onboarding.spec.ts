@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { completeSetup, passLanding } from "./helpers";
 
 test("no training days: Home names a good day instead of a plan (FB-058)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
@@ -25,7 +25,7 @@ test("one-page onboarding fits 360 px, keeps answers offline, and ends on the fi
     expect(width).toBeLessThanOrEqual(360);
   };
 
-  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
+  await passLanding(page);
   await fits();
   // Everything missing: the messages fit next to each other too.
   await go.click();

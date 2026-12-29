@@ -19,6 +19,7 @@ import { RaceNewScreen } from "../features/friends/RaceNewScreen";
 import { TrainScreen } from "../features/friends/TrainScreen";
 import { LiftsScreen } from "../features/progress/LiftsScreen";
 import { FriendProfileScreen } from "../features/friends/FriendProfileScreen";
+import { LandingScreen } from "../features/landing/LandingScreen";
 import { AchievementsScreen } from "../features/achievements/AchievementsScreen";
 
 export function createAppRouter(history?: RouterHistory) {
@@ -49,6 +50,7 @@ export function createAppRouter(history?: RouterHistory) {
       { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: SettingsScreen },
       { path: "/setup", component: SetupScreen },
+      { path: "/welcome", component: LandingScreen },
       { path: "/login", component: LoginScreen },
       { path: "*404", component: NotFound },
     ],

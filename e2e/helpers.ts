@@ -3,9 +3,20 @@ import { expect, type Page } from "@playwright/test";
 /** Before the first session the Home button says "first"; after, "today's". */
 export const startLink = /Start (today's|your first) session/;
 
+/** The landing page is on the screen: Home has the same big title, so look for its own first section. */
+export const landingTitle = (page: Page) => page.getByRole("heading", { name: "Watch yourself level up" });
+
+/** Someone new in a browser opens on the landing page (openspec landing-page). Goes on to the questions. */
+export async function passLanding(page: Page) {
+  await page.getByRole("link", { name: "Start your quest" }).first().click();
+  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
+}
+
 /** Fills the one-page onboarding with a sample person and opens Home. */
 export async function completeSetup(page: Page, days = ["Mon", "Wed", "Fri"], quests = ["Gym"]) {
-  await expect(page.getByRole("heading", { name: "Your throne is waiting" })).toBeVisible();
+  const landing = page.getByRole("link", { name: "Start your quest" }).first();
+  await expect(landing.or(page.getByRole("heading", { name: "Your throne is waiting" }))).toBeVisible();
+  if (await landing.isVisible()) await passLanding(page);
   await expect(page.getByLabel("Nickname")).toHaveValue("");
   await page.getByLabel("Nickname").fill("Budi");
   await page.getByLabel("Birth year").fill("1990");
