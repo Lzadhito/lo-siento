@@ -3,7 +3,7 @@ import { list, softDelete } from "./repo";
 import { extraRows, pulledUpTo, pullSince, rowsToWrite } from "../domain/sync/merge";
 import type { Answer } from "../domain/friends/ask";
 import { fromMove, type LevelUp } from "../domain/friends/feed";
-import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, GymMachine, Move, OutboxEntry, Profile, TableName, TogetherDay, WeekPlan } from "./types";
+import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, GymMachine, Move, OutboxEntry, Profile, TableName, TogetherDay, TrainInvite, WeekPlan } from "./types";
 
 /**
  * What sync needs from the server. The real one wraps Supabase (supabaseApi.ts); tests pass a fake.
@@ -22,6 +22,8 @@ export interface SyncApi {
   /** FB-083: levels friends' workouts raised, and friends who have been quiet. */
   friendLevelUps(): Promise<{ session_id: string; user_id: string; level_ups: LevelUp[] }[]>;
   friendQuiet(): Promise<{ user_id: string; last_day: string }[]>;
+  /** FB-083: invites to train together, mine and theirs. */
+  trainInvites(): Promise<TrainInvite[]>;
   pokes(userId: string): Promise<Record<string, unknown>[]>;
   /** My answer to a friend's question. The server ignores one that comes too late. */
   answerPoke(id: string, answer: Answer): Promise<void>;
@@ -153,12 +155,15 @@ export async function pullShared(api: SyncApi, ctx: SyncContext): Promise<void> 
   const sessions = (await api.friendFeed()).map((i) => (levels.has(i.session_id) ? { ...i, level_ups: levels.get(i.session_id) } : i));
   const feed = [...sessions, ...(await api.friendMoves()).map(fromMove)];
   const together = await api.togetherDays();
+  const invites = await api.trainInvites();
   const active = new Set(friends.filter((f) => f.status === "active").map((f) => f.user_id));
-  await db.transaction("rw", [db.friend_list, db.friend_feed, db.together_days], async () => {
+  await db.transaction("rw", [db.friend_list, db.friend_feed, db.together_days, db.train_invites], async () => {
     await db.friend_list.clear();
     await db.friend_list.bulkPut(friends);
     await db.friend_feed.clear();
     await db.friend_feed.bulkPut(feed.filter((i) => active.has(i.user_id)));
+    await db.train_invites.clear();
+    await db.train_invites.bulkPut(invites.filter((i) => active.has(i.user_id)));
     await db.together_days.clear();
     await db.together_days.bulkPut(together.filter((t) => active.has(t.user_id)));
   });

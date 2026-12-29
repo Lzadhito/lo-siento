@@ -100,6 +100,23 @@ export class FakeSupabase {
         if (q && q.to_user === user.id && !q.answer) Object.assign(q, { answer: p_answer, updated_at: new Date().toISOString().replace("Z", "+00:00") });
         return route.fulfill({ status: 204, headers: cors });
       }
+      const body = (req.postDataJSON() ?? {}) as Record<string, string>;
+      const invites = this.tables.get("train_invites") ?? new Map<string, Row>();
+      this.tables.set("train_invites", invites);
+      if (name === "invite_to_train") {
+        const id = `i${invites.size + 1}`;
+        invites.set(id, { id, updated_at: "", from_user: user.id, to_user: body.p_users![0], kind: body.p_kind, day: body.p_day, part: body.p_part, answer: null });
+        return json([id]);
+      }
+      if (name === "answer_train_invite") return json(!!Object.assign(invites.get(body.p_id!)!, { answer: body.p_answer }));
+      if (name === "cancel_train_invite") return json(invites.delete(body.p_id!));
+      if (name === "my_train_invites") return json([...invites.values()].filter((i) => [i.from_user, i.to_user].includes(user.id)).map((i) => ({ ...i, mine: i.from_user === user.id, user_id: i.from_user === user.id ? i.to_user : i.from_user })));
+      if (name === "friend_workout") {
+        const s = this.rows("workout_sessions").find((r) => r.id === body.p_session);
+        const c = this.rows("class_logs").find((r) => r.id === body.p_session);
+        const lifts = this.rows("profiles").find((p) => p.user_id === s?.user_id)?.share_progress ? { lifts: [{ kg: 40, reps: 12 }, { kg: 40, reps: 12 }, { kg: 42.5, reps: 10 }] } : {};
+        return json(s ? { exercises: ["leg_press", "chest_press", "lat_pulldown"].map((exercise_id) => ({ exercise_id, sets: 3, ...lifts })) } : c ? { type: c.class_type, minutes: c.duration_min } : null);
+      }
       const args = (req.postDataJSON() ?? {}) as { p_query?: string; p_accept?: boolean };
       if (name === "find_people") {
         const q = args.p_query!.trim().toLowerCase();

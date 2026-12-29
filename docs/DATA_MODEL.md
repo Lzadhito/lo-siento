@@ -9,7 +9,7 @@ Personal data has `user_id`.
 | Table | Key columns |
 |---|---|
 | households | name. One per account, made by the server; no two accounts share one (unique index) |
-| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (F42; the app sets it on for new profiles, FB-057, the column default stays false), share_classes_with_friends (null = not asked yet = no, FB-049), share_progress and share_body_weight (default false, FB-053), share_quiet (default true, FB-083), share_button (default false, cp06), avatar (id of a ready-made avatar, null for the name's first letter, FB-051; friends see it next to the name), workout_package (FB-063: id of the ready-made plan, null for A and B; owner only), side_quests (FB-077: ids of the picks, gym and sports, at least one; null for a profile from before, read as the gym; owner only) |
+| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (F42; the app sets it on for new profiles, FB-057, the column default stays false), share_classes_with_friends (null = not asked yet = no, FB-049), share_progress (the app sets it on for new profiles, FB-083, the column default stays false) and share_body_weight (default false, FB-053), share_quiet (default true, FB-083), share_button (default false, cp06), avatar (id of a ready-made avatar, null for the name's first letter, FB-051; friends see it next to the name), workout_package (FB-063: id of the ready-made plan, null for A and B; owner only), side_quests (FB-077: ids of the picks, gym and sports, at least one; null for a profile from before, read as the gym; owner only) |
 
 | ai_calls | user_id, day (Asia/Jakarta), count. Owner reads. Server only writes |
 | ai_calls_total | day (Asia/Jakarta), count. AI calls by everyone together. Server only |
@@ -56,9 +56,10 @@ Everyone has their own account; nobody shares a household. Friends are a circle 
 | friendships | user_a < user_b, requested_by, status (pending/active/declined), deleted_at. No direct read. Written only through `follow_user`, `respond_friend`, `unfriend`, read through `my_friends`. A follow that is accepted is a friendship both ways. A declined row is kept: the requester keeps seeing "requested", and asking again within 30 days doesn't reach the other person (FB-057) |
 | friend_invites | Not used since FB-057. Invites that were open still reach the person when they join, until they expire (14 days) |
 | pokes | "Moving today?" (FB-049): from_user, to_user, kind (gym/walk/any, or poke for one from the feed, FB-083; null from older app versions), answer (in/later/next, null = none), day (Asia/Jakarta), line_id (the line older versions show). Once per friend per day, no free text. Read by sender and receiver. Only the receiver answers, through `answer_poke`, once and on that day; a sent question can't change |
+| train_invites | Inviting a friend to train (FB-083): from_user, to_user, kind (gym/walk/any), day (Asia/Jakarta), part (morning/afternoon/evening), answer (in/next, null = none), canceled_at. No direct access: `invite_to_train`, `answer_train_invite`, `cancel_train_invite`, `my_train_invites` |
 | friend_push_counts | user_id, day (Asia/Jakarta), sent. At most two friend pushes per person per day. Server only (FB-049) |
 
-On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `together_days` (today and yesterday, from the function of the same name) are caches replaced on every fetch (never exported, never sent back).
+On the phone: `pokes` syncs through the outbox; `friend_list`, `friend_feed`, `train_invites`, `together_days` (today and yesterday, from the function of the same name) are caches replaced on every fetch (never exported, never sent back).
 
 ## Static content (in `src/content/`, not in the database)
 exercises, programs, machines, replacements, foods, warteg_packs, menus.
@@ -79,6 +80,7 @@ exercises, programs, machines, replacements, foods, warteg_packs, menus.
 | `friend_moves()`: name, finish time and kind (class, walk, bike, elliptical) of classes and walks, last 14 days | | only if `share_with_friends` and `share_classes_with_friends` |
 | `friend_level_ups()`: muscle group and level a workout raised, last 14 days (FB-083) | | only if `share_with_friends` and `share_progress` |
 | `friend_quiet()`: the day of the last workout friends can see, only when it was 4 to 30 days ago (FB-083) | | only if `share_with_friends` and `share_quiet` (default on), and no newer private class or walk |
+| `friend_workout(session)`: exercises and set counts of one gym session, or type and minutes of a class or walk (FB-083) | | same rules as `friend_feed()` / `friend_moves()`; weights and reps only if `share_progress` |
 | `friend_progress(user)`: name, finished workouts, heaviest set per exercise per day (last 365 days) | | only if `share_progress` |
 | `friend_progress(user)`: body weight per day | | only if `share_progress` and `share_body_weight` |
 | Profile | read + write | name and avatar, through `my_friends()` / `friend_feed()`. Any signed-in person gets the same two through `find_people()`, at least 2 letters and at most 20 results (FB-057) |

@@ -90,7 +90,7 @@ One level each for legs, glutes, chest, back, shoulders and arms, on Profile and
 
 ## Progress on Profile (FB-053)
 - Profile opens on Progress: workouts so far, complete weeks, body weight, lifting and the summary. Home keeps the road, this week, the calendar and the plan.
-- Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Both start off.
+- Friends see nothing of it unless "Friends can see my progress" is on: then workouts so far and the heaviest set per exercise per day of the last 365 days. "Body weight too" is a second choice that only counts while the first is on, and goes off with it. Progress starts on for new profiles (FB-083, 29 Dec) and stayed as it was for those from before; body weight starts off.
 - Never shown to friends: the week map, the weekly target, food, waist, pain, soreness, notes, swaps and the summary. Time away shows only as described under Friends (FB-083).
 - The shared picture (FB-067) is made on the phone and holds no name, body weight or exercise. It shows workouts, a square per day (per week past 26 weeks), and up to three numbers, for all time, this month or picked days:
   - Weeks in a row: the longest run of complete weeks. A week belongs to the range that has its Thursday.
@@ -275,7 +275,9 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - Feed (FB-083): newest first. A workout that raised a strength level says so, only while its owner shares progress. A day a friend and I both trained gets a card; two friends of mine training together does not.
 - Quiet friends: last shared workout 4 to 30 Asia/Jakarta days ago, at most 3, after the first card. Needs "Friends can see my sessions" and "Friends can see when I'm quiet" (on by default). If a newer class or walk is private, nothing shows. Friends see the number of days; the person never does.
 - A poke counts as that day's question. The same friend isn't offered again for 3 days.
-- Never shown: who hasn't answered, counts per friend, a ranking of friends.
+- Opening a friend's workout (FB-083): the exercises and how many sets, or the sport and its minutes, from the last 14 days. Weights and reps only while its owner shares progress. Never effort, notes, pain, soreness, swaps or a name typed by hand.
+- Inviting to train (FB-083): one or more friends, gym, walk or anything, a day within a week and morning, afternoon or evening. Answers: "I'm in" or "Next time". An invite without an answer only says "Invited". Either side can call it off; it ends with its day.
+- Never shown: who hasn't answered a question, counts per friend, a ranking of friends.
 
 ## Session order
 - The warm-up always comes first.

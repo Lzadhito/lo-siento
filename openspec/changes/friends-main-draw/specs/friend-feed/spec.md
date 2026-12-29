@@ -29,3 +29,10 @@ A day on which a friend and I both trained SHALL show as a card. The feed SHALL 
 #### Scenario: Two friends of mine
 - **WHEN** Bo and Cy train together and both are my friends
 - **THEN** I see their two workouts and nothing that links them
+
+### Requirement: Open a workout
+Tapping a friend's workout SHALL show its exercises and number of sets, or the sport and its minutes. Weights and reps SHALL show only while the friend shares progress. This SHALL hold in the database.
+
+#### Scenario: Progress not shared
+- **WHEN** a friend shares sessions but not progress
+- **THEN** each exercise shows its sets, and no weight or reps leave the server

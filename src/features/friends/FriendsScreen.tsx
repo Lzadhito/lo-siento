@@ -3,20 +3,23 @@ import { useLocation } from "@solidjs/router";
 import { db } from "../../data/db";
 import { findPeople, friendAction, supabase, type FriendAction } from "../../data/supabase";
 import { syncNow, syncState } from "../../data/syncRunner";
-import type { FeedItem, FriendEntry, Person, Poke, Profile, Reaction, TogetherDay } from "../../data/types";
+import type { FeedItem, FriendEntry, Person, Poke, Profile, Reaction, TogetherDay, TrainInvite } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { finishedWhat, shortLine } from "../../domain/friends/feed";
 import { feedEntries, type FeedEntry } from "../../domain/friends/stream";
 import { HIGH_FIVE, nameList, newClaps, toAnswer } from "../../domain/friends/highFive";
 import { answerKey, newAnswers, toMe } from "../../domain/friends/ask";
+import { inviteKey, invitesToMe, newInviteAnswers, plans } from "../../domain/friends/invite";
+import { InviteCard, PlanList } from "./Plans";
 import { useProfile } from "../profile/profileStore";
-import { answer, ask, cheer, highFiveBack } from "./actions";
+import { answer, ask, highFiveBack } from "./actions";
 import { PeopleTab } from "./PeopleTab";
 import * as copy from "./copy";
 import { Avatar } from "../../app/Avatar";
 import { ClapCard } from "./ClapCard";
 import { FeedCard } from "./FeedCard";
 import { levelText } from "./levels";
+import { HighFive } from "./HighFive";
 import { QuestionCard } from "./QuestionCard";
 import { markSeen, seenIds } from "./seen";
 import { waitingIds } from "./waiting";
@@ -52,7 +55,7 @@ export function FriendsScreen() {
   );
 }
 
-type Data = { friends: FriendEntry[]; feed: FeedItem[]; together: TogetherDay[]; pokes: Poke[]; reactions: Reaction[] };
+type Data = { friends: FriendEntry[]; feed: FeedItem[]; together: TogetherDay[]; pokes: Poke[]; invites: TrainInvite[]; reactions: Reaction[] };
 
 type BodyProps = {
   me: string;
@@ -71,11 +74,12 @@ export function FriendsBody(props: BodyProps) {
     async () => ({
       friends: await db.friend_list.toArray(),
       feed: await db.friend_feed.toArray(),
+      invites: await db.train_invites.toArray(),
       together: await db.together_days.toArray(),
       pokes: (await db.pokes.toArray()).filter((p) => p.deleted_at === null),
       reactions: (await db.reactions.toArray()).filter((r) => r.deleted_at === null),
     }),
-    { friends: [], feed: [], together: [], pokes: [], reactions: [] },
+    { friends: [], feed: [], together: [], invites: [], pokes: [], reactions: [] },
   );
   const [online, setOnline] = createSignal(navigator.onLine);
   const on = () => setOnline(true);
@@ -108,8 +112,10 @@ export function FriendsBody(props: BodyProps) {
   createEffect(
     () => {
       const requested = new Set(requests().map((f) => f.friendship_id));
-      const waiting = waitingIds(data().friends, data().reactions, data().pokes, props.me, now()).filter((id) => requested.has(id) === props.people);
-      return props.people ? [...waiting, ...newAnswers(data().pokes, props.me, activeIds(), [], now()).map(answerKey)] : waiting;
+      const waiting = waitingIds(data().friends, data().reactions, data().pokes, props.me, now(), data().invites).filter((id) => requested.has(id) === props.people);
+      return props.people
+        ? [...waiting, ...newAnswers(data().pokes, props.me, activeIds(), [], now()).map(answerKey)]
+        : [...waiting, ...newInviteAnswers(data().invites, activeIds(), [], now()).map(inviteKey)];
     },
     (ids) => markSeen(props.me, ids),
   );
@@ -156,21 +162,8 @@ export function FriendsBody(props: BodyProps) {
     const item = e.item;
     const levels = levelText(item.level_ups);
     return (
-      <FeedCard look={levels ? "level" : "workout"} people={[person(item.user_id)]} title={levels ? copy.levelUp(item.display_name, levels) : copy.finished(item.display_name, finishedWhat(item))} sub={shortLine(item, now())}>
-        <Show
-          when={myCheer(item.session_id)}
-          fallback={
-            <button type="button" class="btn btn-secondary" aria-label={copy.highFiveFor(item.display_name)} onClick={() => void cheer(props.me, item, HIGH_FIVE)}>
-              <span aria-hidden="true">{HIGH_FIVE}</span> {copy.highFive}
-            </button>
-          }
-        >
-          {(emoji) => (
-            <span aria-label="Your cheer" class="flex min-h-10 items-center font-bold">
-              {emoji()} {copy.sent}
-            </span>
-          )}
-        </Show>
+      <FeedCard look={levels ? "level" : "workout"} people={[person(item.user_id)]} title={levels ? copy.levelUp(item.display_name, levels) : copy.finished(item.display_name, finishedWhat(item))} href={`/friends/workout/${item.session_id}`} sub={shortLine(item, now())}>
+        <HighFive me={props.me} item={item} sent={myCheer(item.session_id)} />
       </FeedCard>
     );
   };
@@ -205,6 +198,17 @@ export function FriendsBody(props: BodyProps) {
               />
             )}
           </For>
+
+          <For each={invitesToMe(data().invites, activeIds(), now())}>
+            {(i) => <InviteCard invite={i} name={nameOf(i.user_id)} avatar={avatars().get(i.user_id)} now={now()} onAnswered={(a) => setNote(copy.youTold(nameOf(i.user_id), copy.planAnswers[a]))} />}
+          </For>
+
+          <Show when={active().length > 0}>
+            <PlanList plans={plans(data().invites, activeIds(), now())} person={person} now={now()} />
+            <a href="/friends/train" class="btn w-full">
+              <span aria-hidden="true">🤝</span> {copy.trainTitle}
+            </a>
+          </Show>
 
           <Show when={claps().length > 0}>
             <ClapCard me={props.me} claps={claps()} nameOf={nameOf} onDone={(keys) => setSeen((s) => [...s, ...keys])} />

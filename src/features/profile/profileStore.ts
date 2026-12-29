@@ -17,5 +17,5 @@ export function saveProfile(values: ProfileValues, id?: string): Promise<Profile
   if (id) return update("profiles", id, values);
   // New people share sessions with friends they accept (FB-057). Said here and not as a database default, so profiles
   // from before stay as they were.
-  return create("profiles", { ...values, user_id: null, household_id: null, share_with_friends: true, share_classes_with_friends: true });
+  return create("profiles", { ...values, user_id: null, household_id: null, share_with_friends: true, share_classes_with_friends: true, share_progress: true });
 }

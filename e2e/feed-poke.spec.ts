@@ -20,6 +20,12 @@ test("poke a quiet friend from the feed, and they answer", async ({ browser, bas
   await expect(sam.getByText("Bo has been quiet for 6 days")).toBeVisible();
   await fits(sam);
   await shot(sam, "1-feed");
+  // The card opens the workout; its button still works on its own.
+  await sam.getByRole("link", { name: "Bo's legs reached level 4" }).click({ position: { x: 5, y: 5 } });
+  await expect(sam.getByText("40 kg × 12, 12 · 42.5 kg × 10").first()).toBeVisible();
+  await fits(sam);
+  await shot(sam, "1b-workout");
+  await sam.getByRole("link", { name: "Back to friends" }).click();
   await sam.context().setOffline(true);
   await sam.getByRole("button", { name: "Poke Bo" }).click();
   await expect(sam.getByText("Poked!")).toBeVisible();

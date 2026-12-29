@@ -643,6 +643,71 @@ select pg_temp.check((select kind from pokes where id = 'e0000000-0000-0000-0000
 reset role;
 update profiles set share_with_friends = true where user_id = :A;
 
+-- One workout of a friend (FB-083). A shares sessions, progress and classes here.
+insert into workout_sessions (id, user_id, template, variant, started_at, finished_at, back_note, created_at, updated_at) values
+  ('ad000000-0000-0000-0000-000000000001', :A, 'A', 'full', now() - interval '2 hours', now() - interval '1 hour', 'secret note', now(), now());
+insert into set_logs (id, user_id, session_id, exercise_id, set_no, weight_kg, reps, reps_in_reserve, created_at, updated_at) values
+  ('ad000000-0000-0000-0000-000000000011', :A, 'ad000000-0000-0000-0000-000000000001', 'leg_press', 1, 40, 12, 2, now() - interval '110 min', now()),
+  ('ad000000-0000-0000-0000-000000000012', :A, 'ad000000-0000-0000-0000-000000000001', 'leg_press', 2, 45, 10, 2, now() - interval '100 min', now()),
+  ('ad000000-0000-0000-0000-000000000013', :A, 'ad000000-0000-0000-0000-000000000001', 'chest_press', 1, 20, 12, 2, now() - interval '90 min', now());
+insert into class_logs (id, user_id, done_on, done_at, class_type, custom_name, body_parts, duration_min, effort, note, created_at, updated_at) values
+  ('ad000000-0000-0000-0000-000000000002', :A, (now() at time zone 'Asia/Jakarta')::date, now(), 'other', 'typed name', '{full}', 45, 'hard', 'secret', now(), now());
+select pg_temp.as_user(:C);
+select pg_temp.check(friend_workout('ad000000-0000-0000-0000-000000000001') = '{"exercises": [{"exercise_id": "leg_press", "sets": 2, "lifts": [{"kg": 40, "reps": 12}, {"kg": 45, "reps": 10}]}, {"exercise_id": "chest_press", "sets": 1, "lifts": [{"kg": 20, "reps": 12}]}]}'::jsonb, 'friend workout: exercises in order, with weights while progress is shared');
+select pg_temp.check(friend_workout('ad000000-0000-0000-0000-000000000002') = '{"type": "other", "minutes": 45}'::jsonb, 'friend workout: a class gives only type and minutes');
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check(friend_workout('ad000000-0000-0000-0000-000000000001') is null and friend_workout('ad000000-0000-0000-0000-000000000002') is null, 'friend workout: not for someone who is not a friend');
+reset role;
+update profiles set share_progress = false, share_classes_with_friends = false where user_id = :A;
+select pg_temp.as_user(:C);
+select pg_temp.check(friend_workout('ad000000-0000-0000-0000-000000000001') = '{"exercises": [{"exercise_id": "leg_press", "sets": 2}, {"exercise_id": "chest_press", "sets": 1}]}'::jsonb, 'friend workout: no weights or reps without progress');
+select pg_temp.check(friend_workout('ad000000-0000-0000-0000-000000000002') is null, 'friend workout: a private class stays private');
+reset role;
+update profiles set share_with_friends = false where user_id = :A;
+select pg_temp.as_user(:C);
+select pg_temp.check(friend_workout('ad000000-0000-0000-0000-000000000001') is null, 'friend workout: sharing off hides it');
+reset role;
+update profiles set share_with_friends = true, share_progress = true, share_classes_with_friends = true where user_id = :A;
+delete from class_logs where id = 'ad000000-0000-0000-0000-000000000002';
+delete from set_logs where session_id = 'ad000000-0000-0000-0000-000000000001';
+delete from workout_sessions where id = 'ad000000-0000-0000-0000-000000000001';
+
+-- Invites to train (FB-083). A and C are friends, B is not.
+select (now() at time zone 'Asia/Jakarta')::date as today \gset
+select pg_temp.as_user(:C);
+select pg_temp.check((select count(*) from invite_to_train(array[:A, :B]::uuid[], 'gym', :'today'::date + 2, 'morning')) = 1, 'an invite reaches friends only');
+select pg_temp.check((select count(*) from invite_to_train(array[:A]::uuid[], 'walk', :'today'::date + 2, 'morning')) = 0, 'the same day and part again changes nothing');
+select pg_temp.check((select mine and user_id = :A and kind = 'gym' and answer is null from my_train_invites()), 'the sender sees it, without an answer');
+do $$ begin
+  perform invite_to_train(array['aaaaaaaa-0000-0000-0000-000000000001']::uuid[], 'gym', (now() at time zone 'Asia/Jakarta')::date + 8, 'morning');
+  raise exception 'FAIL: invited more than 7 days ahead';
+exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end $$;
+do $$ begin
+  perform 1 from train_invites;
+  raise exception 'FAIL: read the invites table';
+exception when insufficient_privilege then null; end $$;
+select id as invite from my_train_invites() \gset
+select pg_temp.check(not answer_train_invite(:'invite', 'in'), 'the sender cannot answer');
+reset role;
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from my_train_invites()) = 0 and not answer_train_invite(:'invite', 'in') and not cancel_train_invite(:'invite'), 'someone else can neither see, answer nor cancel it');
+reset role;
+select pg_temp.as_user(:A);
+select pg_temp.check((select not mine and user_id = :C from my_train_invites()), 'the friend sees who asked');
+select pg_temp.check(not cancel_train_invite(:'invite'), 'the friend cannot cancel it');
+select pg_temp.check(answer_train_invite(:'invite', 'in'), 'the friend answers');
+reset role;
+select pg_temp.as_user(:C);
+select pg_temp.check((select answer from my_train_invites()) = 'in', 'the sender sees the answer');
+select pg_temp.check(cancel_train_invite(:'invite'), 'the sender cancels it');
+select pg_temp.check((select count(*) from my_train_invites()) = 0, 'and no longer sees it');
+reset role;
+select pg_temp.as_user(:A);
+select pg_temp.check((select count(*) from my_train_invites()) = 0 and not answer_train_invite(:'invite', 'next'), 'and it is gone for the friend');
+select pg_temp.check((select count(*) from invite_to_train(array[:C]::uuid[], 'any', :'today'::date, 'evening')) = 1, 'today works too, in the other direction');
+reset role;
+
 -- Someone invited before they have an account gets the request when they join.
 insert into auth.users values (:D, 'd@example.com');
 insert into friend_invites (invited_by, email) values (:C, 'd@example.com');
@@ -673,6 +738,7 @@ select pg_temp.check((select count(*) from my_friends()) = 1, 'unfollowing ends 
 -- Unfriend: access ends at once, both ways.
 select unfriend((select friendship_id from my_friends()));
 select pg_temp.check((select count(*) from friend_feed()) = 0, 'after unfriend the feed is empty');
+select pg_temp.check((select count(*) from my_train_invites()) = 0, 'after unfriend the invites are gone');
 select pg_temp.check(friend_progress(:A) is null, 'after unfriend the profile is closed');
 do $$ begin
   insert into reactions (id, from_user, to_user, session_id, emoji, created_at, updated_at)

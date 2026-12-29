@@ -9,4 +9,4 @@ A person SHALL invite one or more active friends to train, choosing gym, walk or
 
 #### Scenario: Not answered
 - **WHEN** B doesn't answer
-- **THEN** A sees nothing about it
+- **THEN** A's own plan says "Invited" and nothing more

@@ -81,6 +81,15 @@ export async function announceAnswer(client: SupabaseClient, pokeId: string): Pr
   }
 }
 
+/** FB-083: after an invite to train, or a yes to one. The server checks the friend opted in. */
+export async function announceInvite(client: SupabaseClient, inviteId: string): Promise<void> {
+  try {
+    await client.functions.invoke("notify-partner", { body: { invite_id: inviteId } });
+  } catch {
+    // Not deployed: they still see it in the app.
+  }
+}
+
 /** FB-049: after a high five (or a hand back) reaches the server. The server checks the friend opted in. */
 export async function announceHighFive(client: SupabaseClient, reactionId: string): Promise<void> {
   try {

@@ -5,8 +5,8 @@ export const title = "Friends";
 export const needsAccount = "Friends need an account. Sign in from Settings, then find people you train with.";
 export const notConfigured = "Friends aren't set up in this version, so everything stays on this phone.";
 export const shareLabel = "Friends can see my sessions";
-export const shareHelp = "Only people you accepted: the session, how many exercises and sets, and when. Never weights, food or body numbers.";
-export const shareClassesLabel = "Include walks, sports and classes";
+export const shareHelp = "Only people you accepted: which exercises, how many sets, and when. Never food or body numbers. Weights only if you share progress.";
+export const shareClassesLabel = "Include walks, sports and classes, with minutes";
 export const shareQuietLabel = "Friends can see when I'm quiet";
 export const privateNote = "Friends can't see your sessions.";
 export const privateLink = "Change it";
@@ -44,6 +44,32 @@ export const togetherToday = "You both moved today.";
 export const togetherYesterday = "You both moved yesterday.";
 export const togetherManyToday = "You all moved today.";
 export const togetherManyYesterday = "You all moved yesterday.";
+// FB-083: invites to train together.
+export const trainTitle = "Train together";
+export const who = "Who?";
+export const what = "What?";
+export const whenLabel = "When?";
+export const parts = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };
+export const inviteNames = (names: string) => (names ? `Invite ${names}` : "Pick a friend");
+export const invited = (names: string) => `Invited ${names}`;
+export const inviteFrom = (name: string) => `${name} wants to train with you!`;
+export const planWith = (what: string, name: string) => `${what} with ${name}`;
+export const planKinds = { gym: "Gym", walk: "Walk", any: "Workout" };
+export const planAnswers = { in: "I'm in 💪", next: "Next time 👋" };
+export const theyreIn = (name: string) => `${name}'s in`;
+export const nextTime = "Next time";
+export const youreIn = "You're in";
+export const inviteSent = "Invited";
+export const cancelPlan = (what: string) => `Cancel ${what}`;
+export const cancelSure = "Cancel?";
+
+// FB-083: one workout, opened from the feed.
+export const workoutTitle = "Workout";
+export const workoutGone = "This workout isn't shared.";
+export const anExercise = "Exercise";
+export const sets = (n: number) => `${n} ${n === 1 ? "set" : "sets"}`;
+export const minutes = (n: number) => `${n} min`;
+
 // FB-083: the feed.
 export const levelUp = (name: string, what: string) => `${name}'s ${what}`;
 export const quiet = (name: string, days: number | string) => `${name} has been quiet for ${days} days`;
@@ -79,7 +105,7 @@ export const ownerLimit = "Good to know: whoever runs the app's server can techn
 export const progressTitle = "What friends see";
 export const findable = "Anyone signed in can find your name and picture. The rest is up to you.";
 export const shareProgressLabel = "Friends can see my progress";
-export const shareProgressHelp = "Workouts so far and your lifting charts with weights. Never food, waist, soreness or pain.";
+export const shareProgressHelp = "Workouts so far, and your lifting with weights and reps. Never food, waist, soreness or pain.";
 export const shareBodyLabel = "Body weight too";
 export const friendNotShared = "Lifting progress isn't shared.";
 export const activityEmpty = "Nothing here yet.";

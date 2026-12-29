@@ -1,7 +1,10 @@
 import "./authReturn"; // first: reads the sign-in answer from the URL before Supabase cleans it
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { RefusedError, type SyncApi } from "./sync";
-import type { FriendProgress, Person } from "./types";
+import type { AskKind } from "../domain/friends/ask";
+import type { InviteAnswer, Part } from "../domain/friends/invite";
+import { announceInvite } from "../features/notify/push";
+import type { FriendProgress, FriendWorkout, Person } from "./types";
 
 // Public by design: privacy is enforced by RLS, not by hiding these (ARCHITECTURE.md).
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -47,6 +50,10 @@ export function supabaseApi(client: SupabaseClient): SyncApi {
     },
     async friendQuiet() {
       const r = await client.rpc("friend_quiet");
+      return r.error?.code === "PGRST202" ? [] : check(r);
+    },
+    async trainInvites() {
+      const r = await client.rpc("my_train_invites");
       return r.error?.code === "PGRST202" ? [] : check(r);
     },
     async pokes(userId) {
@@ -97,6 +104,23 @@ export async function friendAction(client: SupabaseClient, a: FriendAction): Pro
   return !r.error;
 }
 
+/** FB-083: invites need signal, like a follow: a friend can't answer one that is still on this phone. False when it couldn't be done. */
+export type InviteAction =
+  | { kind: "invite"; users: string[]; what: AskKind; day: string; part: Part }
+  | { kind: "answer"; id: string; answer: InviteAnswer }
+  | { kind: "cancel"; id: string };
+
+export async function inviteAction(client: SupabaseClient, a: InviteAction): Promise<boolean> {
+  if (a.kind === "invite") {
+    const { data, error } = await client.rpc("invite_to_train", { p_users: a.users, p_kind: a.what, p_day: a.day, p_part: a.part });
+    for (const id of (data as string[] | null) ?? []) void announceInvite(client, id);
+    return !error;
+  }
+  const r = a.kind === "answer" ? await client.rpc("answer_train_invite", { p_id: a.id, p_answer: a.answer }) : await client.rpc("cancel_train_invite", { p_id: a.id });
+  if (a.kind === "answer" && r.data === true && a.answer === "in") void announceInvite(client, a.id);
+  return !r.error;
+}
+
 /** FB-057: people whose name has these letters. Throws when it can't be reached. */
 export async function findPeople(client: SupabaseClient, query: string): Promise<Person[]> {
   return check(await client.rpc("find_people", { p_query: query }));
@@ -105,6 +129,11 @@ export async function findPeople(client: SupabaseClient, query: string): Promise
 /** FB-053: a friend's shared progress. Null: not (or no longer) a friend. Throws when it can't be reached. */
 export async function friendProgress(client: SupabaseClient, userId: string): Promise<FriendProgress | null> {
   return check(await client.rpc("friend_progress", { p_user: userId }));
+}
+
+/** FB-083: one workout from the feed. Null: not shared (any more). Throws when it can't be reached. */
+export async function friendWorkout(client: SupabaseClient, sessionId: string): Promise<FriendWorkout | null> {
+  return check(await client.rpc("friend_workout", { p_session: sessionId }));
 }
 
 /** cp08: the Edge Function call. Returns null on any failure; the entry stays pending. */

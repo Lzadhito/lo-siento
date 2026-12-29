@@ -55,3 +55,11 @@ export function answerPayload(name: string, answer: string): PushPayload {
   const who = name.trim() || "A friend";
   return { title: `${who}: ${ANSWER_LABELS[answer as keyof typeof ANSWER_LABELS] ?? "Answered"}`, body: "They answered your question.", url: "/friends", tag: "friend-answer" };
 }
+
+/** FB-083: an invite to train, or a yes to one. The day is in the app. */
+export function invitePayload(name: string, answered: boolean): PushPayload {
+  const who = name.trim() || "A friend";
+  return answered
+    ? { title: `${who} is in 💪`, body: "You have a workout together.", url: "/friends", tag: "friend-invite" }
+    : { title: `${who} wants to train with you`, body: "Tap to see when.", url: "/friends", tag: "friend-invite" };
+}

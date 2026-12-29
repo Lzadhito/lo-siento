@@ -274,7 +274,13 @@ export interface FriendEntry {
 export type Person = Pick<FriendEntry, "user_id" | "display_name" | "avatar">;
 
 export type { FeedItem, Move } from "../domain/friends/feed";
+export type { TrainInvite } from "../domain/friends/invite";
 export type { TogetherDay } from "../domain/friends/ask";
+
+/** FB-083: what friend_workout() returns, never saved either. `lifts` only from friends who share their progress. */
+export type FriendWorkout =
+  | { type: string; minutes: number }
+  | { exercises: { exercise_id: string; sets: number; lifts?: { kg: number | null; reps: number }[] }[] };
 
 /** FB-053: what friend_progress() returns. Asked each time the page opens and never saved, so turning sharing off works at once. */
 export type FriendProgress =
