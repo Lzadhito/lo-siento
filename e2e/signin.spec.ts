@@ -127,6 +127,7 @@ test("both have data: the choice previews them, survives a reload, and the accou
   await expect(card(page, "In your account")).toContainText("Last workout 10 Dec 2026");
   await expect(card(page, "On this phone")).toContainText("Budi");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  if (process.env.SHOTS) await page.waitForTimeout(800);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choice-light.png`, fullPage: true });
 
   // Closed without answering: nothing moved, and it asks again.
@@ -158,6 +159,7 @@ test("phone data can replace the account's, and a phone already signed in follow
   await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() => localStorage.setItem("lo-siento:theme", "arcade-dark"));
   await bothHaveData(page);
+  if (process.env.SHOTS) await page.waitForTimeout(800);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/choice-dark.png`, fullPage: true });
   await page.getByRole("button", { name: "Use phone data" }).click();
   await expect(page.getByText("This removes 1 workout and 1 day of food from your account, on every phone.")).toBeVisible();
