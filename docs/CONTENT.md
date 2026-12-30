@@ -323,7 +323,7 @@ Where no free photo shows the move, the app shows our own start and end drawings
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
 Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).
 
-## Skill quest tests (FB-088) **(assumption, needs Dito's safety sign-off)**
+## Skill quest tests (FB-088) (signed off 30 Dec)
 A test, not a training exercise: it is never added to a session. The load is one-litre water bottles (1 kg each) in a backpack worn on the front, so both hands stay free and the weight sits close. Go slowly, one hand on the rail.
 
 | Test | Load | At step |

@@ -32,7 +32,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Strength levels (FB-075, RULES.md "Strength levels"): `LEVEL_SHARE` 10% per level, `LEVEL_REPS` 10, `ROAD_AHEAD` 4, which moves count, and the same level 1 for everyone.
 - [ ] Timed moves (FB-074, RULES.md): `TIMER_READY_S` 5 seconds to get ready and to switch sides, `TIMER_SCREEN_ON_S` 180. Try a carry at the gym with the phone on the floor.
 - [ ] Quest path (FB-048, RULES.md "Quest path"): `PATH_STEPS` 12, `PATH_STOPS`, `PATH_REWARD_STEPS`, `COMEBACK_DAYS` 5. Four weeks after it goes live: did workout days go up? If not, change or remove the path.
-- [ ] Skill quest (FB-088, RULES.md "Skill quest", CONTENT.md "Skill quest tests"): test loads 5, 8, 10 kg at steps 4, 8, 12, the backpack method, and who the test waits for. **Sign off before merging.** Four weeks after it goes live: did anyone tap "Used it today"?
+- [x] Skill quest (FB-088, RULES.md "Skill quest", CONTENT.md "Skill quest tests"): test loads 5, 8, 10 kg at steps 4, 8, 12, the backpack method, and who the test waits for. Signed off 30 Dec, with the request to merge. Four weeks after it goes live: did anyone tap "Used it today"?
 - [ ] Shorter week (FB-039, RULES.md "Shorter week"): the upper/legs split, one extra set per main lift, `CATCH_UP_SESSIONS_PER_WORKOUT` 3, and which days add nothing.
 - [ ] No fixed days (FB-058, RULES.md "No fixed days"): `FLEXIBLE_SESSIONS_PER_WEEK` 2, one rest day between workouts, `ROUTINE_MIN_WEEKS` 2 in `ROUTINE_LOOKBACK_DAYS` 28 before a weekday is offered as the person's own.
 - [ ] Corrected set (FB-042, RULES.md "Up"): when the sets still to log follow a corrected weight. Same for a weight changed per set (FB-046).

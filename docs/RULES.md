@@ -282,7 +282,7 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - A race moves at most one step per Asia/Jakarta day, for a workout that counts as under Together day, also a private one: saying yes to the race is the yes to that number. The first day somebody reaches the goal ends it; the same day is a win for both. The result shows for 7 days. It says who got there first, nothing about the other. Only the two racers see it, and it ends for both when one leaves or unfollows. One open race per pair.
 - Never shown: who hasn't answered a question, counts per friend, a ranking of friends.
 
-## Skill quest (FB-088) **(assumption, needs Dito's safety sign-off)**
+## Skill quest (FB-088) (signed off 30 Dec)
 A real-life skill to train for. First one: carry my child upstairs. Code: `src/content/skill-quests.ts`, `src/domain/skill/`.
 - Picked by the person, never preset. One quest at a time; it can be stopped before it is unlocked.
 - It has 12 steps: one per counted workout since it was picked, the same way as the road (a double step for coming back). Nothing moves it back except deleting a workout.
