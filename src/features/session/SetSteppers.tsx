@@ -1,4 +1,5 @@
 import type { JSX } from "@solidjs/web";
+import { roll } from "./motion";
 
 /**
  * FB-047: every row of the set list uses these columns (set, kg, reps, ✓), so a set fits on one line of a 360 px phone
@@ -21,13 +22,19 @@ function Round(props: { label: string; children: JSX.Element; onClick: () => voi
 }
 
 function Stepper(props: { less: string; more: string; onLess: () => void; onMore: () => void; children: JSX.Element }) {
+  let box: HTMLDivElement | undefined;
+  /** The change first, then the number rolls the way it went (FB-086). */
+  const tap = (change: () => void, direction: 1 | -1) => {
+    change();
+    roll(box?.querySelector("input, strong"), direction);
+  };
   return (
-    <div class="flex w-full items-center justify-between gap-0.5">
-      <Round label={props.less} onClick={props.onLess}>
+    <div ref={box} class="flex w-full items-center justify-between gap-0.5">
+      <Round label={props.less} onClick={() => tap(props.onLess, -1)}>
         −
       </Round>
       {props.children}
-      <Round label={props.more} onClick={props.onMore}>
+      <Round label={props.more} onClick={() => tap(props.onMore, 1)}>
         +
       </Round>
     </div>

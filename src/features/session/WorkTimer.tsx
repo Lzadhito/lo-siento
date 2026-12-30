@@ -1,8 +1,9 @@
-import { createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, Show, untrack } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { TIMER_SCREEN_ON_S } from "../../domain/constants";
 import { endPart, endsOf, partAt, secondsOf, type Part } from "../../domain/session/workTimer";
 import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
+import { beat, slideAway, stamp } from "./motion";
 
 /** FB-074: a countdown that is running. One at a time for the whole session page. */
 export type Work = {
@@ -56,6 +57,21 @@ export function StartTimer(props: { seconds: number; eachSide?: boolean; name: s
   );
 }
 
+/**
+ * FB-086: the time left as a fill that runs out behind the bar. One CSS animation from start to end, so nothing is redrawn
+ * per tick. A new end time starts a new one, already as far along as the clock is.
+ */
+export function TimerDrain(props: { ends: number; seconds: number }) {
+  return (
+    <Show when={props.ends} keyed>
+      {(ends) => {
+        const ms = untrack(() => props.seconds) * 1000;
+        return <div class="timer-drain" aria-hidden="true" style={{ "animation-duration": `${ms}ms`, "animation-delay": `${Math.min(0, ends - Date.now() - ms)}ms` }} />;
+      }}
+    </Show>
+  );
+}
+
 /** The countdown, in the same place as the rest bar and in a Portal for the same reason (see RestBar). */
 export function WorkBar(props: { work: Work; onChange: (work: Work | null) => void }) {
   const [now, setNow] = createSignal(Date.now());
@@ -89,18 +105,34 @@ export function WorkBar(props: { work: Work; onChange: (work: Work | null) => vo
     props.onChange(next);
   };
 
+  /** When the running part ends. */
+  const partEnds = () => props.work.startedAt + endsOf(props.work.parts)[at()?.index ?? 0]! * 1000;
+  let bar: HTMLDivElement | undefined;
+  let seconds: HTMLElement | undefined;
+  let heading: HTMLParagraphElement | undefined;
+  createEffect(
+    () => at()?.left ?? 0,
+    (left) => {
+      if (left > 0 && left <= 3) beat(seconds);
+    },
+  );
+  createEffect(title, () => stamp(heading));
+  onCleanup(() => slideAway(bar));
+
   return (
     <Portal>
       <div
-        class={`fixed inset-x-0 bottom-0 z-40 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg ${ready() ? "bg-neutral text-neutral-content" : "bg-primary text-primary-content"}`}
+        ref={bar}
+        class={`timer-bar fixed inset-x-0 bottom-0 z-40 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-lg ${ready() ? "bg-neutral text-neutral-content" : "bg-primary text-primary-content"}`}
         role="timer"
         aria-label="Exercise timer"
         aria-live="off"
       >
+        <TimerDrain ends={partEnds()} seconds={at()?.part.seconds ?? 0} />
         <div class="flex items-center gap-3">
-          <strong class="min-w-16 shrink-0 text-3xl leading-none whitespace-nowrap tabular-nums">{clock(at()?.left ?? 0)}</strong>
+          <strong ref={seconds} class="inline-block min-w-16 shrink-0 text-3xl leading-none whitespace-nowrap tabular-nums">{clock(at()?.left ?? 0)}</strong>
           <div class="min-w-0 flex-1 text-sm">
-            <p class="truncate font-semibold">
+            <p ref={heading} class="truncate font-semibold">
               {title()}
               <Show when={!ready()}>{sideText(at()?.part.side ?? null)}</Show>
             </p>
