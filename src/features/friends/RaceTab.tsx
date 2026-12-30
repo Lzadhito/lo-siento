@@ -5,18 +5,21 @@ import { racesOn, racesToAnswer, racesWaiting } from "../../domain/friends/race"
 import { LeaveRace, RaceAsk, RaceCard, type RaceAct } from "./RaceCards";
 import { RaceRoad } from "./RaceRoad";
 import * as copy from "./copy";
+import type { Walk } from "./walk";
 
 /** FB-083: always there. Without a race it shows the empty road and one button. */
 export function RaceTab(props: { races: Race[]; friends: FriendEntry[]; me: Pick<Person, "display_name" | "avatar">; person: (id: string) => Pick<Person, "display_name" | "avatar">; act?: RaceAct; onDone: (line: string) => void }) {
   const ids = () => new Set(props.friends.map((f) => f.user_id));
   const waiting = () => racesWaiting(props.races, ids());
   const none = () => racesToAnswer(props.races, ids()).length + waiting().length + racesOn(props.races, ids()).length === 0;
+  /** FB-087: where each avatar was last drawn. New with every visit to the tab, so opening it walks from the start. */
+  const walked = new Map<string, Walk>();
   return (
     <>
       <For each={racesToAnswer(props.races, ids())}>{(r) => <RaceAsk race={r} me={props.me} them={props.person(r.user_id)} act={props.act} onDone={props.onDone} />}</For>
       <For each={racesOn(props.races, ids())}>
         {(r) => (
-          <RaceCard race={r} me={props.me} them={props.person(r.user_id)}>
+          <RaceCard race={r} me={props.me} them={props.person(r.user_id)} walked={walked}>
             <Show when={r.result} fallback={<LeaveRace race={r} label={copy.leaveRace} act={props.act} />}>
               <a href={`/friends/race?with=${r.user_id}`} class="btn btn-primary w-full">
                 {copy.raceAgain}

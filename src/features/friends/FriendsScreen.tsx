@@ -25,6 +25,9 @@ import { HighFive } from "./HighFive";
 import { QuestionCard } from "./QuestionCard";
 import { markSeen, seenIds } from "./seen";
 import { waitingTabs } from "./waiting";
+import { middle, pokeHand, riser, slideFrom, slidePill, stamp } from "../../app/motion";
+
+const TABS = ["feed", "race", "people"] as const;
 
 /** F42 friends: a circle like Hevy. Everyone has their own account; this page reads only the phone's caches. */
 export function FriendsScreen() {
@@ -35,7 +38,7 @@ export function FriendsScreen() {
     return t === "people" || t === "race" ? t : "feed";
   };
   return (
-    <section class="flex flex-col gap-4 p-4">
+    <section class="moves flex flex-col gap-4 p-4">
       <h1 class="text-2xl font-bold">{copy.title}</h1>
       <Show when={supabase} fallback={<p>{copy.notConfigured}</p>}>
         <Show
@@ -133,6 +136,22 @@ export function FriendsBody(props: BodyProps) {
     return ok;
   }
   const waiting = () => waitingTabs(data().friends, data().pokes, data().invites, data().races, props.me, now());
+  // FB-087: cards rise once, and a tab change slides.
+  const cards = riser();
+  onCleanup(cards.stop);
+  let nav: HTMLElement | undefined;
+  let body: HTMLDivElement | undefined;
+  /** Poked just now, so only that answer stamps in. */
+  const justPoked = new Set<string>();
+  createEffect(
+    () => props.tab,
+    (now, before) => {
+      if (!before || before === now) return;
+      const steps = TABS.indexOf(now) - TABS.indexOf(before);
+      slidePill(nav?.children[TABS.indexOf(now)] as HTMLElement | undefined, steps);
+      slideFrom(body, Math.sign(steps));
+    },
+  );
   const tab = (href: string, on: () => boolean, label: string, dot: () => boolean, dotLabel: string) => (
     <a href={href} class={`tab flex-1 ${on() ? "tab-active" : ""}`} aria-current={on() ? "page" : undefined}>
       {label}
@@ -146,21 +165,26 @@ export function FriendsBody(props: BodyProps) {
   const entry = (e: FeedEntry) => {
     if (e.kind === "together") {
       const names = nameList(e.users.map(nameOf));
-      return <FeedCard look="together" people={[props.profile, person(e.users[0]!)]} title={copy.trainedTogether(names)} sub={copy.togetherSub} />;
+      return <FeedCard ref={cards.ref(`t:${e.users.join()}`)} look="together" people={[props.profile, person(e.users[0]!)]} title={copy.trainedTogether(names)} sub={copy.togetherSub} />;
     }
     if (e.kind === "quiet") {
       const answered = e.sent?.answer;
       return (
-        <FeedCard look="quiet" people={[person(e.user)]} title={copy.quiet(nameOf(e.user), e.days)} sub={copy.quietWho(nameOf(e.user))}>
+        <FeedCard card={`q:${e.user}`} ref={cards.ref(`q:${e.user}`)} look="quiet" people={[person(e.user)]} title={copy.quiet(nameOf(e.user), e.days)} sub={copy.quietWho(nameOf(e.user))}>
           <Show
             when={e.sent}
             fallback={
-              <button type="button" class="btn btn-primary" aria-label={copy.pokeFriend(nameOf(e.user))} onClick={() => void ask(props.me, e.user, "poke", now())}>
+              <button type="button" class="btn btn-primary" aria-label={copy.pokeFriend(nameOf(e.user))} onClick={(event) => {
+                const from = middle(event.currentTarget);
+                justPoked.add(e.user);
+                void ask(props.me, e.user, "poke", now());
+                pokeHand(from, `q:${e.user}`);
+              }}>
                 <span aria-hidden="true">👉</span> {copy.poke}
               </button>
             }
           >
-            <span role="status" class="flex min-h-10 items-center font-bold">
+            <span ref={(el) => justPoked.delete(e.user) && stamp(el)} role="status" class="flex min-h-10 items-center font-bold">
               {answered ? copy.ANSWER_LABELS[answered] : e.sent?.kind === "poke" ? copy.poked : copy.askedToday}
             </span>
           </Show>
@@ -170,7 +194,7 @@ export function FriendsBody(props: BodyProps) {
     const item = e.item;
     const levels = levelText(item.level_ups);
     return (
-      <FeedCard look={levels ? "level" : "workout"} people={[person(item.user_id)]} title={levels ? copy.levelUp(item.display_name, levels) : copy.finished(item.display_name, finishedWhat(item))} href={`/friends/workout/${item.session_id}`} sub={shortLine(item, now())}>
+      <FeedCard card={`w:${item.session_id}`} ref={cards.ref(`w:${item.session_id}`)} look={levels ? "level" : "workout"} people={[person(item.user_id)]} title={levels ? copy.levelUp(item.display_name, levels) : copy.finished(item.display_name, finishedWhat(item))} href={`/friends/workout/${item.session_id}`} sub={shortLine(item, now())}>
         <HighFive me={props.me} item={item} sent={myCheer(item.session_id)} />
       </FeedCard>
     );
@@ -178,7 +202,7 @@ export function FriendsBody(props: BodyProps) {
 
   return (
     <div class="flex flex-col gap-4">
-      <nav class="tabs tabs-box main-tabs w-full" aria-label={copy.title}>
+      <nav ref={nav} class="tabs tabs-box main-tabs w-full" aria-label={copy.title}>
         {tab("/friends", () => props.tab === "feed", copy.feedTab, () => props.tab !== "feed" && waiting().feed, copy.feedDot)}
         {tab("/friends?tab=race", () => props.tab === "race", copy.raceTab, () => props.tab !== "race" && waiting().race, copy.raceDot)}
         {tab("/friends?tab=people", () => props.tab === "people", copy.peopleTab, () => props.tab !== "people" && waiting().people, copy.requestsTitle)}
@@ -190,6 +214,7 @@ export function FriendsBody(props: BodyProps) {
         </p>
       </Show>
 
+      <div ref={body} class="flex flex-col gap-4">
       <Show
         when={props.tab === "feed"}
         fallback={<Show when={props.tab === "people"} fallback={<RaceTab races={data().races} friends={active()} me={props.profile} person={person} onDone={setNote} />}><PeopleTab me={props.me} friends={data().friends} pokes={data().pokes} online={online()} now={now} run={run} find={props.find} /></Show>}
@@ -292,6 +317,7 @@ export function FriendsBody(props: BodyProps) {
             </p>
           </Show>
       </Show>
+      </div>
     </div>
   );
 }

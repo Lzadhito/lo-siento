@@ -1,5 +1,5 @@
 import { MainTabs } from "../../app/MainTabs";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import type { FoodLog, Profile } from "../../data/types";
 import { foods } from "../../content";
@@ -15,6 +15,8 @@ import { correctLog } from "./estimate";
 import { itemsOf } from "./actions";
 import { allowanceFor, readFood, type FoodData } from "./data";
 import { AmountPicker, type AmountBase } from "./AmountPicker";
+import { closeGap, dropIn, middle, sendMeal } from "../../app/motion";
+import { rolling } from "./rolling";
 
 export function FoodScreen() {
   const { profile } = useProfile();
@@ -48,7 +50,37 @@ function FoodFlow(props: { profile: Profile }) {
   const results = createMemo(() => search(pool(), query()));
   const todaysIdeas = createMemo(() => (left() ? ideas(pool(), left()!) : null));
 
-  async function logPick(pick: Pick, name: string, amount?: number) {
+  // FB-087: "Left today" rolls, a new meal drops into the list, and a removed one leaves no jump.
+  let kcalNumber: HTMLSpanElement | undefined;
+  let proteinNumber: HTMLSpanElement | undefined;
+  const shownKcal = rolling(() => left()?.kcal, () => kcalNumber);
+  const shownProtein = rolling(() => left()?.protein_g, () => proteinNumber);
+  /** Entries that were already there. Null until the first read, so opening the page moves nothing. */
+  let known: Set<string> | null = null;
+  createEffect(
+    () => (data() ? today().map((l) => l.id) : null),
+    (ids) => {
+      if (ids) known ??= new Set(ids);
+    },
+  );
+  /** The entries under a removed one, and how far they have to come up. */
+  let gap = { ids: new Set<string>(), height: 0 };
+  const arrive = (el: HTMLLIElement, id: string) => {
+    if (gap.ids.delete(id)) closeGap(el, gap.height);
+    if (!known || known.has(id)) return;
+    known.add(id);
+    el.classList.add("meal-new");
+    dropIn(el);
+  };
+  function remove(log: FoodLog, button: Element) {
+    const row = button.closest("li")!;
+    const all = today().map((l) => l.id);
+    gap = { ids: new Set(all.slice(all.indexOf(log.id) + 1)), height: row.offsetHeight };
+    void removeLog(log);
+  }
+
+  async function logPick(pick: Pick, name: string, amount?: number, button?: Element) {
+    if (button) sendMeal(middle(button), kcalNumber, name);
     setQuery("");
     setPicked(null);
     setNote(`Logged ${name}.`);
@@ -76,6 +108,7 @@ function FoodFlow(props: { profile: Profile }) {
     if (!name) return;
     const k = num(kcal());
     const p = num(protein());
+    sendMeal(middle(event.submitter ?? (event.currentTarget as Element)), kcalNumber, name);
     setText("");
     setKcal("");
     setProtein("");
@@ -86,7 +119,7 @@ function FoodFlow(props: { profile: Profile }) {
   }
 
   return (
-    <section class="flex flex-col gap-4 p-4">
+    <section class="moves flex flex-col gap-4 p-4">
       <h1 class="text-2xl font-bold">Food</h1>
       <MainTabs />
 
@@ -94,9 +127,11 @@ function FoodFlow(props: { profile: Profile }) {
         <div class="card bg-base-200 p-4" aria-label="Today">
           <p class="text-sm opacity-70">Left today</p>
           <p class="text-4xl font-bold">
-            {left()!.kcal} <span class="text-lg font-normal">kcal</span>
+            <span ref={kcalNumber} class="inline-block">{shownKcal()}</span> <span class="text-lg font-normal">kcal</span>
           </p>
-          <p>{left()!.protein_g} g protein to go</p>
+          <p>
+            <span ref={proteinNumber} class="inline-block">{shownProtein()}</span> g protein to go
+          </p>
           <p class="mt-2 text-sm opacity-70">
             Eaten {eaten().kcal} of {allowance()!.kcal} kcal · {eaten().protein_g} of {allowance()!.protein_g} g protein
           </p>
@@ -128,7 +163,7 @@ function FoodFlow(props: { profile: Profile }) {
           <div class="flex flex-wrap gap-2">
             <For each={data()!.myFoods}>
               {(m) => (
-                <button type="button" class="btn btn-outline" aria-label={`Log ${m.name}`} onClick={() => logPick({ kind: "mine", id: m.id }, m.name)}>
+                <button type="button" class="btn btn-outline" aria-label={`Log ${m.name}`} onClick={(e) => logPick({ kind: "mine", id: m.id }, m.name, undefined, e.currentTarget)}>
                   {m.name} <span class="opacity-60">{m.kcal}</span>
                 </button>
               )}
@@ -154,7 +189,7 @@ function FoodFlow(props: { profile: Profile }) {
         <input type="search" aria-label="Search food" placeholder="tempe, nasi, telur..." value={query()} onInput={(e) => { setPicked(null); setQuery(e.currentTarget.value); }} />
       </label>
       <Show when={picked()} keyed>
-        {(b) => <AmountPicker base={b} onLog={(amount) => void logPick(b.pick, b.name, amount)} onCancel={() => setPicked(null)} />}
+        {(b) => <AmountPicker base={b} onLog={(amount, button) => void logPick(b.pick, b.name, amount, button)} onCancel={() => setPicked(null)} />}
       </Show>
       <Show when={!picked() && query().trim() !== ""}>
         <ul class="list rounded-box bg-base-200" aria-label="Search results">
@@ -203,7 +238,7 @@ function FoodFlow(props: { profile: Profile }) {
         <h2 class="mb-2 font-bold">Today</h2>
         <ul class="list rounded-box bg-base-200" aria-label="Today's food">
           <For each={today()} fallback={<li class="list-row opacity-70">{copy.emptyToday}</li>}>
-            {(log) => <LogRow log={log} profile={props.profile} data={data()!} />}
+            {(log) => <LogRow log={log} profile={props.profile} data={data()!} ref={(el) => arrive(el, log.id)} onRemove={(button) => remove(log, button)} />}
           </For>
         </ul>
       </div>
@@ -240,7 +275,7 @@ function FoodFlow(props: { profile: Profile }) {
   );
 }
 
-function LogRow(props: { log: FoodLog; profile: Profile; data: FoodData }) {
+function LogRow(props: { log: FoodLog; profile: Profile; data: FoodData; ref: (el: HTMLLIElement) => void; onRemove: (button: Element) => void }) {
   const saved = () => props.data.myFoods.some((m) => m.name.toLowerCase() === props.log.text.toLowerCase());
   const [fixing, setFixing] = createSignal(false);
   const [kcal, setKcal] = createSignal("");
@@ -253,7 +288,7 @@ function LogRow(props: { log: FoodLog; profile: Profile; data: FoodData }) {
     return `${ai() && !l.corrected ? "about " : ""}${l.kcal} kcal${range} · ${l.protein_g ?? 0} g`;
   };
   return (
-    <li class="list-row">
+    <li ref={(el) => props.ref(el)} class="list-row">
       <div class="list-col-grow min-w-0">
         <div class="font-medium">
           {props.log.text}
@@ -264,6 +299,13 @@ function LogRow(props: { log: FoodLog; profile: Profile; data: FoodData }) {
         <div class="text-sm opacity-70">
           <span class="whitespace-nowrap">{time(props.log.eaten_at)} · </span>
           <span>{detail()}</span>
+          <Show when={props.log.kcal === null}>
+            <span class="waiting-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </Show>
         </div>
         <Show when={ai() && itemsOf(props.log).length > 1}>
           <ul class="text-xs opacity-70">
@@ -293,7 +335,7 @@ function LogRow(props: { log: FoodLog; profile: Profile; data: FoodData }) {
                   Save
                 </button>
               </Show>
-              <button type="button" class="btn btn-sm btn-ghost" aria-label={`Remove ${props.log.text}`} onClick={() => removeLog(props.log)}>
+              <button type="button" class="btn btn-sm btn-ghost" aria-label={`Remove ${props.log.text}`} onClick={(e) => props.onRemove(e.currentTarget)}>
                 Remove
               </button>
             </div>
