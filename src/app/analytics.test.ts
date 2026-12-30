@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ANALYTICS_OPT_OUT_KEY, cleanPath, startAnalytics } from "./analytics";
 
 afterEach(() => localStorage.clear());
@@ -18,20 +18,21 @@ describe("cleanPath", () => {
 describe("startAnalytics", () => {
   it("does nothing without an id", () => {
     startAnalytics(undefined, true);
-    expect(document.querySelector('script[src*="googletagmanager"]')).toBeNull();
+    expect(document.querySelector('script[src*="cloud.umami.is"]')).toBeNull();
   });
   it("does nothing outside production", () => {
-    startAnalytics("G-TEST", false);
-    expect(document.querySelector('script[src*="googletagmanager"]')).toBeNull();
+    startAnalytics("site-id", false);
+    expect(document.querySelector('script[src*="cloud.umami.is"]')).toBeNull();
   });
   it("stays off on a device the owner opted out", () => {
     localStorage.setItem(ANALYTICS_OPT_OUT_KEY, "1");
-    startAnalytics("G-TEST", true);
-    expect(document.querySelector('script[src*="googletagmanager"]')).toBeNull();
+    startAnalytics("site-id", true);
+    expect(document.querySelector('script[src*="cloud.umami.is"]')).toBeNull();
   });
-  it("loads once with an id in production", () => {
-    startAnalytics("G-TEST", true);
-    startAnalytics("G-TEST", true);
-    expect(document.querySelectorAll('script[src*="googletagmanager"]')).toHaveLength(1);
+  it("loads once, after idle, with an id in production", async () => {
+    startAnalytics("site-id", true);
+    startAnalytics("site-id", true);
+    await vi.waitFor(() => expect(document.querySelectorAll('script[src*="cloud.umami.is"]')).toHaveLength(1), { timeout: 4000 });
+    expect(document.querySelector<HTMLScriptElement>('script[src*="cloud.umami.is"]')!.dataset.websiteId).toBe("site-id");
   });
 });

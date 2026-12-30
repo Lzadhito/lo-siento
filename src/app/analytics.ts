@@ -1,20 +1,23 @@
 /**
  * Visit counts for the owner: are other people using the app, and do they come back?
- * Google Analytics 4, loaded only when `VITE_GA_MEASUREMENT_ID` is set in a production build.
- * One first-party cookie (GA's random id, so returning visitors can be counted), no user id, no profile data: only page paths and a few event names.
+ * Umami Cloud (~2 KB script, no cookies). Loaded only in a production build with `VITE_UMAMI_WEBSITE_ID` set,
+ * and only after the page has loaded and the browser is idle, so it never competes with the app.
+ * Sends page paths and a few event names. No user id, no profile data.
  */
 
 export const ANALYTICS_OPT_OUT_KEY = "sidequest.analytics.off";
+const DEFAULT_SCRIPT_URL = "https://cloud.umami.is/script.js";
 
-type Gtag = (...args: unknown[]) => void;
+type Umami = { track: (arg?: string | ((props: Record<string, unknown>) => Record<string, unknown>)) => void };
 declare global {
   interface Window {
-    dataLayer?: unknown[];
+    umami?: Umami;
   }
 }
 
 let on = false;
-let track: (name: string) => void = () => undefined;
+/** Events fired before the script has arrived (or while it loads); sent once it is ready. */
+let queue: string[] = [];
 
 /** Ids in paths (friends, workouts) are replaced, so a report never shows who someone looked at. */
 export function cleanPath(pathname: string): string {
@@ -33,33 +36,31 @@ function ownerOptedOut(search: string, storage: Pick<Storage, "getItem" | "setIt
   }
 }
 
-export function startAnalytics(id = import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined, prod = import.meta.env.PROD): void {
+const whenIdle = (fn: () => void) => {
+  const go = () => ("requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 2000));
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+};
+
+export function startAnalytics(
+  id = import.meta.env.VITE_UMAMI_WEBSITE_ID as string | undefined,
+  prod = import.meta.env.PROD,
+  scriptUrl = (import.meta.env.VITE_UMAMI_SCRIPT_URL as string | undefined) || DEFAULT_SCRIPT_URL,
+): void {
   if (!id || !prod || on) return;
   if (navigator.doNotTrack === "1" || ownerOptedOut(location.search, localStorage)) return;
   on = true;
-
-  const w = window;
-  w.dataLayer = w.dataLayer || [];
-  const gtag: Gtag = function () {
-    // gtag.js needs the real `arguments` object, not an array.
-    // eslint-disable-next-line prefer-rest-params
-    w.dataLayer!.push(arguments);
-  };
-  gtag("js", new Date());
-  gtag("config", id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, anonymize_ip: true });
-
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-  document.head.appendChild(script);
 
   let last = "";
   const view = () => {
     const path = cleanPath(location.pathname);
     if (path === last) return;
     last = path;
-    gtag("event", "page_view", { page_path: path, page_title: path });
+    // Path only: no query string, no hash, no ids.
+    window.umami?.track((p) => ({ ...p, url: path, title: path }));
   };
+
+  // Single-page app: report a view whenever the route changes. Before the script loads, the first view is sent on load.
   for (const m of ["pushState", "replaceState"] as const) {
     const orig = history[m];
     history[m] = function (this: History, ...args: Parameters<History["pushState"]>) {
@@ -69,11 +70,27 @@ export function startAnalytics(id = import.meta.env.VITE_GA_MEASUREMENT_ID as st
     };
   }
   window.addEventListener("popstate", view);
-  view();
-  track = (name) => gtag("event", name);
+
+  whenIdle(() => {
+    const s = document.createElement("script");
+    s.defer = true;
+    s.src = scriptUrl;
+    s.dataset.websiteId = id;
+    s.dataset.autoTrack = "false"; // we send the cleaned path ourselves
+    s.dataset.doNotTrack = "true";
+    s.onload = () => {
+      last = "";
+      view();
+      for (const name of queue) window.umami?.track(name);
+      queue = [];
+    };
+    document.head.appendChild(s);
+  });
 }
 
 /** A few named moments only. No values, so nothing personal can leak in. */
 export function trackEvent(name: "app_installed" | "session_finished" | "food_logged"): void {
-  track(name);
+  if (!on) return;
+  if (window.umami) window.umami.track(name);
+  else queue.push(name);
 }

@@ -68,9 +68,9 @@ Istiqamah ticks its "Workout" habit on days with a workout here, and adds that h
 RLS doesn't restrict the Supabase project owner. Anyone with dashboard access or the service key can read all data. Talk this through before turning sharing on (ARCHITECTURE.md "Privacy").
 
 ## Analytics (optional)
-Counts visits and returning users with Google Analytics 4. Off unless set.
-1. In GA4 create a property and a Web data stream for the site; copy the Measurement ID (`G-XXXXXXXXXX`).
-2. Cloudflare build variable: `VITE_GA_MEASUREMENT_ID` (public by design). Redeploy.
-3. Reports: GA4 > Reports > Realtime (who is on now), Reports > Engagement > Pages and screens, Reports > Retention (returning users). Events: `app_installed`, `session_finished`, `food_logged`.
-4. Stay out of your own numbers: open the app once on each of your devices with `?notrack=1` (undo with `?notrack=0`). Dev and preview-from-`bun run dev` never send anything.
-Only page paths (ids in friend URLs replaced by `:id`) and the three event names are sent. No account id, no names, no body or food data. Respects Do Not Track. GA sets its usual random-id cookie (needed to count returning users); ads signals and ad personalization are off.
+Counts visits and returning visitors with Umami Cloud (~2 KB, no cookies). Off unless set.
+1. Sign up at cloud.umami.is, Add website for the site's domain, copy the Website ID.
+2. Cloudflare build variable: `VITE_UMAMI_WEBSITE_ID` (public by design). Optional `VITE_UMAMI_SCRIPT_URL` (defaults to `https://cloud.umami.is/script.js`). Redeploy.
+3. Reports: the Umami dashboard shows visitors, returning visitors, pages and the events `app_installed`, `session_finished`, `food_logged`.
+4. Stay out of your own numbers: open the app once on each of your devices with `?notrack=1` (undo with `?notrack=0`). Dev builds never send anything.
+The script loads after the page is done and the browser is idle. Only page paths (ids in friend URLs replaced by `:id`) and the three event names are sent. No account id, names, body or food data. Respects Do Not Track.
