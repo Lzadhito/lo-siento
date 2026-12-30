@@ -871,6 +871,23 @@ select pg_temp.check(workout_days_by_email('b@example.com', '2026-12-25') = '{}'
 select pg_temp.check(workout_days_by_email('nobody@example.com', '2026-12-01') = '{}', 'an unknown email has no workout days');
 rollback;
 
+-- FB-088: a skill quest is the owner's alone, also while everything is shared.
+select pg_temp.as_user(:A);
+insert into skill_quests (id, user_id, quest_id, started_at, used_days, created_at, updated_at)
+values ('f0000000-0000-0000-0000-000000000001', :A, 'carry-child', now(), '{2027-01-02}', now(), now());
+select pg_temp.check((select count(*) from skill_quests) = 1, 'A reads their own skill quest');
+select pg_temp.as_user(:B);
+select pg_temp.check((select count(*) from skill_quests where user_id = :A) = 0, 'nobody else reads A''s skill quest');
+update skill_quests set tests_passed = 3 where user_id = :A;
+do $$ begin
+  insert into skill_quests (id, user_id, quest_id, started_at, created_at, updated_at)
+  values (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000001', 'carry-child', now(), now(), now());
+  raise exception 'FAIL: wrote a quest for someone else';
+exception when insufficient_privilege then null; end $$;
+select pg_temp.as_user(:A);
+select pg_temp.check((select tests_passed from skill_quests where user_id = :A) = 0, 'B cannot change A''s skill quest');
+reset role;
+
 -- Delete my account: C goes completely, everyone else's rows are untouched.
 select pg_temp.as_user(:C);
 do $$ begin
@@ -882,6 +899,8 @@ insert into food_logs (id, user_id, eaten_at, text, source, status, corrected, c
 values (gen_random_uuid(), :C, now(), 'tempe', 'manual', 'ok', false, now(), now());
 insert into class_logs (id, user_id, done_on, done_at, class_type, body_parts, duration_min, effort, created_at, updated_at)
 values (gen_random_uuid(), :C, current_date, now(), 'spin', '{legs}', 45, 'solid', now(), now());
+insert into skill_quests (id, user_id, quest_id, started_at, created_at, updated_at)
+values (gen_random_uuid(), :C, 'carry-child', now(), now(), now());
 reset role;
 create temp table before_delete as
   select (select count(*) from workout_sessions where user_id <> :C) as sessions, (select count(*) from set_logs where user_id <> :C) as sets,

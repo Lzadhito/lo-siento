@@ -3,7 +3,7 @@ import { list, softDelete } from "./repo";
 import { extraRows, pulledUpTo, pullSince, rowsToWrite } from "../domain/sync/merge";
 import type { Answer } from "../domain/friends/ask";
 import { fromMove, type LevelUp } from "../domain/friends/feed";
-import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, GymMachine, Move, OutboxEntry, Profile, TableName, TogetherDay, Race, TrainInvite, WeekPlan } from "./types";
+import type { BaseRow, ExerciseSetting, FeedItem, FriendEntry, GymMachine, Move, OutboxEntry, Profile, SkillQuestRow, TableName, TogetherDay, Race, TrainInvite, WeekPlan } from "./types";
 
 /**
  * What sync needs from the server. The real one wraps Supabase (supabaseApi.ts); tests pass a fake.
@@ -43,7 +43,7 @@ export type SyncContext = { userId: string; householdId: string | null };
 
 export const PERSONAL_TABLES = [
   "workout_sessions", "set_logs", "exercise_settings", "swaps", "pain_checks", "doubts",
-  "food_logs", "my_foods", "body_metrics", "checkins", "rewards", "week_plans", "class_logs",
+  "food_logs", "my_foods", "body_metrics", "checkins", "rewards", "week_plans", "class_logs", "skill_quests",
 ] as const satisfies readonly TableName[];
 const PERSONAL = new Set<TableName>(PERSONAL_TABLES);
 
@@ -65,7 +65,7 @@ export function toServer(table: TableName, row: Record<string, unknown>, ctx: Sy
 }
 
 /** Postgres writes times as "...+00:00" and trims zeros; the phone compares and sorts ISO "...Z" strings. */
-const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "eaten_at", "claimed_at", "replied_at", "done_at"];
+const TIME_COLUMNS = ["created_at", "updated_at", "deleted_at", "started_at", "finished_at", "unlocked_at", "eaten_at", "claimed_at", "replied_at", "done_at"];
 /** Columns the phone leaves out when unset (`?` in types.ts). On the server they are null. */
 const OPTIONAL_COLUMNS = ["who", "tier", "level", "share_classes_with_friends", "workout_package", "side_quests", "trophies", "low_energy", "focus", "weak_muscles", "too_easy", "next_focus", "level_ups", "permanent", "kcal_min", "kcal_max"];
 
@@ -257,6 +257,8 @@ export async function pullOwn(api: SyncApi, userId: string, now = new Date()): P
     const settings = extraRows(await list("exercise_settings"), (r: ExerciseSetting) => r.exercise_id, (r) => Number(r.calibrated));
     for (const id of settings) await softDelete("exercise_settings", id);
     for (const id of extraRows(await list("week_plans"), (r: WeekPlan) => r.week)) await softDelete("week_plans", id);
+    // One row per skill quest: picked on two phones, the one with more progress stays.
+    for (const id of extraRows(await list("skill_quests"), (r: SkillQuestRow) => r.quest_id, (r) => r.tests_passed)) await softDelete("skill_quests", id);
   }
   await db.sync_meta.put({ key: RESTORED, value: now.toISOString() });
 }

@@ -20,6 +20,7 @@ export const TABLE_NAMES = [
   "week_plans",
   "pokes",
   "class_logs",
+  "skill_quests",
 ] as const satisfies readonly (keyof Tables)[];
 
 const base = "id, updated_at, deleted_at";
@@ -45,6 +46,7 @@ export class SideQuestDB extends Dexie {
   /** FB-049: questions I sent, and questions sent to me with my answers (both through the outbox). */
   pokes!: Table<Tables["pokes"], string>;
   class_logs!: Table<Tables["class_logs"], string>;
+  skill_quests!: Table<Tables["skill_quests"], string>;
   /** Every write waits here until sync sends it (cp07). */
   outbox!: Table<OutboxEntry, string>;
   /** F42: my friends, requests sent to me and requests I sent. Replaced on every fetch. */
@@ -109,6 +111,8 @@ export class SideQuestDB extends Dexie {
     this.version(9).stores({ train_invites: "id" });
     // FB-083: races with a friend.
     this.version(10).stores({ races: "id" });
+    // FB-088: skill quests.
+    this.version(11).stores({ skill_quests: personal });
   }
 }
 

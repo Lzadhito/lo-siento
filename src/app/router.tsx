@@ -21,6 +21,7 @@ import { LiftsScreen } from "../features/progress/LiftsScreen";
 import { FriendProfileScreen } from "../features/friends/FriendProfileScreen";
 import { LandingScreen } from "../features/landing/LandingScreen";
 import { AchievementsScreen } from "../features/achievements/AchievementsScreen";
+import { SkillScreen } from "../features/skill/SkillScreen";
 
 export function createAppRouter(history?: RouterHistory) {
   return createRouter({
@@ -47,6 +48,8 @@ export function createAppRouter(history?: RouterHistory) {
       // F42: the household partner page became Friends; old links and pushes land there.
       { path: "/partner", component: () => <Redirect to="/friends" /> },
       { path: "/achievements", component: AchievementsScreen },
+      // FB-088: the real-life skill being trained.
+      { path: "/quest", component: SkillScreen },
       { path: "/profile", component: ProfileScreen },
       { path: "/settings", component: SettingsScreen },
       { path: "/setup", component: SetupScreen },

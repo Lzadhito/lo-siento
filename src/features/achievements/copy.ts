@@ -4,7 +4,7 @@ import type { Group } from "../../domain/achievements/achievements";
 export const title = "Achievements";
 export const intro = "Unlocked by showing up. Nothing here can be lost.";
 export const count = (got: number, all: number) => `${got} of ${all} unlocked`;
-export const groups: Record<Group, string> = { training: "Training", weeks: "Weeks", food: "Food" };
+export const groups: Record<Group, string> = { skills: "Real-life skills", training: "Training", weeks: "Weeks", food: "Food" };
 export const ahead = (have: number, n: number) => `${have} of ${n}`;
 export const unlockedOn = (iso: string) =>
   `Unlocked ${new Date(iso.length === 10 ? `${iso}T05:00:00Z` : iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })}`;

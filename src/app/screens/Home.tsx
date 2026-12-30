@@ -4,6 +4,7 @@ import { useProfile } from "../../features/profile/profileStore";
 import { LowEnergyCard } from "../../features/safety/LowEnergyCard";
 import { CalendarCard } from "../../features/progress/CalendarCard";
 import { StartCard } from "../../features/progress/StartCard";
+import { SkillCard } from "../../features/skill/SkillCard";
 import { ClassToast } from "../../features/classes/ClassToast";
 import { FriendsCard } from "../../features/friends/FriendsCard";
 import { HomeRoad } from "../../features/quest/HomeRoad";
@@ -30,6 +31,7 @@ export function Home() {
               <HomeRoad profile={p()} />
               <div class="home-grass flex flex-col gap-4 px-4 pb-6">
                 <StartCard profile={p()} />
+                <SkillCard profile={p()} />
               </div>
             </>
           )}

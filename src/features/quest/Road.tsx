@@ -4,6 +4,7 @@ import { crownOf } from "../../content/crowns";
 import type { Profile } from "../../data/types";
 import { PATH_REWARD_STEPS, PATH_STEPS, PATH_STOPS } from "../../domain/constants";
 import { castleCrown, crownStage } from "../../domain/quest/crown";
+import { CarryArt } from "../skill/SkillArt";
 import { Castle, Tree } from "./Scenery";
 
 // FB-054: the twelve steps as a road to a castle. Colors (day and night) are the .road-* classes in styles.css.
@@ -37,7 +38,7 @@ export const placeOf = (at: number): Point => (at > 0 ? STEPS[at - 1]! : WIDE_ST
 export const ROAD_WIDTH = W;
 
 /** The person's avatar on their step, chests where a treat waits, and the next crown at the castle. `steps` is the total; `at` the step on this road. `wide` is Home's: edge to edge, no frame, a bigger avatar. `arriving` is the finish moment before the avatar lands: the step still looks undone and the avatar wears `crown`. */
-export function Road(props: { profile: Profile; steps: number; at: number; wide?: boolean; arriving?: boolean; crown?: number }) {
+export function Road(props: { profile: Profile; steps: number; at: number; wide?: boolean; arriving?: boolean; crown?: number; /** FB-088: a skill is being trained, so the castle holds it. */ skill?: boolean }) {
   const me = () => (props.at > 0 ? STEPS[props.at - 1]! : props.wide ? WIDE_START : START);
   // After the 12th step the picture still shows the finished road, so the castle is the one of the road that ends here.
   const castle = () => (props.at === PATH_STEPS ? { stage: crownStage(props.steps), thisRoad: true } : castleCrown(props.steps));
@@ -73,7 +74,14 @@ export function Road(props: { profile: Profile; steps: number; at: number; wide?
         </For>
         <g transform="translate(160 58)" class="road-line">
           <path d="M-27 -22H27Q32 -22 32 -17V17Q32 22 27 22H7L0 31L-7 22H-27Q-32 22 -32 17V-17Q-32 -22 -27 -22Z" fill="#fff" stroke-width="3" />
-          <image href={crownOf(castle().stage)?.src} x="-25" y="-19" width="50" height="38" class={castle().thisRoad ? "" : "crown-ahead"} data-castle={crownOf(castle().stage)?.id} />
+          <Show
+            when={props.skill}
+            fallback={<image href={crownOf(castle().stage)?.src} x="-25" y="-19" width="50" height="38" class={castle().thisRoad ? "" : "crown-ahead"} data-castle={crownOf(castle().stage)?.id} />}
+          >
+            <g transform="translate(0 4) scale(.46)" data-castle="skill">
+              <CarryArt avatar={props.profile.avatar} />
+            </g>
+          </Show>
         </g>
       </svg>
       <span class="road-me" style={{ left: `${(me()[0] / W) * 100}%`, top: `${((me()[1] + 7) / H) * 100}%` }}>

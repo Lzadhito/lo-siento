@@ -322,3 +322,16 @@ Start and end photos come from [free-exercise-db](https://github.com/yuhonas/fre
 Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, the five calf raises, the two toe raises, and the split squat. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
 Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).
+
+## Skill quest tests (FB-088) (signed off 30 Dec)
+A test, not a training exercise: it is never added to a session. The load is one-litre water bottles (1 kg each) in a backpack worn on the front, so both hands stay free and the weight sits close. Go slowly, one hand on the rail.
+
+| Test | Load | At step |
+|---|---|---|
+| 1 | 5 kg | 4 |
+| 2 | 8 kg | 8 |
+| 3 | 10 kg | 12 |
+
+10 kg is about a one-year-old: the [WHO median](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/sft-wfa-girls-p-0-5.pdf) is 8.9 kg for girls at 12 months and 11.5 kg at 24 months. An older child weighs more, so a later level would be needed. The step numbers and loads are coaching picks, not from a study.
+
+Moves that build it: leg press, goblet squat, bodyweight squat to bench, dumbbell step-up, split squat, farmer carry, suitcase carry.

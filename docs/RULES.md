@@ -282,6 +282,17 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - A race moves at most one step per Asia/Jakarta day, for a workout that counts as under Together day, also a private one: saying yes to the race is the yes to that number. The first day somebody reaches the goal ends it; the same day is a win for both. The result shows for 7 days. It says who got there first, nothing about the other. Only the two racers see it, and it ends for both when one leaves or unfollows. One open race per pair.
 - Never shown: who hasn't answered a question, counts per friend, a ranking of friends.
 
+## Skill quest (FB-088) (signed off 30 Dec)
+A real-life skill to train for. First one: carry my child upstairs. Code: `src/content/skill-quests.ts`, `src/domain/skill/`.
+- Picked by the person, never preset. One quest at a time; it can be stopped before it is unlocked.
+- It has 12 steps: one per counted workout since it was picked, the same way as the road (a double step for coming back). Nothing moves it back except deleting a workout.
+- Three small tests open at steps 4, 8 and 12: a backpack of 5, 8, then 10 kg on the front, one flight up (`CONTENT.md`). The person says "I did it" or "Next time". "Next time" changes nothing; there is no "failed".
+- A test waits while pregnant or breastfeeding, and on a day whose session check named back, knee or hand. The test screen also says to skip it when one of those hurts.
+- Passing the third test unlocks the skill. It stays unlocked, and shows as an achievement.
+- "Used it today" counts a Jakarta day once; a second tap takes it back.
+- A test never changes loads, sets, sessions or the plan. Moves that build the skill are only marked.
+- Friends never see the quest, the tests or the days used. An unlocked skill shows with the other achievements, only while progress is shared.
+
 ## Session order
 - The warm-up always comes first.
 - After it, every section (core, each weighted exercise, cardio) can be done in any order (FB-010), and the person can switch sections at any time, even halfway through an exercise: sets already logged stay, and the section can be finished later. Scrollable section tabs at the top of the session, with the progress bar below, jump to any of them; "Next" goes to the first section not done yet, in program order. **(assumption: warm-up stays first)**
