@@ -30,6 +30,8 @@ export default defineConfig({
       workbox: {
         // Shell and content are bundled JS/CSS/HTML; exercise photos are public/media/**/*.webp (about 1.5 MB), drawings are *.svg.
         globPatterns: ["**/*.{js,css,html,svg,png,webp,webmanifest,woff2}"],
+        // The lazy analytics chunk (posthog-js, ~340 KB) is fetched on demand, not installed with the app.
+        globIgnores: ["assets/module-*.js"],
         navigateFallback: "/index.html",
         // FB-007 / FB-008: push and notification-click handlers.
         importScripts: ["/push-sw.js"],

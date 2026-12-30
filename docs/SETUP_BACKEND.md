@@ -68,9 +68,9 @@ Istiqamah ticks its "Workout" habit on days with a workout here, and adds that h
 RLS doesn't restrict the Supabase project owner. Anyone with dashboard access or the service key can read all data. Talk this through before turning sharing on (ARCHITECTURE.md "Privacy").
 
 ## Analytics (optional)
-Counts visits and returning visitors with Umami Cloud (~2 KB, no cookies). Off unless set.
-1. Sign up at cloud.umami.is, Add website for the site's domain, copy the Website ID.
-2. Cloudflare build variable: `VITE_UMAMI_WEBSITE_ID` (public by design). Optional `VITE_UMAMI_SCRIPT_URL` (defaults to `https://cloud.umami.is/script.js`). Redeploy.
-3. Reports: the Umami dashboard shows visitors, returning visitors, pages and the events `app_installed`, `session_finished`, `food_logged`.
+Counts visits and returning users with PostHog Cloud (free tier). Off unless set.
+1. Sign up at posthog.com, create a project, copy the Project API key (`phc_...`) and note the region (US or EU).
+2. Cloudflare build variables: `VITE_POSTHOG_KEY` (required, public by design). `VITE_POSTHOG_HOST` only for EU (`https://eu.i.posthog.com`); defaults to US. Redeploy.
+3. Reports: PostHog > Product analytics > Retention (do people come back), Web analytics (visitors, pages), Activity (live events). Events: `app_installed`, `session_finished`, `food_logged`.
 4. Stay out of your own numbers: open the app once on each of your devices with `?notrack=1` (undo with `?notrack=0`). Dev builds never send anything.
-The script loads after the page is done and the browser is idle. Only page paths (ids in friend URLs replaced by `:id`) and the three event names are sent. No account id, names, body or food data. Respects Do Not Track.
+posthog-js is a separate chunk, fetched only after the page has loaded and the browser is idle (not precached, not in the startup bundle). Autocapture, session recording and surveys are off. Only masked page paths (ids in friend URLs replaced by `:id`) and the three event names are sent, with a random anonymous id kept in localStorage (no cookies). Respects Do Not Track.

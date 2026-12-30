@@ -1,23 +1,20 @@
 /**
  * Visit counts for the owner: are other people using the app, and do they come back?
- * Umami Cloud (~2 KB script, no cookies). Loaded only in a production build with `VITE_UMAMI_WEBSITE_ID` set,
- * and only after the page has loaded and the browser is idle, so it never competes with the app.
- * Sends page paths and a few event names. No user id, no profile data.
+ * PostHog Cloud. Loaded only in a production build with `VITE_POSTHOG_KEY` set, as a lazy chunk
+ * fetched after the page has loaded and the browser is idle, so it is never in the app's startup path.
+ * No autocapture, no session recording. Sends masked page paths and a few event names. No user id, no profile data.
  */
 
 export const ANALYTICS_OPT_OUT_KEY = "sidequest.analytics.off";
-const DEFAULT_SCRIPT_URL = "https://cloud.umami.is/script.js";
-
-type Umami = { track: (arg?: string | ((props: Record<string, unknown>) => Record<string, unknown>)) => void };
-declare global {
-  interface Window {
-    umami?: Umami;
-  }
-}
+const DEFAULT_HOST = "https://us.i.posthog.com";
 
 let on = false;
-/** Events fired before the script has arrived (or while it loads); sent once it is ready. */
-let queue: string[] = [];
+type Ph = { capture: (event: string, props?: Record<string, unknown>) => void };
+let ph: Ph | null = null;
+/** Events fired before PostHog has loaded; sent once it is ready. */
+let queue: [string, Record<string, unknown>?][] = [];
+
+const send = (event: string, props?: Record<string, unknown>) => (ph ? ph.capture(event, props) : queue.push([event, props]));
 
 /** Ids in paths (friends, workouts) are replaced, so a report never shows who someone looked at. */
 export function cleanPath(pathname: string): string {
@@ -43,11 +40,11 @@ const whenIdle = (fn: () => void) => {
 };
 
 export function startAnalytics(
-  id = import.meta.env.VITE_UMAMI_WEBSITE_ID as string | undefined,
+  key = import.meta.env.VITE_POSTHOG_KEY as string | undefined,
   prod = import.meta.env.PROD,
-  scriptUrl = (import.meta.env.VITE_UMAMI_SCRIPT_URL as string | undefined) || DEFAULT_SCRIPT_URL,
+  host = (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || DEFAULT_HOST,
 ): void {
-  if (!id || !prod || on) return;
+  if (!key || !prod || on) return;
   if (navigator.doNotTrack === "1" || ownerOptedOut(location.search, localStorage)) return;
   on = true;
 
@@ -57,10 +54,10 @@ export function startAnalytics(
     if (path === last) return;
     last = path;
     // Path only: no query string, no hash, no ids.
-    window.umami?.track((p) => ({ ...p, url: path, title: path }));
+    send("$pageview", { $current_url: location.origin + path, $pathname: path });
   };
 
-  // Single-page app: report a view whenever the route changes. Before the script loads, the first view is sent on load.
+  // Single-page app: report a view whenever the route changes. Views before PostHog loads wait in the queue.
   for (const m of ["pushState", "replaceState"] as const) {
     const orig = history[m];
     history[m] = function (this: History, ...args: Parameters<History["pushState"]>) {
@@ -70,27 +67,36 @@ export function startAnalytics(
     };
   }
   window.addEventListener("popstate", view);
+  view();
 
+  // The library is a separate chunk, fetched only once the page is done and the browser is idle.
   whenIdle(() => {
-    const s = document.createElement("script");
-    s.defer = true;
-    s.src = scriptUrl;
-    s.dataset.websiteId = id;
-    s.dataset.autoTrack = "false"; // we send the cleaned path ourselves
-    s.dataset.doNotTrack = "true";
-    s.onload = () => {
-      last = "";
-      view();
-      for (const name of queue) window.umami?.track(name);
-      queue = [];
-    };
-    document.head.appendChild(s);
+    void import("posthog-js")
+      .then(({ default: posthog }) => {
+        posthog.init(key, {
+          api_host: host,
+          autocapture: false,
+          capture_pageview: false,
+          capture_pageleave: false,
+          disable_session_recording: true,
+          disable_surveys: true,
+          disable_external_dependency_loading: true,
+          advanced_disable_flags: true,
+          person_profiles: "identified_only",
+          persistence: "localStorage",
+          respect_dnt: true,
+          // Strip the real URL from every event; only the masked path is sent.
+          sanitize_properties: (props) => ({ ...props, $current_url: location.origin + cleanPath(location.pathname), $referrer: undefined, $referring_domain: undefined }),
+        });
+        ph = posthog;
+        for (const [e, p] of queue) posthog.capture(e, p);
+        queue = [];
+      })
+      .catch(() => undefined); // offline: stay quiet, the app doesn't need it
   });
 }
 
 /** A few named moments only. No values, so nothing personal can leak in. */
 export function trackEvent(name: "app_installed" | "session_finished" | "food_logged"): void {
-  if (!on) return;
-  if (window.umami) window.umami.track(name);
-  else queue.push(name);
+  if (on) send(name);
 }
