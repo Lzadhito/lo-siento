@@ -10,7 +10,7 @@ export const SKILL_QUESTS = [
     done: "You can carry your child upstairs!",
     /** The quest's own steps: one per counted workout since it was picked. */
     steps: 12,
-    /** ASSUMPTION, needs the owner's safety sign-off: kg in a backpack worn on the front, up one flight. */
+    /** Signed off 30 Dec: kg in a backpack worn on the front, up one flight. */
     tests: [
       { at: 4, kg: 5 },
       { at: 8, kg: 8 },
