@@ -21,6 +21,8 @@ import { checkNotes, heavySorenessNote } from "../safety/copy";
 import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
 import { ringFor, WorkBar, type StartWork, type Work } from "./WorkTimer";
 import { Redirect } from "../../app/screens/Redirect";
+import { Avatar } from "../../app/Avatar";
+import { celebrateSection, watchCards, type Point } from "./motion";
 
 export function SessionScreen() {
   const { profile } = useProfile();
@@ -150,7 +152,12 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const to = firstOpen(done);
     if (to) scrollToCard(cardId(to));
   };
-  const markDone = (x: ReturnType<typeof steps>[number]) => setDoneSteps(new Set(doneSteps()).add(stepKey(x)));
+  /** Stopped for pain: done, but nothing to cheer about (FB-086). */
+  const quiet = new Set<string>();
+  const markDone = (x: ReturnType<typeof steps>[number]) => {
+    quiet.add(cardId(x));
+    setDoneSteps(new Set(doneSteps()).add(stepKey(x)));
+  };
   /** Where to land when an open session is resumed: the first weighted exercise with sets still to log. */
   const resumeAt = () => {
     const t = training();
@@ -213,7 +220,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
 
   return (
     // Extra bottom padding keeps the last card clear of the rest bar (FB-041).
-    <section class="flex flex-col gap-4 p-4 pb-[calc(4rem+env(safe-area-inset-bottom))]">
+    <section class={`${mode() === "run" ? "workout " : ""}flex flex-col gap-4 p-4 pb-[calc(4rem+env(safe-area-inset-bottom))]`}>
       <Show when={mode()} fallback={<span class="loading loading-spinner" />}>
         {(m) => (
           <>
@@ -247,6 +254,16 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     const [active, setActive] = createSignal(cardIds()[0] ?? "");
     let bar: HTMLElement | undefined;
     let tabs: HTMLDivElement | undefined;
+    let runner: HTMLSpanElement | undefined;
+    const cards = watchCards();
+    onCleanup(cards.stop);
+    /** Where the last tap was, for the confetti. A set logged by its timer has no tap, so an old one doesn't count. */
+    let finger: (Point & { time: number }) | null = null;
+    const celebrate = (id: string) => {
+      if (quiet.has(id)) return;
+      const recent = finger && Date.now() - finger.time < 1500 ? finger : null;
+      celebrateSection(document.getElementById(id), tabs?.querySelector(`[data-card="${id}"] [aria-label="done"]`), runner, recent);
+    };
     const onScroll = () => {
       const line = (bar?.getBoundingClientRect().bottom ?? 0) + 40;
       let current = cardIds()[0] ?? "";
@@ -260,11 +277,16 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     };
     onSettled(() => {
       window.addEventListener("scroll", onScroll, { passive: true });
+      const onDown = (e: PointerEvent) => (finger = { x: e.clientX, y: e.clientY, time: Date.now() });
+      window.addEventListener("pointerdown", onDown, { passive: true });
       // Start at the top (the check screen may have left the page scrolled), or where an open session left off.
       const resume = resumeAt();
       if (resume) scrollToCard(cardId(resume));
       else window.scrollTo?.(0, 0);
-      return () => window.removeEventListener("scroll", onScroll);
+      return () => {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("pointerdown", onDown);
+      };
     });
     // Keep the active tab in view inside the sideways-scrolling bar.
     createEffect(active, (id) => {
@@ -305,7 +327,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                         scrollToCard(id);
                       }}
                     >
-                      {done() ? <span class="mr-1" aria-label="done">✓</span> : null}
+                      {done() ? <span class="mr-1 inline-block" aria-label="done">✓</span> : null}
                       {sectionLabel(sec())}
                     </button>
                   );
@@ -313,7 +335,15 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
               </For>
             </div>
           </div>
-          <progress class="progress progress-primary h-1.5" value={doneCount()} max={total()} />
+          {/* FB-086: the person's own avatar walks along the bar. */}
+          <div class="workout-track">
+            <span class="workout-runner" style={{ transform: `translateX(${(doneCount() / Math.max(1, total())) * 100}%)` }} aria-hidden="true">
+              <span ref={runner} class="inline-block">
+                <Avatar name={props.profile.display_name} avatar={props.profile.avatar} size="small" />
+              </span>
+            </span>
+            <progress class="progress progress-primary block h-1.5 w-full" value={doneCount()} max={total()} />
+          </div>
         </nav>
         <Show when={p.notes.length > 0}>
           <div role="status" class="alert alert-info alert-soft text-base-content">
@@ -326,15 +356,20 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
             let last = stepFor(id)!;
             const sec = () => (last = stepFor(id) ?? last);
             const done = () => sec().kind !== "finish" && isDone(sec());
+            // Only a section that gets done while it is on the page, not one that was done before a reload.
+            createEffect(done, (now, before) => {
+              if (now && before === false) celebrate(id);
+            });
             return (
               <article
                 id={id}
-                class={`card scroll-mt-20 bg-base-100 ${done() ? "card-done" : inProgress().has(id) ? "card-doing" : ""}`}
+                ref={(el: HTMLElement) => cards.add(el)}
+                class={`card scroll-mt-26 bg-base-100 ${done() ? "card-done" : inProgress().has(id) ? "card-doing" : ""}`}
                 aria-label={sectionLabel(sec())}
               >
                 <div class="card-body gap-3 p-4">
                   <Show when={done()}>
-                    <span class="badge badge-success self-end">✓ Done</span>
+                    <span class="badge badge-success self-end" data-done-badge>✓ Done</span>
                   </Show>
                   {untrack(() => {
                     // A card's kind never changes for its id, so this runs once; the props below stay live.
@@ -346,6 +381,7 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
                     if (x.kind === "finish")
                       return (
                         <FinishStep
+                          allDone={total() > 0 && doneCount() === total()}
                           canFinish={training()!.sets.some((s) => s.session_id === sessionId())}
                           onFinish={onFinish}
                           onStop={async () => {

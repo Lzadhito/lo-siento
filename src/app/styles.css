@@ -748,3 +748,88 @@
 .landing-mark { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 3px solid var(--art-ink); text-align: center; }
 .landing-name { font-family: var(--font-display); font-size: 2rem; line-height: 1; }
 .landing-name sup { font-size: 0.45em; top: -0.9em; }
+
+/*
+ * FB-086: motion on the workout page only (.workout, and the timer bars at the bottom). The tap does its work first and
+ * nothing waits for these. Mostly transform and opacity, so an older phone keeps up. What starts from code is in motion.ts.
+ */
+.workout [data-away] .exercise-loop-end { animation-play-state: paused; }
+
+/* A set logged: the ✓ stamps in with a ring, the row flashes, the next row drops into place. */
+.set-logged { position: relative; }
+.set-logged > * { position: relative; }
+.set-logged::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-success);
+  opacity: 0;
+  pointer-events: none;
+  animation: set-flash 520ms ease-out;
+}
+/* The flash must not take a column of the row's grid from its nth-child rules, so it stays out of the flow. */
+.set-logged > .btn { animation: set-stamp 300ms var(--pop) backwards; }
+.set-logged > .btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 4px solid var(--done-line);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: set-ring 420ms ease-out;
+}
+.set-next { animation: set-next 260ms var(--pop) backwards; }
+@keyframes set-flash { from { opacity: 0.85; } to { opacity: 0; } }
+@keyframes set-stamp { from { transform: scale(1.9) rotate(-22deg); opacity: 0; } }
+@keyframes set-ring { from { transform: scale(0.7); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+@keyframes set-next { from { transform: translateY(-14px) scale(0.96); } }
+.workout .join-item[aria-pressed="true"] { animation: cartoon-boing 260ms var(--pop); }
+
+/* The avatar on the progress bar. */
+.workout-track { position: relative; overflow-x: clip; padding-top: 22px; }
+.workout-runner {
+  position: absolute;
+  left: 2px;
+  bottom: 11px;
+  width: calc(100% - 32px);
+  line-height: 0;
+  pointer-events: none;
+  transition: transform 560ms cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+[data-theme^="arcade"] .workout-runner .avatar > div { width: 26px; line-height: 1; outline-width: 2px; box-shadow: none; }
+.workout .progress::-webkit-progress-value { transition: width 520ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+.workout .progress::-moz-progress-bar { transition: width 520ms cubic-bezier(0.3, 1.2, 0.5, 1); }
+
+/* The rest and countdown bars slide up, and their fill runs out with the time. */
+.timer-bar { overflow: hidden; animation: timer-up 220ms cubic-bezier(0.2, 1.1, 0.4, 1) backwards; }
+.timer-bar > * { position: relative; }
+.timer-bar > .timer-drain {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: oklch(100% 0 0 / 0.35);
+  pointer-events: none;
+  animation: timer-drain linear both;
+}
+.timer-bar.bg-neutral > .timer-drain { background: oklch(100% 0 0 / 0.14); }
+.timer-bar.timer-bar-rest > .timer-drain { background: color-mix(in oklab, var(--color-primary) 40%, transparent); }
+@keyframes timer-up { from { transform: translateY(100%); } }
+@keyframes timer-drain { to { transform: scaleX(0); } }
+
+.workout-bit { position: fixed; z-index: 60; width: 10px; height: 10px; border: 2px solid var(--art-ink); pointer-events: none; }
+
+/* Everything done: the finish button breathes now and then, and is still in between. */
+.finish-ready:not(:active) { animation: finish-ready 2.4s ease-in-out infinite; }
+@keyframes finish-ready {
+  0%, 50%, 100% { transform: none; }
+  75% { transform: scale(1.025) translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-logged::before, .set-logged > .btn, .set-logged > .btn::after, .set-next, .timer-bar, .finish-ready:not(:active), .workout .join-item[aria-pressed="true"] { animation: none; }
+  .workout-runner, .workout .progress::-webkit-progress-value { transition: none; }
+  .workout .progress::-moz-progress-bar { transition: none; }
+  .timer-bar > .timer-drain { display: none; }
+}

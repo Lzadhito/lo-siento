@@ -1,4 +1,4 @@
-import { createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { Profile, SetLog } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
@@ -14,12 +14,13 @@ import type { LastSet } from "../../domain/progression/guide";
 import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
 import { SetEditor } from "./SetEditor";
 import { ScaleRow } from "./ScaleRow";
+import { beat, roll, slideAway } from "./motion";
 import { BackChip } from "./BackChip";
 import { SwapButton } from "./SwapButton";
 import { SwapDialog } from "./SwapDialog";
 import { ExercisePhoto } from "./Media";
 import { partsOf } from "../../domain/session/workTimer";
-import { StartTimer, type StartWork } from "./WorkTimer";
+import { StartTimer, TimerDrain, type StartWork } from "./WorkTimer";
 import { LevelRow } from "../progress/StrengthLevels";
 import { focusFor } from "../../content";
 import type { Avoid } from "../../domain/safety/safety";
@@ -75,6 +76,9 @@ export function ExerciseStep(props: Props) {
   const [swapping, setSwapping] = createSignal(false);
   /** FB-042: the logged set that is open for a correction. */
   const [editing, setEditing] = createSignal<number | null>(null);
+  /** FB-086: the set that was just logged, so only that row lights up, not the ones from before a reload. */
+  const [fresh, setFresh] = createSignal<number | null>(null);
+  let list: HTMLUListElement | undefined;
   /** FB-014, FB-034: "+ Set" and "− Set" change today only. Below zero means fewer sets than planned. */
   const [extra, setExtra] = createSignal(0);
   const total = () => props.item.sets + extra();
@@ -122,10 +126,12 @@ export function ExerciseStep(props: Props) {
     const used = load();
     const planned = loadOf(n + 1);
     const move = n < total() ? moveAfter(n, used, reps, rir, formBroke()) : null;
+    setFresh(n);
     try {
       await logSet(props.profile, props.sessionId, ex().id, ex().pattern, n, used, reps, rir);
     } catch (e) {
       sent = n - 1;
+      setFresh(null);
       throw e;
     }
     const next = move ? applyMove(used, props.item.kind, move) : used;
@@ -200,6 +206,13 @@ export function ExerciseStep(props: Props) {
     ownWeight.add(ownKey());
     setOwn(true);
     setLoad(n, to);
+  };
+  /** − or + on a set: the sets after it that follow along roll too (FB-086). */
+  const nudgeLoad = (n: number, to: Load, direction: 1 | -1) => {
+    const follow: number[] = [];
+    if (to !== loadOf(n)) for (let i = n + 1; i <= total() && picks()[i] === undefined; i++) follow.push(i);
+    changeLoad(n, to);
+    for (const i of follow) roll(list?.children[i - 1]?.querySelector("input"), direction);
   };
   const setLoad = (n: number, to: Load) => {
     setPicks({ ...picks(), [n]: to });
@@ -331,7 +344,7 @@ export function ExerciseStep(props: Props) {
         <span>{timed() ? "Seconds" : "Reps"}</span>
         <span />
       </div>
-      <ul class="-mx-2 flex flex-col gap-2" aria-label="Sets">
+      <ul ref={list} class="-mx-2 flex flex-col gap-2" aria-label="Sets">
         <For each={setNos()}>
           {(n: number) => {
             const row = () => logged().find((x) => x.set_no === n);
@@ -342,14 +355,14 @@ export function ExerciseStep(props: Props) {
                 <KgStepper
                   of={`Set ${n}`}
                   text={kgText(n)}
-                  onLighter={() => changeLoad(n, stepDown(loadOf(n), props.item.kind))}
-                  onHeavier={() => changeLoad(n, stepUp(loadOf(n), props.item.kind))}
+                  onLighter={() => nudgeLoad(n, stepDown(loadOf(n), props.item.kind), -1)}
+                  onHeavier={() => nudgeLoad(n, stepUp(loadOf(n), props.item.kind), 1)}
                   onChange={(input) => typeLoad(n, input)}
                 />
               </Show>
             );
             const step = () => (
-              <li class={`rounded-box ${active() ? "bg-base-200 py-1" : "py-0.5"}`}>
+              <li class={`rounded-box ${active() ? "bg-base-200 py-1" : "py-0.5"} ${active() && fresh() === n - 1 ? "set-next" : ""}`}>
                 <div class={setRow}>
                   <span class="text-center text-sm font-semibold">{n}</span>
                   {kg()}
@@ -397,9 +410,12 @@ export function ExerciseStep(props: Props) {
                         // FB-042: a checked set opens for a correction, wherever it's tapped.
                         <button
                           type="button"
-                          class={`${setRow} min-h-11 w-full rounded-box`}
+                          class={`${setRow} min-h-11 w-full rounded-box ${fresh() === n ? "set-logged" : ""}`}
                           aria-label={`Set ${n} logged: ${loadLabel(r().weight_kg ?? "bodyweight")}, ${r().reps} ${unit()}. Edit`}
-                          onClick={() => setEditing(n)}
+                          onClick={() => {
+                            setFresh(null); // closing the editor must not light the row up again
+                            setEditing(n);
+                          }}
                         >
                           <span class="text-center text-sm font-semibold">{n}</span>
                           <span class="text-center font-semibold">{r().weight_kg ?? "Body"}</span>
@@ -466,7 +482,7 @@ export function ExerciseStep(props: Props) {
         </button>
       </Show>
       <Show when={!done() && restLeft() > 0}>
-        <RestBar left={restLeft()} exercise={ex().name} next={`Next: set ${setNo()} at ${loadLabel(load())}`} onSkip={() => props.onRest(null)} />
+        <RestBar left={restLeft()} ends={props.restEnds!} exercise={ex().name} next={`Next: set ${setNo()} at ${loadLabel(load())}`} onSkip={() => props.onRest(null)} />
       </Show>
       <Show when={done()}>
         <DoneBlock stopped={stopped()} onNext={props.onNext} />
@@ -479,20 +495,31 @@ export function ExerciseStep(props: Props) {
  * FB-041: the rest between sets, full width at the bottom of the screen, so it stays in view while scrolling.
  * In a Portal: a card keeps a transform after its pop animation, which would trap this fixed bar inside it.
  */
-function RestBar(props: { left: number; exercise: string; next: string; onSkip: () => void }) {
+function RestBar(props: { left: number; ends: number; exercise: string; next: string; onSkip: () => void }) {
   const [asking, setAsking] = createSignal(canAskAway());
   const answer = (yes: boolean) => {
     setAsking(false);
     void answerAway(yes);
   };
+  let bar: HTMLDivElement | undefined;
+  let seconds: HTMLElement | undefined;
+  createEffect(
+    () => props.left,
+    (left) => {
+      if (left > 0 && left <= 3) beat(seconds);
+    },
+  );
+  onCleanup(() => slideAway(bar));
   return (
     <Portal>
       <div
-        class="fixed inset-x-0 bottom-0 z-40 bg-neutral px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-neutral-content shadow-lg"
+        ref={bar}
+        class="timer-bar timer-bar-rest fixed inset-x-0 bottom-0 z-40 bg-neutral px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-neutral-content shadow-lg"
         role="timer"
         aria-label="Rest"
         aria-live="off"
       >
+        <TimerDrain ends={props.ends} seconds={REST_MIN_S} />
         {/* FB-070: with the app off screen, only a notification can vibrate. */}
         <Show when={asking()}>
           <div class="mb-2 flex items-center gap-2 text-sm">
@@ -508,7 +535,7 @@ function RestBar(props: { left: number; exercise: string; next: string; onSkip: 
         <div class="flex items-center gap-3">
           <div class="w-14 shrink-0">
             <p class="text-xs">Rest</p>
-            <strong class="text-2xl leading-none tabular-nums">{props.left} s</strong>
+            <strong ref={seconds} class="inline-block text-2xl leading-none tabular-nums">{props.left} s</strong>
           </div>
           <div class="min-w-0 flex-1 text-sm">
             <p class="truncate font-semibold">{props.next}</p>

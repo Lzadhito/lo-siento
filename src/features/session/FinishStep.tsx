@@ -26,6 +26,8 @@ export type MuscleChoice = { pattern: string; name: string };
 
 export function FinishStep(props: {
   canFinish: boolean;
+  /** FB-086: every section is done, so the button breathes. */
+  allDone?: boolean;
   onFinish: () => void;
   onStop: () => void;
   /** FB-048: the cardio was done and nothing else, so it is saved as a walk. */
@@ -54,7 +56,7 @@ export function FinishStep(props: {
         }
       >
         <h2 class="text-xl font-bold">All done?</h2>
-        <button type="button" class="btn btn-primary btn-lg w-full" onClick={props.onFinish}>
+        <button type="button" class={`btn btn-primary btn-lg w-full ${props.allDone ? "finish-ready" : ""}`} onClick={props.onFinish}>
           Finish session
         </button>
       </Show>
