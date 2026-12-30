@@ -23,18 +23,20 @@ export function Hills(props: { look: Look; children: JSX.Element; class?: string
 }
 
 /** FB-083: one slim, wide card of the feed: who on the left, what and one button on the right. */
-export function FeedCard(props: { look: Look; people: Pick<Person, "display_name" | "avatar">[]; title: string; /** Where a tap on the card goes. */ href?: string; sub?: string; children?: JSX.Element }) {
+export function FeedCard(props: { look: Look; people: Pick<Person, "display_name" | "avatar">[]; title: string; /** Where a tap on the card goes. */ href?: string; sub?: string; /** FB-087: names the card, so a hand can find its picture. */ card?: string; ref?: (el: HTMLDivElement) => void; children?: JSX.Element }) {
   const two = () => props.people.slice(0, 2);
   return (
-    <div class="card relative flex-row overflow-hidden bg-base-200">
+    <div ref={(el: HTMLDivElement) => props.ref?.(el)} data-card={props.card} class={`card relative flex-row overflow-hidden bg-base-200 ${props.ref ? "rises" : ""}`}>
       <Hills look={props.look} class="w-24 border-r-3 border-(--ink)">
-        <For each={two()}>
-          {(p, i) => (
-            <span class={i() > 0 ? "-ml-3" : ""}>
-              <Avatar name={p.display_name} avatar={p.avatar} size={two().length > 1 ? "normal" : "medium"} />
-            </span>
-          )}
-        </For>
+        <span class="flex items-center" data-who>
+          <For each={two()}>
+            {(p, i) => (
+              <span class={i() > 0 ? "-ml-3" : ""}>
+                <Avatar name={p.display_name} avatar={p.avatar} size={two().length > 1 ? "normal" : "medium"} />
+              </span>
+            )}
+          </For>
+        </span>
       </Hills>
       <span class="flex min-h-26 min-w-0 flex-1 flex-col justify-between gap-2 p-3">
         <span class="flex flex-col">

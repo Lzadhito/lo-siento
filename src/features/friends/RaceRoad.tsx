@@ -32,7 +32,7 @@ export function RaceRoad(props: { label: string; racers: { person: Pick<Person, 
       </svg>
       <For each={props.racers.map((_, i) => i)}>
         {(i) => (
-          <span class="absolute -translate-x-1/2 -translate-y-2/3" style={{ left: `${(at(i)[0] / W) * 100}%`, top: `${(at(i)[1] / H) * 100}%` }}>
+          <span data-racer={i} class="absolute -translate-x-1/2 -translate-y-2/3" style={{ left: `${(at(i)[0] / W) * 100}%`, top: `${(at(i)[1] / H) * 100}%` }}>
             <Avatar name={props.racers[i]!.person.display_name} avatar={props.racers[i]!.person.avatar} />
           </span>
         )}

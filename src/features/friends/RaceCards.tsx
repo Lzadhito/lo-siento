@@ -8,6 +8,7 @@ import { MAX_GOAL, MIN_GOAL, stepGoal } from "../../domain/friends/race";
 import { Hills } from "./FeedCard";
 import { RaceRoad } from "./RaceRoad";
 import * as copy from "./copy";
+import { walkRace, type Walk } from "./walk";
 
 type Who = Pick<Person, "display_name" | "avatar">;
 export type RaceAct = (a: RaceAction) => Promise<boolean>;
@@ -129,7 +130,7 @@ export function LeaveRace(props: { race: Race; label: string; act?: RaceAct }) {
 }
 
 /** A race on the road: both on their way, or how it ended. */
-export function RaceCard(props: { race: Race; me: Who; them: Who; children?: JSX.Element }) {
+export function RaceCard(props: { race: Race; me: Who; them: Who; /** Set on the Race tab: the avatars walk and the bars fill. */ walked?: Map<string, Walk>; children?: JSX.Element }) {
   const r = () => props.race;
   const name = () => props.them.display_name;
   const title = () => (r().result === "me" ? copy.youWon : r().result === "them" ? copy.theyWon(name()) : r().result === "both" ? copy.bothWon : copy.youAnd(name()));
@@ -146,7 +147,23 @@ export function RaceCard(props: { race: Race; me: Who; them: Who; children?: JSX
     </div>
   );
   return (
-    <div class="card overflow-hidden bg-base-200" aria-label={copy.youAnd(name())}>
+    <div
+      ref={(el: HTMLDivElement) => {
+        const seen = props.walked;
+        if (!seen) return;
+        const id = r().id;
+        const to: [number, number] = [r().mine / r().goal, r().theirs / r().goal];
+        let walk = seen.get(id);
+        // Somewhere new: walk from where it was last drawn.
+        if (!walk || walk.to[0] !== to[0] || walk.to[1] !== to[1]) {
+          walk = { from: walk?.to ?? [0, 0], to, began: performance.now() };
+          seen.set(id, walk);
+        }
+        walkRace(el, walk, r().result != null);
+      }}
+      class="card overflow-hidden bg-base-200"
+      aria-label={copy.youAnd(name())}
+    >
       <RaceRoad label={copy.roadLabel(name())} racers={[{ person: props.me, share: r().mine / r().goal }, { person: props.them, share: r().theirs / r().goal }]} />
       <div class="px-4 pt-3 pb-1">
         <h2 class="text-xl leading-tight wrap-anywhere">{title()}</h2>

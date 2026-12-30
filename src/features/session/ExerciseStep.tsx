@@ -14,7 +14,7 @@ import type { LastSet } from "../../domain/progression/guide";
 import { KgStepper, RepsStepper, setRow } from "./SetSteppers";
 import { SetEditor } from "./SetEditor";
 import { ScaleRow } from "./ScaleRow";
-import { beat, roll, slideAway } from "./motion";
+import { beat, roll, slideAway } from "../../app/motion";
 import { BackChip } from "./BackChip";
 import { SwapButton } from "./SwapButton";
 import { SwapDialog } from "./SwapDialog";

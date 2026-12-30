@@ -22,7 +22,7 @@ import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
 import { ringFor, WorkBar, type StartWork, type Work } from "./WorkTimer";
 import { Redirect } from "../../app/screens/Redirect";
 import { Avatar } from "../../app/Avatar";
-import { celebrateSection, watchCards, type Point } from "./motion";
+import { celebrateSection, watchCards, type Point } from "../../app/motion";
 
 export function SessionScreen() {
   const { profile } = useProfile();

@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { roll } from "./motion";
+import { roll } from "../../app/motion";
 
 /**
  * FB-047: every row of the set list uses these columns (set, kg, reps, ✓), so a set fits on one line of a 360 px phone

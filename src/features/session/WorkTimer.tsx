@@ -3,7 +3,7 @@ import { Portal } from "@solidjs/web";
 import { TIMER_SCREEN_ON_S } from "../../domain/constants";
 import { endPart, endsOf, partAt, secondsOf, type Part } from "../../domain/session/workTimer";
 import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
-import { beat, slideAway, stamp } from "./motion";
+import { beat, slideAway, stamp } from "../../app/motion";
 
 /** FB-074: a countdown that is running. One at a time for the whole session page. */
 export type Work = {

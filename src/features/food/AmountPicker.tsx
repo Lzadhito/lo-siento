@@ -1,6 +1,7 @@
 import { createSignal, Show } from "solid-js";
 import { parseAmount, scaleAmount, type Amount } from "../../domain/nutrition/portion";
 import * as copy from "./copy";
+import { roll } from "../../app/motion";
 
 /** What the picker needs: numbers for the usual amount, and how that amount is measured. */
 export type AmountBase = Amount & {
@@ -16,7 +17,7 @@ export type AmountBase = Amount & {
 const limits = { g: { step: 10, max: 2000 }, servings: { step: 0.5, max: 20 } } as const;
 
 /** FB-028: after picking a searched food, set how much before it is logged. Prefilled with the usual amount. */
-export function AmountPicker(props: { base: AmountBase; onLog: (amount: number) => void; onCancel: () => void }) {
+export function AmountPicker(props: { base: AmountBase; onLog: (amount: number, button: Element) => void; onCancel: () => void }) {
   const [text, setText] = createSignal(String(props.base.usual));
   const { step, max } = limits[props.base.unit];
   const amount = () => parseAmount(text(), max);
@@ -28,7 +29,9 @@ export function AmountPicker(props: { base: AmountBase; onLog: (amount: number) 
     const now = amount() ?? props.base.usual;
     const next = dir === 1 ? Math.floor(now / step) * step + step : Math.ceil(now / step) * step - step;
     setText(String(Math.min(max, Math.max(step, next))));
+    roll(input, dir);
   };
+  let input: HTMLInputElement | undefined;
   const label = props.base.unit === "g" ? "Grams" : "Servings";
 
   return (
@@ -38,7 +41,7 @@ export function AmountPicker(props: { base: AmountBase; onLog: (amount: number) 
       onSubmit={(e) => {
         e.preventDefault();
         const a = amount();
-        if (a !== null) props.onLog(a);
+        if (a !== null) props.onLog(a, e.submitter ?? e.currentTarget);
       }}
     >
       <div>
@@ -56,6 +59,7 @@ export function AmountPicker(props: { base: AmountBase; onLog: (amount: number) 
         </button>
         <label class="input input-lg join-item w-full">
           <input
+            ref={input}
             inputmode="decimal"
             aria-label={label}
             class="text-center"

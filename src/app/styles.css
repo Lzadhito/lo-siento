@@ -833,3 +833,28 @@
   .workout .progress::-moz-progress-bar { transition: none; }
   .timer-bar > .timer-drain { display: none; }
 }
+
+/* FB-087: motion on Friends and Food (.moves). The rest starts from code in app/motion.ts. */
+.motion-fly { position: fixed; z-index: 60; pointer-events: none; white-space: nowrap; }
+.motion-hand { font-size: 40px; line-height: 1.2; }
+.moves .card.rises { animation: none; }
+/* While the pill travels, the tab it is heading for stays clear. */
+[data-theme^="arcade"] .main-tabs .tab.motion-pilled { position: relative; z-index: 1; background: transparent; box-shadow: none; }
+.motion-pill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--color-secondary); pointer-events: none; }
+/* A new meal flashes once. */
+.meal-new { position: relative; }
+.meal-new > * { position: relative; }
+.meal-new::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-accent); opacity: 0; pointer-events: none; animation: meal-flash 700ms ease-out; }
+@keyframes meal-flash { from { opacity: 0.9; } to { opacity: 0; } }
+/* Waiting for an estimate: three calm dots. */
+.waiting-dots { display: inline-flex; gap: 3px; margin-left: 5px; }
+.waiting-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: waiting-dot 1.4s ease-in-out infinite; }
+.waiting-dots i:nth-child(2) { animation-delay: 0.18s; }
+.waiting-dots i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes waiting-dot { 0%, 60%, 100% { transform: none; opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .meal-new::before, .waiting-dots i, .clap-left, .clap-right { animation: none; }
+}
+
+/* The tab slide starts off to one side; it must not make the page wider than the phone. */
+.moves { overflow-x: clip; }
