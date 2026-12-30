@@ -26,11 +26,15 @@ import { markStepsSeen, readStepsSeen } from "../quest/seen";
 import * as copy from "./copy";
 import { FinishMoment } from "./FinishMoment";
 import { readAchievements, type AchievementsData } from "./data";
+import { findSkillQuest } from "../../content/skill-quests";
+import * as skill from "../skill/copy";
+import { CarryBadge } from "../skill/SkillArt";
+import { activeSkill, skillRows, type ActiveSkill } from "../skill/data";
 import { markSeen, readSeen } from "./seen";
 
 /** The gym session that was just finished: what it raised, and what Share says. */
 type LastSession = { levels: GroupStrength[]; share: string };
-type Data = AchievementsData & { inSession: boolean; quest: Quest; week: number; together: TogetherDay[]; session: LastSession | null };
+type Data = AchievementsData & { inSession: boolean; quest: Quest; week: number; together: TogetherDay[]; session: LastSession | null; skill: ActiveSkill | null };
 
 function lastSession(t: Training): LastSession | null {
   const s = finishedSessions(t).at(-1);
@@ -48,8 +52,8 @@ function lastSession(t: Training): LastSession | null {
 export function RewardMoment(props: { profile: Profile }) {
   const location = useLocation();
   const data = useLiveQuery<Data | null>(async () => {
-    const [d, t] = await Promise.all([readAchievements(props.profile), readTraining(props.profile.id)]);
-    return { ...d, inSession: !!openSession(t), quest: questOf(t), week: weeks(countedWorkouts(t), props.profile.sessions_per_week, new Date()).at(-1)?.count ?? 0, session: lastSession(t), together: await db.together_days.toArray() };
+    const [d, t, rows] = await Promise.all([readAchievements(props.profile), readTraining(props.profile.id), skillRows(props.profile.id)]);
+    return { ...d, skill: activeSkill(rows, t), inSession: !!openSession(t), quest: questOf(t), week: weeks(countedWorkouts(t), props.profile.sessions_per_week, new Date()).at(-1)?.count ?? 0, session: lastSession(t), together: await db.together_days.toArray() };
   }, null);
   // localStorage isn't reactive; bump this after writing to it.
   const [tick, setTick] = createSignal(0);
@@ -115,6 +119,9 @@ export function RewardMoment(props: { profile: Profile }) {
     return crown !== null && crown <= stop ? quest.toCrown(crown) : quest.toStop(stop);
   };
 
+  /** FB-088: the skill just unlocked gets its badge and its own words. */
+  const skillUnlocked = () => items().find((x) => x.group === "skills");
+
   /** Everything new besides the step, as short rows, then their own treats. */
   const news = () => (
     <>
@@ -123,7 +130,10 @@ export function RewardMoment(props: { profile: Profile }) {
         <For each={newSteps() && afterSession() ? (data()?.session?.levels ?? []) : []}>
           {(g) => <Row icon="💪" title={levelUp(g.name, g.best.now.level)} line={g.best.exercise.name} />}
         </For>
-        <For each={items()}>{(x) => <Row icon={x.icon} title={x.title} line={x.how} />}</For>
+        <For each={items().filter((x) => x.group !== "skills" || newSteps())}>{(x) => <Row icon={x.icon} title={x.title} line={x.how} />}</For>
+        <Show when={newSteps() && data()?.skill?.progress.unlocked === false && data()!.skill}>
+          {(a) => <Row icon="🚩" title={a().quest.name} line={a().progress.next!.ready ? skill.nextTest(0) : skill.stepsOf(a().progress.steps, a().quest.steps)} />}
+        </Show>
       </ul>
       <For each={rewards()}>
         {(r) => (
@@ -167,10 +177,17 @@ export function RewardMoment(props: { profile: Profile }) {
           when={newSteps()}
           fallback={
             <div class="modal-box reward-moment flex flex-col items-center gap-3 text-center">
-              <div class="reward-burst" aria-hidden="true">
-                <span class="text-6xl">{items().at(-1)?.icon ?? "🤝"}</span>
-              </div>
-              <h2 class="text-3xl font-bold">{items().length ? copy.momentHeading(items().length) : friends.togetherTitle}</h2>
+              <Show
+                when={skillUnlocked()}
+                fallback={
+                  <div class="reward-burst" aria-hidden="true">
+                    <span class="text-6xl">{items().at(-1)?.icon ?? "🤝"}</span>
+                  </div>
+                }
+              >
+                <CarryBadge avatar={props.profile.avatar} />
+              </Show>
+              <h2 class="text-3xl font-bold">{skillUnlocked() ? findSkillQuest("carry-child")!.done : items().length ? copy.momentHeading(items().length) : friends.togetherTitle}</h2>
               {news()}
               {niceButton()}
               <Show when={items().length > 0}>{seeAll()}</Show>

@@ -11,7 +11,7 @@ import { useCrown } from "../quest/useCrown";
 import { CrownShelf } from "./CrownShelf";
 import { PageTitle } from "../../app/PageTitle";
 
-const GROUPS: Group[] = ["training", "weeks", "food"];
+const GROUPS: Group[] = ["skills", "training", "weeks", "food"];
 
 export function AchievementsScreen() {
   const { profile } = useProfile();
@@ -42,7 +42,7 @@ function AchievementsBody(props: { profile: Profile }) {
               </div>
               <CrownShelf stage={crown()} />
               <Show when={progress()}>{(pr) => <Rewards profile={props.profile} rewards={pr().rewards} steps={pr().steps} />}</Show>
-              <For each={GROUPS}>
+              <For each={GROUPS.filter((g) => d().all.some((x) => x.group === g))}>
                 {(g) => (
                   <div class="flex flex-col gap-2" role="list" aria-label={copy.groups[g]}>
                     <h2 class="text-lg font-bold">{copy.groups[g]}</h2>

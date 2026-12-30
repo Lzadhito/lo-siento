@@ -29,6 +29,8 @@ import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/saf
 import { BodyWeightToday, logBodyWeight } from "../body/BodyWeight";
 import { PageTitle } from "../../app/PageTitle";
 import { SessionCarousel } from "./SessionCarousel";
+import { builds } from "../skill/copy";
+import { activeSkill, skillRows } from "../skill/data";
 
 const keys = Object.keys(baselineQuestions) as (keyof Baseline)[];
 
@@ -57,6 +59,12 @@ export function TodayScreen() {
 function TodayBody(props: { profile: Profile; short: boolean; /** The activity to open with. */ start: string | null }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
   const navigate = useNavigate();
+  const skillQuests = useLiveQuery(() => skillRows(props.profile.id), []);
+  /** FB-088: the moves that build the skill being trained, until it is unlocked. */
+  const questMarks = (t: Training) => {
+    const a = activeSkill(skillQuests(), t);
+    return a && !a.progress.unlocked ? { ids: a.quest.builds as readonly string[], what: a.quest.short } : null;
+  };
   const [timer, setTimerState] = createSignal<Timer | null>(currentTimer(props.profile.id));
   const setTimer = (t: Timer | null) => {
     saveTimer(props.profile.id, t);
@@ -255,8 +263,20 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                     </div>
                   </Show>
                   {/* Carousel: one slide per exercise that is on today, each with its moving photo. */}
+                  <Show when={questMarks(t())}>
+                    {(q) => {
+                      const n = () => today().items.filter((i) => !i.skipped && q().ids.includes(i.exercise.id)).length;
+                      return (
+                        <Show when={n() > 0}>
+                          <p class="mt-2 text-sm font-bold" data-testid="quest-note">
+                            🚩 {builds(n(), q().what)}
+                          </p>
+                        </Show>
+                      );
+                    }}
+                  </Show>
                   <div class="mt-3">
-                    <SessionCarousel items={today().items.filter((i) => !i.skipped)} />
+                    <SessionCarousel items={today().items.filter((i) => !i.skipped)} quest={questMarks(t())} />
                   </div>
                 </section>
                 <Show when={!openSession(t())}>

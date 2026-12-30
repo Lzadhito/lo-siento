@@ -204,6 +204,17 @@ export interface Reward extends Personal {
   claimed_at: string | null;
 }
 
+/** FB-088: a real-life skill the person trains towards, one row per quest. Owner only. */
+export interface SkillQuestRow extends Personal {
+  /** An id from src/content/skill-quests.ts. */
+  quest_id: string;
+  started_at: string;
+  tests_passed: number;
+  unlocked_at: string | null;
+  /** Jakarta days the person used the skill in real life, YYYY-MM-DD. */
+  used_days: string[];
+}
+
 export interface Reaction extends BaseRow {
   from_user: string;
   to_user: string;
@@ -251,6 +262,7 @@ export interface Tables {
   week_plans: WeekPlan;
   pokes: Poke;
   class_logs: ClassLog;
+  skill_quests: SkillQuestRow;
 }
 
 export type TableName = keyof Tables;

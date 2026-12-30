@@ -1,17 +1,21 @@
 import { createEffect, createSignal, For, Show } from "solid-js";
 import { BackChip } from "./BackChip";
+import { buildsMark } from "../skill/copy";
 import { FullScreenPhoto } from "./FullScreenPhoto";
 import { drawingCredit, mediaCredit, photosFor } from "../../content";
 import type { Exercise } from "../../content/schemas";
 
 export type CarouselItem = { exercise: Exercise; retryMachine?: boolean };
 
+/** FB-088: which of these moves build the skill being trained. */
+export type QuestMarks = { ids: readonly string[]; what: string };
+
 /**
  * Today carousel: the picked session, one slide per exercise, each with its moving photo (start and end photos
  * cross-fading like a GIF, see ExercisePhoto). daisyUI carousel with scroll snap: swipe with a thumb, or tap a dot.
  * Photos come from free-exercise-db (public domain), the rest are our own drawings. All are precached, so this works offline.
  */
-export function SessionCarousel(props: { items: CarouselItem[] }) {
+export function SessionCarousel(props: { items: CarouselItem[]; quest?: QuestMarks | null }) {
   const [at, setAt] = createSignal(0);
   const drawn = () => props.items.map((i) => photosFor(i.exercise.id)?.drawn);
   const credits = () => [drawn().includes(false) && mediaCredit, drawn().includes(true) && drawingCredit].filter(Boolean).join(". ");
@@ -69,6 +73,9 @@ export function SessionCarousel(props: { items: CarouselItem[] }) {
                   {item.retryMachine ? <span class="badge badge-info badge-soft badge-sm ml-2">Try finding it again</span> : null}
                 </p>
                 <BackChip exercise={item.exercise} />
+                <Show when={props.quest?.ids.includes(item.exercise.id)}>
+                  <p class="badge badge-warning badge-soft text-base-content">🚩 {buildsMark(props.quest!.what)}</p>
+                </Show>
                 <p class="text-sm opacity-70">{item.exercise.why}</p>
               </div>
             );

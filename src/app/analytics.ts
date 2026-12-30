@@ -100,6 +100,6 @@ export function startAnalytics(
 }
 
 /** A few named moments only. No values, so nothing personal can leak in. */
-export function trackEvent(name: "pwa_install" | "session_finished" | "food_logged"): void {
+export function trackEvent(name: "pwa_install" | "session_finished" | "food_logged" | "skill_quest_started" | "skill_test_passed" | "skill_used"): void {
   if (on) send(name);
 }

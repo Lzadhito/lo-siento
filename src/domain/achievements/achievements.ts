@@ -17,10 +17,12 @@ export type Events = {
   foodDays: string[];
   /** Monday of each week with food logged on all 7 days. */
   fullFoodWeeks: string[];
+  /** FB-088: when the carrying quest was unlocked, at most one. */
+  skillCarry?: string[];
 };
 
 export type EventKind = keyof Events;
-export type Group = "training" | "weeks" | "food";
+export type Group = "training" | "weeks" | "food" | "skills";
 
 export type Achievement = {
   id: string;
@@ -53,6 +55,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   a("food-first", "food", "🍽️", "First meal logged", "Log something you ate", "foodDays", 1),
   a("food-days-10", "food", "🥗", "Ten days of food", "Log food on 10 different days", "foodDays", 10),
   a("food-week", "food", "🗓️", "Full food week", "Log food every day of one week", "fullFoodWeeks", 1),
+  a("skill-carry", "skills", "🏰", "Carry my child upstairs", "Finish the carrying quest", "skillCarry", 1),
 ];
 
 export type Status = Achievement & {
@@ -64,7 +67,7 @@ export type Status = Achievement & {
 
 export function statuses(events: Events, list: readonly Achievement[] = ACHIEVEMENTS): Status[] {
   return list.map((x) => {
-    const done = events[x.kind];
+    const done = events[x.kind] ?? [];
     return { ...x, unlockedAt: done[x.n - 1] ?? null, have: Math.min(done.length, x.n) };
   });
 }
@@ -125,7 +128,7 @@ export function foodEvents(eatenAt: string[]): { foodDays: string[]; fullFoodWee
   return { foodDays: days, fullFoodWeeks };
 }
 
-export function buildEvents(o: { sessions: SessionIn[]; classTimes?: string[]; sets: SetIn[]; completeWeeks: string[]; foodEatenAt: string[] }): Events {
+export function buildEvents(o: { sessions: SessionIn[]; classTimes?: string[]; sets: SetIn[]; completeWeeks: string[]; foodEatenAt: string[]; skillCarry?: string[] }): Events {
   const sorted = [...o.sessions].sort((x, y) => x.finished_at.localeCompare(y.finished_at));
   return {
     // Classes and walks count as sessions, never for loads or short sessions (FB-026).
@@ -134,5 +137,6 @@ export function buildEvents(o: { sessions: SessionIn[]; classTimes?: string[]; s
     completeWeeks: [...o.completeWeeks].sort(),
     loadUps: loadUpTimes(sorted, o.sets),
     ...foodEvents(o.foodEatenAt),
+    skillCarry: o.skillCarry ?? [],
   };
 }
