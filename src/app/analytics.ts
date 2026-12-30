@@ -21,12 +21,12 @@ export function cleanPath(pathname: string): string {
   return pathname.replace(/^\/friends\/(workout\/)?(?!train$|race$)[^/]+$/, (_m, w) => `/friends/${w ?? ""}:id`);
 }
 
-/** `?notrack=1` once on a device (the owner's phone, laptop) turns it off there for good; `?notrack=0` turns it back on. */
+/** `?analytics=off` once on a device (the owner's phone, laptop) turns it off there for good; `?analytics=on` turns it back on. Same in every app. */
 function ownerOptedOut(search: string, storage: Pick<Storage, "getItem" | "setItem" | "removeItem">): boolean {
   try {
-    const flag = new URLSearchParams(search).get("notrack");
-    if (flag === "1") storage.setItem(ANALYTICS_OPT_OUT_KEY, "1");
-    if (flag === "0") storage.removeItem(ANALYTICS_OPT_OUT_KEY);
+    const flag = new URLSearchParams(search).get("analytics");
+    if (flag === "off") storage.setItem(ANALYTICS_OPT_OUT_KEY, "1");
+    if (flag === "on") storage.removeItem(ANALYTICS_OPT_OUT_KEY);
     return storage.getItem(ANALYTICS_OPT_OUT_KEY) === "1";
   } catch {
     return false;
@@ -68,6 +68,8 @@ export function startAnalytics(
   }
   window.addEventListener("popstate", view);
   view();
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  send("app_open", { display_mode: standalone ? "standalone" : "browser" });
 
   // The library is a separate chunk, fetched only once the page is done and the browser is idle.
   whenIdle(() => {
@@ -85,6 +87,7 @@ export function startAnalytics(
           person_profiles: "identified_only",
           persistence: "localStorage",
           respect_dnt: true,
+          ip: false,
           // Strip the real URL from every event; only the masked path is sent.
           sanitize_properties: (props) => ({ ...props, $current_url: location.origin + cleanPath(location.pathname), $referrer: undefined, $referring_domain: undefined }),
         });
@@ -97,6 +100,6 @@ export function startAnalytics(
 }
 
 /** A few named moments only. No values, so nothing personal can leak in. */
-export function trackEvent(name: "app_installed" | "session_finished" | "food_logged"): void {
+export function trackEvent(name: "pwa_install" | "session_finished" | "food_logged"): void {
   if (on) send(name);
 }

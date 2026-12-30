@@ -70,7 +70,7 @@ export function createInstallPrompt(env: InstallEnv): InstallPrompt {
   });
   env.target.addEventListener("appinstalled", () => {
     setInstalled(true);
-    trackEvent("app_installed");
+    trackEvent("pwa_install");
   });
 
   const dismiss = () => {

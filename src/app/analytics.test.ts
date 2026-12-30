@@ -39,3 +39,17 @@ describe("startAnalytics", () => {
     expect(init.mock.calls[0]![1]).toMatchObject({ autocapture: false, disable_session_recording: true });
   });
 });
+
+describe("opt-out param", () => {
+  it("?analytics=off stores the opt-out, ?analytics=on removes it", async () => {
+    vi.resetModules();
+    const { startAnalytics: start, ANALYTICS_OPT_OUT_KEY: key } = await import("./analytics");
+    window.history.replaceState(null, "", "/?analytics=off");
+    start("site-id", true);
+    expect(localStorage.getItem(key)).toBe("1");
+    window.history.replaceState(null, "", "/?analytics=on");
+    start("site-id", true);
+    expect(localStorage.getItem(key)).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+});
