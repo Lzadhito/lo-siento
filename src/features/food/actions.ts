@@ -1,4 +1,5 @@
 import { create, softDelete, update } from "../../data/repo";
+import { trackEvent } from "../../app/analytics";
 import type { BodyMetric, FoodLog, MyFood, Profile } from "../../data/types";
 import type { Food } from "../../content/schemas";
 import { forGrams, scaleAmount } from "../../domain/nutrition/portion";
@@ -30,6 +31,7 @@ export function logCatalogFood(profile: Profile, food: Food, eatenAt = now(), gr
 
 /** A saved food, by default one serving. Other servings scale kcal and protein and show in the name. */
 export async function logMyFood(profile: Profile, mine: MyFood, eatenAt = now(), servings = 1): Promise<FoodLog> {
+  trackEvent("food_logged");
   const one = servings === 1;
   const { kcal, protein_g } = one ? mine : scaleAmount(mine, servings);
   const name = one ? mine.name : `${mine.name}, ${servings} servings`;

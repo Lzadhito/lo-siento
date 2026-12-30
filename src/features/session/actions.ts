@@ -1,4 +1,5 @@
 import { create, softDelete, update } from "../../data/repo";
+import { trackEvent } from "../../app/analytics";
 import type { PainCheck, Profile, SetLog, WorkoutSession } from "../../data/types";
 import { CALIBRATION_SESSIONS } from "../../domain/constants";
 import { increasesHeld, kgOf, nextLoad, tooEasyLoad, workingLoad, type Load, type Reason } from "../../domain/progression/progression";
@@ -132,6 +133,7 @@ export type LoadChange = {
  * Finishes the session: next loads from what was logged, then marks it finished.
  */
 export async function finishSession(profile: Profile, sessionId: string, soreness: number | null, weakMuscles: string[] = []): Promise<LoadChange[]> {
+  trackEvent("session_finished");
   const now = new Date().toISOString();
   const t = await readTraining(profile.id);
   const session = t.sessions.find((s) => s.id === sessionId);

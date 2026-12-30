@@ -66,3 +66,11 @@ Istiqamah ticks its "Workout" habit on days with a workout here, and adds that h
 
 ## Limit to understand
 RLS doesn't restrict the Supabase project owner. Anyone with dashboard access or the service key can read all data. Talk this through before turning sharing on (ARCHITECTURE.md "Privacy").
+
+## Analytics (optional)
+Counts visits and returning users with Google Analytics 4. Off unless set.
+1. In GA4 create a property and a Web data stream for the site; copy the Measurement ID (`G-XXXXXXXXXX`).
+2. Cloudflare build variable: `VITE_GA_MEASUREMENT_ID` (public by design). Redeploy.
+3. Reports: GA4 > Reports > Realtime (who is on now), Reports > Engagement > Pages and screens, Reports > Retention (returning users). Events: `app_installed`, `session_finished`, `food_logged`.
+4. Stay out of your own numbers: open the app once on each of your devices with `?notrack=1` (undo with `?notrack=0`). Dev and preview-from-`bun run dev` never send anything.
+Only page paths (ids in friend URLs replaced by `:id`) and the three event names are sent. No account id, no names, no body or food data. Respects Do Not Track. No cookies (`client_storage: none`), so "returning user" is approximate within a visit's page-load only; see the PR note.
