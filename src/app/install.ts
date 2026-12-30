@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { trackEvent } from "./analytics";
 
 /** Chrome/Android's install event. Not in the TypeScript DOM types. */
 export type InstallEvent = Event & {
@@ -67,7 +68,10 @@ export function createInstallPrompt(env: InstallEnv): InstallPrompt {
     e.preventDefault();
     setEvent(e as InstallEvent);
   });
-  env.target.addEventListener("appinstalled", () => setInstalled(true));
+  env.target.addEventListener("appinstalled", () => {
+    setInstalled(true);
+    trackEvent("pwa_install");
+  });
 
   const dismiss = () => {
     setDismissed(true);

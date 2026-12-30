@@ -66,3 +66,11 @@ Istiqamah ticks its "Workout" habit on days with a workout here, and adds that h
 
 ## Limit to understand
 RLS doesn't restrict the Supabase project owner. Anyone with dashboard access or the service key can read all data. Talk this through before turning sharing on (ARCHITECTURE.md "Privacy").
+
+## Analytics (optional)
+Counts visits and returning users with PostHog Cloud (free tier). Off unless set.
+1. Sign up at posthog.com, create a project, copy the Project API key (`phc_...`) and choose the **US Cloud** region.
+2. Cloudflare build variables: `VITE_POSTHOG_KEY` (required, public by design). `VITE_POSTHOG_HOST` is not needed (defaults to US Cloud, `https://us.i.posthog.com`). Redeploy.
+3. Reports: PostHog > Product analytics > Retention (do people come back), Web analytics (visitors, pages), Activity (live events). Events: `app_open` (with `display_mode`), `pwa_install`, `session_finished`, `food_logged`.
+4. Stay out of your own numbers: open the app once on each of your devices with `?analytics=off` (undo with `?analytics=on`). Dev builds never send anything.
+posthog-js is a separate chunk, fetched only after the page has loaded and the browser is idle (not precached, not in the startup bundle). Autocapture, session recording and surveys are off. Only masked page paths (ids in friend URLs replaced by `:id`) and the event names are sent, with a random anonymous id kept in localStorage (no cookies). Respects Do Not Track.
