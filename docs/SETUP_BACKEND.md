@@ -73,4 +73,4 @@ Counts visits and returning users with Google Analytics 4. Off unless set.
 2. Cloudflare build variable: `VITE_GA_MEASUREMENT_ID` (public by design). Redeploy.
 3. Reports: GA4 > Reports > Realtime (who is on now), Reports > Engagement > Pages and screens, Reports > Retention (returning users). Events: `app_installed`, `session_finished`, `food_logged`.
 4. Stay out of your own numbers: open the app once on each of your devices with `?notrack=1` (undo with `?notrack=0`). Dev and preview-from-`bun run dev` never send anything.
-Only page paths (ids in friend URLs replaced by `:id`) and the three event names are sent. No account id, no names, no body or food data. Respects Do Not Track. No cookies (`client_storage: none`), so "returning user" is approximate within a visit's page-load only; see the PR note.
+Only page paths (ids in friend URLs replaced by `:id`) and the three event names are sent. No account id, no names, no body or food data. Respects Do Not Track. GA sets its usual random-id cookie (needed to count returning users); ads signals and ad personalization are off.

@@ -1,7 +1,7 @@
 /**
  * Visit counts for the owner: are other people using the app, and do they come back?
  * Google Analytics 4, loaded only when `VITE_GA_MEASUREMENT_ID` is set in a production build.
- * No cookies, no user id, no profile data: only page paths and a few event names.
+ * One first-party cookie (GA's random id, so returning visitors can be counted), no user id, no profile data: only page paths and a few event names.
  */
 
 export const ANALYTICS_OPT_OUT_KEY = "sidequest.analytics.off";
@@ -46,7 +46,7 @@ export function startAnalytics(id = import.meta.env.VITE_GA_MEASUREMENT_ID as st
     w.dataLayer!.push(arguments);
   };
   gtag("js", new Date());
-  gtag("config", id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, anonymize_ip: true, client_storage: "none" });
+  gtag("config", id, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false, anonymize_ip: true });
 
   const script = document.createElement("script");
   script.async = true;
