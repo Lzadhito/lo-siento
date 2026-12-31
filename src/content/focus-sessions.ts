@@ -104,7 +104,7 @@ export const focusSessions: FocusSession[] = [
   },
   {
     id: "functional",
-    name: "Functional",
+    name: "Quick functional",
     why: "Everyday moves: sit and stand, lift, pull, carry",
     photo: "farmer_carry",
     items: [

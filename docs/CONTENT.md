@@ -154,7 +154,7 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 
 10-12 reps, carries and holds in seconds. 3 sets unless marked; 2 sets of everything in the first week and after more than 2 weeks off.
 
-**Unstoppable** (`functional`, 2-3 days a week)
+**Functional** (`functional`, 2-3 days a week)
 
 - Lift and carry: Goblet squat to bench, Incline push-up on a bench, Seated cable row, Dumbbell pick-up from a box, Front-hug carry, Seated dumbbell shoulder press (2 sets), Single-leg calf raise (2 sets)
 - Climb and reach: Dumbbell step-up, Dumbbell floor press, Lat pulldown, Stability ball leg curl, Suitcase carry, Half-kneeling landmine press (2 sets), Single-leg calf raise (2 sets)
@@ -165,27 +165,27 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 - Back and neck: Leg press, Machine chest press, Chest-supported dumbbell row, Glute bridge, Seated lateral raise, Dumbbell shrug (2 sets), Reverse wrist curl (2 sets), Standing calf raise (2 sets)
 - Hips and knees: Bodyweight squat to bench, Dumbbell floor press, Lat pulldown, Seated leg curl, Hip abduction machine (2 sets), Incline reverse fly (2 sets), Reverse wrist curl (2 sets), Seated calf raise (2 sets)
 
-**Sculpted** (`upper_lower`, 4 days a week)
+**Next Level** (`upper_lower`, 4 days a week)
 
 - Upper, chest focus: Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Seated lateral raise, Triceps pushdown (2 sets), Seated dumbbell curl (2 sets)
 - Lower, thigh focus: Leg press, Seated leg curl, Leg extension machine, Glute bridge, Standing calf raise
 - Upper, back focus: Seated cable row, Dumbbell floor press, Assisted pull-up machine, Machine shoulder press, Incline reverse fly, Hammer curl (2 sets), Seated overhead triceps extension (2 sets)
 - Lower, glute focus: Glute bridge, Reverse lunge, Lying leg curl, Hip abduction machine, Seated calf raise
 
-**Powerhouse** (`push_pull`, 4 days a week)
+**Push & Pull** (`push_pull`, 4 days a week)
 
 - Push day: Leg press, Machine chest press, Machine shoulder press, Chest fly machine, Seated lateral raise (2 sets), Triceps pushdown (2 sets), Standing calf raise (2 sets)
 - Pull day: Lat pulldown, Glute bridge, Seated cable row, Seated leg curl, Incline reverse fly (2 sets), Seated dumbbell curl (2 sets)
 - Push day: Goblet squat to bench, Dumbbell floor press, Seated dumbbell shoulder press, Split squat, Seated lateral raise (2 sets), Seated overhead triceps extension (2 sets), Seated calf raise (2 sets)
 - Pull day: Chest-supported dumbbell row, Glute drive machine, Assisted pull-up machine, Lying leg curl, Face pull (2 sets), Hammer curl (2 sets)
 
-**Titan** (`shoulders_back`, 3 days a week)
+**Aesthetics: Shoulders & Chest** (`shoulders_back`, 3 days a week)
 
-- Width: Lat pulldown, Machine shoulder press, Leg press, Machine chest press, Seated lateral raise, Seated leg curl (2 sets), Standing calf raise (2 sets)
-- Thickness: Seated cable row, Goblet squat to bench, Incline dumbbell press, Glute bridge, Cable lateral raise, Incline reverse fly (2 sets), Cable external rotation (2 sets)
-- Width and thickness: Single-arm cable pulldown, half kneeling, Seated dumbbell shoulder press, Split squat, Straight-arm cable pulldown, Dumbbell floor press (2 sets), Lying leg curl (2 sets), Standing calf raise (2 sets), Face pull (2 sets)
+- Width: Lat pulldown, Machine shoulder press, Leg press, Machine chest press, Seated lateral raise, Seated dumbbell curl (2 sets), Seated leg curl (2 sets), Standing calf raise (2 sets)
+- Thickness: Seated cable row, Goblet squat to bench, Incline dumbbell press, Glute bridge, Cable lateral raise, Incline reverse fly (2 sets), Cable external rotation (2 sets), Triceps pushdown (2 sets)
+- Width and thickness: Single-arm cable pulldown, half kneeling, Seated dumbbell shoulder press, Split squat, Straight-arm cable pulldown, Dumbbell floor press, Lying leg curl (2 sets), Standing calf raise (2 sets), Hammer curl (2 sets)
 
-**Hourglass** (`glutes_legs`, 3 days a week)
+**Aesthetics: Legs & Glutes** (`glutes_legs`, 3 days a week)
 
 - Glutes: Glute bridge, Machine chest press, Lat pulldown, Goblet squat to bench, Hip abduction machine, Standing calf raise (2 sets), Pallof press (2 sets)
 - Thighs: Leg press, Seated cable row, Machine shoulder press, Seated leg curl, Cable pull-through (2 sets), Face pull (2 sets), Dead bug (2 sets)

@@ -5,7 +5,7 @@ The owner asked for more workout packages that miss no muscle, plus one for comm
 
 ## What Changes
 - Full body (A and B) gets seven moves with the arms, calves and rear shoulders built in; nothing is added on top any more.
-- Unstoppable gets new content (ids kept). Five new packages: gentle strength, upper and lower, push and pull, shoulders and back, glutes and legs.
+- Functional gets new content (ids kept). Five new packages: gentle strength, upper and lower, push and pull, shoulders and back, glutes and legs.
 - 14 new moves and 2 stretches, three new machines.
 - Small moves get 2 sets; after more than 2 weeks off, 2 sets of everything.
 - Unbreakable: 12-15 reps and no automatic weight increases for 4 weeks, two extra stretches, a safety line.

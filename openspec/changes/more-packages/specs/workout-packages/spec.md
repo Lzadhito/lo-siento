@@ -6,7 +6,7 @@
 Every package and Full body SHALL give each main muscle its weekly minimum (docs/CONTENT.md "Weekly sets per muscle") at its fewest recommended days, whichever session the week starts on.
 
 #### Scenario: Any week
-- **WHEN** a two-day week of Unstoppable starts on its third session
+- **WHEN** a two-day week of Functional starts on its third session
 - **THEN** chest, back, shoulders, thighs and glutes still get at least 6 sets
 
 ### Requirement: Gentle start

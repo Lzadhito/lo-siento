@@ -180,7 +180,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
   test("a sore back drops carries, swaps the cable row for a supported row and holds the weights", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    pickPackage("Functional");
+    pickPackage("Quick functional");
     tap(u, "Back hurts");
     expect(slides(u)).toEqual(["Bodyweight squat to bench", "Glute bridge", "Chest-supported dumbbell row", "Dead bug"]);
     expect(u.getByTestId("check-notes").textContent).toMatch(/no carries/);
