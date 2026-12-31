@@ -93,7 +93,7 @@ export const packages: WorkoutPackage[] = [
   ),
   pack(
     "push_pull",
-    { why: "Push, pull and legs for serious strength", days: "4", photo: "chest_press" },
+    { why: "Push, pull and legs for serious strength", days: "4", photo: "chest_press", muscles: ["Push", "Pull", "Push", "Pull"] },
     ["Push day", "leg_press chest_press shoulder_press chest_fly_machine seated_lateral_raise:2 triceps_pushdown:2 standing_calf_raise:2"],
     ["Pull day", "lat_pulldown glute_bridge cable_row leg_curl reverse_fly:2 db_curl:2"],
     ["Push day", "goblet_squat db_floor_press seated_db_shoulder_press split_squat seated_lateral_raise:2 overhead_triceps_extension:2 seated_calf_raise:2"],

@@ -156,13 +156,14 @@ export function dueInPackage(profile: Profile, t: Training): string | null {
   return split ? split.next : nextInPackage(pkg.sessions.map((s) => s.id), finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null })));
 }
 
-/** This person's muscle round, or null when their package isn't a full body split. A muscle counts once a set is logged. */
+/** This person's muscle round, or null when their package has no rounds (full body split, Push & Pull). A session counts once a set is logged. */
 export function splitRound(profile: Profile, t: Training) {
   const pkg = findPackage(profile.workout_package);
   if (!pkg?.muscles) return null;
   const worked = new Set(t.sets.map((s) => s.session_id));
   const trained = finishedSessions(t).filter((s) => worked.has(s.id)).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null }));
-  return { pkg, ...muscleRound(pkg.sessions.map((s) => s.id), trained) };
+  const sessions = pkg.sessions.map((s) => ({ id: s.id, label: s.muscle ?? s.id }));
+  return { pkg, ...muscleRound(sessions, trained) };
 }
 
 export type TodayInput = {

@@ -167,7 +167,7 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 
 **Next Level** (`upper_lower`, 4 days a week)
 
-Full body split: the four days are the muscles Chest, Thighs, Back and Glutes (`RULES.md` "Muscle rounds").
+Full body split: the four days are the muscles Chest, Thighs, Back and Glutes (`RULES.md` "Muscle rounds"). Push & Pull: Push, Pull, Push, Pull; pick either on Today.
 
 - Upper, chest focus: Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Seated lateral raise, Triceps pushdown (2 sets), Seated dumbbell curl (2 sets)
 - Lower, thigh focus: Leg press, Seated leg curl, Leg extension machine, Glute bridge, Standing calf raise
