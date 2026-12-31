@@ -108,6 +108,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-095 | 2026-12-31 | idea | Undo a workout that was marked done | session | P2 | new | | Todo, recorded only: not planned or built yet. |
 | FB-096 | 2026-12-31 | idea | Post to Instagram story button after a workout. Needs detailed content | share | P2 | new | | Todo, recorded only: not planned or built yet. Content still to be detailed by Radhiyya. |
 | FB-097 | 2026-12-31 | tweak | Change the "Start today" button when today's workout is already completed | session | P2 | new | | Todo, recorded only: not planned or built yet. |
+| FB-098 | 2026-12-31 | idea | On a finished session, a button to easily post to Instagram (see FB-096) | share | P2 | new | | Todo, recorded only: not planned or built yet. Radhiyya's edit confirmed "ig" means Instagram. |
 
 ## Done / Dropped (archive)
 
