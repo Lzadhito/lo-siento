@@ -30,14 +30,15 @@ export function MusclePicker(props: Props) {
             return (
               <button
                 type="button"
-                class={`btn h-auto min-h-12 flex-col gap-0 px-1 py-1 text-xs ${on() ? "btn-primary" : ""}`}
+                class={`btn h-auto min-h-12 flex-col gap-0 px-1 py-1 text-xs ${done() ? "btn-success" : on() ? "btn-primary" : ""} ${on() ? "outline-primary outline-4" : ""}`}
                 aria-pressed={on() ? "true" : "false"}
                 disabled={!props.fits(s.id)}
                 onClick={() => props.onPick(s.id)}
               >
                 <span>{s.muscle}</span>
                 <Show when={done()}>
-                  <span class="font-normal opacity-70">✓ Done</span>
+                  <span aria-hidden="true">✓</span>
+                  <span class="sr-only">done</span>
                 </Show>
               </button>
             );
