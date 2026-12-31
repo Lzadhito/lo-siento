@@ -9,8 +9,8 @@ import type { Target } from "./schemas";
 
 const names = {
   functional: "Functional",
-  gentle: "Unbreakable",
-  upper_lower: "Next Level",
+  gentle: "Gentle strength",
+  upper_lower: "Full body split",
   push_pull: "Push & Pull",
   shoulders_back: "Aesthetics: Shoulders & Chest",
   glutes_legs: "Aesthetics: Legs & Glutes",
@@ -73,7 +73,7 @@ export const packages: WorkoutPackage[] = [
   pack(
     "gentle",
     {
-      why: "Gentle strength for a body that aches",
+      why: "Easy moves for a body that aches",
       days: "2-3",
       photo: "glute_bridge",
       easeInDays: 28,
@@ -85,7 +85,7 @@ export const packages: WorkoutPackage[] = [
   ),
   pack(
     "upper_lower",
-    { why: "Shape every muscle in 4 days a week", days: "4", photo: "leg_press", muscles: ["Chest", "Thighs", "Back", "Glutes"] },
+    { why: "One muscle group each session", days: "4", photo: "leg_press", muscles: ["Chest", "Thighs", "Back", "Glutes"] },
     ["Upper, chest focus", "chest_press lat_pulldown smith_incline_press machine_row seated_lateral_raise triceps_pushdown:2 db_curl:2"],
     ["Lower, thigh focus", "leg_press leg_curl leg_extension_machine glute_bridge standing_calf_raise"],
     ["Upper, back focus", "cable_row db_floor_press assisted_pullup_machine shoulder_press reverse_fly hammer_curl:2 overhead_triceps_extension:2"],
@@ -116,7 +116,7 @@ export const packages: WorkoutPackage[] = [
 ];
 
 /** The default: sessions A and B. Not a package, only its card in the picker. */
-export const fullBody = { id: null, name: "Reborn", why: "A fresh start for your whole body", days: "2", photo: "leg_press" };
+export const fullBody = { id: null, name: "Full body", why: "Your whole body in every session", days: "2", photo: "leg_press" };
 
 export const findPackage = (id: string | null | undefined) => (id ? packages.find((p) => p.id === id) : undefined);
 

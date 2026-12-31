@@ -29,7 +29,7 @@ test("Barbell and Powerlifting for everyone, and the squat is in Swap with a chi
   await shot(page, "today-powerlifting");
 
   // The usual session: swap the leg press for the squat.
-  await pickPackage(page, "Reborn");
+  await pickPackage(page, "Full body");
   await page.getByRole("button", { name: "Start session" }).click();
   await page.getByRole("article", { name: "Leg press", exact: true }).getByRole("button", { name: "Swap" }).click();
   const sheet = page.getByRole("dialog", { name: "Swap Leg press" });

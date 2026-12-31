@@ -13,5 +13,5 @@ Every package and Full body SHALL give each main muscle its weekly minimum (docs
 The gentle package SHALL ask for 12-15 reps and SHALL NOT raise a weight by itself in its first 4 weeks. It SHALL NOT claim to prevent or treat pain.
 
 #### Scenario: First day
-- **WHEN** a person opens Unbreakable for the first time
+- **WHEN** a person opens Gentle strength for the first time
 - **THEN** the leg press asks for 12-15 reps

@@ -112,20 +112,20 @@ describe("the picker on Today", () => {
   };
   const button = (name: string) => [...page.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent?.trim()) === name)!;
 
-  test("pick Functional, then go back to Reborn", async () => {
+  test("pick Functional, then go back to Full body", async () => {
     await update("profiles", profile.id, { workout_package: null });
     const u = open();
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
     expect(u.queryByTestId("package-place")).toBeNull();
     click(button("Packages"));
-    expect(button("Reborn").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Full body").getAttribute("aria-pressed")).toBe("true");
     click(button("Functional"));
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional"));
     expect(u.getByTestId("package-place").textContent).toBe("1 of 3");
     expect((await list("profiles"))[0]!.workout_package).toBe("functional");
 
     click(button("Packages"));
-    click(button("Reborn"));
+    click(button("Full body"));
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
     const sent = (await db.outbox.toArray()).map((e) => (e.payload as { workout_package?: string | null }).workout_package);
     // Null is sent, not left out. The outbox has no fixed order.
