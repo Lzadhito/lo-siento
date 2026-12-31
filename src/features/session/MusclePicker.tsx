@@ -35,11 +35,13 @@ export function MusclePicker(props: Props) {
                 disabled={!props.fits(s.id)}
                 onClick={() => props.onPick(s.id)}
               >
-                <span>{s.muscle}</span>
-                <Show when={done()}>
-                  <span aria-hidden="true">✓</span>
-                  <span class="sr-only">done</span>
-                </Show>
+                <span class="flex items-center gap-1">
+                  {s.muscle}
+                  <Show when={done()}>
+                    <span aria-hidden="true">✓</span>
+                    <span class="sr-only">done</span>
+                  </Show>
+                </span>
               </button>
             );
           }}
