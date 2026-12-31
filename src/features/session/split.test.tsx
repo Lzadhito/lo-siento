@@ -4,6 +4,7 @@ import { flush } from "solid-js";
 import { beforeEach, describe, expect, test } from "vitest";
 import { App } from "../../app/App";
 import { createAppRouter } from "../../app/router";
+import { findFocus } from "../../content";
 import { db } from "../../data/db";
 import { create, update } from "../../data/repo";
 import type { Profile } from "../../data/types";
@@ -34,16 +35,24 @@ describe("muscle rounds", () => {
   test("suggests an untrained muscle, also after a free pick or a repeat", async () => {
     expect(dueInPackage(profile, await training())).toBe("upper_lower_1");
     await train(3);
-    expect(dueInPackage(profile, await training())).toBe("upper_lower_4");
+    expect(dueInPackage(profile, await training())).toBe("upper_lower_5");
     await train(3);
-    await train(4);
+    await train(5);
     expect(dueInPackage(profile, await training())).toBe("upper_lower_1");
-    expect(splitRound(profile, await training())!.done).toEqual(["Back", "Glutes"]);
+    expect(splitRound(profile, await training())!.done).toEqual(["Back", "Arms"]);
   });
 
   test("the round ends when every muscle was trained", async () => {
-    for (const n of [2, 1, 4, 3]) await train(n);
-    expect(splitRound(profile, await training())).toMatchObject({ done: [], justCompleted: true, next: "upper_lower_4" });
+    for (const n of [2, 1, 5, 3]) await train(n);
+    expect(splitRound(profile, await training())).toMatchObject({ done: [], justCompleted: true, next: "upper_lower_5" });
+  });
+
+  test("a workout from the old Glutes day counts as Legs and keeps its name", async () => {
+    await train(1);
+    await train(4);
+    expect(splitRound(profile, await training())).toMatchObject({ done: ["Chest", "Legs"], last: "Legs", next: "upper_lower_3" });
+    expect(findFocus("upper_lower_4")!.name).toBe("Full body split: Glutes");
+    expect(findFocus("upper_lower_5")!.muscle).toBe("Arms");
   });
 
   test("a session with no logged set doesn't count; other packages have no rounds", async () => {
@@ -56,8 +65,8 @@ describe("muscle rounds", () => {
 test("Today names the last muscle and lets any muscle be picked", async () => {
   await train(1);
   const u = render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
-  await waitFor(() => expect(u.getByTestId("muscle-line").textContent).toBe("Last time: Chest. Next up: Thighs."));
-  expect(u.getByTestId("package-place").textContent).toBe("Thighs");
+  await waitFor(() => expect(u.getByTestId("muscle-line").textContent).toBe("Last time: Chest. Next up: Legs."));
+  expect(u.getByTestId("package-place").textContent).toBe("Legs");
   const chest = [...u.getByTestId("muscle-picker").querySelectorAll("button")][0]!;
   expect(chest.textContent).toContain("✓");
   expect(chest.classList.contains("btn-success")).toBe(true);

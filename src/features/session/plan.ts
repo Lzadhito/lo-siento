@@ -162,7 +162,9 @@ export function splitRound(profile: Profile, t: Training) {
   const pkg = findPackage(profile.workout_package);
   if (!pkg?.muscles) return null;
   const worked = new Set(t.sets.map((s) => s.session_id));
-  const trained = finishedSessions(t).filter((s) => worked.has(s.id)).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null }));
+  // A day the split no longer has counts as the one that took it over.
+  const today = (id: string | null | undefined) => pkg.retired?.find((r) => r.session.id === id)?.countsAs ?? id ?? null;
+  const trained = finishedSessions(t).filter((s) => worked.has(s.id)).map((s) => ({ finished_at: s.finished_at!, focus: today(s.focus) }));
   const sessions = pkg.sessions.map((s) => ({ id: s.id, label: s.muscle ?? s.id }));
   return { pkg, ...muscleRound(sessions, trained) };
 }

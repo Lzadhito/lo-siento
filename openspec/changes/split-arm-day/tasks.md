@@ -1,0 +1,3 @@
+- [x] New days, old Glutes id kept
+- [x] Weekly sets checked, round tests
+- [x] Docs: CONTENT, RULES, FEEDBACK
