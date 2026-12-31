@@ -154,16 +154,13 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 
 10-12 reps, carries and holds in seconds. 3 sets unless marked; 2 sets of everything in the first week and after more than 2 weeks off.
 
-**Functional** (`functional`, 2-3 days a week)
+**Functional** (`functional`, 2-3 days a week). Also the pain avoider.
 
-- Lift and carry: Goblet squat to bench, Incline push-up on a bench, Seated cable row, Dumbbell pick-up from a box, Front-hug carry, Seated dumbbell shoulder press (2 sets), Single-leg calf raise (2 sets)
-- Climb and reach: Dumbbell step-up, Dumbbell floor press, Lat pulldown, Stability ball leg curl, Suitcase carry, Half-kneeling landmine press (2 sets), Single-leg calf raise (2 sets)
-- One side at a time: Side lunge, Standing cable chest press, One-arm dumbbell row, Glute bridge, Floor get-up, Seated leg curl (2 sets), Seated dumbbell shoulder press (2 sets), Single-leg calf raise (2 sets)
+- Lift and carry: Goblet squat to bench, Incline push-up on a bench, Chest-supported dumbbell row, Dumbbell pick-up from a box, Front-hug carry, Seated lateral raise (2 sets), Dumbbell shrug (2 sets), Single-leg calf raise (2 sets)
+- Climb and reach: Dumbbell step-up, Dumbbell floor press, Lat pulldown, Stability ball leg curl, Suitcase carry, Half-kneeling landmine press (2 sets), Reverse wrist curl (2 sets), Single-leg calf raise (2 sets)
+- One side at a time: Leg press, Standing cable chest press, One-arm dumbbell row, Glute bridge, Floor get-up, Seated leg curl (2 sets), Incline reverse fly (2 sets), Single-leg calf raise (2 sets)
 
-**Gentle strength** (`gentle`, 2-3 days a week)
-
-- Back and neck: Leg press, Machine chest press, Chest-supported dumbbell row, Glute bridge, Seated lateral raise, Dumbbell shrug (2 sets), Reverse wrist curl (2 sets), Standing calf raise (2 sets)
-- Hips and knees: Bodyweight squat to bench, Dumbbell floor press, Lat pulldown, Seated leg curl, Hip abduction machine (2 sets), Incline reverse fly (2 sets), Reverse wrist curl (2 sets), Seated calf raise (2 sets)
+**Gentle strength** (`gentle`) is merged into Functional and not offered. Whoever picked it follows Functional; its saved workouts keep their names.
 
 **Full body split** (`upper_lower`, 4 days a week)
 
@@ -193,7 +190,7 @@ Full body split: the four days are the muscles Chest, Thighs, Back and Glutes (`
 - Thighs: Leg press, Seated cable row, Machine shoulder press, Seated leg curl, Cable pull-through (2 sets), Face pull (2 sets), Dead bug (2 sets)
 - Glutes and torso: Reverse lunge, Incline push-up on a bench, Single-arm cable pulldown, half kneeling, Glute bridge, Lying leg curl, Band side walk (2 sets), Seated calf raise (2 sets)
 
-Gentle strength also has: 12-15 reps with about 3 left and no automatic weight increases for its first 4 weeks, the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It never says that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
+Functional also has: 12-15 reps with about 3 left and no automatic weight increases for its first 4 weeks, the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It never says that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
 
 ### New moves (also in Swap)
 | Move | What it adds | Tier 1 start | Tier 2 start | Flags |

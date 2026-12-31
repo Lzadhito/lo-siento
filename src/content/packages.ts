@@ -34,6 +34,8 @@ export type WorkoutPackage = {
   note?: string;
   /** Full body split (RULES.md "Muscle rounds"): each session's muscle, in order. The app tracks which were trained. */
   muscles?: readonly string[];
+  /** No longer offered: whoever picked it follows this package instead. */
+  mergedInto?: keyof typeof names;
 };
 
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
@@ -61,25 +63,26 @@ function pack(id: keyof typeof names, o: Omit<WorkoutPackage, "id" | "name" | "s
   return { id, name: names[id], ...o, sessions };
 }
 
+const painSafe = {
+  easeInDays: 28,
+  cooldown: ["hip_flexor_stretch", "open_book_stretch"],
+  note: "Mild discomfort (up to 3 out of 10) is fine if it settles by the next day. Stop and see a doctor for pain spreading down a leg or arm, numbness, weakness, chest pain, a swollen or locked joint, or pain after a fall.",
+};
+
 /** Each trains the whole body every week. The first three moves of the whole-body days are legs, a push and a pull. */
 export const packages: WorkoutPackage[] = [
+  // Also the pain avoider (owner, 31 Dec 2026): light first weeks, extra stretches and a safety line.
   pack(
     "functional",
-    { why: "Energy and strength for everything you do all day", days: "2-3", photo: "one_arm_db_row" },
-    ["Lift and carry", "goblet_squat incline_pushup cable_row box_pickup front_hug_carry seated_db_shoulder_press:2 single_leg_calf_raise:2"],
-    ["Climb and reach", "db_step_up db_floor_press lat_pulldown ball_leg_curl suitcase_carry landmine_press:2 single_leg_calf_raise:2"],
-    ["One side at a time", "side_lunge cable_chest_press one_arm_db_row glute_bridge floor_get_up leg_curl:2 seated_db_shoulder_press:2 single_leg_calf_raise:2"],
+    { why: "Everyday strength that goes easy on aches", days: "2-3", photo: "one_arm_db_row", ...painSafe },
+    ["Lift and carry", "goblet_squat incline_pushup chest_supported_db_row box_pickup front_hug_carry seated_lateral_raise:2 db_shrug:2 single_leg_calf_raise:2"],
+    ["Climb and reach", "db_step_up db_floor_press lat_pulldown ball_leg_curl suitcase_carry landmine_press:2 reverse_wrist_curl:2 single_leg_calf_raise:2"],
+    ["One side at a time", "leg_press cable_chest_press one_arm_db_row glute_bridge floor_get_up leg_curl:2 reverse_fly:2 single_leg_calf_raise:2"],
   ),
+  // Merged into Functional. Kept, not offered: its session ids are on saved workouts.
   pack(
     "gentle",
-    {
-      why: "Easy moves for a body that aches",
-      days: "2-3",
-      photo: "glute_bridge",
-      easeInDays: 28,
-      cooldown: ["hip_flexor_stretch", "open_book_stretch"],
-      note: "Mild discomfort (up to 3 out of 10) is fine if it settles by the next day. Stop and see a doctor for pain spreading down a leg or arm, numbness, weakness, chest pain, a swollen or locked joint, or pain after a fall.",
-    },
+    { why: "Easy moves for a body that aches", days: "2-3", photo: "glute_bridge", mergedInto: "functional", ...painSafe },
     ["Back and neck", "leg_press chest_press chest_supported_db_row glute_bridge seated_lateral_raise db_shrug:2 reverse_wrist_curl:2 standing_calf_raise:2"],
     ["Hips and knees", "bodyweight_box_squat db_floor_press lat_pulldown leg_curl hip_abduction_machine:2 reverse_fly:2 reverse_wrist_curl:2 seated_calf_raise:2"],
   ),
@@ -118,7 +121,10 @@ export const packages: WorkoutPackage[] = [
 /** The default: sessions A and B. Not a package, only its card in the picker. */
 export const fullBody = { id: null, name: "Full body", why: "Your whole body in every session", days: "2", photo: "leg_press" };
 
-export const findPackage = (id: string | null | undefined) => (id ? packages.find((p) => p.id === id) : undefined);
+export const findPackage = (id: string | null | undefined): WorkoutPackage | undefined => {
+  const pkg = id ? packages.find((p) => p.id === id) : undefined;
+  return pkg?.mergedInto ? findPackage(pkg.mergedInto) : pkg;
+};
 
 /** The package a session belongs to, and its place in it (1 for the first). */
 export function packageOf(sessionId: string | null | undefined): { pkg: WorkoutPackage; at: number } | undefined {
