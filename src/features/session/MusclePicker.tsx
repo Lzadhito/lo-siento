@@ -5,38 +5,40 @@ type Props = {
   round: NonNullable<ReturnType<typeof splitRound>>;
   /** The session on today. */
   selected: string | undefined;
-  /** Whether a muscle fits today's quick check. */
+  /** Whether a session fits today's quick check. */
   fits: (id: string) => boolean;
   onPick: (id: string) => void;
 };
 
-/** Full body split: what was trained last, what is left this round, and any muscle one tap away. */
+/** A muscle round (full body split, Push & Pull): what was trained last, what is due, and any label one tap away. */
 export function MusclePicker(props: Props) {
-  const muscle = (id: string) => props.round.pkg.sessions.find((s) => s.id === id)!.muscle!;
+  const labelOfId = (id: string) => props.round.pkg.sessions.find((s) => s.id === id)?.muscle ?? id;
   const line = () => {
-    const { last, next, justCompleted } = props.round;
-    if (last === null) return `Start with ${muscle(next)}, or pick another.`;
-    if (justCompleted) return `Every muscle trained! New round: ${muscle(next)} next.`;
-    return `Last time: ${muscle(last)}. Next up: ${muscle(next)}.`;
+    const { last, nextLabel, justCompleted } = props.round;
+    if (last === null) return `Start with ${nextLabel}, or pick another.`;
+    if (justCompleted) return `Every muscle trained! New round: ${nextLabel} next.`;
+    return `Last time: ${last}. Next up: ${nextLabel}.`;
   };
+  const selectedLabel = () => (props.selected ? labelOfId(props.selected) : undefined);
   return (
     <div class="my-2 flex flex-col gap-2" data-testid="muscle-picker">
       <p class="text-sm font-bold" data-testid="muscle-line">{line()}</p>
-      <div role="group" aria-label="Muscle to train" class="grid grid-cols-4 gap-2">
-        <For each={props.round.pkg.sessions}>
-          {(s) => {
-            const done = () => props.round.done.includes(s.id);
-            const on = () => props.selected === s.id;
+      <div role="group" aria-label="Muscle to train" class={`grid gap-2 ${props.round.labels.length > 2 ? "grid-cols-4" : "grid-cols-2"}`}>
+        <For each={props.round.labels}>
+          {(label) => {
+            const done = () => props.round.done.includes(label);
+            const on = () => selectedLabel() === label;
+            const id = () => props.round.sessionOf[label]!;
             return (
               <button
                 type="button"
                 class={`btn h-auto min-h-12 flex-col gap-0 px-1 py-1 text-xs ${done() ? "btn-success" : on() ? "btn-primary" : ""} ${on() ? "outline-primary outline-4" : ""}`}
                 aria-pressed={on() ? "true" : "false"}
-                disabled={!props.fits(s.id)}
-                onClick={() => props.onPick(s.id)}
+                disabled={!props.fits(id())}
+                onClick={() => props.onPick(id())}
               >
                 <span class="flex items-center gap-1">
-                  {s.muscle}
+                  {label}
                   <Show when={done()}>
                     <span aria-hidden="true">✓</span>
                     <span class="sr-only">done</span>

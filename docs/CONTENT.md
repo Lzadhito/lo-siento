@@ -164,7 +164,7 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 
 **Full body split** (`upper_lower`, 4 days a week)
 
-Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULES.md` "Muscle rounds"). Thighs and glutes share one day and arms have their own (owner, 31 Dec). A saved workout from the old Glutes day counts as Legs.
+Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULES.md` "Muscle rounds"). Thighs and glutes share one day and arms have their own (owner, 31 Dec). Push & Pull: Push, Pull, Push, Pull; pick either on Today. A saved workout from the old Glutes day counts as Legs.
 
 - Chest (upper, chest focus): Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Chest fly machine
 - Legs (thighs, glutes and calves): Leg press, Glute bridge, Seated leg curl, Reverse lunge, Leg extension machine (2 sets), Hip abduction machine (2 sets), Standing calf raise (2 sets), Seated calf raise (2 sets)

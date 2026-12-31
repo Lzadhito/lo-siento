@@ -23,23 +23,33 @@ export function nextInPackage(ids: readonly string[], all: { finished_at: string
 }
 
 /**
- * Full body split (RULES.md "Muscle rounds"). A round is done when every muscle's session was trained at least once;
- * then a new one starts. `done` is this round's trained ids. `next` is the first untrained one after the last trained,
- * so repeating a muscle never loses the others.
+ * Muscle rounds (RULES.md "Muscle rounds"), for the full body split and Push & Pull. Each session has a label (its muscle,
+ * or Push or Pull). A round is done when every label was trained; then a new one starts. A label can come up twice in a
+ * package (Push & Pull), so the round counts labels, not sessions. `next` is the session due, `nextLabel` its label,
+ * and `sessionOf` the session to take when a label is tapped (the one after the last trained session).
  */
-export function muscleRound(ids: readonly string[], all: { finished_at: string; focus?: string | null }[]): { done: string[]; last: string | null; next: string; justCompleted: boolean } {
-  const trained = all.filter((s) => s.focus && ids.includes(s.focus)).sort((a, b) => a.finished_at.localeCompare(b.finished_at)).map((s) => s.focus!);
+export function muscleRound(
+  sessions: readonly { id: string; label: string }[],
+  all: { finished_at: string; focus?: string | null }[],
+): { done: string[]; last: string | null; next: string; nextLabel: string; justCompleted: boolean; labels: string[]; sessionOf: Record<string, string> } {
+  const labels = [...new Set(sessions.map((s) => s.label))];
+  const labelOf = new Map(sessions.map((s) => [s.id, s.label]));
+  const trained = all.filter((s) => s.focus && labelOf.has(s.focus)).sort((a, b) => a.finished_at.localeCompare(b.finished_at)).map((s) => s.focus!);
   const done = new Set<string>();
   let justCompleted = false;
   for (const id of trained) {
-    done.add(id);
-    justCompleted = done.size === ids.length;
+    done.add(labelOf.get(id)!);
+    justCompleted = done.size === labels.length;
     if (justCompleted) done.clear();
   }
-  const last = trained.at(-1) ?? null;
-  const from = last === null ? 0 : ids.indexOf(last) + 1;
-  const next = ids.map((_, i) => ids[(from + i) % ids.length]!).find((id) => !done.has(id))!;
-  return { done: [...done], last, next, justCompleted };
+  const lastId = trained.at(-1) ?? null;
+  const lastIdx = lastId === null ? -1 : sessions.findIndex((s) => s.id === lastId);
+  const lastLabel = lastId === null ? null : labelOf.get(lastId)!;
+  const from = lastLabel === null ? 0 : labels.indexOf(lastLabel) + 1;
+  const nextLabel = labels.map((_, i) => labels[(from + i) % labels.length]!).find((l) => !done.has(l))!;
+  const after = (l: string) => sessions.map((_, i) => sessions[(lastIdx + 1 + i) % sessions.length]!).find((s) => s.label === l)!.id;
+  const sessionOf = Object.fromEntries(labels.map((l) => [l, after(l)]));
+  return { done: [...done], last: lastLabel, next: sessionOf[nextLabel]!, nextLabel, justCompleted, labels, sessionOf };
 }
 
 export type WarmupOption = { id: string; knee_heavy?: true };

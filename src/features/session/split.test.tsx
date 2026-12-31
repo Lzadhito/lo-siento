@@ -6,7 +6,7 @@ import { App } from "../../app/App";
 import { createAppRouter } from "../../app/router";
 import { findFocus } from "../../content";
 import { db } from "../../data/db";
-import { create } from "../../data/repo";
+import { create, update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 import { finishSession, logSet, startSession } from "./actions";
 import { readTraining } from "./history";
@@ -39,7 +39,7 @@ describe("muscle rounds", () => {
     await train(3);
     await train(5);
     expect(dueInPackage(profile, await training())).toBe("upper_lower_1");
-    expect(splitRound(profile, await training())!.done).toEqual(["upper_lower_3", "upper_lower_5"]);
+    expect(splitRound(profile, await training())!.done).toEqual(["Back", "Arms"]);
   });
 
   test("the round ends when every muscle was trained", async () => {
@@ -50,7 +50,7 @@ describe("muscle rounds", () => {
   test("a workout from the old Glutes day counts as Legs and keeps its name", async () => {
     await train(1);
     await train(4);
-    expect(splitRound(profile, await training())).toMatchObject({ done: ["upper_lower_1", "upper_lower_2"], last: "upper_lower_2", next: "upper_lower_3" });
+    expect(splitRound(profile, await training())).toMatchObject({ done: ["Chest", "Legs"], last: "Legs", next: "upper_lower_3" });
     expect(findFocus("upper_lower_4")!.name).toBe("Full body split: Glutes");
     expect(findFocus("upper_lower_5")!.muscle).toBe("Arms");
   });
@@ -58,7 +58,7 @@ describe("muscle rounds", () => {
   test("a session with no logged set doesn't count; other packages have no rounds", async () => {
     await train(1, true);
     expect(dueInPackage(profile, await training())).toBe("upper_lower_1");
-    expect(splitRound({ ...profile, workout_package: "push_pull" }, await training())).toBeNull();
+    expect(splitRound({ ...profile, workout_package: "functional" }, await training())).toBeNull();
   });
 });
 
@@ -75,3 +75,28 @@ test("Today names the last muscle and lets any muscle be picked", async () => {
   expect(u.getByTestId("package-place").textContent).toBe("Chest");
   expect(chest.getAttribute("aria-pressed")).toBe("true");
 });
+
+describe("Push & Pull picks Push or Pull", () => {
+  beforeEach(async () => {
+    await update("profiles", profile.id, { workout_package: "push_pull" });
+    profile = { ...profile, workout_package: "push_pull" };
+  });
+
+  test("the due day follows the last one; Push and Pull can be picked in any order", async () => {
+    expect(dueInPackage(profile, await training())).toBe("push_pull_1");
+    await train2(1);
+    expect(dueInPackage(profile, await training())).toBe("push_pull_2");
+    expect(splitRound(profile, await training())).toMatchObject({ last: "Push", nextLabel: "Pull", sessionOf: { Push: "push_pull_3", Pull: "push_pull_2" } });
+    await train2(2);
+    // Both labels trained: the round is complete, and the next is a Push.
+    expect(splitRound(profile, await training())).toMatchObject({ done: [], justCompleted: true, nextLabel: "Push" });
+    expect(dueInPackage(profile, await training())).toBe("push_pull_3");
+  });
+});
+
+async function train2(n: number) {
+  const s = await startSession(profile, "A", false, "full", `push_pull_${n}`);
+  await logSet(profile, s.id, "chest_press", "horizontal_push", 1, 10, 10, 2);
+  await finishSession(profile, s.id, 1);
+  await new Promise((r) => setTimeout(r, 2));
+}
