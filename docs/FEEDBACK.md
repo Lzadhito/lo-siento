@@ -101,6 +101,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-088 | 2026-12-30 | idea | What I think is, if a person have a goal to gain some skill, they will be ambitious to achieve it. But the skill should be very beneficial for them that it can be used for their daily life or in a high amount of usage to make the goal so important | progress | P1 | done | skill-quest, PR #126 | One quest first: carry my child upstairs (30 Dec). Approved from a sketch. Test loads signed off 30 Dec. |
 | FB-089 | 2026-12-31 | idea | Full body split: the app acknowledges the muscle trained last and recommends an untrained one next; any muscle can be picked instead. A cycle is done when every muscle was trained | session | P1 | done | full-body-split-tracking | RULES.md "Muscle rounds". |
 | FB-090 | 2026-12-31 | idea | Todo, for another time: gamify the full body split cycle (what finishing a round gives) | progress | P2 | new | | Not built on purpose. |
+| FB-091 | 2026-12-31 | tweak | Make the alarm just a simple beep. So it can get back easily to whats been listening by the user | session | P2 | in review | - | The 8-second off-screen alarm is now one 0.4 s beep, so other apps' sound carries on. |
 
 ## Done / Dropped (archive)
 

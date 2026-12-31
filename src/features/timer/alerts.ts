@@ -1,7 +1,7 @@
 // FB-070: a chime and a vibration when a timer is up. Everything happens on this phone, so it works without signal.
 //
 // - Sound on screen: Web Audio, booked ahead on the audio clock. It plays over the person's music.
-// - Sound off screen: a long alarm (alarm.ts) that pauses whatever else is playing, so the person comes back.
+// - Sound off screen: one short beep (alarm.ts). Whatever else is playing dips for it and carries on.
 // - Vibration: only allowed while the app is on screen. Behind another app or a locked screen, a notification takes
 //   over (the phone vibrates for it), if the person allowed those.
 // Android may still pause the whole browser in the background; nothing in a web app can prevent that.

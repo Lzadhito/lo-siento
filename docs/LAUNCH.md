@@ -97,7 +97,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [x] Follow by name (FB-057), migration applied 27 Dec (the two-account check is still to do): apply `supabase/migrations/20270113000000_follow.sql` **before** deploying the app version that has it. Without it, search and Follow say they need a connection; sync goes on. Check on two accounts: find by name, follow, reject, follow again, accept, unfollow.
 - [ ] Side quests (FB-077): apply `supabase/migrations/20270116000000_side_quests.sql` **before** deploying the app version that has it. Without the column, sync stops for every new profile and for anyone who changes their picks.
 - [ ] Postponed (after launch), notifications (FB-007, FB-008): VAPID keys, `CRON_SECRET`, both functions deployed, hourly schedule (`docs/SETUP_BACKEND.md` step 5). Test a partner push and a reminder on both phones; on iPhone only from the Home Screen app. Check the push copy in `supabase/functions/_shared/push.ts`.
-- [ ] Timer alerts (FB-070), on a real phone: log a set, then let the rest end with the app open, with the screen locked, with another app open, and with music playing. With the app open the chime must not pause the music; with a video or music app in front the alarm should pause it.
+- [ ] Timer alerts (FB-070), on a real phone: log a set, then let the rest end with the app open, with the screen locked, with another app open, and with music playing. Neither the chime nor the off-screen beep may stop the music or video; it can dip and must come back by itself.
 
 ## 5. Gym dry run
 - [ ] The wife completes a full session alone, without help, on her own phone.
