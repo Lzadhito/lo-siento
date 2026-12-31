@@ -1,7 +1,6 @@
 import type { Program, SessionOrder, Target } from "./schemas";
 
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
-const secondsPer = (seconds: number, per: "side" | "hand"): Target => ({ reps: null, seconds, per });
 
 // Source: docs/CONTENT.md ("Session A", "Session B", "Session order").
 // tier_1 is the heavier starting column, tier_2 the lighter one. Tiers are load columns, not people.
@@ -12,17 +11,11 @@ export const programs: Program[] = [
     items: [
       { exercise: "leg_press", start_load: { tier_1: 40, tier_2: 20 }, target: reps },
       { exercise: "chest_press", start_load: { tier_1: 20, tier_2: 10 }, target: reps },
-      { exercise: "lat_pulldown", start_load: { tier_1: 30, tier_2: 15 }, target: reps },
-      {
-        exercise: {
-          recommended: "glute_bridge",
-          options: ["glute_bridge", "hip_thrust"],
-          why: "Start with the bridge on the floor. The hip thrust is the next step.",
-        },
-        start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
-        target: reps,
-      },
-      { exercise: "farmer_carry", start_load: { tier_1: 10, tier_2: 6 }, target: secondsPer(30, "hand") },
+      { exercise: "chest_supported_db_row", start_load: { tier_1: 8, tier_2: 4 }, target: reps },
+      { exercise: "leg_curl", start_load: { tier_1: 15, tier_2: 10 }, target: reps },
+      { exercise: "shoulder_press", start_load: { tier_1: 10, tier_2: 5 }, target: reps },
+      { exercise: "standing_calf_raise", start_load: { tier_1: "bodyweight", tier_2: "bodyweight" }, target: reps, sets: 2 },
+      { exercise: "db_curl", start_load: { tier_1: 6, tier_2: 3 }, target: reps, sets: 2 },
     ],
   },
   {
@@ -41,10 +34,20 @@ export const programs: Program[] = [
         },
         target: reps,
       },
-      { exercise: "shoulder_press", start_load: { tier_1: 10, tier_2: 5 }, target: reps },
-      { exercise: "cable_row", start_load: { tier_1: 25, tier_2: 15 }, target: reps },
-      { exercise: "leg_curl", start_load: { tier_1: 15, tier_2: 10 }, target: reps },
-      { exercise: "suitcase_carry", start_load: { tier_1: 8, tier_2: 5 }, target: secondsPer(20, "side") },
+      { exercise: "lat_pulldown", start_load: { tier_1: 30, tier_2: 15 }, target: reps },
+      { exercise: "db_floor_press", start_load: { tier_1: 8, tier_2: 4 }, target: reps },
+      {
+        exercise: {
+          recommended: "glute_bridge",
+          options: ["glute_bridge", "hip_thrust"],
+          why: "Start with the bridge on the floor. The hip thrust is the next step.",
+        },
+        start_load: { tier_1: "bodyweight", tier_2: "bodyweight" },
+        target: reps,
+      },
+      { exercise: "reverse_fly", start_load: { tier_1: 4, tier_2: 2 }, target: reps },
+      { exercise: "standing_calf_raise", start_load: { tier_1: "bodyweight", tier_2: "bodyweight" }, target: reps, sets: 2 },
+      { exercise: "triceps_pushdown", start_load: { tier_1: 10, tier_2: 5 }, target: reps, sets: 2 },
     ],
   },
 ];

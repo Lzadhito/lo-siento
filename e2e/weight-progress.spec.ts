@@ -104,15 +104,15 @@ test("a move done without weight takes one, and it is there next to the reps", a
   await completeSetup(page);
   await page.goto("/today");
   await page.getByRole("button", { name: "Start session" }).click();
-  const bridge = page.getByRole("article", { name: "Glute bridge", exact: true });
-  const kg = bridge.getByLabel("Set 1 weight in kg");
+  const calf = page.getByRole("article", { name: "Standing calf raise", exact: true });
+  const kg = calf.getByLabel("Set 1 weight in kg");
   await expect(kg).toHaveValue("");
   await kg.fill("10");
-  await bridge.getByRole("button", { name: "Log set 1" }).click();
-  await expect(bridge.getByRole("button", { name: /Set 1 logged: 10 kg/ })).toBeVisible();
+  await calf.getByRole("button", { name: "Log set 1" }).click();
+  await expect(calf.getByRole("button", { name: /Set 1 logged: 10 kg/ })).toBeVisible();
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work" })).toBeVisible();
-  await page.goto("/lifts?exercise=glute_bridge");
+  await page.goto("/lifts?exercise=standing_calf_raise");
   await expect(page.getByTestId("picked-day")).toContainText("10 kg × 10");
 });
 

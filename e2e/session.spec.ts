@@ -75,7 +75,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await done(page, "Warm-up");
   await done(page, "Core");
 
-  for (const name of ["Leg press", "Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]) {
+  for (const name of ["Leg press", "Machine chest press", "Chest-supported dumbbell row", "Seated leg curl", "Machine shoulder press", "Standing calf raise", "Seated dumbbell curl"]) {
     await logAllSets(page, name);
   }
 
@@ -88,11 +88,11 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   // Next session is B, and the data is still there after a reload with no network.
   await page.getByRole("link", { name: "Back home" }).click();
   await page.reload();
-  // Today is marked done on the calendar, and the next brief is Session B (titled Recommended; B has the shoulder press).
+  // Today is marked done on the calendar, and the next brief is Session B (titled Recommended; B has the lat pulldown).
   await expect(page.getByTestId("calendar-note")).toHaveText("Session done ✓");
   await page.getByRole("link", { name: startLink }).click();
   await expect(page.getByTestId("brief-title")).toHaveText("Recommended");
-  await expect(page.getByTestId("session-card").getByText("Machine shoulder press", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("session-card").getByText("Lat pulldown", { exact: true })).toBeVisible();
   await expect(page.getByTestId("session-card").getByText("Leg press", { exact: true })).toHaveCount(0);
 });
 
@@ -118,9 +118,9 @@ test("a missing machine is swapped mid-session, offline", async ({ page, context
   const chest = card(page, "Machine chest press");
   await chest.getByRole("button", { name: "Swap" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Do another exercise first" }).click();
-  // The chest press card moves below the lat pulldown, and the page goes to the lat pulldown.
-  await expect(card(page, "Lat pulldown")).toBeInViewport();
-  for (const name of ["Lat pulldown", "Machine chest press", "Glute bridge", "Farmer carry"]) {
+  // The chest press card moves below the row, and the page goes to the row.
+  await expect(card(page, "Chest-supported dumbbell row")).toBeInViewport();
+  for (const name of ["Chest-supported dumbbell row", "Machine chest press", "Seated leg curl", "Machine shoulder press", "Standing calf raise", "Seated dumbbell curl"]) {
     await logAllSets(page, name);
   }
   await done(page, "Cardio", "Done");
@@ -142,23 +142,25 @@ test("weighted exercises can be done in any order, offline (FB-010)", async ({ p
   await done(page, "Core");
 
   // Any section, any order, even back and forth mid-exercise.
-  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("tab")).toHaveCount(10); // warm-up, core, 5 exercises, cardio, cooldown, finish
+  await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("tab")).toHaveCount(12); // warm-up, core, 7 exercises, cardio, cooldown, finish
   await expect(page.getByRole("tab", { name: /Core/ })).toHaveClass(/bg-success/);
-  await jumpTo(page, "Farmer carry");
-  await logAllSets(page, "Farmer carry"); // "Next" goes to the first section not done yet
+  await jumpTo(page, "Seated dumbbell curl");
+  await logAllSets(page, "Seated dumbbell curl"); // "Next" goes to the first section not done yet
   await expect(card(page, "Leg press")).toBeInViewport();
-  await jumpTo(page, "Glute bridge");
-  const bridge = card(page, "Glute bridge");
+  await jumpTo(page, "Seated leg curl");
+  const bridge = card(page, "Seated leg curl");
   await bridge.getByRole("group", { name: "Reps left" }).getByRole("button", { name: "3", exact: true }).click();
   await bridge.getByRole("button", { name: "Log set 1" }).click();
   await page.getByRole("button", { name: "Skip rest" }).click();
-  await jumpTo(page, "Lat pulldown"); // leave the bridge half done
-  await logAllSets(page, "Lat pulldown");
+  await jumpTo(page, "Chest-supported dumbbell row"); // leave the curl half done
+  await logAllSets(page, "Chest-supported dumbbell row");
   await logAllSets(page, "Leg press");
   await logAllSets(page, "Machine chest press");
   await expect(bridge).toBeInViewport(); // back to the one left half done
   await expect(bridge.getByRole("button", { name: /^Set 1 logged/ })).toBeVisible();
-  await logAllSets(page, "Glute bridge");
+  await logAllSets(page, "Seated leg curl");
+  await logAllSets(page, "Machine shoulder press");
+  await logAllSets(page, "Standing calf raise");
   await expect(card(page, "Cardio")).toBeInViewport();
   await done(page, "Cardio", "Done");
   await page.getByRole("button", { name: "Finish session" }).click();
@@ -178,7 +180,7 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   await expect(page.getByRole("heading", { name: "Warm-up, 3 minutes" })).toBeVisible();
   await done(page, "Warm-up");
   await done(page, "Core");
-  for (const name of ["Leg press", "Machine chest press", "Lat pulldown"]) {
+  for (const name of ["Leg press", "Machine chest press", "Chest-supported dumbbell row"]) {
     await logAllSets(page, name);
   }
   // No cardio in the short version: straight to finishing.

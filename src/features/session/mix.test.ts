@@ -31,10 +31,10 @@ function train(count: number) {
 describe("full body mix (FB-073)", () => {
   test("the same muscles come back with another move, then the first one returns", () => {
     const { mixes } = train(8);
-    expect(mixes[0]).toEqual(["leg_press", "chest_press", "lat_pulldown", "glute_bridge", "farmer_carry"]);
-    expect(mixes[2]!.slice(0, 5)).toEqual(["split_squat", "db_floor_press", "single_arm_cable_pulldown", "glute_drive_machine", "pallof_press"]);
-    expect(mixes[4]!.slice(0, 5)).toEqual(["leg_press", "cable_chest_press", "lat_pulldown", "glute_bridge", "farmer_carry"]);
-    expect(mixes[6]![1]).toBe("chest_press");
+    expect(mixes[0]).toEqual(["leg_press", "chest_press", "chest_supported_db_row", "leg_curl", "shoulder_press", "standing_calf_raise", "db_curl"]);
+    expect(mixes[2]!.slice(0, 5)).toEqual(["split_squat", "cable_chest_press", "machine_row", "ball_leg_curl", "seated_db_shoulder_press"]);
+    expect(mixes[4]!.slice(0, 3)).toEqual(["leg_press", "chest_press", "cable_row"]);
+    expect(mixes[6]![2]).toBe("chest_supported_db_row");
   });
 
   test("no two sessions in a row share a move, and none has one twice", () => {
@@ -45,46 +45,24 @@ describe("full body mix (FB-073)", () => {
     });
   });
 
-  test("from the second week two missing muscles join: arms in turn, and one of the rest", () => {
+  test("seven moves every time: nothing is added on top", () => {
     const { mixes } = train(20);
-    const added = mixes.map((m) => m.slice(5).map((id) => findExercise(id)!.pattern));
-    expect(added.slice(0, 3)).toEqual([[], [], []]);
-    const arms = added.slice(4).map((a) => a[0]!);
-    arms.forEach((p, i) => expect([p, arms[i + 1] ?? "end"].sort()).toEqual(i + 1 < arms.length ? ["elbow_extension", "elbow_flexion"] : [p, "end"].sort()));
-    expect(added.slice(-9).every((a) => a.length === 2)).toBe(true);
-    expect(new Set(added.slice(-9).map((a) => a[1])).size).toBe(7);
+    for (const m of mixes) expect(m).toHaveLength(7);
   });
 
-  test("a muscle trained in another session waits its turn", () => {
-    const { t } = train(6);
-    const next = at(6, t).items.at(-1)!.exercise.pattern!;
-    const legsDay: Training = { ...t, sessions: [...t.sessions, { ...session(6, "A", true), focus: "legs" }], sets: [...t.sets, { ...setsOf(6, ["leg_press"])[0]!, pattern: next }] };
-    expect(at(7, legsDay).items.at(-1)!.exercise.pattern).not.toBe(next);
-  });
-
-  test("a weak muscle goes first, and nothing is added twice for it", () => {
+  test("a rough day keeps the list, a short one the first three", () => {
     const { t } = train(8);
-    const s = t.sessions.at(-1)!;
-    const pattern = findExercise(t.sets.filter((x) => x.session_id === s.id).at(-1)!.exercise_id)!.pattern!;
-    const today = at(8, { ...t, sessions: [...t.sessions.slice(0, -1), { ...s, weak_muscles: [pattern] }] });
-    expect(today.items.filter((i) => i.exercise.pattern === pattern)).toHaveLength(1);
-    expect(today.items).toHaveLength(7);
-  });
-
-  test("nothing added on a rough or short day, and no leg muscle while the knee hurts", () => {
-    const { t } = train(8);
-    for (const o of [{ lowEnergy: true }, { back: true }]) expect(at(8, t, o).items).toHaveLength(5);
+    for (const o of [{ lowEnergy: true }, { back: true }]) expect(at(8, t, o).items).toHaveLength(7);
     expect(at(8, t, { short: true }).items).toHaveLength(3);
-    const legs = ["calf_raise", "hip_abduction", "hip_adduction", "toe_raise"];
-    for (let n = 6; n < 14; n++) expect(at(n, train(n).t, { knee: "stop_legs" }).items.slice(5).filter((i) => legs.includes(i.exercise.pattern!))).toEqual([]);
   });
 
   test("a move that today or the gym rules out loses its turn to one that fits", () => {
     const { t } = train(2);
-    // Next is the split squat and the glute drive machine.
+    // Next is the split squat.
     expect(ids(at(2, t, { knee: "friendly" }))[0]).toBe("leg_press");
     const absent: Training = { ...t, machines: [{ ...row, id: "m", machine_id: "glute_drive_machine", status: "absent", miss_count: 2, photo_path: null }] as Training["machines"] };
-    expect(ids(at(2, absent))).toContain("glute_bridge");
+    // The glute slot is in B: its second time would be the machine.
+    expect(ids(at(3, { ...train(3).t, machines: absent.machines }))).toContain("glute_bridge");
   });
 
   test("the open session keeps the mix Today showed, whatever is logged, swapped or missing", () => {
@@ -108,8 +86,8 @@ describe("full body mix (FB-073)", () => {
 
   test("a move swapped away had its turn; a swap for good keeps standing in", () => {
     const { t } = train(2);
-    const swap = (permanent: boolean) => ({ ...row, id: "w", session_id: "s0", from_exercise: "db_floor_press", to_exercise: "incline_pushup", reason: "bored", permanent });
-    expect(ids(at(2, { ...t, swaps: [swap(false)] as Training["swaps"] }))[1]).toBe("cable_chest_press");
+    const swap = (permanent: boolean) => ({ ...row, id: "w", session_id: "s0", from_exercise: "cable_chest_press", to_exercise: "incline_pushup", reason: "bored", permanent });
+    expect(ids(at(2, { ...t, swaps: [swap(false)] as Training["swaps"] }))[1]).toBe("chest_press");
     expect(ids(at(2, { ...t, swaps: [{ ...swap(true), session_id: "older" }] as Training["swaps"] }))[1]).toBe("incline_pushup");
   });
 

@@ -8,13 +8,13 @@ const base = { profile, now: "2026-12-16T05:00:00Z", lowEnergy: false, knee: "no
 const row = { profile_id: "p", created_at: "", updated_at: "", deleted_at: null };
 
 describe("buildToday", () => {
-  test("first session: A, 2 sets, tier loads, five load exercises", () => {
+  test("first session: A, 2 sets, tier loads, seven load exercises", () => {
     const t = buildToday({ ...base, training: emptyTraining });
     expect(t.template).toBe("A");
     expect(t.sets).toBe(2);
-    expect(t.items.map((i) => i.exercise.id)).toEqual(["leg_press", "chest_press", "lat_pulldown", "glute_bridge", "farmer_carry"]);
+    expect(t.items.map((i) => i.exercise.id)).toEqual(["leg_press", "chest_press", "chest_supported_db_row", "leg_curl", "shoulder_press", "standing_calf_raise", "db_curl"]);
     expect(t.items[0]!.load).toBe(40);
-    expect(t.items[3]!.load).toBe("bodyweight");
+    expect(t.items[5]!.load).toBe("bodyweight");
     expect(t.warmup.recommended).toBe("bike_warmup");
     expect(t.warmup.options).toHaveLength(8);
   });
@@ -35,7 +35,7 @@ describe("buildToday", () => {
   test("low energy removes a set; stop_legs skips leg exercises but keeps the rest", () => {
     const t = buildToday({ ...base, training: emptyTraining, lowEnergy: true, knee: "stop_legs" });
     expect(t.sets).toBe(1);
-    expect(t.items.filter((i) => i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press"]);
+    expect(t.items.filter((i) => i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press", "leg_curl", "standing_calf_raise"]);
     expect(t.kneeMode).toBe(true);
     expect(t.warmup.recommended).toBe("recumbent_bike");
   });
@@ -43,7 +43,7 @@ describe("buildToday", () => {
   test("a hurt hand: gripping moves skip, the goblet squat turns hands-free, no bird dog or arm bike", () => {
     const a = buildToday({ ...base, training: emptyTraining, hand: "right" });
     expect(a.hand).toBe("right");
-    expect(a.items.filter((i) => !i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press", "glute_bridge", "dead_bug"]);
+    expect(a.items.filter((i) => !i.skipped).map((i) => i.exercise.id)).toEqual(["leg_press", "leg_curl", "standing_calf_raise"]);
     expect(a.core.exercises.map((e) => e.id)).toEqual(["curl_up", "side_plank"]);
     expect(a.warmup.options.map((o) => o.id)).not.toContain("arm_bike");
     expect(a.warmup.options.map((o) => o.id)).toEqual(["bike_warmup", "incline_walk", "recumbent_bike", "flat_walk", "stair_climber"]);
@@ -148,11 +148,11 @@ describe("weak muscles (FB-015)", () => {
   });
 
   test("a session without that muscle gets the exercise added", () => {
-    const b: Training = { ...chestWeak, sessions: [marked(["horizontal_push"], "s1", "A")] };
+    const b: Training = { ...emptyTraining, sessions: [marked(["vertical_push"], "s1", "A")], sets: logged("s1", "shoulder_press", "vertical_push", 2) };
     const t = buildToday({ ...base, training: b });
     expect(t.template).toBe("B");
-    expect(t.items).toHaveLength(6);
-    expect(chest(t)).toMatchObject({ pushed: true });
+    expect(t.items).toHaveLength(8);
+    expect(t.items.find((i) => i.exercise.pattern === "vertical_push")).toMatchObject({ pushed: true });
     expect(buildToday({ ...base, training: b, short: true }).items).toHaveLength(3);
     expect(buildToday({ ...base, training: b, focus: "legs" }).items).toHaveLength(6);
   });
@@ -187,8 +187,8 @@ describe("last time (FB-016, FB-017)", () => {
   test("low energy uses the planned count", () => {
     expect(leg({ lowEnergy: true }).sets).toBe(1);
   });
-  test("over 2 weeks off eases the saved load and starts at 10", () => {
-    expect(leg({ now: "2027-01-05T05:00:00Z" })).toMatchObject({ load: 35, startReps: [10, 10, 10, 10] });
+  test("over 2 weeks off eases the saved load and starts again at 2 sets of 10", () => {
+    expect(leg({ now: "2027-01-05T05:00:00Z" })).toMatchObject({ load: 35, sets: 2, startReps: [10, 10] });
   });
   test("a swapped-in exercise has its own history", () => {
     const swapped = { ...training, swaps: [{ ...row, id: "w", session_id: "o", from_exercise: "leg_press", to_exercise: "goblet_squat", reason: "busy" as const }] };

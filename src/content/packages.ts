@@ -1,68 +1,115 @@
 import { findFocus as findFocusDay, type FocusItem } from "./focus-sessions";
 import type { Target } from "./schemas";
 
-// FB-063: ready-made plans of several sessions (openspec workout-packages). Picked once, then Today recommends their
-// sessions in turn. No package means A and B. Lists mirror docs/CONTENT.md "Packages"; the picks are an assumption
-// waiting for sign-off (docs/LAUNCH.md).
+// FB-063: ready-made plans of several sessions (openspec workout-packages, more-packages). Picked once, then Today
+// recommends their sessions in turn. No package means A and B. Lists mirror docs/CONTENT.md "Packages"; the picks are
+// an assumption waiting for sign-off (docs/LAUNCH.md).
 // Session ids are saved in workout_sessions.focus and package ids on profiles: never rename or remove one.
+// The names are plain working names, not final: change them in `names` only.
+
+const names = {
+  functional: "Functional strength",
+  gentle: "Gentle strength",
+  upper_lower: "Upper & Lower",
+  push_pull: "Push & Pull",
+  shoulders_back: "Shoulders & Back",
+  glutes_legs: "Glutes & Legs",
+} as const;
 
 export type PackageSession = { id: string; name: string; why: string; items: FocusItem[] };
-export type WorkoutPackage = { id: string; name: string; why: string; /** The exercise whose photo is on the card. */ photo: string; sessions: PackageSession[] };
+export type WorkoutPackage = {
+  id: keyof typeof names;
+  name: string;
+  why: string;
+  /** Days a week it is made for. */
+  days: string;
+  /** The exercise whose photo is on the card. */
+  photo: string;
+  sessions: PackageSession[];
+  /** For its first this many days: 12-15 reps, and no weight goes up by itself. */
+  easeInDays?: number;
+  /** Stretches added to the cool-down. */
+  cooldown?: string[];
+  /** A safety line under the session. */
+  note?: string;
+};
 
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
 const farmer: Target = { reps: null, seconds: 30, per: "hand" };
+const hug: Target = { reps: null, seconds: 30, per: null };
 const suitcase: Target = { reps: null, seconds: 20, per: "side" };
+const getUp: Target = { reps: { min: 3, max: 5 }, seconds: null, per: "side" };
+const targets: Record<string, Target> = { farmer_carry: farmer, front_hug_carry: hug, suitcase_carry: suitcase, floor_get_up: getUp };
 
-/** Every session is full body: legs, hips, a push, a pull, and a carry or brace. Any number of days a week works. */
+/** "leg_press" for the day's own set count, "standing_calf_raise:2" for two sets. */
+function session(pkg: keyof typeof names, n: number, why: string, moves: string): PackageSession {
+  const items = moves.split(" ").map((move): FocusItem => {
+    const [exercise, sets] = move.split(":") as [string, string?];
+    return { exercise, target: targets[exercise] ?? reps, ...(sets ? { sets: Number(sets) } : {}) };
+  });
+  return { id: `${pkg}_${n}`, name: `${names[pkg]} ${n}`, why, items };
+}
+
+function pack(id: keyof typeof names, o: Omit<WorkoutPackage, "id" | "name" | "sessions">, ...days: [why: string, moves: string][]): WorkoutPackage {
+  return { id, name: names[id], ...o, sessions: days.map(([why, moves], i) => session(id, i + 1, why, moves)) };
+}
+
+/** Each trains the whole body every week. The first three moves of the whole-body days are legs, a push and a pull. */
 export const packages: WorkoutPackage[] = [
-  {
-    id: "functional",
-    name: "Functional strength",
-    why: "Step, lift, push, pull and carry",
-    photo: "one_arm_db_row",
-    sessions: [
-      {
-        id: "functional_1",
-        name: "Functional strength 1",
-        why: "Sit and stand, push, pull and carry",
-        items: [
-          { exercise: "goblet_squat", target: reps },
-          { exercise: "glute_bridge", target: reps },
-          { exercise: "incline_pushup", target: reps },
-          { exercise: "cable_row", target: reps },
-          { exercise: "farmer_carry", target: farmer },
-        ],
-      },
-      {
-        id: "functional_2",
-        name: "Functional strength 2",
-        why: "Step up, reach up and resist a twist",
-        items: [
-          { exercise: "db_step_up", target: reps },
-          { exercise: "ball_leg_curl", target: reps },
-          { exercise: "landmine_press", target: reps },
-          { exercise: "lat_pulldown", target: reps },
-          { exercise: "pallof_press", target: reps },
-        ],
-      },
-      {
-        id: "functional_3",
-        name: "Functional strength 3",
-        why: "One leg, one arm, one side at a time",
-        items: [
-          { exercise: "split_squat", target: reps },
-          { exercise: "glute_bridge", target: reps },
-          { exercise: "cable_chest_press", target: reps },
-          { exercise: "one_arm_db_row", target: reps },
-          { exercise: "suitcase_carry", target: suitcase },
-        ],
-      },
-    ],
-  },
+  pack(
+    "functional",
+    { why: "Lift, carry and climb with ease", days: "2-3", photo: "one_arm_db_row" },
+    ["Lift and carry", "goblet_squat incline_pushup cable_row box_pickup front_hug_carry seated_db_shoulder_press:2 single_leg_calf_raise:2"],
+    ["Climb and reach", "db_step_up db_floor_press lat_pulldown ball_leg_curl suitcase_carry landmine_press:2 single_leg_calf_raise:2"],
+    ["One side at a time", "side_lunge cable_chest_press one_arm_db_row glute_bridge floor_get_up leg_curl:2 seated_db_shoulder_press:2 single_leg_calf_raise:2"],
+  ),
+  pack(
+    "gentle",
+    {
+      why: "Gentle strength that may help ease common aches",
+      days: "2-3",
+      photo: "glute_bridge",
+      easeInDays: 28,
+      cooldown: ["hip_flexor_stretch", "open_book_stretch"],
+      note: "Mild discomfort (up to 3 out of 10) is fine if it settles by the next day. Stop and see a doctor for pain spreading down a leg or arm, numbness, weakness, chest pain, a swollen or locked joint, or pain after a fall.",
+    },
+    ["Back and neck", "leg_press chest_press chest_supported_db_row glute_bridge seated_lateral_raise db_shrug:2 reverse_wrist_curl:2 standing_calf_raise:2"],
+    ["Hips and knees", "bodyweight_box_squat db_floor_press lat_pulldown leg_curl hip_abduction_machine:2 reverse_fly:2 reverse_wrist_curl:2 seated_calf_raise:2"],
+  ),
+  pack(
+    "upper_lower",
+    { why: "Upper and lower body, a new focus each day", days: "4", photo: "leg_press" },
+    ["Upper, chest focus", "chest_press lat_pulldown smith_incline_press machine_row seated_lateral_raise triceps_pushdown:2 db_curl:2"],
+    ["Lower, thigh focus", "leg_press leg_curl leg_extension_machine glute_bridge standing_calf_raise"],
+    ["Upper, back focus", "cable_row db_floor_press assisted_pullup_machine shoulder_press reverse_fly hammer_curl:2 overhead_triceps_extension:2"],
+    ["Lower, glute focus", "glute_bridge reverse_lunge lying_leg_curl hip_abduction_machine seated_calf_raise"],
+  ),
+  pack(
+    "push_pull",
+    { why: "Push days and pull days, legs included", days: "4", photo: "chest_press" },
+    ["Push day", "leg_press chest_press shoulder_press chest_fly_machine seated_lateral_raise:2 triceps_pushdown:2 standing_calf_raise:2"],
+    ["Pull day", "lat_pulldown glute_bridge cable_row leg_curl reverse_fly:2 db_curl:2"],
+    ["Push day", "goblet_squat db_floor_press seated_db_shoulder_press split_squat seated_lateral_raise:2 overhead_triceps_extension:2 seated_calf_raise:2"],
+    ["Pull day", "chest_supported_db_row glute_drive_machine assisted_pullup_machine lying_leg_curl face_pull:2 hammer_curl:2"],
+  ),
+  pack(
+    "shoulders_back",
+    { why: "Broader shoulders and back", days: "3", photo: "seated_lateral_raise" },
+    ["Width", "lat_pulldown shoulder_press leg_press chest_press seated_lateral_raise leg_curl:2 standing_calf_raise:2"],
+    ["Thickness", "cable_row goblet_squat incline_db_press glute_bridge cable_lateral_raise reverse_fly:2 cable_external_rotation:2"],
+    ["Width and thickness", "single_arm_cable_pulldown seated_db_shoulder_press split_squat straight_arm_pulldown db_floor_press:2 lying_leg_curl:2 standing_calf_raise:2 face_pull:2"],
+  ),
+  pack(
+    "glutes_legs",
+    { why: "Stronger glutes, legs and torso", days: "3", photo: "goblet_squat" },
+    ["Glutes", "glute_bridge chest_press lat_pulldown goblet_squat hip_abduction_machine standing_calf_raise:2 pallof_press:2"],
+    ["Thighs", "leg_press cable_row shoulder_press leg_curl cable_pull_through:2 face_pull:2 dead_bug:2"],
+    ["Glutes and torso", "reverse_lunge incline_pushup single_arm_cable_pulldown glute_bridge lying_leg_curl band_side_walk:2 seated_calf_raise:2"],
+  ),
 ];
 
 /** The default: sessions A and B. Not a package, only its card in the picker. */
-export const fullBody = { id: null, name: "Full body", why: "Machines and free weights, easy on the back", photo: "leg_press" };
+export const fullBody = { id: null, name: "Full body", why: "The whole body every time, a good place to start", days: "2-3", photo: "leg_press" };
 
 export const findPackage = (id: string | null | undefined) => (id ? packages.find((p) => p.id === id) : undefined);
 

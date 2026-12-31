@@ -12,7 +12,7 @@ async function finishSession(page: Page) {
   await page.getByRole("dialog", { name: "Reward moment" }).getByRole("button", { name: "Nice!" }).click();
   await page.goto("/today");
   await page.getByRole("button", { name: "Start session" }).click();
-  const move = page.getByRole("article", { name: "Glute bridge", exact: true });
+  const move = page.getByRole("article", { name: "Machine chest press", exact: true });
   await move.getByRole("button", { name: "Log set 1", exact: true }).click();
   await expect(move.getByRole("button", { name: /^Set 1 logged/ })).toBeVisible();
   await page.getByRole("button", { name: "Finish session" }).click();

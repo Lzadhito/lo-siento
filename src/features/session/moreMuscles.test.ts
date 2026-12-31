@@ -43,7 +43,7 @@ describe("more muscles (FB-068)", () => {
     const t = await readTraining(profile.id);
     expect(swapGroups(t, press, { kneeMode: false }).map((g) => g.pattern)).toEqual(expect.arrayContaining(patterns));
     const moves = [...exercises, ...replacements].filter((e) => e.pattern && patterns.includes(e.pattern));
-    expect(moves).toHaveLength(23);
+    expect(moves).toHaveLength(26);
     for (const e of moves) {
       expect(targetFor(e.id)?.reps, e.id).toEqual({ min: 10, max: 12 });
       expect(startLoadFor("tier_1", e.id), e.id).toBe(e.start_load!["tier_1"]);
@@ -51,9 +51,9 @@ describe("more muscles (FB-068)", () => {
   });
 
   test("a base move swapped into a carry counts reps, at its own weight", async () => {
-    const s = await startSession(profile, "A", false, "full", null);
+    const s = await startSession(profile, "A", false, "full", "upper");
     await swapToday(profile, s.id, "farmer_carry", "seated_lateral_raise", "bored");
-    expect((await today({ sessionId: s.id })).items.find((i) => i.slot === "farmer_carry")).toMatchObject({ load: 4, target: { reps: { min: 10, max: 12 }, seconds: null } });
+    expect((await today({ sessionId: s.id, focus: "upper" })).items.find((i) => i.slot === "farmer_carry")).toMatchObject({ load: 4, target: { reps: { min: 10, max: 12 }, seconds: null } });
   });
 
   test("a resting knee drops hips, inner thighs and shins; a hurt hand drops the gripping groups", async () => {

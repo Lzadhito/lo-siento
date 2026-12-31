@@ -31,12 +31,12 @@ describe("grip and core", () => {
 
   test("holds are timed, wrist curls and the Pallof press count reps and weight", () => {
     const timed = allExercises.filter((e) => e.kind === "load" && isTimed(e)).map((e) => e.id);
-    expect(timed.sort()).toEqual(["dead_hang", "farmer_carry", "plank", "plate_pinch", "suitcase_carry"]);
+    expect(timed.sort()).toEqual(["dead_hang", "farmer_carry", "front_hug_carry", "plank", "plate_pinch", "suitcase_carry"]);
     for (const id of ["wrist_curl", "reverse_wrist_curl", "pallof_press", "plate_pinch"]) expect(isBodyweightOnly(id), id).toBe(false);
   });
 
   test("Swap shows the whole group, the two that are not back-safe too, except when pregnant or breastfeeding", () => {
-    const all = ["suitcase_carry", "dead_bug", "dead_hang", "plank", "plate_pinch", "pallof_press", "wrist_curl", "reverse_wrist_curl"];
+    const all = ["suitcase_carry", "dead_bug", "dead_hang", "plank", "plate_pinch", "pallof_press", "wrist_curl", "reverse_wrist_curl", "front_hug_carry"];
     expect(offers().sort()).toEqual([...all, "hanging_knee_raise", "ab_wheel"].sort());
     expect(offers({ noHeavy: true }).sort()).toEqual([...all].sort());
     expect(offers({ back: true })).toEqual(["dead_bug", "wrist_curl", "reverse_wrist_curl"]);

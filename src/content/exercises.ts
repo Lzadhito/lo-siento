@@ -78,6 +78,7 @@ export const exercises: Exercise[] = [
     loads_back: true,
     cues: ["Stand tall, short steps", "Pick up and put down by squatting"],
     why: "Carrying practice, like holding a child and groceries",
+    start_load: { tier_1: 10, tier_2: 6 },
   },
   // Session B
   {
@@ -116,6 +117,7 @@ export const exercises: Exercise[] = [
     loads_back: true,
     cues: ["Sit upright", "Squeeze shoulder blades together", "Body doesn't swing"],
     why: "Shoulders and upper back, posture balance for sitting",
+    start_load: { tier_1: 25, tier_2: 15 },
   },
   {
     id: "leg_curl",
@@ -136,6 +138,7 @@ export const exercises: Exercise[] = [
     loads_back: true,
     cues: ["Don't lean sideways", "Switch sides"],
     why: "Core resisting sideways lean, like carrying on one side",
+    start_load: { tier_1: 8, tier_2: 5 },
   },
   // Calves (FB-062): in the Legs & glutes session, and in Swap
   {
@@ -402,5 +405,25 @@ export const exercises: Exercise[] = [
     cues: ["Pull thigh in, 15 sec each side"],
     why: null,
     target: { reps: null, seconds: 15, per: "side" },
+  },
+  {
+    id: "hip_flexor_stretch",
+    name: "Half-kneeling hip stretch",
+    kind: "cooldown",
+    pattern: null,
+    machine_id: null,
+    cues: ["One knee on a pad, the other foot in front", "Tuck your hips under, shift forward gently", "Each side"],
+    why: "Front of the hips, after long sitting",
+    target: { reps: null, seconds: 30, per: "side" },
+  },
+  {
+    id: "open_book_stretch",
+    name: "Lying open-book stretch",
+    kind: "cooldown",
+    pattern: null,
+    machine_id: null,
+    cues: ["Lie on your side, knees bent, arms together in front", "Open the top arm to the other side, eyes follow", "Each side, no forcing"],
+    why: "Upper back rotation, after long sitting",
+    target: { reps: null, seconds: 30, per: "side" },
   },
 ];

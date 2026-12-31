@@ -324,7 +324,122 @@ const seatedToeRaise = (end) =>
     armNear: { hand: [330, 258], bend: 1 },
   });
 
+// The workout packages' moves with no free photo (openspec more-packages).
+const dumbbell = ([x, y]) => tube([[x - 26, y + 2], [x + 26, y + 2]], 6, C.steel) + box(x - 46, y - 14, 20, 32, C.dark) + box(x + 26, y - 14, 20, 32, C.dark);
+
+const boxPickup = (end) => {
+  const hand = end ? [316, 226] : [366, 282];
+  return figure({
+    back: box(330, 300, 130, 75, C.pad),
+    hip: end ? [300, 212] : [252, 256],
+    shoulder: end ? [302, 112] : [336, 202],
+    head: end ? [310, 62] : [376, 172],
+    tilt: end ? 0 : 20,
+    armFar: { hand: [hand[0] + 6, hand[1] - 2], bend: 1 },
+    legFar: { foot: [318, 356], bend: -1 },
+    legNear: { foot: [300, 358], bend: -1 },
+    middle: dumbbell(hand),
+    armNear: { hand, bend: 1 },
+  });
+};
+
+const frontHugCarry = (end) => {
+  const front = { foot: [356, 356], bend: -1 };
+  const behind = { foot: [252, 348], toe: [20, 14], bend: -1 };
+  return figure({
+    hip: [306, 212], shoulder: [306, 112], head: [312, 62],
+    armFar: { hand: [362, 150], bend: 1 },
+    legFar: end ? behind : front,
+    legNear: end ? front : behind,
+    middle: box(322, 112, 48, 72, C.dark, 16),
+    armNear: { hand: [356, 166], bend: 1 },
+  });
+};
+
+const sideLunge = (end) =>
+  figure({
+    hip: end ? [368, 262] : [310, 214],
+    shoulder: end ? [380, 164] : [312, 114],
+    head: end ? [390, 115] : [320, 64],
+    armFar: { hand: end ? [444, 196] : [354, 176], bend: 1 },
+    legFar: { foot: [388, 356], bend: -1 },
+    legNear: { foot: [228, 356], toe: [-27, 6], bend: 1 },
+    armNear: { hand: end ? [436, 204] : [346, 184], bend: 1 },
+  });
+
+const floorGetUp = (end) =>
+  end
+    ? figure({
+        back: mat(130, 380),
+        hip: [250, 340], shoulder: [236, 242], head: [242, 192],
+        armFar: { hand: [318, 300], bend: 1 },
+        legFar: { foot: [394, 356], toe: [-6, -22], bend: 1 },
+        legNear: { foot: [380, 358], toe: [-6, -22], bend: 1 },
+        armNear: { hand: [312, 306], bend: 1 },
+      })
+    : figure({
+        back: mat(130, 380),
+        hip: [306, 212], shoulder: [308, 112], head: [314, 62],
+        armFar: { hand: [318, 222], bend: 1 },
+        legFar: { foot: [324, 356], bend: -1 },
+        legNear: { foot: [306, 358], bend: -1 },
+        armNear: { hand: [304, 224], bend: 1 },
+      });
+
+const assistedPullup = (end) => {
+  const lift = end ? 52 : 0;
+  const bar = [344, 62];
+  const knee = [330, 320 - lift];
+  return figure({
+    back: tube([[470, 368], [470, 40]], 16, C.steel) + tube([[470, 62], [344, 62]], 10, C.steel) + tube([[470, knee[1] + 22], [330, knee[1] + 22]], 10, C.steel) + tube([[180, 368], [520, 368]], 12, C.dark),
+    hip: [300, 248 - lift], shoulder: [308, 150 - lift], head: [304, 102 - lift],
+    armFar: { hand: [bar[0] + 10, bar[1]], bend: 1 },
+    legFar: { foot: [262, 330 - lift], toe: [-18, 18], bend: -1 },
+    legNear: { foot: [250, 328 - lift], toe: [-18, 18], bend: -1 },
+    middle: box(286, knee[1] + 6, 84, 16, C.pad),
+    armNear: { hand: bar, bend: 1 },
+    front: disc(bar[0], bar[1], 8, C.dark),
+  });
+};
+
+// Lying on one side, seen from above the mat: the top arm opens from in front to behind.
+const openBook = (end) =>
+  figure({
+    back: mat(100, 440),
+    hip: [300, 340], shoulder: [202, 338], head: [158, 334], tilt: -90,
+    armFar: { hand: [252, 362], bend: 1 },
+    legFar: { foot: [356, 352], toe: [6, 20], bend: -1 },
+    legNear: { foot: [348, 356], toe: [6, 20], bend: -1 },
+    armNear: { hand: end ? [112, 300] : [272, 350], bend: -1 },
+  });
+
+// Seen from the front, because the arm goes out to the side. The cable runs low from the far side.
+const cableLateralRaise = (end) => {
+  const near = end ? [[214, 152], [152, 146]] : [[276, 186], [296, 236]];
+  const hand = near[1];
+  return [
+    tube([[520, 368], [520, 60]], 16, C.steel) + tube([[470, 368], [560, 368]], 12, C.dark) + disc(520, 350, 10, C.dark),
+    line([[520, 350], hand], 5, C.band),
+    tube([[300, 232], [284, 300], [280, 362]], 23, C.skin) + tube([[340, 232], [356, 300], [360, 362]], 23, C.skin),
+    tube([[300, 232], [290, 270]], 29, C.shorts) + tube([[340, 232], [350, 270]], 29, C.shorts),
+    tube([[280, 364], [262, 368]], 13, C.shoe) + tube([[360, 364], [378, 368]], 13, C.shoe),
+    tube([[320, 232], [320, 130]], 62, C.shirt),
+    tube([[352, 132], [372, 188], [376, 238]], 15, C.skin) + disc(376, 240, 9, C.skin),
+    tube([[288, 134], ...near], 15, C.skin) + disc(hand[0], hand[1], 9, C.skin),
+    disc(320, 76, 24, C.skin),
+    `<path d="M296 74 A24 24 0 0 1 344 74 C330 62 310 62 296 74Z" fill="${C.hair}" stroke="${C.line}" stroke-width="2.5"/>`,
+    disc(312, 80, 2.4, C.line) + disc(328, 80, 2.4, C.line),
+  ].join("");
+};
+
 const drawings = {
+  Drawing_Cable_Lateral_Raise: [cableLateralRaise],
+  Drawing_Box_Pickup: [boxPickup],
+  Drawing_Front_Hug_Carry: [frontHugCarry],
+  Drawing_Side_Lunge: [sideLunge],
+  Drawing_Floor_Get_Up: [floorGetUp],
+  Drawing_Assisted_Pullup: [assistedPullup],
+  Drawing_Open_Book: [openBook, "60 170 450 250"],
   Drawing_Wall_Toe_Raise: [wallToeRaise],
   Drawing_Seated_Toe_Raise: [seatedToeRaise],
   Drawing_Standing_Calf_Raise: [standingCalf()],

@@ -25,6 +25,9 @@ test("a carry counts down and logs itself, and a core hold runs both sides (FB-0
   await context.setOffline(true);
   await page.goto("/"); // from the service worker, so photos show offline
   await page.getByRole("link", { name: startLink }).click();
+  // Full body has no carry, so take the Upper body day, which ends with one.
+  await page.getByRole("button", { name: "Packages", exact: true }).click();
+  await page.getByRole("dialog", { name: "Pick a package" }).getByRole("button", { name: "Upper body" }).click();
   await page.getByRole("button", { name: "Start session" }).click();
 
   const bar = page.getByRole("timer", { name: "Exercise timer" });

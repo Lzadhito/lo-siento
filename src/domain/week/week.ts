@@ -1,4 +1,4 @@
-import { SETS_FIRST_WEEK, SETS_LATER_WEEKS } from "../constants";
+import { BREAK_DAYS, SETS_FIRST_WEEK, SETS_LATER_WEEKS } from "../constants";
 
 // Asia/Jakarta is UTC+7 all year (no daylight saving), so a fixed offset is exact.
 const JAKARTA_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -21,7 +21,8 @@ export function daysBetween(from: Date | string, to: Date | string): number {
  * Sets per load exercise: 2 in the person's first week of training, 3 after (RULES.md).
  * `firstFinishedAt` is the first finished session, or null when there is none yet.
  */
-export function baseSets(firstFinishedAt: string | null, now: Date | string, fullSetsFromStart = false): number {
+export function baseSets(firstFinishedAt: string | null, now: Date | string, fullSetsFromStart = false, lastFinishedAt: string | null = null): number {
+  if (lastFinishedAt !== null && daysBetween(lastFinishedAt, now) > BREAK_DAYS) return SETS_FIRST_WEEK; // Back from more than 2 weeks off.
   if (fullSetsFromStart) return SETS_LATER_WEEKS; // FB-003: "Going strong" skips the 2-set first week.
   if (firstFinishedAt === null) return SETS_FIRST_WEEK;
   return weekStart(now) === weekStart(firstFinishedAt) ? SETS_FIRST_WEEK : SETS_LATER_WEEKS;

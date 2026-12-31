@@ -51,6 +51,8 @@ export const BREAK_DAYS = 14;
 /** Sets: week 1 = 2, later weeks = 3. RULES.md. */
 export const SETS_FIRST_WEEK = 2;
 export const SETS_LATER_WEEKS = 3;
+/** A package's ease-in (the gentle one): a normal 10-12 rep move asks for 12-15 instead. */
+export const EASE_IN_REPS = { from: 10, min: 12, max: 15 } as const;
 export const MIN_SETS = 1;
 
 /** Rest timer in seconds. RULES.md: 60-90. */

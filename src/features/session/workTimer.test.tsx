@@ -28,7 +28,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function open(name: string, focus: "legs" | null = null) {
+async function open(name: string, focus: "legs" | "upper" = "upper") {
   await startSession(profile, "A", false, "full", focus);
   const screen = render(() => <App Router={createAppRouter(memoryHistory("/session"))} />);
   return within(await waitFor(() => screen.getByRole("article", { name })));

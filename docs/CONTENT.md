@@ -2,10 +2,10 @@
 
 > **Mobile only, for now.** Side Quest is a mobile-first PWA, and for launch it is mobile only: design and test at 360-430 px width, one-handed. No desktop or tablet layouts yet.
 
-## Session order (±50-55 minutes)
+## Session order (±60-70 minutes)
 1. 5-minute warm-up, easy pace: pick one from "Warm-up options" (easy bike recommended).
 2. McGill Big 3, 3 x hold 10 seconds each: curl-up, side plank on knees, bird dog.
-3. Five load exercises (A or B, see "Full body mix"), and from the second week two more for the muscles A and B miss, 10-12 reps, leave 2-3 in reserve. Suggested order is the table order; any order works (`RULES.md` "Session order").
+3. Seven load exercises (A or B, see "Full body mix"), 10-12 reps, leave 2-3 in reserve. Suggested order is the table order; any order works (`RULES.md` "Session order").
 4. Zone 2 cardio, 10-15 minutes (bike or incline walk).
 
 Dito: A-B-A, then B-A-B. Wife: A, then B.
@@ -47,22 +47,26 @@ The stretches follow the NHS "how to stretch after exercising" routine. **The cu
 | Rowing machine | Needs technique (rounded lower back risk), so it shows a form tip; hidden while the back hurts |
 
 ## Session A
-| Exercise | Pattern | Tier 1 start | Tier 2 start |
-|---|---|---|---|
-| Leg press | squat | 40 kg | 20 kg |
-| Machine chest press | horizontal push | 20 kg | 10 kg |
-| Lat pulldown | vertical pull | 30 kg | 15 kg |
-| Glute bridge (**recommended**) or hip thrust | hinge | bodyweight | bodyweight |
-| Farmer carry 3x30 sec (per hand) | carry | 10 kg | 6 kg |
+| Exercise | Pattern | Tier 1 start | Tier 2 start | Sets |
+|---|---|---|---|---|
+| Leg press | squat | 40 kg | 20 kg | 3 |
+| Machine chest press | horizontal push | 20 kg | 10 kg | 3 |
+| Chest-supported dumbbell row | horizontal pull | 8 kg | 4 kg | 3 |
+| Seated leg curl | knee flexion | 15 kg | 10 kg | 3 |
+| Machine shoulder press | vertical push | 10 kg | 5 kg | 3 |
+| Standing calf raise | calf raise | bodyweight | bodyweight | 2 |
+| Seated dumbbell curl | elbow flexion | 6 kg | 3 kg | 2 |
 
 ## Session B
-| Exercise | Pattern | Tier 1 start | Tier 2 start |
-|---|---|---|---|
-| Goblet squat to bench | squat | 8 kg | bodyweight (**recommended**) or 4 kg **(assumption)** |
-| Machine shoulder press | vertical push | 10 kg | 5 kg |
-| Seated cable row | horizontal pull | 25 kg | 15 kg |
-| Seated leg curl | knee flexion | 15 kg | 10 kg |
-| Suitcase carry 3x20 sec per side | carry | 8 kg | 5 kg |
+| Exercise | Pattern | Tier 1 start | Tier 2 start | Sets |
+|---|---|---|---|---|
+| Goblet squat to bench | squat | 8 kg | bodyweight (**recommended**) or 4 kg **(assumption)** | 3 |
+| Lat pulldown | vertical pull | 30 kg | 15 kg | 3 |
+| Dumbbell floor press | horizontal push | 8 kg | 4 kg | 3 |
+| Glute bridge (**recommended**) or hip thrust | hinge | bodyweight | bodyweight | 3 |
+| Incline reverse fly | rear fly | 4 kg | 2 kg | 3 |
+| Standing calf raise | calf raise | bodyweight | bodyweight | 2 |
+| Triceps pushdown | elbow extension | 10 kg | 5 kg | 2 |
 
 ## Technique points
 - **Leg press:** lower back and glutes stay pressed against the pad; feet shoulder-width; lower to about 90 degrees; don't lock the knees.
@@ -114,32 +118,21 @@ squat: Legs · hinge: Glutes & hamstrings · knee flexion: Hamstrings · calf ra
 ## Full body mix (FB-073) **(assumption)**
 The recommended session keeps the muscles of A or B and changes the moves. The move that waited longest is next (`RULES.md` "Full body mix"). Only back-friendly moves already in this file. Source: `src/content/variants.ts`.
 
-| Muscle | Session | Moves that take turns |
-|---|---|---|
-| Legs | A | Leg press, split squat |
-| Chest | A | Machine chest press, dumbbell floor press, standing cable chest press |
-| Back | A | Lat pulldown, single-arm cable pulldown |
-| Glutes & hamstrings | A | Glute bridge (hip thrust offer), glute drive machine |
-| Grip & core | A | Farmer carry, Pallof press |
-| Legs | B | Goblet squat to bench, dumbbell step-up, landmine squat to bench |
-| Shoulders | B | Machine shoulder press, seated dumbbell shoulder press, half-kneeling landmine press |
-| Upper back | B | Seated cable row, chest-supported dumbbell row, seated row machine |
-| Hamstrings | B | Seated leg curl, stability ball leg curl, lying leg curl |
-| Grip & core | B | Suitcase carry, dead bug |
-
-Muscles that A and B miss. Each session adds one from each group:
-
-| Group | Muscle | Moves that take turns |
-|---|---|---|
-| Arms | Biceps | Seated dumbbell curl, hammer curl, cable curl |
-| Arms | Triceps | Triceps pushdown, lying dumbbell triceps extension, overhead triceps extension |
-| The rest | Side shoulders | Seated lateral raise, standing lateral raise |
-| The rest | Calves | Standing calf raise, dumbbell calf raise |
-| The rest | Rear shoulders | Incline reverse fly, face pull |
-| The rest | Outer hips | Hip abduction machine, standing side leg raise |
-| The rest | Inner thighs | Hip adduction machine, band inner thigh pull |
-| The rest | Upper traps | Dumbbell shrug |
-| The rest | Shins | Wall toe raise, seated toe raise |
+| Session | Moves that take turns |
+|---|---|
+| A | Leg press, Split squat |
+| A | Machine chest press, Standing cable chest press |
+| A | Chest-supported dumbbell row, Seated row machine, Seated cable row |
+| A | Seated leg curl, Stability ball leg curl, Lying leg curl |
+| A | Machine shoulder press, Seated dumbbell shoulder press, Half-kneeling landmine press |
+| A | Seated dumbbell curl, Hammer curl, Cable curl |
+| Both | Standing calf raise, Dumbbell calf raise |
+| B | Goblet squat to bench, Dumbbell step-up, Landmine squat to bench |
+| B | Lat pulldown, Single-arm cable pulldown, half kneeling |
+| B | Dumbbell floor press, Incline push-up on a bench |
+| B | Glute bridge, Glute drive machine |
+| B | Incline reverse fly, Face pull |
+| B | Triceps pushdown, Lying dumbbell triceps extension, Seated overhead triceps extension |
 
 ## Focus sessions (FB-024)
 Picked on Today under "Packages", in "Just today", instead of the recommended session (which stays the default). It is for that session only; the package stays (FB-072). Only exercises already in this file. Each keeps the warm-up, the McGill Big 3 and zone 2 cardio. A focus session doesn't move the A/B rotation. Source: `src/content/focus-sessions.ts`.
@@ -156,30 +149,74 @@ Picked on Today under "Packages", in "Just today", instead of the recommended se
 | Barbell (FB-019) | Landmine squat, bench press, bar row, glute bridge (hip thrust offer), landmine press |
 | Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. |
 
-## Packages (FB-063)
-A ready-made plan of several sessions, picked once with "Packages" on Today. The recommended session then comes from it, in turn (`RULES.md` "Next session"). Without a pick it is A and B, shown as "Full body". Each session keeps the warm-up, the core section and zone 2 cardio. Source: `src/content/packages.ts`.
+## Packages (FB-063) **(assumption)**
+A ready-made plan of several sessions, picked once with "Packages" on Today. The recommended session then comes from it, in turn (`RULES.md` "Next session"). Without a pick it is A and B, shown as "Full body". Each session keeps the warm-up, the core section and zone 2 cardio. Source: `src/content/packages.ts`. The names are working names until the final ones are chosen.
 
-**Functional strength (assumption)**
+10-12 reps, carries and holds in seconds. 3 sets unless marked; 2 sets of everything in the first week and after more than 2 weeks off.
 
-| Slot | 1 | 2 | 3 |
-|---|---|---|---|
-| Legs | Goblet squat to bench | Dumbbell step-up | Split squat |
-| Hips | Glute bridge (hip thrust offer) | Stability ball leg curl | Glute bridge (hip thrust offer) |
-| Push | Incline push-up | Half-kneeling landmine press | Standing cable chest press |
-| Pull | Seated cable row | Lat pulldown | One-arm dumbbell row |
-| Carry or brace | Farmer carry | Pallof press | Suitcase carry |
+**Functional strength** (`functional`, 2-3 days a week)
 
-Three moves are new, back-friendly, and also in Swap. 10-12 reps per side. Start loads are per hand and **assumptions**.
+- Lift and carry: Goblet squat to bench, Incline push-up on a bench, Seated cable row, Dumbbell pick-up from a box, Front-hug carry, Seated dumbbell shoulder press (2 sets), Single-leg calf raise (2 sets)
+- Climb and reach: Dumbbell step-up, Dumbbell floor press, Lat pulldown, Stability ball leg curl, Suitcase carry, Half-kneeling landmine press (2 sets), Single-leg calf raise (2 sets)
+- One side at a time: Side lunge, Standing cable chest press, One-arm dumbbell row, Glute bridge, Floor get-up, Seated leg curl (2 sets), Seated dumbbell shoulder press (2 sets), Single-leg calf raise (2 sets)
 
-| Move | Muscles | Tier 1 start | Tier 2 start |
-|---|---|---|---|
-| Dumbbell step-up | Legs | bodyweight | bodyweight |
-| Split squat, both feet on the floor | Legs | bodyweight | bodyweight |
-| One-arm dumbbell row, hand and knee on a bench | Upper back | 8 kg | 4 kg |
+**Gentle strength** (`gentle`, 2-3 days a week)
 
-The technique points are common coaching cues, not checked with a trainer. No loaded twisting (wood chop): the Pallof press and suitcase carry train resisting a twist or a lean instead.
+- Back and neck: Leg press, Machine chest press, Chest-supported dumbbell row, Glute bridge, Seated lateral raise, Dumbbell shrug (2 sets), Reverse wrist curl (2 sets), Standing calf raise (2 sets)
+- Hips and knees: Bodyweight squat to bench, Dumbbell floor press, Lat pulldown, Seated leg curl, Hip abduction machine (2 sets), Incline reverse fly (2 sets), Reverse wrist curl (2 sets), Seated calf raise (2 sets)
 
-When the knee check says stop legs, a Legs & glutes pick becomes Upper body for that day (RULES.md "Knees").
+**Upper & Lower** (`upper_lower`, 4 days a week)
+
+- Upper, chest focus: Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Seated lateral raise, Triceps pushdown (2 sets), Seated dumbbell curl (2 sets)
+- Lower, thigh focus: Leg press, Seated leg curl, Leg extension machine, Glute bridge, Standing calf raise
+- Upper, back focus: Seated cable row, Dumbbell floor press, Assisted pull-up machine, Machine shoulder press, Incline reverse fly, Hammer curl (2 sets), Seated overhead triceps extension (2 sets)
+- Lower, glute focus: Glute bridge, Reverse lunge, Lying leg curl, Hip abduction machine, Seated calf raise
+
+**Push & Pull** (`push_pull`, 4 days a week)
+
+- Push day: Leg press, Machine chest press, Machine shoulder press, Chest fly machine, Seated lateral raise (2 sets), Triceps pushdown (2 sets), Standing calf raise (2 sets)
+- Pull day: Lat pulldown, Glute bridge, Seated cable row, Seated leg curl, Incline reverse fly (2 sets), Seated dumbbell curl (2 sets)
+- Push day: Goblet squat to bench, Dumbbell floor press, Seated dumbbell shoulder press, Split squat, Seated lateral raise (2 sets), Seated overhead triceps extension (2 sets), Seated calf raise (2 sets)
+- Pull day: Chest-supported dumbbell row, Glute drive machine, Assisted pull-up machine, Lying leg curl, Face pull (2 sets), Hammer curl (2 sets)
+
+**Shoulders & Back** (`shoulders_back`, 3 days a week)
+
+- Width: Lat pulldown, Machine shoulder press, Leg press, Machine chest press, Seated lateral raise, Seated leg curl (2 sets), Standing calf raise (2 sets)
+- Thickness: Seated cable row, Goblet squat to bench, Incline dumbbell press, Glute bridge, Cable lateral raise, Incline reverse fly (2 sets), Cable external rotation (2 sets)
+- Width and thickness: Single-arm cable pulldown, half kneeling, Seated dumbbell shoulder press, Split squat, Straight-arm cable pulldown, Dumbbell floor press (2 sets), Lying leg curl (2 sets), Standing calf raise (2 sets), Face pull (2 sets)
+
+**Glutes & Legs** (`glutes_legs`, 3 days a week)
+
+- Glutes: Glute bridge, Machine chest press, Lat pulldown, Goblet squat to bench, Hip abduction machine, Standing calf raise (2 sets), Pallof press (2 sets)
+- Thighs: Leg press, Seated cable row, Machine shoulder press, Seated leg curl, Cable pull-through (2 sets), Face pull (2 sets), Dead bug (2 sets)
+- Glutes and torso: Reverse lunge, Incline push-up on a bench, Single-arm cable pulldown, half kneeling, Glute bridge, Lying leg curl, Band side walk (2 sets), Seated calf raise (2 sets)
+
+Gentle strength also has: 12-15 reps with about 3 left and no automatic weight increases for its first 4 weeks, the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It says it "may help ease common aches", never that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
+
+### New moves (also in Swap)
+| Move | What it adds | Tier 1 start | Tier 2 start | Flags |
+|---|---|---|---|---|
+| Dumbbell pick-up from a box | Lifting something from a low height | 8 kg | 4 kg | uses_hands, loads_back |
+| Front-hug carry | Carrying a child or a heavy bag against your chest | 10 kg | 6 kg | uses_hands, loads_back |
+| Side lunge | Strength moving sideways, not only forward | bodyweight | bodyweight | uses_hands, loads_back, knee_heavy |
+| Floor get-up | Getting down to the floor and back up | bodyweight | bodyweight | uses_hands, loads_back, knee_heavy |
+| Leg extension machine | Front thighs on their own | 15 kg | 10 kg | knee_heavy |
+| Reverse lunge | One leg at a time, for glutes and thighs | bodyweight | bodyweight | uses_hands, loads_back, knee_heavy |
+| Assisted pull-up machine | A path to your first pull-up | bodyweight | bodyweight | uses_hands |
+| Chest fly machine | Chest work without tiring the triceps | 15 kg | 5 kg | uses_hands |
+| Incline dumbbell press | Upper chest | 8 kg | 4 kg | uses_hands |
+| Cable lateral raise | Steady tension on the side shoulders | 3 kg | 2 kg | uses_hands, loads_back |
+| Straight-arm cable pulldown | Back work when the biceps are tired | 10 kg | 5 kg | uses_hands, loads_back |
+| Cable external rotation | The small muscles that steady your shoulder | 3 kg | 2 kg | uses_hands, loads_back |
+| Cable pull-through | A standing hip move for the glutes | 10 kg | 5 kg | uses_hands, loads_back |
+| Band side walk | Outer hips without a machine | bodyweight | bodyweight | - |
+| Half-kneeling hip stretch (cool-down) | Front of the hips | - | - | - |
+| Lying open-book stretch (cool-down) | Upper back rotation | - | - | - |
+
+Start loads and technique points are coaching guesses, not checked with a trainer. The assisted pull-up's stack helps rather than loads, so the app logs reps only and never changes its weight. Machines added: leg extension, chest fly, assisted pull-up.
+
+### Weekly sets per muscle
+1 set for a move's main muscle, half for a helper. At the fewest recommended days, whichever session the week starts on: chest, back, shoulders, front thighs and glutes at least 6; hamstrings and calves at least 4; biceps and triceps at least 3. Checked by `src/content/weeklySets.test.ts`.
 
 ## Not in the app
 Loaded sit-ups/crunches, Russian twists, barbell good mornings, loaded back extensions.
