@@ -85,6 +85,8 @@ export const ProgramItemSchema = z.strictObject({
   /** Starting load per tier. */
   start_load: z.record(TierIdSchema, z.union([StartLoadSchema, choice(StartLoadSchema)])),
   target: TargetSchema,
+  /** Fewer sets than the main moves: 2 for the small ones. Left out, the day's own count. */
+  sets: z.number().int().positive().optional(),
 });
 
 export const ProgramSchema = z.strictObject({

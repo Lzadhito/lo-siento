@@ -48,14 +48,14 @@ describe("calves (FB-062)", () => {
     expect(offersFor(await readTraining(profile.id), "calf_raise", findExercise("chest_press")!, { kneeMode: true, restLegs: true })).toEqual([]);
   });
 
-  test("weak calves join the next recommended session with an extra set", async () => {
-    expect(ids((await today()).items.map((i) => i.exercise))).not.toContain(calf.id);
+  test("weak calves get an extra set in the next recommended session", async () => {
     const s = await startSession(profile, "A", false, "full", "legs");
     await logSet(profile, s.id, calf.id, "calf_raise", 1, "bodyweight", 12, null);
     await finishSession(profile, s.id, 1, ["calf_raise"]);
     const next = await today();
     expect(next.focus).toBeNull();
-    expect(next.items.find((i) => i.exercise.id === calf.id)).toMatchObject({ pushed: true, sets: next.sets + 1 });
-    expect((await today({ knee: "stop_legs" })).items.map((i) => i.exercise.id)).not.toContain(calf.id);
+    // The calf slot takes turns (FB-073), so it is the other calf raise this time.
+    expect(next.items.find((i) => i.exercise.pattern === "calf_raise")).toMatchObject({ pushed: true, sets: next.sets + 1 });
+    expect((await today({ knee: "stop_legs" })).items.find((i) => i.exercise.pattern === "calf_raise")!.skipped).toBe(true);
   });
 });

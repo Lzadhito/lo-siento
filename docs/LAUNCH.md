@@ -27,7 +27,7 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Cooldown (FB-018, CONTENT.md "Cooldown"): check the three stretch cues and hold times against the NHS page.
 - [ ] Weak muscles (FB-015, RULES.md "Weak muscles"): one extra set, at most one added exercise, and which days add nothing.
 - [ ] Too easy (FB-052, RULES.md "Too easy"): 10 reps on every set for one step more, steps of at most 15%, one more set otherwise.
-- [ ] Full body mix (FB-073, CONTENT.md and RULES.md "Full body mix"): which moves take turns, two added exercises from the second week (about 10 minutes more), and which days add nothing.
+- [ ] Full body mix (FB-073, CONTENT.md and RULES.md "Full body mix"): the seven moves of A and B and which take turns.
 - [ ] Walks (FB-048, RULES.md "Walks"): `WALK_LEVELS` 15 to 30 minutes, `WALK_EASY_MINUTES` 5, `WALK_COUNTS_MINUTES` 15, `WALKS_PER_LEVEL` 3, the stop line on the walk screen, `STRENGTH_OFFER_QUIET_DAYS` 28.
 - [ ] Strength levels (FB-075, RULES.md "Strength levels"): `LEVEL_SHARE` 10% per level, `LEVEL_REPS` 10, `ROAD_AHEAD` 4, which moves count, and the same level 1 for everyone.
 - [ ] Timed moves (FB-074, RULES.md): `TIMER_READY_S` 5 seconds to get ready and to switch sides, `TIMER_SCREEN_ON_S` 180. Try a carry at the gym with the phone on the floor.
@@ -46,7 +46,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Rowing warm-up (FB-002, CONTENT.md "Warm-up options"): shown at every level with a form tip, hidden while the back or a hand hurts.
 - [ ] Session order (FB-010, RULES.md "Session order"): warm-up first, then every section in any order.
 - [ ] Focus sessions (FB-024, CONTENT.md "Focus sessions", `src/content/focus-sessions.ts`): Chest = 3 presses + 2 pulls; Core = Big 3 (same 3 x 10 s) plus bridge and two carries, a shorter day; a Legs & glutes pick becomes Upper body when the knee check says stop legs.
-- [ ] Packages (FB-063, CONTENT.md "Packages"): the three Functional strength lists, start loads and technique points of the step-up, split squat and one-arm row, no "Not safe for back pain" chip on them, and one-legged moves becoming the squat to bench in knee mode.
+- [ ] Packages (FB-063, CONTENT.md "Packages"): the six lists (owner OK'd the plan and new moves, 31 Dec), start loads and technique points (guesses).
+- [ ] A physiotherapist checks Unbreakable (the pain package) and the new moves before they go live (advised, not done).
 - [ ] Hurt hand (RULES.md "Hands"): which exercises count as `uses_hands` (exercises.ts, replacements.ts), the goblet squat to bench-squat stand-in, Upper body or Chest becoming Legs & glutes, and the session note wording.
 - [ ] Class day (FB-026, RULES.md "Class day"): `CLASS_REST_DAYS` 2 days for the suggestion, and the preset body parts per class and sport (`src/content/class-types.ts`).
 

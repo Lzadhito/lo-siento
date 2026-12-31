@@ -230,9 +230,18 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                     </Show>
                   </div>
                   <p class="text-sm opacity-70">
-                    {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.some((i) => i.extra && !i.skipped) || (!today().focus && today().items.filter((i) => !i.skipped).length > 5) ? "About 60 minutes" : "About 50 minutes"}, {today().sets} {today().sets === 1 ? "set" : "sets"} each.
+                    {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.filter((i) => !i.skipped).length > 5 ? "About 60 to 70 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {setsText(today())}.
                   </p>
-                  <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
+                  <Show when={today().easing}>
+                    <p class="mt-2 text-sm" data-testid="ease-in-note">{easeInNote}</p>
+                  </Show>
+                  <Show when={packageOf(today().focus?.id)?.pkg.note}>
+                    {(note) => <p class="mt-2 text-sm opacity-70" data-testid="package-note">{note()}</p>}
+                  </Show>
+                  {/* The daily line says weights go up by themselves, which the ease-in holds back. */}
+                  <Show when={!today().easing}>
+                    <p class="mt-1 text-sm" data-testid="steady-line">{lineOfTheDay(steadyLines, new Date())}</p>
+                  </Show>
                   {/* FB-052: the pick made after the last workout. */}
                   <Show when={!open() && tapped() === undefined && picked() !== null && today().focus?.id === picked() && today().focus}>
                     {(f) => (
@@ -366,12 +375,17 @@ function ActivityPicker(props: { activities: { id: string; name: string }[]; pic
   );
 }
 
+/** "3 sets each", or "2-3 sets" when the small moves get fewer. */
+const setsText = (plan: { sets: number; items: { sets: number; skipped: boolean }[] }) =>
+  plan.sets > 1 && plan.items.some((i) => !i.skipped && i.sets < plan.sets) ? `${plan.items.reduce((min, i) => Math.min(min, i.sets), plan.sets)}-${plan.sets} sets` : `${plan.sets} ${plan.sets === 1 ? "set" : "sets"} each`;
+
 /** The muscles that get an extra set in this plan, by their plain names. */
 const pushedNames = (plan: { items: { pushed: boolean; skipped: boolean; exercise: { pattern: string | null } }[] }) => [
   ...new Set(plan.items.filter((i) => i.pushed && !i.skipped).map((i) => patternFocus[i.exercise.pattern!]!)),
 ];
 
 const recommended = { name: "Recommended", why: "Full body, a new mix each time." };
+const easeInNote = "First 4 weeks: go light, 12-15 reps with about 3 left in the tank.";
 /** The card's title: the picked focus, or Recommended (the next A or B; the letter stays internal). */
 const pickName = (f: { id: string; name: string } | null | undefined) => (f ? (packageOf(f.id)?.pkg.name ?? f.name) : recommended.name);
 const pickWhy = (f: { id: string } | null | undefined) => {

@@ -28,7 +28,7 @@ const seed = (page: Page, workouts: Workout[]) =>
     for (const w of workouts) {
       const at = { created_at: `${w.day}T03:00:00.000Z`, updated_at: `${w.day}T04:00:00.000Z`, deleted_at: null, profile_id: profile["id"] };
       const id = crypto.randomUUID();
-      // All B, so A (with the glute bridge) is next.
+      // All B, so A is next.
       tx.objectStore("workout_sessions").put({ ...at, id, template: "B", variant: "full", started_at: at.created_at, finished_at: at.updated_at, soreness: 1, back_note: null });
       const count: Record<string, number> = {};
       for (const [exercise_id, weight_kg, reps] of w.sets)
@@ -75,7 +75,7 @@ for (const dark of [false, true]) {
     await page.getByRole("link", { name: startLink }).click();
     await page.getByRole("button", { name: "Start session" }).click();
     // The mix gives the chest another move today: its card shows the chest level and the move that holds it.
-    const floor = page.getByRole("article", { name: "Dumbbell floor press" });
+    const floor = page.getByRole("article", { name: "Standing cable chest press" });
     await expect(floor.getByRole("button", { name: /^Chest, strength level 8/ })).toContainText("Machine chest press");
     await floor.getByRole("button", { name: /Swap/ }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Use Machine chest press" }).click();

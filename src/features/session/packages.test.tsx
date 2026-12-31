@@ -44,15 +44,15 @@ describe("the plan of a package session", () => {
 
   test("new moves bring their own start loads", async () => {
     const t = await plan("functional_3");
-    expect(t.focus).toEqual({ id: "functional_3", name: "Functional strength 3" });
-    expect(t.items.map((i) => i.load)).toEqual(["bodyweight", "bodyweight", expect.any(Number), 8, 8]);
+    expect(t.focus).toEqual({ id: "functional_3", name: "Functional 3" });
+    expect(t.items.map((i) => i.load)).toEqual(["bodyweight", 10, 8, "bodyweight", "bodyweight", 15, 6, "bodyweight"]);
   });
 
   test("back hurts: supported stand-ins", async () => {
     const t = await plan("functional_1", { back: true });
     expect(ids(t)).toContain("bodyweight_box_squat");
     expect(ids(t)).toContain("dead_bug");
-    for (const s of packages[0]!.sessions) for (const i of (await plan(s.id, { back: true })).items) if (!i.skipped) expect(i.exercise.loads_back, i.exercise.id).toBeUndefined();
+    for (const s of packages.flatMap((p) => p.sessions)) for (const i of (await plan(s.id, { back: true })).items) if (!i.skipped) expect(i.exercise.loads_back, i.exercise.id).toBeUndefined();
   });
 
   test("knee mode without pain today: the one-legged moves become the squat to bench", async () => {
@@ -65,11 +65,41 @@ describe("the plan of a package session", () => {
   });
 
   test("knee hurts today: no leg training at all", async () => {
-    expect(ids(await plan("functional_2", { knee: "stop_legs" }))).toEqual(["landmine_press", "lat_pulldown", "pallof_press"]);
+    expect(ids(await plan("functional_2", { knee: "stop_legs" }))).toEqual(["db_floor_press", "lat_pulldown", "suitcase_carry", "landmine_press"]);
   });
 
   test("the 30-minute version keeps the first three", async () => {
-    expect(ids(await plan("functional_1", { short: true }))).toEqual(["goblet_squat", "glute_bridge", "incline_pushup"]);
+    expect(ids(await plan("functional_1", { short: true }))).toEqual(["goblet_squat", "incline_pushup", "cable_row"]);
+  });
+});
+
+describe("set counts and the ease-in", () => {
+  test("small moves stay at 2 sets when the main ones go to 3", async () => {
+    const now = new Date();
+    const first = await startSession(profile, "A", false, "full", "functional_1");
+    await finishSession(profile, first.id, 1);
+    const t = await plan("functional_1", { now: new Date(now.getTime() + 8 * 86_400_000).toISOString() });
+    expect(t.items.map((i) => i.sets)).toEqual([3, 3, 3, 3, 3, 2, 2]);
+  });
+
+  test("more than 2 weeks off: 2 sets of everything", async () => {
+    const first = await startSession(profile, "A", false, "full", "functional_1");
+    await finishSession(profile, first.id, 1);
+    const t = await plan("functional_2", { now: new Date(Date.now() + 16 * 86_400_000).toISOString() });
+    expect(new Set(t.items.map((i) => i.sets))).toEqual(new Set([2]));
+  });
+
+  test("the gentle package asks for 12-15 reps and adds no weight for 4 weeks, then 10-12", async () => {
+    const early = await plan("gentle_1");
+    expect(early.easing).toBe(true);
+    expect(early.items[0]).toMatchObject({ held: true, target: { reps: { min: 12, max: 15 } }, startReps: [12, 12] });
+    expect(early.cooldown.map((e) => e.id)).toEqual(expect.arrayContaining(["hip_flexor_stretch", "open_book_stretch"]));
+    const first = await startSession(profile, "A", false, "full", "gentle_1");
+    await finishSession(profile, first.id, 1);
+    const later = await plan("gentle_2", { now: new Date(Date.now() + 29 * 86_400_000).toISOString() });
+    expect(later.easing).toBe(false);
+    expect(later.items[2]).toMatchObject({ target: { reps: { min: 10, max: 12 } } });
+    expect((await plan("functional_1")).easing).toBe(false);
   });
 });
 
@@ -82,20 +112,20 @@ describe("the picker on Today", () => {
   };
   const button = (name: string) => [...page.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent?.trim()) === name)!;
 
-  test("pick Functional strength, then go back to Full body", async () => {
+  test("pick Functional, then go back to Reborn", async () => {
     await update("profiles", profile.id, { workout_package: null });
     const u = open();
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
     expect(u.queryByTestId("package-place")).toBeNull();
     click(button("Packages"));
-    expect(button("Full body").getAttribute("aria-pressed")).toBe("true");
-    click(button("Functional strength"));
-    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional strength"));
+    expect(button("Reborn").getAttribute("aria-pressed")).toBe("true");
+    click(button("Functional"));
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional"));
     expect(u.getByTestId("package-place").textContent).toBe("1 of 3");
     expect((await list("profiles"))[0]!.workout_package).toBe("functional");
 
     click(button("Packages"));
-    click(button("Full body"));
+    click(button("Reborn"));
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
     const sent = (await db.outbox.toArray()).map((e) => (e.payload as { workout_package?: string | null }).workout_package);
     // Null is sent, not left out. The outbox has no fixed order.
@@ -105,14 +135,14 @@ describe("the picker on Today", () => {
 
   test("a day under Just today is for this session only: the package stays yours", async () => {
     const u = open();
-    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional strength"));
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional"));
     pickPackage("Chest");
     expect(u.getByTestId("brief-title").textContent).toBe("Chest");
     expect(isPicked("Chest")).toBe(true);
-    expect(isPicked("Functional strength")).toBe(false);
-    expect(packageCard("Functional strength").textContent).toContain("Yours");
+    expect(isPicked("Functional")).toBe(false);
+    expect(packageCard("Functional").textContent).toContain("Yours");
     expect((await list("profiles"))[0]!.workout_package).toBe("functional");
-    pickPackage("Functional strength");
+    pickPackage("Functional");
     expect(u.getByTestId("package-place").textContent).toBe("1 of 3");
   });
 
@@ -126,7 +156,7 @@ describe("the picker on Today", () => {
 
   test("a hurt hand turns today into Legs & glutes", async () => {
     const u = open();
-    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional strength"));
+    await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional"));
     click(u.getByLabelText(/Hand or wrist hurts/));
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Legs & glutes"));
   });

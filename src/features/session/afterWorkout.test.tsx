@@ -106,7 +106,7 @@ describe("the picked body part on Today", () => {
     await waitFor(() => expect(screen.getByTestId("brief-title").textContent).toBe("Legs & glutes"));
     expect(isPicked("Legs & glutes")).toBe(true);
     expect(screen.getByTestId("picked-note").textContent).toBe("You picked Legs & glutes after your last workout.");
-    pickPackage("Full body");
+    pickPackage("Reborn");
     await waitFor(() => expect(screen.getByTestId("brief-title").textContent).toBe("Recommended"));
     expect(screen.queryByTestId("picked-note")).toBeNull();
   });

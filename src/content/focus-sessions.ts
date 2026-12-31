@@ -8,7 +8,7 @@ import type { Target } from "./schemas";
 export const focusIds = ["upper", "chest", "arms", "legs", "core", "grip", "functional", "barbell", "powerlifting"] as const;
 export type FocusId = (typeof focusIds)[number];
 
-export type FocusItem = { exercise: string; target: Target };
+export type FocusItem = { exercise: string; target: Target; /** Fewer sets than the day's count, for the small moves. */ sets?: number };
 export type FocusSession = { id: FocusId; name: string; why: string; /** The exercise whose photo is on its card. */ photo: string; items: FocusItem[] };
 
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
@@ -104,7 +104,7 @@ export const focusSessions: FocusSession[] = [
   },
   {
     id: "functional",
-    name: "Functional",
+    name: "Quick functional",
     why: "Everyday moves: sit and stand, lift, pull, carry",
     photo: "farmer_carry",
     items: [

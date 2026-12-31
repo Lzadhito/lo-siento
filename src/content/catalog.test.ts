@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { targetFor } from "../features/session/plan";
-import { patternFocus, slotVariants, missingMuscles, findExercise, allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, packages, fullBody, photosFor, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
+import { patternFocus, slotVariants, findExercise, allExercises, focusFor, focusSessions, focusIds, exercises, foods, homeMenus, wartegPacks, machines, packages, fullBody, photosFor, programs, programSwaps, replacements, sessionOrder, type Choice, type ProgramItem } from "./index";
 
 // Mirrors docs/CONTENT.md. If this list changes, the app owner approved a new exercise (CLAUDE.md rule 5).
 const ALLOWED_EXERCISE_IDS = [
@@ -10,7 +10,7 @@ const ALLOWED_EXERCISE_IDS = [
   "curl_up", "side_plank", "bird_dog",
   "bike_warmup", "incline_walk", "recumbent_bike", "elliptical", "flat_walk", "arm_bike", "stair_climber", "rowing_warmup",
   "zone2_cardio",
-  "easy_walk", "calf_stretch", "hamstring_stretch", "glute_stretch",
+  "easy_walk", "calf_stretch", "hamstring_stretch", "glute_stretch", "hip_flexor_stretch", "open_book_stretch",
 ];
 
 const isChoice = <T,>(v: T | Choice<T>): v is Choice<T> => typeof v === "object" && v !== null && "recommended" in v;
@@ -44,7 +44,7 @@ describe("content files", () => {
   test("references point at things that exist", () => {
     const exerciseIds = new Set(exercises.map((e) => e.id));
     const machineIds = new Set(machines.map((m) => m.id));
-    for (const p of programs) for (const i of p.items) for (const id of slotIds(i)) expect(exerciseIds.has(id)).toBe(true);
+    for (const p of programs) for (const i of p.items) for (const id of slotIds(i)) expect(allExercises.some((e) => e.id === id), id).toBe(true);
     for (const e of exercises) if (e.machine_id) expect(machineIds.has(e.machine_id)).toBe(true);
     for (const m of machines) for (const id of m.exercise_ids) expect(allExercises.some((e) => e.id === id), id).toBe(true);
     for (const id of sessionOrder.warmup.options) expect(exerciseIds.has(id)).toBe(true);
@@ -57,24 +57,17 @@ describe("programs match docs/CONTENT.md", () => {
   const byId = (id: string) => programs.find((p) => p.id === id)!;
 
   test("session A", () => {
-    expect(byId("A").items.map(slotId)).toEqual([
-      "leg_press", "chest_press", "lat_pulldown", "glute_bridge", "farmer_carry",
+    expect(byId("A").items.map((i) => [slotId(i), i.sets ?? 3])).toEqual([
+      ["leg_press", 3], ["chest_press", 3], ["chest_supported_db_row", 3], ["leg_curl", 3], ["shoulder_press", 3], ["standing_calf_raise", 2], ["db_curl", 2],
     ]);
-    expect(byId("A").items.map((i) => i.start_load)).toEqual([
-      { tier_1: 40, tier_2: 20 },
-      { tier_1: 20, tier_2: 10 },
-      { tier_1: 30, tier_2: 15 },
-      { tier_1: "bodyweight", tier_2: "bodyweight" },
-      { tier_1: 10, tier_2: 6 },
-    ]);
+    expect(byId("A").items.map((i) => i.start_load.tier_1)).toEqual([40, 20, 8, 15, 10, "bodyweight", 6]);
   });
 
   test("session B", () => {
-    expect(byId("B").items.map(slotId)).toEqual([
-      "goblet_squat", "shoulder_press", "cable_row", "leg_curl", "suitcase_carry",
+    expect(byId("B").items.map((i) => [slotId(i), i.sets ?? 3])).toEqual([
+      ["goblet_squat", 3], ["lat_pulldown", 3], ["db_floor_press", 3], ["glute_bridge", 3], ["reverse_fly", 3], ["standing_calf_raise", 2], ["triceps_pushdown", 2],
     ]);
-    expect(byId("B").items.map((i) => i.start_load.tier_1)).toEqual([8, 10, 25, 15, 8]);
-    expect(byId("B").items.slice(1).map((i) => i.start_load.tier_2)).toEqual([5, 15, 10, 5]);
+    expect(byId("B").items.map((i) => i.start_load.tier_1)).toEqual([8, 30, 8, "bodyweight", 4, "bodyweight", 10]);
   });
 
   test("every item has a load for tier_1 and tier_2", () => {
@@ -82,7 +75,7 @@ describe("programs match docs/CONTENT.md", () => {
   });
 
   test("hinge slot recommends the bridge, with the hip thrust as an option", () => {
-    const hinge = byId("A").items[3]!.exercise;
+    const hinge = byId("B").items[3]!.exercise;
     expect(isChoice(hinge)).toBe(true);
     expect(hinge).toMatchObject({ recommended: "glute_bridge", options: ["glute_bridge", "hip_thrust"] });
   });
@@ -95,13 +88,8 @@ describe("programs match docs/CONTENT.md", () => {
     });
   });
 
-  test("carries are timed and say per hand or per side", () => {
-    expect(byId("A").items[4]!.target).toEqual({ reps: null, seconds: 30, per: "hand" });
-    expect(byId("B").items[4]!.target).toEqual({ reps: null, seconds: 20, per: "side" });
-  });
-
-  test("load exercises target 10-12 reps", () => {
-    for (const p of programs) for (const i of p.items.slice(0, 4)) expect(i.target).toEqual({ reps: { min: 10, max: 12 }, seconds: null, per: null });
+  test("A and B target 10-12 reps", () => {
+    for (const p of programs) for (const i of p.items) expect(i.target).toEqual({ reps: { min: 10, max: 12 }, seconds: null, per: null });
   });
 
   test("warm-up is a choice of eight, easy bike recommended", () => {
@@ -244,20 +232,14 @@ describe("focus sessions (FB-024)", () => {
 describe("full body mix (FB-073)", () => {
   test("every slot of A and B has its own move first, and only back-friendly moves for the same muscle", () => {
     const slots = programs.flatMap((p) => p.items).map((i) => (typeof i.exercise === "string" ? i.exercise : i.exercise.recommended));
-    expect(Object.keys(slotVariants).sort()).toEqual([...slots].sort());
+    expect(Object.keys(slotVariants).sort()).toEqual([...new Set(slots)].sort());
     for (const [slot, ids] of Object.entries(slotVariants)) {
       expect(ids[0]).toBe(slot);
       for (const id of ids) expect(findExercise(id), id).toMatchObject({ pattern: findExercise(slot)!.pattern, kind: "load" });
     }
   });
-  test("the missing muscles are all the ones A and B don't train", () => {
-    const inProgram = new Set(Object.keys(slotVariants).map((id) => findExercise(id)!.pattern));
-    const missing = Object.keys(patternFocus).filter((p) => !inProgram.has(p));
-    expect(missingMuscles.flatMap((g) => Object.keys(g)).sort()).toEqual(missing.sort());
-    for (const g of missingMuscles) for (const [pattern, ids] of Object.entries(g)) for (const id of ids) expect(findExercise(id)?.pattern, id).toBe(pattern);
-  });
   test("nothing with a back pain chip, everything with a target and photos", () => {
-    for (const id of [...Object.values(slotVariants), ...missingMuscles.flatMap((g) => Object.values(g))].flat()) {
+    for (const id of Object.values(slotVariants).flat()) {
       expect(findExercise(id)!.heavy_back, id).toBeUndefined();
       expect(targetFor(id), id).not.toBeNull();
       expect(photosFor(id), id).not.toBeNull();
@@ -272,17 +254,22 @@ describe("packages (FB-063)", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const p of packages) expect(p.id).toMatch(/^[a-z][a-z0-9_]{0,31}$/);
   });
-  test("every session covers the body with five approved, back-friendly exercises", () => {
+  test("every session uses approved, back-friendly moves, once each, with their own targets", () => {
     for (const s of sessions) {
       const moves = s.items.map((i) => allExercises.find((e) => e.id === i.exercise)!);
-      expect(new Set(moves).size, s.id).toBe(5);
-      expect(moves.every((e) => e.kind === "load" && !e.heavy_back), s.id).toBe(true);
-      const patterns = moves.map((e) => e.pattern!);
-      expect([patterns[0], patterns[4]], s.id).toEqual(["squat", "carry"]);
-      expect(patterns[1], s.id).toMatch(/hinge|knee_flexion/);
-      expect(patterns[2], s.id).toMatch(/_push$/);
-      expect(patterns[3], s.id).toMatch(/_pull$/);
+      expect(moves.every((e) => e?.kind === "load" && !e.heavy_back), s.id).toBe(true);
+      expect(new Set(moves).size, s.id).toBe(moves.length);
       for (const i of s.items) expect(i.target, i.exercise).toEqual(targetFor(i.exercise));
+    }
+  });
+  test("whole-body days start with legs, a push and a pull, so the 30-minute version covers them", () => {
+    const whole = [programs.map((p) => p.items.map(slotId)), ...["functional", "gentle"].map((id) => packages.find((p) => p.id === id)!.sessions.map((s) => s.items.map((i) => i.exercise)))].flat();
+    for (const list of whole) {
+      const patterns = list.slice(0, 3).map((id) => findExercise(id)!.pattern!);
+      expect(patterns[0], list[0]).toBe("squat");
+      expect(patterns.slice(1).sort().join(), list[0]).toMatch(/_pull|_push/);
+      expect(patterns.slice(1).filter((p) => p.endsWith("_push"))).toHaveLength(1);
+      expect(patterns.slice(1).filter((p) => p.endsWith("_pull"))).toHaveLength(1);
     }
   });
   test("every card has a picture", () => {

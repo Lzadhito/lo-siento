@@ -75,7 +75,7 @@ describe("cooldown and weak muscles (FB-018, FB-015)", () => {
     expect(cooldown.queryByRole("list")).toBeNull();
     // Only the photos (FB-069) and the timers (FB-074) can be tapped; there is no button to finish it.
     expect(cooldown.getAllByRole("button").every((b) => /, full screen$|^Start timer: /.test(b.getAttribute("aria-label") ?? ""))).toBe(true);
-    expect(screen.getByText("0 of 8 done")).toBeTruthy();
+    expect(screen.getByText("0 of 10 done")).toBeTruthy();
   });
 
   test("chips mark a trained muscle after finishing", async () => {

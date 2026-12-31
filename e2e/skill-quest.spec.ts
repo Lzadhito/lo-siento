@@ -64,7 +64,7 @@ test("the carrying quest from picking it to using it, offline", async ({ page, c
 
   // The moves that build it are named on Today.
   await page.goto("/today");
-  await expect(page.getByTestId("quest-note")).toContainText("build your carry");
+  await expect(page.getByTestId("quest-note")).toContainText("builds your carry");
   await page.getByTestId("quest-note").evaluate((el) => el.scrollIntoView({ block: "start" }));
   await shot("3-today");
 

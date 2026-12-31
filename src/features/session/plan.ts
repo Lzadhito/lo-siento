@@ -1,11 +1,11 @@
-import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, missingMuscles, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
+import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, packageOf, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
-import { baseSets } from "../../domain/week/week";
+import { baseSets, daysBetween } from "../../domain/week/week";
 import { allowedToday, isRuledOut, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
 import { glutePick, nextInPackage, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
 import { waitedLongest } from "../../domain/session/variety";
 import { pushToday } from "../../domain/session/weak";
-import { KNEE_SQUAT_ID, KNEE_WARMUP_ID, SETS_FIRST_WEEK, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
+import { BREAK_DAYS, EASE_IN_REPS, KNEE_SQUAT_ID, KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
 import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
 import { prefill, type LastSet } from "../../domain/progression/guide";
@@ -20,7 +20,6 @@ import {
   heavySorenessLast,
   kneeModeNow,
   lastSetsFor,
-  lastTrained,
   lastTurn,
   loadFromKg,
   machineRow,
@@ -78,6 +77,8 @@ export type Today = {
   template: Template;
   /** FB-024: the ready-made focus session, or null for the recommended A or B. */
   focus: { id: string; name: string } | null;
+  /** In a package's first weeks: lighter, longer sets and no weight goes up by itself. */
+  easing: boolean;
   /** FB-039: the shorter-week change this session follows, or null. */
   catchUp: CatchUp | null;
   /** ±30-minute version: short warm-up, first 3 weighted exercises, no cardio (RULES.md, assumption). */
@@ -111,15 +112,16 @@ const pickChoice = <T,>(v: T | { recommended: T }): T =>
   typeof v === "object" && v !== null && "recommended" in v ? (v as { recommended: T }).recommended : (v as T);
 
 /** Bodyweight only: the bridge moves on to the hip thrust, the bar row gets harder with a lower bar, the rest with more time or reps. */
-const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
+const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel", "assisted_pullup_machine"]);
 /** Carries and holds count seconds: they add time first, then weight (FB-045). */
 export const isTimed = (e: Exercise) => (targetFor(e.id)?.seconds ?? null) !== null;
 /** Core moves and hangs have no kg field (FB-040). The bridge and the bar row do take a weight (FB-050). */
-const NO_KG = new Set(["dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
+// The assisted pull-up's weight helps, so the app's "more is harder" rules must not touch it.
+const NO_KG = new Set(["assisted_pullup_machine", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
 export const takesKg = (id: string) => !NO_KG.has(id);
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 /** Done without weight. The app never adds the first kilos to these by itself; a weight set by hand does continue. */
-const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl", "standing_calf_raise", "single_leg_calf_raise", "standing_leg_raise", "band_hip_adduction", "tibialis_raise", "seated_toe_raise"]);
+const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl", "standing_calf_raise", "single_leg_calf_raise", "standing_leg_raise", "band_hip_adduction", "tibialis_raise", "seated_toe_raise", "floor_get_up", "band_side_walk"]);
 /** FB-045: whether the app moves this exercise's weight by itself. */
 export const automaticLoad = (e: Exercise, load: Load) => !isBodyweightOnly(e.id) && !(load === "bodyweight" && NO_ADDED_WEIGHT.has(e.id));
 
@@ -136,6 +138,15 @@ const standInsFor = (slot: string) => {
   const roots = replacements.find((r) => r.id === slot)?.replaces ?? [slot];
   return allExercises.filter((e) => e.id !== slot && replacements.some((r) => r.id === e.id && r.replaces.some((x) => roots.includes(x))));
 };
+
+/** A package with an ease-in (the gentle one) is still in it: not started yet, or started too recently. */
+export function easingIn(sessionId: string | null | undefined, t: Training, now: string): boolean {
+  const pkg = packageOf(sessionId)?.pkg;
+  if (!pkg?.easeInDays) return false;
+  const ids = new Set(pkg.sessions.map((s) => s.id));
+  const first = finishedSessions(t).filter((s) => s.focus && ids.has(s.focus)).map((s) => s.finished_at!).sort()[0];
+  return !first || daysBetween(first, now) < pkg.easeInDays;
+}
 
 /** FB-063: the session that is due in this person's package, or null when they follow A and B. */
 export function dueInPackage(profile: Profile, t: Training): string | null {
@@ -230,7 +241,13 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   );
   const focusSession = findFocus(focus);
   const level = levelOf(profile);
-  const sets = setsForToday(baseSets(finished[0]?.finished_at ?? null, now, level.fullSetsFromStart), {
+  // Read as of the session's start, so nothing changes halfway or past midnight.
+  const startedAt = training.sessions.find((s) => s.id === sessionId)?.started_at ?? now;
+  const before = finished.filter((s) => s.id !== sessionId).map((s) => s.finished_at!).sort();
+  const lastAt = before.at(-1) ?? null;
+  const backFromBreak = lastAt !== null && daysBetween(lastAt, startedAt) > BREAK_DAYS;
+  const easing = easingIn(focus, training, startedAt);
+  const sets = setsForToday(baseSets(before[0] ?? null, startedAt, level.fullSetsFromStart, lastAt), {
     lowEnergy,
     heavySorenessLast: heavySorenessLast(training),
   });
@@ -245,17 +262,15 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
 
   const push = pushToday(weakMusclesNow(training), { reduced, back, short, knee: knee !== "none" });
   // FB-039: only the session the shorter week recommends gets the extra sets, on the same safe days as weak muscles.
-  // An open session is read as of its start, so it doesn't change halfway or past midnight.
-  const startedAt = training.sessions.find((s) => s.id === sessionId)?.started_at ?? now;
   const inTurn = turnPicker(training, { startedAt, sessionId, avoid, knee });
-  type Source = { exercise: string | { recommended: string }; target: Target; start_load?: Record<string, unknown> };
+  type Source = { exercise: string | { recommended: string }; target: Target; sets?: number; start_load?: Record<string, unknown> };
   // FB-073: full body keeps the muscles of A or B, with the move that waited longest for each.
   const source: Source[] = focusSession
     ? focusSession.items
     : program.items.map((item) => {
         const id = pickChoice(item.exercise);
         const pick = inTurn(slotVariants[id] ?? [id]) ?? id;
-        return pick === id ? item : { exercise: pick, target: targetFor(pick)! };
+        return pick === id ? item : { exercise: pick, target: targetFor(pick)!, ...(item.sets ? { sets: item.sets } : {}) };
       });
   const week = short ? null : catchUpAt(training, profile.sessions_per_week, startedAt);
   const catchUp = week && week.pick === weekPickOf(focus) ? week : null;
@@ -283,17 +298,20 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const last = history[0] ?? null;
     const kind = equipmentKind(e);
     const automatic = automaticLoad(e, load);
-    const held = increasesHeld({ lowEnergy, back, kneeRestsThis: kneeMode && isLegExercise(e.pattern), pregnant: profile.is_pregnant_or_breastfeeding });
+    const held = easing || increasesHeld({ lowEnergy, back, kneeRestsThis: kneeMode && isLegExercise(e.pattern), pregnant: profile.is_pregnant_or_breastfeeding });
     // A swap can cross muscle groups (FB-036), and a stand-in can count reps where the carry counts seconds.
-    const target = (swap || standIn ? targetFor(id) : null) ?? item.target;
+    const own = (swap || standIn ? targetFor(id) : null) ?? item.target;
+    // Easing in: more, lighter reps. Carries, holds and the few slow reps of a get-up stay as they are.
+    const target = easing && own.reps && own.reps.min >= EASE_IN_REPS.from ? { ...own, reps: { min: EASE_IN_REPS.min, max: EASE_IN_REPS.max } } : own;
+    const planned_sets = Math.min(sets, item.sets ?? sets);
     const bottom = isTimed(e) ? (target.seconds ?? 30) : (target.reps?.min ?? 10);
-    const start = prefill({ lastSets: last, load, bottom, plannedSets: sets, reduced, bonusLast: pushedLastTime(training, id, e.pattern) || caughtUpLastTime(training, profile.sessions_per_week, id, e.pattern) || tooEasyBefore(training, id) ? 1 : 0 });
+    const start = prefill({ lastSets: last, load, bottom, plannedSets: planned_sets, reduced: reduced || backFromBreak || item.sets !== undefined, bonusLast: pushedLastTime(training, id, e.pattern) || caughtUpLastTime(training, profile.sessions_per_week, id, e.pattern) || tooEasyBefore(training, id) ? 1 : 0 });
     // FB-015: one set on top of the plan for a weak muscle. It never stacks on a set already added.
     const pushed = e.pattern !== null && push.includes(e.pattern);
     const extra = gets(e.pattern);
     // FB-052: felt too easy last time, on the same safe days.
     const more = tooEasyLastTime(training, id, load) && pushToday([e.pattern ?? ""], { reduced, back, short, knee: knee !== "none" }).length > 0;
-    const count = pushed || extra || more ? Math.max(start.sets, sets + 1) : start.sets;
+    const count = pushed || extra || more ? Math.max(start.sets, planned_sets + 1) : start.sets;
     const startReps = Array.from({ length: count }, (_, i) => start.reps[i] ?? start.reps.at(-1)!);
     return {
       exercise: e,
@@ -318,18 +336,6 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     };
   };
   const mapped = source.map(toItem);
-  // FB-073: and the muscles that A and B miss, one from each group, a weak one first. Not in the first week, not on the
-  // days without extra work (RULES.md "Weak muscles"), and not on top of a shorter week's extra sets.
-  const firstWeek = baseSets(finished[0]?.finished_at ?? null, startedAt) === SETS_FIRST_WEEK;
-  if (!focusSession && !firstWeek && !catchUp?.extra.length) {
-    for (const group of missingMuscles) {
-      const open = pushToday(Object.keys(group), { reduced, back, short, knee: knee !== "none" }).filter((p) => inTurn(group[p]!));
-      const weak = open.filter((p) => push.includes(p));
-      const muscle = waitedLongest(weak.length ? weak : open, (p) => lastTrained(training, p));
-      const pick = muscle && inTurn(group[muscle]!);
-      if (pick) mapped.push(toItem({ exercise: pick, target: targetFor(pick)! }));
-    }
-  }
   // A weak muscle that the recommended session doesn't train gets one exercise for it, from the other session,
   // or from a focus session when neither has it (calves, FB-062), or straight from the exercise list (FB-068).
   // Focus sessions were picked by the person, so nothing is added to them.
@@ -357,6 +363,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   return {
     template,
     focus: focusSession ? { id: focusSession.id, name: focusSession.name } : null,
+    easing,
     catchUp,
     short,
     warmupMinutes: short ? SHORT_WARMUP_MINUTES : sessionOrder.warmup_minutes,
@@ -376,6 +383,9 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     items,
     cardio: { exercise: exercise(sessionOrder.cardio.exercise_id), minutes: sessionOrder.cardio.minutes },
     // FB-018: on a sore day only the walk (the first move) stays.
-    cooldown: (knee !== "none" || hand !== "none" || back ? sessionOrder.cooldown.exercise_ids.slice(0, 1) : sessionOrder.cooldown.exercise_ids).map(exercise),
+    cooldown: (knee !== "none" || hand !== "none" || back
+      ? sessionOrder.cooldown.exercise_ids.slice(0, 1)
+      : [...sessionOrder.cooldown.exercise_ids, ...(packageOf(focusSession?.id)?.pkg.cooldown ?? [])]
+    ).map(exercise),
   };
 }

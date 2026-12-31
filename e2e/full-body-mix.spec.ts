@@ -29,10 +29,10 @@ const seed = (page: Page, sessions: { day: string; template: "A" | "B"; exercise
     db.close();
   }, sessions);
 
-const A: [string, string][] = [["leg_press", "squat"], ["chest_press", "horizontal_push"], ["lat_pulldown", "vertical_pull"], ["glute_bridge", "hinge"], ["farmer_carry", "carry"]];
-const B: [string, string][] = [["goblet_squat", "squat"], ["shoulder_press", "vertical_push"], ["cable_row", "horizontal_pull"], ["leg_curl", "knee_flexion"], ["suitcase_carry", "carry"]];
+const A: [string, string][] = [["leg_press", "squat"], ["chest_press", "horizontal_push"], ["chest_supported_db_row", "horizontal_pull"], ["leg_curl", "knee_flexion"], ["shoulder_press", "vertical_push"], ["standing_calf_raise", "calf_raise"], ["db_curl", "elbow_flexion"]];
+const B: [string, string][] = [["goblet_squat", "squat"], ["lat_pulldown", "vertical_pull"], ["db_floor_press", "horizontal_push"], ["glute_bridge", "hinge"], ["reverse_fly", "rear_fly"], ["standing_calf_raise", "calf_raise"], ["triceps_pushdown", "elbow_extension"]];
 
-test("the next A has other moves for the same muscles, and two for the muscles that were missing", async ({ page, context }) => {
+test("the next A has other moves for the same muscles, seven again", async ({ page, context }) => {
   await page.clock.setFixedTime(new Date("2026-12-14T05:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -48,7 +48,7 @@ test("the next A has other moves for the same muscles, and two for the muscles t
     await page.screenshot({ path: `${shots}/${name}.png` });
   };
   await page.goto("/today");
-  await expect(slides).toHaveCount(5);
+  await expect(slides).toHaveCount(7);
   const first = await names();
   await shot("1-first");
 
@@ -58,10 +58,10 @@ test("the next A has other moves for the same muscles, and two for the muscles t
   await expect(slides).toHaveCount(7);
   const next = await names();
   expect(next.filter((n) => first.includes(n))).toEqual([]);
-  await expect(page.getByTestId("session-card")).toContainText("About 60 minutes");
+  await expect(page.getByTestId("session-card")).toContainText("About 60 to 70 minutes");
   await shot("2-next");
 
   // Starting keeps the mix that Today showed.
   await page.getByRole("button", { name: "Start session" }).click();
-  for (const name of ["Split squat", "Dumbbell floor press", "Seated dumbbell curl", "Seated lateral raise"]) await expect(page.getByRole("article", { name })).toBeAttached();
+  for (const name of ["Split squat", "Standing cable chest press", "Seated row machine", "Hammer curl"]) await expect(page.getByRole("article", { name })).toBeAttached();
 });

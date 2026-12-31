@@ -30,15 +30,15 @@ for (const dark of [false, true]) {
     // Every name fits its card on a narrow phone (FB-072).
     expect(await sheet.locator("button.card").evaluateAll((all) => all.filter((c) => c.scrollWidth > c.clientWidth).map((c) => c.textContent))).toEqual([]);
     await shot("package-sheet");
-    await sheet.getByRole("button", { name: "Functional strength" }).click();
+    await sheet.getByRole("button", { name: "Functional", exact: true }).click();
     await expect(sheet).toBeHidden();
-    await expect(title).toHaveText("Functional strength");
+    await expect(title).toHaveText("Functional");
     await expect(page.getByTestId("package-place")).toHaveText("1 of 3");
     await page.getByTestId("session-card").evaluate((e) => e.scrollIntoView());
     await shot("package-1");
 
     await page.getByRole("button", { name: "Start session" }).click();
-    await expect(page.getByRole("heading", { name: "Functional strength 1", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Functional 1", exact: true })).toBeVisible();
     // Finished straight in the phone's store, so the test stays on what comes next.
     await page.evaluate(async () => {
       const name = (await indexedDB.databases()).map((d) => d.name!).find((n) => !n.includes("workbox"))!;
@@ -61,7 +61,7 @@ for (const dark of [false, true]) {
     await shot("package-2");
 
     await page.getByRole("button", { name: "Packages", exact: true }).click();
-    await sheet.getByRole("button", { name: "Full body" }).click();
+    await sheet.getByRole("button", { name: "Reborn" }).click();
     await expect(title).toHaveText("Recommended");
   });
 }

@@ -140,7 +140,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     await u.findByRole("heading", { name: "Quick check first" });
     expect(slides(u)).toContain("Leg press");
     tap(u, "Knee hurts");
-    expect(slides(u)).toEqual(["Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]);
+    expect(slides(u)).toEqual(["Machine chest press", "Chest-supported dumbbell row", "Machine shoulder press", "Seated dumbbell curl"]);
     expect(packageCard("Legs & glutes").disabled).toBe(true);
     expect(u.getByTestId("check-notes").textContent).toMatch(/needs a rest day/);
     tap(u, "Knee hurts");
@@ -169,7 +169,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     tap(u, "Knee hurts");
     tap(u, "Hand or wrist hurts");
     expect(isPicked("Core")).toBe(true);
-    expect(isPicked("Full body")).toBe(false);
+    expect(isPicked("Reborn")).toBe(false);
     expect(slides(u)).toEqual(["Glute bridge", "Dead bug", "Plank"]);
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
@@ -180,7 +180,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
   test("a sore back drops carries, swaps the cable row for a supported row and holds the weights", async () => {
     const u = renderAt("/today");
     await u.findByRole("heading", { name: "Quick check first" });
-    pickPackage("Functional");
+    pickPackage("Quick functional");
     tap(u, "Back hurts");
     expect(slides(u)).toEqual(["Bodyweight squat to bench", "Glute bridge", "Chest-supported dumbbell row", "Dead bug"]);
     expect(u.getByTestId("check-notes").textContent).toMatch(/no carries/);
@@ -212,7 +212,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     u.unmount();
     const again = renderAt("/today");
     await again.findByRole("button", { name: "Resume session" });
-    expect(slides(again)).toEqual(["Machine chest press", "Lat pulldown", "Glute bridge", "Farmer carry"]);
+    expect(slides(again)).toEqual(["Machine chest press", "Chest-supported dumbbell row", "Machine shoulder press", "Seated dumbbell curl"]);
   });
 });
 
@@ -224,7 +224,7 @@ describe("a session", () => {
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
     // FB-014: one page, a tab per section.
     expect(u.getByRole("heading", { name: "Core" })).toBeTruthy();
-    expect(within(u.getByRole("navigation", { name: "Sections" })).getAllByRole("tab")).toHaveLength(10);
+    expect(within(u.getByRole("navigation", { name: "Sections" })).getAllByRole("tab")).toHaveLength(12);
     fireEvent.click(within(u.getByRole("article", { name: "Warm-up" })).getByRole("button", { name: "Done, next" }));
     flush();
     expect(u.getByRole("tab", { name: /Warm-up/ }).textContent).toMatch(/✓/);
@@ -320,7 +320,7 @@ describe("session focus (FB-024)", () => {
   test("Recommended is picked by default; picking a focus changes the brief", async () => {
     const u = renderAt("/today");
     expect((await u.findByTestId("brief-title")).textContent).toBe("Recommended");
-    expect(isPicked("Full body")).toBe(true);
+    expect(isPicked("Reborn")).toBe(true);
     pickPackage("Chest");
     expect(u.getByTestId("brief-title").textContent).toBe("Chest");
     expect(u.getByText("Incline push-up on a bench")).toBeTruthy();

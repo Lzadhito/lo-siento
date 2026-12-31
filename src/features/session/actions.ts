@@ -6,7 +6,7 @@ import { increasesHeld, kgOf, nextLoad, tooEasyLoad, workingLoad, type Load, typ
 import type { Template } from "../../domain/session/session";
 import { findExercise } from "../../content";
 import { newLevels } from "../progress/strength";
-import { automaticLoad, targetFor } from "./plan";
+import { automaticLoad, easingIn, targetFor } from "./plan";
 import { isLegExercise } from "../../domain/safety/safety";
 import {
   equipmentKind,
@@ -153,7 +153,7 @@ export async function finishSession(profile: Profile, sessionId: string, sorenes
     const rules = {
       kind: equipmentKind(ex),
       calibrating: before < CALIBRATION_SESSIONS,
-      held: increasesHeld({ lowEnergy: check?.lowEnergy ?? false, back: check?.back ?? false, kneeRestsThis: kneeMode && isLegExercise(ex.pattern), pregnant: profile.is_pregnant_or_breastfeeding }),
+      held: easingIn(session?.focus, t, session?.started_at ?? now) || increasesHeld({ lowEnergy: check?.lowEnergy ?? false, back: check?.back ?? false, kneeRestsThis: kneeMode && isLegExercise(ex.pattern), pregnant: profile.is_pregnant_or_breastfeeding }),
       needsAnswer: ex.heavy_back === true,
       seconds: targetFor(id)?.seconds ?? null,
     };

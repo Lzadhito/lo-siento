@@ -11,7 +11,7 @@ export const machines: Machine[] = [
   { id: "cable_row_machine", name_id: "Seated cable row", aliases: [], body_group: "back", image: null, exercise_ids: ["cable_row"] },
   { id: "leg_curl_machine", name_id: "Seated leg curl", aliases: [], body_group: "legs", image: null, exercise_ids: ["leg_curl"] },
   // cp04 replacements (for review).
-  { id: "cable_station", name_id: "Cable machine", aliases: ["Cable crossover"], body_group: "back", image: null, exercise_ids: ["cable_chest_press", "single_arm_cable_pulldown", "pallof_press", "triceps_pushdown", "cable_curl", "face_pull"] },
+  { id: "cable_station", name_id: "Cable machine", aliases: ["Cable crossover"], body_group: "back", image: null, exercise_ids: ["cable_chest_press", "single_arm_cable_pulldown", "pallof_press", "triceps_pushdown", "cable_curl", "face_pull", "cable_lateral_raise", "straight_arm_pulldown", "cable_external_rotation", "cable_pull_through"] },
   { id: "glute_drive_machine", name_id: "Glute drive", aliases: ["Hip thrust machine"], body_group: "legs", image: null, exercise_ids: ["glute_drive_machine"] },
   { id: "row_machine", name_id: "Seated row machine", aliases: ["Chest-supported row"], body_group: "back", image: null, exercise_ids: ["machine_row"] },
   { id: "lying_leg_curl_machine", name_id: "Lying leg curl", aliases: [], body_group: "legs", image: null, exercise_ids: ["lying_leg_curl"] },
@@ -30,6 +30,10 @@ export const machines: Machine[] = [
   { id: "reverse_fly_machine", name_id: "Reverse fly", aliases: ["Rear delt", "Pec deck"], body_group: "shoulders", image: null, exercise_ids: ["reverse_fly_machine"] },
   { id: "hip_abduction_machine", name_id: "Hip abduction", aliases: ["Abductor", "Outer thigh"], body_group: "legs", image: null, exercise_ids: ["hip_abduction_machine"] },
   { id: "hip_adduction_machine", name_id: "Hip adduction", aliases: ["Adductor", "Inner thigh"], body_group: "legs", image: null, exercise_ids: ["hip_adduction_machine"] },
+  // The workout packages (openspec more-packages).
+  { id: "leg_extension_machine", name_id: "Leg extension", aliases: [], body_group: "legs", image: null, exercise_ids: ["leg_extension_machine"] },
+  { id: "chest_fly_machine", name_id: "Chest fly", aliases: ["Pec deck", "Butterfly"], body_group: "chest", image: null, exercise_ids: ["chest_fly_machine"] },
+  { id: "assisted_pullup_machine", name_id: "Assisted pull-up", aliases: ["Gravitron"], body_group: "back", image: null, exercise_ids: ["assisted_pullup_machine"] },
   { id: "stationary_bike", name_id: "Stationary bike", aliases: [], body_group: "cardio", image: null, exercise_ids: ["bike_warmup"] },
   { id: "treadmill", name_id: "Treadmill", aliases: [], body_group: "cardio", image: null, exercise_ids: ["incline_walk", "flat_walk"] },
   { id: "recumbent_bike", name_id: "Recumbent bike", aliases: [], body_group: "cardio", image: null, exercise_ids: ["recumbent_bike"] },
