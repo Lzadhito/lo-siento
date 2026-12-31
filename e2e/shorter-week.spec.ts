@@ -58,7 +58,7 @@ for (const dark of [false, true]) {
     // The person's own pick wins and says nothing about the week.
     await pickPackage(page, "Chest");
     await expect(note).toBeHidden();
-    await pickPackage(page, "Full body");
+    await pickPackage(page, "Reborn");
 
     await page.getByRole("button", { name: "Start session" }).click();
     await expect(page.getByRole("heading", { name: "Upper body", exact: true })).toBeVisible();

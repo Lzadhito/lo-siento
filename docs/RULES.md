@@ -188,7 +188,7 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - Focus sessions (FB-024) count for the week but don't move the A/B rotation.
 - With a package picked (FB-063), the recommendation is the session after the last finished one of that package, the first when there is none. Other workouts and days off don't move it, and A and B keep their own turn. A shorter week can still recommend Upper body or Legs & glutes for a day; the package waits.
 - A move marked for 2 sets gets no more than 2 on a normal day. More than 2 weeks since the last workout: 2 sets of everything that day.
-- Gentle strength, first 4 weeks from its first finished session: 10-12 rep moves ask for 12-15 and no weight goes up by itself.
+- Unbreakable (`gentle`), first 4 weeks from its first finished session: 10-12 rep moves ask for 12-15 and no weight goes up by itself.
 
 ## Full body mix (FB-073) **(assumption)**
 The recommended full body session is a new mix each time. A and B still take turns and set the muscles; lists are in `CONTENT.md` "Full body mix".

@@ -4,4 +4,5 @@
 - [x] Set counts, break restart, ease-in
 - [x] Weekly sets test
 - [x] Docs, typecheck, unit tests, build, e2e
-- [ ] Final names; physiotherapist check
+- [x] Final names
+- [ ] Physiotherapist check
