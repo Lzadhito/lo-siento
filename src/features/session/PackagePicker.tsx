@@ -54,7 +54,7 @@ const pressed = (on: boolean) => (on ? "true" : "false");
 function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
-  const plans = [fullBody, ...packages];
+  const plans = [fullBody, ...packages.filter((p) => !p.mergedInto)];
   const onPlan = (id: string | null) => props.today === null && props.saved === id;
   return (
     <Portal>

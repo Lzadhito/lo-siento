@@ -45,7 +45,7 @@ describe("the plan of a package session", () => {
   test("new moves bring their own start loads", async () => {
     const t = await plan("functional_3");
     expect(t.focus).toEqual({ id: "functional_3", name: "Functional 3" });
-    expect(t.items.map((i) => i.load)).toEqual(["bodyweight", 10, 8, "bodyweight", "bodyweight", 15, 6, "bodyweight"]);
+    expect(t.items.map((i) => i.load)).toEqual([40, 10, 8, "bodyweight", "bodyweight", 15, 4, "bodyweight"]);
   });
 
   test("back hurts: supported stand-ins", async () => {
@@ -60,16 +60,16 @@ describe("the plan of a package session", () => {
     await savePain(profile, s.id, "knee", { score: 4 });
     await finishSession(profile, s.id, 1);
     expect(ids(await plan("functional_2"))[0]).toBe("bodyweight_box_squat");
-    expect(ids(await plan("functional_3"))[0]).toBe("bodyweight_box_squat");
+    expect(ids(await plan("functional_3"))[0]).toBe("leg_press");
     expect(ids(await plan("functional_1"))[0]).toBe("goblet_squat");
   });
 
   test("knee hurts today: no leg training at all", async () => {
-    expect(ids(await plan("functional_2", { knee: "stop_legs" }))).toEqual(["db_floor_press", "lat_pulldown", "suitcase_carry", "landmine_press"]);
+    expect(ids(await plan("functional_2", { knee: "stop_legs" }))).toEqual(["db_floor_press", "lat_pulldown", "suitcase_carry", "landmine_press", "reverse_wrist_curl"]);
   });
 
   test("the 30-minute version keeps the first three", async () => {
-    expect(ids(await plan("functional_1", { short: true }))).toEqual(["goblet_squat", "incline_pushup", "cable_row"]);
+    expect(ids(await plan("functional_1", { short: true }))).toEqual(["goblet_squat", "incline_pushup", "chest_supported_db_row"]);
   });
 });
 
@@ -79,7 +79,7 @@ describe("set counts and the ease-in", () => {
     const first = await startSession(profile, "A", false, "full", "functional_1");
     await finishSession(profile, first.id, 1);
     const t = await plan("functional_1", { now: new Date(now.getTime() + 8 * 86_400_000).toISOString() });
-    expect(t.items.map((i) => i.sets)).toEqual([3, 3, 3, 3, 3, 2, 2]);
+    expect(t.items.map((i) => i.sets)).toEqual([3, 3, 3, 3, 3, 2, 2, 2]);
   });
 
   test("more than 2 weeks off: 2 sets of everything", async () => {
@@ -89,17 +89,25 @@ describe("set counts and the ease-in", () => {
     expect(new Set(t.items.map((i) => i.sets))).toEqual(new Set([2]));
   });
 
-  test("the gentle package asks for 12-15 reps and adds no weight for 4 weeks, then 10-12", async () => {
-    const early = await plan("gentle_1");
+  test("Functional asks for 12-15 reps and adds no weight for 4 weeks, then 10-12", async () => {
+    const early = await plan("functional_1");
     expect(early.easing).toBe(true);
     expect(early.items[0]).toMatchObject({ held: true, target: { reps: { min: 12, max: 15 } }, startReps: [12, 12] });
     expect(early.cooldown.map((e) => e.id)).toEqual(expect.arrayContaining(["hip_flexor_stretch", "open_book_stretch"]));
-    const first = await startSession(profile, "A", false, "full", "gentle_1");
+    const first = await startSession(profile, "A", false, "full", "functional_1");
     await finishSession(profile, first.id, 1);
-    const later = await plan("gentle_2", { now: new Date(Date.now() + 29 * 86_400_000).toISOString() });
+    const later = await plan("functional_2", { now: new Date(Date.now() + 29 * 86_400_000).toISOString() });
     expect(later.easing).toBe(false);
     expect(later.items[2]).toMatchObject({ target: { reps: { min: 10, max: 12 } } });
-    expect((await plan("functional_1")).easing).toBe(false);
+    expect((await plan("push_pull_1")).easing).toBe(false);
+  });
+
+  test("a saved Gentle strength pick follows Functional, and its weeks count", async () => {
+    await update("profiles", profile.id, { workout_package: "gentle" });
+    const old = await startSession(profile, "A", false, "full", "gentle_1");
+    await finishSession(profile, old.id, 1);
+    expect(dueInPackage((await list("profiles"))[0]!, await training())).toBe("functional_1");
+    expect((await plan("functional_1", { now: new Date(Date.now() + 29 * 86_400_000).toISOString() })).easing).toBe(false);
   });
 });
 
