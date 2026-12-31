@@ -164,12 +164,12 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 
 **Full body split** (`upper_lower`, 4 days a week)
 
-Full body split: the four days are the muscles Chest, Thighs, Back and Glutes (`RULES.md` "Muscle rounds").
+Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULES.md` "Muscle rounds"). Thighs and glutes share one day and arms have their own (owner, 31 Dec). A saved workout from the old Glutes day counts as Legs.
 
-- Upper, chest focus: Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Seated lateral raise, Triceps pushdown (2 sets), Seated dumbbell curl (2 sets)
-- Lower, thigh focus: Leg press, Seated leg curl, Leg extension machine, Glute bridge, Standing calf raise
-- Upper, back focus: Seated cable row, Dumbbell floor press, Assisted pull-up machine, Machine shoulder press, Incline reverse fly, Hammer curl (2 sets), Seated overhead triceps extension (2 sets)
-- Lower, glute focus: Glute bridge, Reverse lunge, Lying leg curl, Hip abduction machine, Seated calf raise
+- Chest (upper, chest focus): Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Chest fly machine
+- Legs (thighs, glutes and calves): Leg press, Glute bridge, Seated leg curl, Reverse lunge, Leg extension machine (2 sets), Hip abduction machine (2 sets), Standing calf raise (2 sets), Seated calf raise (2 sets)
+- Back (upper, back focus): Seated cable row, Dumbbell floor press, Assisted pull-up machine, Machine shoulder press, Incline reverse fly
+- Arms (biceps, triceps and side shoulders): Seated dumbbell curl, Triceps pushdown, Hammer curl, Seated overhead triceps extension, Seated lateral raise
 
 **Push & Pull** (`push_pull`, 4 days a week)
 
