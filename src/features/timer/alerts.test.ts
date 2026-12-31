@@ -105,7 +105,7 @@ describe("a rest that ends", () => {
     expect(vibrate).toHaveBeenCalledTimes(1);
   });
 
-  test("off screen: the long alarm rings and a notification buzzes", async () => {
+  test("off screen: the beep plays and a notification buzzes", async () => {
     setAlerts("rest", [moment(60)]);
     show("hidden");
     await vi.advanceTimersByTimeAsync(60_000);

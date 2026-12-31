@@ -1,11 +1,13 @@
-// FB-070: the sound for when the app is off screen. It is longer than 5 seconds on purpose: Chrome on Android then asks
-// for full audio focus, which pauses the music or video of the app in front. Shorter sounds only turn it down.
+// FB-070: the sound for when the app is off screen. One short beep on purpose (FB-092): Chrome on Android only turns
+// other apps' sound down for anything under 5 seconds, so music or video carries on by itself.
 // Made here, not shipped as a file, so there is nothing to download.
 
-export const ALARM_SECONDS = 8;
+export const ALARM_SECONDS = 0.4;
 const RATE = 22050;
+/** Seconds of fade at each end, so the beep doesn't click. */
+const FADE = 0.01;
 
-/** Two beeps a second, as a WAV file. */
+/** One beep, as a WAV file. */
 function wav(): Blob {
   const samples = ALARM_SECONDS * RATE;
   const data = new DataView(new ArrayBuffer(44 + samples * 2));
@@ -23,9 +25,9 @@ function wav(): Blob {
   text(36, "data");
   data.setUint32(40, samples * 2, true);
   for (let i = 0; i < samples; i++) {
-    const t = (i / RATE) % 1;
-    const pitch = t < 0.2 ? 880 : t >= 0.25 && t < 0.55 ? 1318.5 : 0;
-    data.setInt16(44 + i * 2, pitch ? Math.sin((2 * Math.PI * pitch * i) / RATE) * 0x6000 : 0, true);
+    const t = i / RATE;
+    const loud = Math.min(1, t / FADE, (ALARM_SECONDS - t) / FADE);
+    data.setInt16(44 + i * 2, Math.sin(2 * Math.PI * 880 * t) * loud * 0x6000, true);
   }
   return new Blob([data], { type: "audio/wav" });
 }
@@ -42,7 +44,7 @@ export function unlockAlarm(): void {
     void Promise.resolve(a.play())
       .then(() => {
         primed = true;
-        // It may have started ringing for real in the meantime.
+        // It may have started beeping for real in the meantime.
         if (!a.muted) return;
         a.pause();
         a.currentTime = 0;

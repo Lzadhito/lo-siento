@@ -23,7 +23,7 @@ test("the end of a rest rings and vibrates, and Settings turns it off (FB-070)",
     s.alarms = [];
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      if (!this.muted) this.addEventListener("playing", () => s.alarms.push(Math.round(this.duration)), { once: true });
+      if (!this.muted) this.addEventListener("playing", () => s.alarms.push(Math.round(this.duration * 10) / 10), { once: true });
       return play.call(this);
     };
     let hidden = false;
@@ -66,11 +66,11 @@ test("the end of a rest rings and vibrates, and Settings turns it off (FB-070)",
   const alarms = () => page.evaluate(() => (window as never as { alarms: number[] }).alarms);
   expect(await alarms()).toEqual([]);
 
-  // Off screen, the next rest (another exercise) ends with the long alarm, long enough to pause another app.
+  // Off screen, the next rest (another exercise) ends with one beep, too short to pause another app.
   await page.getByRole("button", { name: "Log set 1" }).first().click();
   await expect(rest).toBeVisible();
   await page.evaluate(() => (window as never as { hide: (h: boolean) => void }).hide(true));
-  await expect.poll(alarms, { timeout: 70_000 }).toEqual([8]);
+  await expect.poll(alarms, { timeout: 70_000 }).toEqual([0.4]);
   await page.evaluate(() => (window as never as { hide: (h: boolean) => void }).hide(false));
 
   await page.goto("/settings");
