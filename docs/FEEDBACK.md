@@ -111,6 +111,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-098 | 2026-12-31 | idea | On a finished session, a button to easily post to Instagram (see FB-096) | share | P2 | new | | Todo, recorded only: not planned or built yet. Radhiyya's edit confirmed "ig" means Instagram. |
 | FB-099 | 2026-12-31 | tweak | Remove the "+ Add an activity" button in the calendar | app | P2 | new | | Todo, recorded only: not planned or built yet. The button is `addClass` in `src/features/classes/ClassDay.tsx`. |
 | FB-100 | 2026-12-31 | idea | No fixed days: change the week plan to "X days of Y target this week" | progress | P2 | new | | Todo, recorded only: not planned or built yet. Radhiyya's ask: wordsmith the copy and learn the psychology and gamification behind it first. |
+| FB-101 | 2026-12-31 | idea | Cancel a workout | session | P2 | new | | Todo, recorded only: not planned or built yet. Separate from FB-095 (undo a workout already marked done). Which case is meant (planned, started, or done) is not yet clear. |
 
 ## Done / Dropped (archive)
 
