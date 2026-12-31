@@ -2,7 +2,7 @@ import { allExercises, exercises, findExercise, findFocus, findPackage, focusSes
 import type { Profile } from "../../data/types";
 import { baseSets, daysBetween } from "../../domain/week/week";
 import { allowedToday, isRuledOut, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
-import { glutePick, nextInPackage, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
+import { glutePick, muscleRound, nextInPackage, nextTemplate, shortItems, warmupChoices, type Template } from "../../domain/session/session";
 import { waitedLongest } from "../../domain/session/variety";
 import { pushToday } from "../../domain/session/weak";
 import { BREAK_DAYS, EASE_IN_REPS, KNEE_SQUAT_ID, KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
@@ -151,7 +151,18 @@ export function easingIn(sessionId: string | null | undefined, t: Training, now:
 /** FB-063: the session that is due in this person's package, or null when they follow A and B. */
 export function dueInPackage(profile: Profile, t: Training): string | null {
   const pkg = findPackage(profile.workout_package);
-  return pkg ? nextInPackage(pkg.sessions.map((s) => s.id), finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null }))) : null;
+  if (!pkg) return null;
+  const split = splitRound(profile, t);
+  return split ? split.next : nextInPackage(pkg.sessions.map((s) => s.id), finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null })));
+}
+
+/** This person's muscle round, or null when their package isn't a full body split. A muscle counts once a set is logged. */
+export function splitRound(profile: Profile, t: Training) {
+  const pkg = findPackage(profile.workout_package);
+  if (!pkg?.muscles) return null;
+  const worked = new Set(t.sets.map((s) => s.session_id));
+  const trained = finishedSessions(t).filter((s) => worked.has(s.id)).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null }));
+  return { pkg, ...muscleRound(pkg.sessions.map((s) => s.id), trained) };
 }
 
 export type TodayInput = {

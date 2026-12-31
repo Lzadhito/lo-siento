@@ -1,0 +1,67 @@
+import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { memoryHistory } from "@solidjs/router";
+import { flush } from "solid-js";
+import { beforeEach, describe, expect, test } from "vitest";
+import { App } from "../../app/App";
+import { createAppRouter } from "../../app/router";
+import { db } from "../../data/db";
+import { create } from "../../data/repo";
+import type { Profile } from "../../data/types";
+import { finishSession, logSet, startSession } from "./actions";
+import { readTraining } from "./history";
+import { dueInPackage, splitRound } from "./plan";
+
+const base = {
+  user_id: null, household_id: null, display_name: "Sam", sex: "M" as const, birth_year: 1990, height_cm: 170, weight_kg: 70,
+  activity_factor: 1.375, sessions_per_week: 4, tier: "tier_1", is_pregnant_or_breastfeeding: false, share_with_partner: false,
+};
+let profile: Profile;
+beforeEach(async () => {
+  await Promise.all([...db.tables].map((t) => t.clear()));
+  profile = await create("profiles", { ...base, workout_package: "upper_lower" });
+});
+
+const training = () => readTraining(profile.id);
+/** A finished split session with one logged set, unless `empty`. */
+async function train(n: number, empty = false) {
+  const s = await startSession(profile, "A", false, "full", `upper_lower_${n}`);
+  if (!empty) await logSet(profile, s.id, "chest_press", "horizontal_push", 1, 10, 10, 2);
+  await finishSession(profile, s.id, 1);
+  await new Promise((r) => setTimeout(r, 2));
+}
+
+describe("muscle rounds", () => {
+  test("suggests an untrained muscle, also after a free pick or a repeat", async () => {
+    expect(dueInPackage(profile, await training())).toBe("upper_lower_1");
+    await train(3);
+    expect(dueInPackage(profile, await training())).toBe("upper_lower_4");
+    await train(3);
+    await train(4);
+    expect(dueInPackage(profile, await training())).toBe("upper_lower_1");
+    expect(splitRound(profile, await training())!.done).toEqual(["upper_lower_3", "upper_lower_4"]);
+  });
+
+  test("the round ends when every muscle was trained", async () => {
+    for (const n of [2, 1, 4, 3]) await train(n);
+    expect(splitRound(profile, await training())).toMatchObject({ done: [], justCompleted: true, next: "upper_lower_4" });
+  });
+
+  test("a session with no logged set doesn't count; other packages have no rounds", async () => {
+    await train(1, true);
+    expect(dueInPackage(profile, await training())).toBe("upper_lower_1");
+    expect(splitRound({ ...profile, workout_package: "push_pull" }, await training())).toBeNull();
+  });
+});
+
+test("Today names the last muscle and lets any muscle be picked", async () => {
+  await train(1);
+  const u = render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
+  await waitFor(() => expect(u.getByTestId("muscle-line").textContent).toBe("Last time: Chest. Next up: Thighs."));
+  expect(u.getByTestId("package-place").textContent).toBe("Thighs");
+  const chest = [...u.getByTestId("muscle-picker").querySelectorAll("button")][0]!;
+  expect(chest.textContent).toContain("Done");
+  fireEvent.click(chest);
+  flush();
+  expect(u.getByTestId("package-place").textContent).toBe("Chest");
+  expect(chest.getAttribute("aria-pressed")).toBe("true");
+});

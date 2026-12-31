@@ -16,7 +16,7 @@ const names = {
   glutes_legs: "Aesthetics: Legs & Glutes",
 } as const;
 
-export type PackageSession = { id: string; name: string; why: string; items: FocusItem[] };
+export type PackageSession = { id: string; name: string; why: string; items: FocusItem[]; /** Full body split: the muscle this session trains. */ muscle?: string };
 export type WorkoutPackage = {
   id: keyof typeof names;
   name: string;
@@ -32,6 +32,8 @@ export type WorkoutPackage = {
   cooldown?: string[];
   /** A safety line under the session. */
   note?: string;
+  /** Full body split (RULES.md "Muscle rounds"): each session's muscle, in order. The app tracks which were trained. */
+  muscles?: readonly string[];
 };
 
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
@@ -51,7 +53,12 @@ function session(pkg: keyof typeof names, n: number, why: string, moves: string)
 }
 
 function pack(id: keyof typeof names, o: Omit<WorkoutPackage, "id" | "name" | "sessions">, ...days: [why: string, moves: string][]): WorkoutPackage {
-  return { id, name: names[id], ...o, sessions: days.map(([why, moves], i) => session(id, i + 1, why, moves)) };
+  const sessions = days.map(([why, moves], i) => {
+    const s = session(id, i + 1, why, moves);
+    const muscle = o.muscles?.[i];
+    return muscle ? { ...s, name: `${names[id]}: ${muscle}`, muscle } : s;
+  });
+  return { id, name: names[id], ...o, sessions };
 }
 
 /** Each trains the whole body every week. The first three moves of the whole-body days are legs, a push and a pull. */
@@ -78,7 +85,7 @@ export const packages: WorkoutPackage[] = [
   ),
   pack(
     "upper_lower",
-    { why: "Shape every muscle in 4 days a week", days: "4", photo: "leg_press" },
+    { why: "Shape every muscle in 4 days a week", days: "4", photo: "leg_press", muscles: ["Chest", "Thighs", "Back", "Glutes"] },
     ["Upper, chest focus", "chest_press lat_pulldown smith_incline_press machine_row seated_lateral_raise triceps_pushdown:2 db_curl:2"],
     ["Lower, thigh focus", "leg_press leg_curl leg_extension_machine glute_bridge standing_calf_raise"],
     ["Upper, back focus", "cable_row db_floor_press assisted_pullup_machine shoulder_press reverse_fly hammer_curl:2 overhead_triceps_extension:2"],
