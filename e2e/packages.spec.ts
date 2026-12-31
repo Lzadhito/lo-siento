@@ -61,7 +61,7 @@ for (const dark of [false, true]) {
     await shot("package-2");
 
     await page.getByRole("button", { name: "Packages", exact: true }).click();
-    await sheet.getByRole("button", { name: "Reborn" }).click();
+    await sheet.getByRole("button", { name: "Full body", exact: true }).click();
     await expect(title).toHaveText("Recommended");
   });
 }
