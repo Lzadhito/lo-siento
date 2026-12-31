@@ -1,4 +1,4 @@
-import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, packageOf, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
+import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, packageOf, packages, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets, daysBetween } from "../../domain/week/week";
 import { allowedToday, isRuledOut, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
@@ -139,11 +139,12 @@ const standInsFor = (slot: string) => {
   return allExercises.filter((e) => e.id !== slot && replacements.some((r) => r.id === e.id && r.replaces.some((x) => roots.includes(x))));
 };
 
-/** A package with an ease-in (the gentle one) is still in it: not started yet, or started too recently. */
+/** A package with an ease-in (Functional) is still in it: not started yet, or started too recently. */
 export function easingIn(sessionId: string | null | undefined, t: Training, now: string): boolean {
   const pkg = packageOf(sessionId)?.pkg;
   if (!pkg?.easeInDays) return false;
-  const ids = new Set(pkg.sessions.map((s) => s.id));
+  // Weeks already done in a package merged into this one count too.
+  const ids = new Set(packages.filter((p) => p.id === pkg.id || p.mergedInto === pkg.id).flatMap((p) => p.sessions.map((s) => s.id)));
   const first = finishedSessions(t).filter((s) => s.focus && ids.has(s.focus)).map((s) => s.finished_at!).sort()[0];
   return !first || daysBetween(first, now) < pkg.easeInDays;
 }

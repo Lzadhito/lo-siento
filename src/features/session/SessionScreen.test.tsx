@@ -169,7 +169,7 @@ describe("the quick check changes the workout as you tap (FB-029)", () => {
     tap(u, "Knee hurts");
     tap(u, "Hand or wrist hurts");
     expect(isPicked("Core")).toBe(true);
-    expect(isPicked("Reborn")).toBe(false);
+    expect(isPicked("Full body")).toBe(false);
     expect(slides(u)).toEqual(["Glute bridge", "Dead bug", "Plank"]);
     click(u, "Start session");
     await u.findByRole("heading", { name: "Warm-up, 5 minutes" });
@@ -320,7 +320,7 @@ describe("session focus (FB-024)", () => {
   test("Recommended is picked by default; picking a focus changes the brief", async () => {
     const u = renderAt("/today");
     expect((await u.findByTestId("brief-title")).textContent).toBe("Recommended");
-    expect(isPicked("Reborn")).toBe(true);
+    expect(isPicked("Full body")).toBe(true);
     pickPackage("Chest");
     expect(u.getByTestId("brief-title").textContent).toBe("Chest");
     expect(u.getByText("Incline push-up on a bench")).toBeTruthy();

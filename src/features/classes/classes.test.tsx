@@ -123,7 +123,7 @@ describe("the suggestion on Today", () => {
     const u = renderAt("/today");
     const tip = await u.findByTestId("class-tip");
     expect(tip.textContent).toContain("Spin worked your legs yesterday. Upper body is a good pick today.");
-    expect(isPicked("Reborn")).toBe(true);
+    expect(isPicked("Full body")).toBe(true);
     click(within(tip).getByRole("button", { name: "Use it" }));
     expect(u.getByTestId("brief-title").textContent).toBe("Upper body");
   });
