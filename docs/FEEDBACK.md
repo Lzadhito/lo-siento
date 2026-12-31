@@ -103,6 +103,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-090 | 2026-12-31 | idea | Todo, for another time: gamify the full body split cycle (what finishing a round gives) | progress | P2 | new | | Not built on purpose. |
 | FB-091 | 2026-12-31 | idea | Full body split: thighs and glutes shouldn't be two days; there should be an arm day instead | session | P1 | in review | split-arm-day | Days are now Chest, Legs, Back, Arms. Legs are trained once a week. |
 | FB-092 | 2026-12-31 | tweak | Make the alarm just a simple beep. So it can get back easily to whats been listening by the user | session | P2 | done | - | The 8-second off-screen alarm is now one 0.4 s beep, so other apps' sound carries on. |
+| FB-093 | 2026-12-31 | tweak | Make back button from modal means closing the modal, not navback the page | app | P1 | done | - | Back closes the open sheet, full-screen photo or reward moment and stays on the page. |
 
 ## Done / Dropped (archive)
 

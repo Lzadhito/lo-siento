@@ -8,6 +8,7 @@ import { FullScreenPhoto } from "./FullScreenPhoto";
 import { CORE_SLOT, type CoreChoice } from "./core";
 import type { Today } from "./plan";
 import { swapToday } from "./swap";
+import { BackClose } from "../../app/backClose";
 
 /** FB-064: swap the whole core section for another bundle, for this session. In a Portal for the same reason as SwapDialog. */
 export function CoreSwapDialog(props: { profile: Profile; sessionId: string; core: Today["core"]; onClose: () => void }) {
@@ -22,6 +23,7 @@ export function CoreSwapDialog(props: { profile: Profile; sessionId: string; cor
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label="Swap core">
+        <BackClose onClose={() => props.onClose()} />
         <div class="modal-box flex flex-col gap-3 px-4 pb-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">Swap core</h3>

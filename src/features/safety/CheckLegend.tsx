@@ -3,6 +3,7 @@ import { Portal } from "@solidjs/web";
 import { DANGER_SIGNS } from "../../domain/safety/safety";
 import { CheckIcon, type CheckIconId } from "./CheckIcon";
 import { BODY_CHECKS, legend, quickCheck } from "./copy";
+import { BackClose } from "../../app/backClose";
 
 const Row = (p: { icon: CheckIconId; label: string; effect?: string }) => (
   <li class="flex items-center gap-3">
@@ -28,6 +29,7 @@ export function CheckLegend(props: { onClose: () => void }) {
         aria-label={legend.title}
         onKeyDown={(e) => e.key === "Escape" && props.onClose()}
       >
+        <BackClose onClose={() => props.onClose()} />
         <div class="modal-box flex flex-col gap-4 px-4 pb-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">{legend.title}</h3>

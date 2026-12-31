@@ -8,6 +8,7 @@ import { CLASS_MAX_MINUTES, CLASS_MIN_MINUTES, WALK_LEVELS } from "../../domain/
 import { dayName, hints, minutesLabel } from "../classes/copy";
 import { saveWalk } from "./actions";
 import * as copy from "./copy";
+import { BackClose } from "../../app/backClose";
 
 type Props = {
   profile: Profile;
@@ -52,6 +53,7 @@ export function WalkSheet(props: Props) {
     // In a Portal: a card keeps a transform after its pop animation, which would trap this fixed sheet inside it.
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={old ? copy.editTitle : copy.logTitle}>
+        <BackClose onClose={() => props.onClose()} />
         <form
           class="modal-box flex flex-col gap-4 px-4 pb-6"
           onSubmit={(e) => {

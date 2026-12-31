@@ -1,5 +1,6 @@
 import { createSignal, onSettled, Show } from "solid-js";
 import type { ExercisePhotos } from "../../content";
+import { BackClose } from "../../app/backClose";
 
 /**
  * FB-069: covers a photo with an invisible button that opens it full screen. Put it beside the photo in a `relative` box.
@@ -32,6 +33,7 @@ function Viewer(props: { photos: ExercisePhotos; name: string; onClose: () => vo
       onClick={() => dialog?.close()}
       onClose={() => props.onClose()}
     >
+      <BackClose onClose={() => props.onClose()} />
       <img src={props.photos.start} alt={props.name} class="absolute inset-0 h-full w-full object-contain" />
       <img src={props.photos.end} alt="" class="exercise-loop-end absolute inset-0 h-full w-full object-contain" />
       <button type="button" class="btn btn-circle absolute top-[calc(1rem+env(safe-area-inset-top))] right-[calc(1rem+env(safe-area-inset-right))]" aria-label="Close photo">
