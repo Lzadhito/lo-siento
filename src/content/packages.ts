@@ -34,6 +34,8 @@ export type WorkoutPackage = {
   note?: string;
   /** Full body split (RULES.md "Muscle rounds"): each session's muscle, in order. The app tracks which were trained. */
   muscles?: readonly string[];
+  /** Days no longer offered. Their saved ids keep their name and moves, and count as the session at `countsAs`. */
+  retired?: { session: PackageSession; countsAs: string }[];
 };
 
 const reps: Target = { reps: { min: 10, max: 12 }, seconds: null, per: null };
@@ -85,11 +87,11 @@ export const packages: WorkoutPackage[] = [
   ),
   pack(
     "upper_lower",
-    { why: "One muscle group each session", days: "4", photo: "leg_press", muscles: ["Chest", "Thighs", "Back", "Glutes"] },
-    ["Upper, chest focus", "chest_press lat_pulldown smith_incline_press machine_row seated_lateral_raise triceps_pushdown:2 db_curl:2"],
-    ["Lower, thigh focus", "leg_press leg_curl leg_extension_machine glute_bridge standing_calf_raise"],
-    ["Upper, back focus", "cable_row db_floor_press assisted_pullup_machine shoulder_press reverse_fly hammer_curl:2 overhead_triceps_extension:2"],
-    ["Lower, glute focus", "glute_bridge reverse_lunge lying_leg_curl hip_abduction_machine seated_calf_raise"],
+    { why: "One muscle group each session", days: "4", photo: "leg_press", muscles: ["Chest", "Legs", "Back", "Arms"] },
+    ["Upper, chest focus", "chest_press lat_pulldown smith_incline_press machine_row chest_fly_machine"],
+    ["Thighs, glutes and calves", "leg_press glute_bridge leg_curl reverse_lunge leg_extension_machine:2 hip_abduction_machine:2 standing_calf_raise:2 seated_calf_raise:2"],
+    ["Upper, back focus", "cable_row db_floor_press assisted_pullup_machine shoulder_press reverse_fly"],
+    ["Biceps, triceps and side shoulders", "db_curl triceps_pushdown hammer_curl overhead_triceps_extension seated_lateral_raise"],
   ),
   pack(
     "push_pull",
@@ -115,6 +117,16 @@ export const packages: WorkoutPackage[] = [
   ),
 ];
 
+// The split had a Glutes day until 31 Dec 2026; it is now part of Legs. Arms has a new id, so an old Glutes workout never reads as Arms.
+const split = packages.find((p) => p.id === "upper_lower")!;
+split.sessions[3]!.id = "upper_lower_5";
+split.retired = [
+  {
+    session: { ...session("upper_lower", 4, "Lower, glute focus", "glute_bridge reverse_lunge lying_leg_curl hip_abduction_machine seated_calf_raise"), name: `${names.upper_lower}: Glutes`, muscle: "Glutes" },
+    countsAs: "upper_lower_2",
+  },
+];
+
 /** The default: sessions A and B. Not a package, only its card in the picker. */
 export const fullBody = { id: null, name: "Full body", why: "Your whole body in every session", days: "2", photo: "leg_press" };
 
@@ -125,10 +137,14 @@ export function packageOf(sessionId: string | null | undefined): { pkg: WorkoutP
   for (const pkg of packages) {
     const i = pkg.sessions.findIndex((s) => s.id === sessionId);
     if (i >= 0) return { pkg, at: i + 1 };
+    const old = pkg.retired?.find((r) => r.session.id === sessionId);
+    if (old) return { pkg, at: pkg.sessions.findIndex((s) => s.id === old.countsAs) + 1 };
   }
   return undefined;
 }
 
 /** Any ready-made session by the id saved on a workout: a single day (FB-024) or one from a package. */
-export const findFocus = (id: string | null | undefined): PackageSession | undefined =>
-  findFocusDay(id) ?? packageOf(id)?.pkg.sessions.find((s) => s.id === id);
+export const findFocus = (id: string | null | undefined): PackageSession | undefined => {
+  const pkg = packageOf(id)?.pkg;
+  return findFocusDay(id) ?? pkg?.sessions.find((s) => s.id === id) ?? pkg?.retired?.find((r) => r.session.id === id)?.session;
+};
