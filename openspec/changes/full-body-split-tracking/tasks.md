@@ -1,0 +1,3 @@
+- [x] Muscle round logic with tests
+- [x] Muscle picker on Today
+- [x] Docs: RULES, CONTENT, FEEDBACK

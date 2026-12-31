@@ -22,6 +22,26 @@ export function nextInPackage(ids: readonly string[], all: { finished_at: string
   return ids[last ? (ids.indexOf(last.focus!) + 1) % ids.length : 0]!;
 }
 
+/**
+ * Full body split (RULES.md "Muscle rounds"). A round is done when every muscle's session was trained at least once;
+ * then a new one starts. `done` is this round's trained ids. `next` is the first untrained one after the last trained,
+ * so repeating a muscle never loses the others.
+ */
+export function muscleRound(ids: readonly string[], all: { finished_at: string; focus?: string | null }[]): { done: string[]; last: string | null; next: string; justCompleted: boolean } {
+  const trained = all.filter((s) => s.focus && ids.includes(s.focus)).sort((a, b) => a.finished_at.localeCompare(b.finished_at)).map((s) => s.focus!);
+  const done = new Set<string>();
+  let justCompleted = false;
+  for (const id of trained) {
+    done.add(id);
+    justCompleted = done.size === ids.length;
+    if (justCompleted) done.clear();
+  }
+  const last = trained.at(-1) ?? null;
+  const from = last === null ? 0 : ids.indexOf(last) + 1;
+  const next = ids.map((_, i) => ids[(from + i) % ids.length]!).find((id) => !done.has(id))!;
+  return { done: [...done], last, next, justCompleted };
+}
+
 export type WarmupOption = { id: string; knee_heavy?: true };
 
 /**

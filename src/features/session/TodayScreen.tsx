@@ -19,7 +19,8 @@ import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, pic
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { PackagePicker } from "./PackagePicker";
-import { buildToday, dueInPackage } from "./plan";
+import { MusclePicker } from "./MusclePicker";
+import { buildToday, dueInPackage, splitRound } from "./plan";
 import { activitiesFor, findFocus, findFocusDay, findMove, focusSessions, packageOf, patternFocus, wantsGym, WORKOUT } from "../../content";
 import { alertWalk, saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
@@ -124,7 +125,8 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
   const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none", pregnant() || check(t).back, packageOf(id) !== undefined);
   /** The session on today: the person's pick, or the recommendation: the package's next one (FB-063) or A and B, which a shorter week can change (FB-039). */
   const chosen = (t: Training) => {
-    const week = picked() || isShort() ? null : catchUpAt(t, props.profile.sessions_per_week, new Date().toISOString());
+    // A full body split follows its muscle round, so a shorter week doesn't swap in another session.
+    const week = picked() || isShort() || splitRound(props.profile, t) ? null : catchUpAt(t, props.profile.sessions_per_week, new Date().toISOString());
     return fitted(t, picked() ?? week?.pick ?? dueInPackage(props.profile, t));
   };
   const plan = (t: Training) =>
@@ -216,7 +218,11 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                     <div class="min-w-0">
                       <h2 id="brief-title" class="text-xl font-bold" data-testid="brief-title">{pickName(today().focus)}</h2>
                       <Show when={packageOf(today().focus?.id)}>
-                        {(p) => <span class="badge badge-primary my-1" data-testid="package-place">{p().at} of {p().pkg.sessions.length}</span>}
+                        {(p) => (
+                          <span class="badge badge-primary my-1" data-testid="package-place">
+                            {p().pkg.sessions[p().at - 1]!.muscle ?? `${p().at} of ${p().pkg.sessions.length}`}
+                          </span>
+                        )}
                       </Show>
                     </div>
                     <Show when={!open()}>
@@ -229,6 +235,9 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                       />
                     </Show>
                   </div>
+                  <Show when={!open() && splitRound(props.profile, t())}>
+                    {(round) => <MusclePicker round={round()} selected={today().focus?.id} fits={(id) => fitted(t(), id) === id} onPick={setPicked} />}
+                  </Show>
                   <p class="text-sm opacity-70">
                     {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.filter((i) => !i.skipped).length > 5 ? "About 60 to 70 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {setsText(today())}.
                   </p>
