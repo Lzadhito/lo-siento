@@ -107,6 +107,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-094 | 2026-12-31 | idea | Toggle to mute / unmute the timer audio | session | P2 | new | | Todo, recorded only: not planned or built yet. Related to FB-070 (timer sound and vibration). |
 | FB-095 | 2026-12-31 | idea | Undo a workout that was marked done | session | P2 | new | | Todo, recorded only: not planned or built yet. |
 | FB-096 | 2026-12-31 | idea | Post to Instagram story button after a workout. Needs detailed content | share | P2 | new | | Todo, recorded only: not planned or built yet. Content still to be detailed by Radhiyya. |
+| FB-097 | 2026-12-31 | tweak | Change the "Start today" button when today's workout is already completed | session | P2 | new | | Todo, recorded only: not planned or built yet. |
 
 ## Done / Dropped (archive)
 
