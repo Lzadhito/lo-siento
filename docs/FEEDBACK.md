@@ -112,6 +112,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-099 | 2026-12-31 | tweak | Remove the "+ Add an activity" button in the calendar | app | P2 | new | | Todo, recorded only: not planned or built yet. The button is `addClass` in `src/features/classes/ClassDay.tsx`. |
 | FB-100 | 2026-12-31 | idea | No fixed days: change the week plan to "X days of Y target this week" | progress | P2 | new | | Todo, recorded only: not planned or built yet. Radhiyya's ask: wordsmith the copy and learn the psychology and gamification behind it first. |
 | FB-101 | 2026-12-31 | idea | Cancel a workout | session | P2 | new | | Todo, recorded only: not planned or built yet. Separate from FB-095 (undo a workout already marked done). Which case is meant (planned, started, or done) is not yet clear. |
+| FB-102 | 2026-12-31 | idea | Make a quick functional and a split functional workout, like quick full body and split body. Create a selection when choosing them, and show the days a week required in the selection | progress | P2 | new | | Todo, recorded only: not planned or built yet. Related to the workout packages thread and FB-091 (split days). |
 
 ## Done / Dropped (archive)
 
