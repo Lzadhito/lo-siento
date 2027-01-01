@@ -112,12 +112,12 @@ const pickChoice = <T,>(v: T | { recommended: T }): T =>
   typeof v === "object" && v !== null && "recommended" in v ? (v as { recommended: T }).recommended : (v as T);
 
 /** Bodyweight only: the bridge moves on to the hip thrust, the bar row gets harder with a lower bar, the rest with more time or reps. */
-const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel", "assisted_pullup_machine"]);
+const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel", "assisted_pullup_machine", "pushup", "pike_pushup", "bench_dip", "negative_pullup"]);
 /** Carries and holds count seconds: they add time first, then weight (FB-045). */
 export const isTimed = (e: Exercise) => (targetFor(e.id)?.seconds ?? null) !== null;
 /** Core moves and hangs have no kg field (FB-040). The bridge and the bar row do take a weight (FB-050). */
 // The assisted pull-up's weight helps, so the app's "more is harder" rules must not touch it.
-const NO_KG = new Set(["assisted_pullup_machine", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
+const NO_KG = new Set(["assisted_pullup_machine", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel", "pushup", "pike_pushup", "bench_dip", "negative_pullup"]);
 export const takesKg = (id: string) => !NO_KG.has(id);
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 /** Done without weight. The app never adds the first kilos to these by itself; a weight set by hand does continue. */

@@ -10,7 +10,7 @@ import { create, list, update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 import { finishSession, savePain, startSession } from "./actions";
 import { readTraining } from "./history";
-import { buildToday, dueInPackage, type TodayInput } from "./plan";
+import { buildToday, dueInPackage, isBodyweightOnly, takesKg, type TodayInput } from "./plan";
 import { isPicked, packageCard, pickPackage } from "../../test-packages";
 
 const base = {
@@ -27,6 +27,17 @@ const training = () => readTraining(profile.id);
 const plan = async (focus: string | null, o: Partial<TodayInput> = {}) =>
   buildToday({ profile, training: await training(), now: new Date().toISOString(), lowEnergy: false, knee: "none", focus, ...o });
 const ids = (t: { items: { exercise: { id: string }; skipped: boolean }[] }) => t.items.filter((i) => !i.skipped).map((i) => i.exercise.id);
+
+describe("calisthenics (FB-093)", () => {
+  const moves = ["pushup", "pike_pushup", "bench_dip", "negative_pullup"];
+
+  test("the new moves have no kg field and the app never adds weight to them", () => {
+    for (const id of moves) {
+      expect(takesKg(id), id).toBe(false);
+      expect(isBodyweightOnly(id), id).toBe(true);
+    }
+  });
+});
 
 describe("the plan of a package session", () => {
   test("the due session follows the finished ones; A and B keep their turn", async () => {

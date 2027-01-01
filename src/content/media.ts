@@ -59,6 +59,11 @@ export const exerciseMedia: Record<string, string | null> = {
   // Replacements
   bodyweight_box_squat: "Bodyweight_Squat",
   incline_pushup: "Incline_Push-Up",
+  // Calisthenics (FB-093). The negative is the pull-up's two photos the other way round.
+  pushup: "Pushups",
+  pike_pushup: "Drawing_Pike_Pushup",
+  bench_dip: "Drawing_Bench_Dip",
+  negative_pullup: "Negative_Pullup",
   db_floor_press: "Dumbbell_Floor_Press",
   cable_chest_press: "Standing_Cable_Chest_Press",
   single_arm_cable_pulldown: "One_Arm_Lat_Pulldown",

@@ -14,6 +14,7 @@ const names = {
   push_pull: "Push & Pull",
   shoulders_back: "Aesthetics: Shoulders & Chest",
   glutes_legs: "Aesthetics: Legs & Glutes",
+  calisthenics: "Calisthenics",
 } as const;
 
 export type PackageSession = { id: string; name: string; why: string; items: FocusItem[]; /** Full body split: the muscle this session trains. */ muscle?: string };
@@ -45,7 +46,13 @@ const farmer: Target = { reps: null, seconds: 30, per: "hand" };
 const hug: Target = { reps: null, seconds: 30, per: null };
 const suitcase: Target = { reps: null, seconds: 20, per: "side" };
 const getUp: Target = { reps: { min: 3, max: 5 }, seconds: null, per: "side" };
-const targets: Record<string, Target> = { farmer_carry: farmer, front_hug_carry: hug, suitcase_carry: suitcase, floor_get_up: getUp };
+// Calisthenics (FB-093): fewer reps than a machine, and a plank counted in seconds.
+const upTo = (min: number, max: number): Target => ({ reps: { min, max }, seconds: null, per: null });
+const plank: Target = { reps: null, seconds: 20, per: null };
+const targets: Record<string, Target> = {
+  farmer_carry: farmer, front_hug_carry: hug, suitcase_carry: suitcase, floor_get_up: getUp,
+  pushup: upTo(5, 10), pike_pushup: upTo(5, 8), bench_dip: upTo(6, 10), negative_pullup: upTo(3, 5), plank,
+};
 
 /** "leg_press" for the day's own set count, "standing_calf_raise:2" for two sets. */
 function session(pkg: keyof typeof names, n: number, why: string, moves: string): PackageSession {
@@ -117,6 +124,14 @@ export const packages: WorkoutPackage[] = [
     ["Glutes", "glute_bridge chest_press lat_pulldown goblet_squat hip_abduction_machine standing_calf_raise:2 pallof_press:2"],
     ["Thighs", "leg_press cable_row shoulder_press leg_curl cable_pull_through:2 face_pull:2 dead_bug:2"],
     ["Glutes and torso", "reverse_lunge incline_pushup single_arm_cable_pulldown glute_bridge lying_leg_curl band_side_walk:2 seated_calf_raise:2"],
+  ),
+  // FB-093: your own body does the lifting. A bench, a bar and a stability ball are all it asks for.
+  pack(
+    "calisthenics",
+    { why: "Strength with your own body", days: "2-3", photo: "pushup" },
+    ["Push and row", "bodyweight_box_squat pushup bar_row glute_bridge bench_dip ball_leg_curl:2 single_leg_calf_raise:2 plank:2"],
+    ["Shoulders and pull-up", "split_squat pike_pushup negative_pullup glute_bridge incline_pushup ball_leg_curl:2 single_leg_calf_raise:2 dead_bug:2"],
+    ["All of it", "reverse_lunge pushup assisted_pullup_machine glute_bridge pike_pushup ball_leg_curl:2 single_leg_calf_raise:2 plank:2"],
   ),
 ];
 
