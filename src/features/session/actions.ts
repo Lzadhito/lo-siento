@@ -193,6 +193,9 @@ export async function easeAfterBreak(profile: Profile, now: string): Promise<voi
   for (const e of easedSettings(await readTraining(profile.id), now)) await update("exercise_settings", e.id, { current_weight_kg: e.kg });
 }
 
+/** FB-095: takes a finished workout back to open, so it can be logged on. The session's saved loads are set again when it is finished. */
+export const reopenSession = (sessionId: string) => update("workout_sessions", sessionId, { finished_at: null });
+
 /** Ends a session with no load work done: nothing is kept, and nothing is counted. */
 export const dropSession = (sessionId: string) => softDelete("workout_sessions", sessionId);
 

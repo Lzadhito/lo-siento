@@ -105,7 +105,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-092 | 2026-12-31 | tweak | Make the alarm just a simple beep. So it can get back easily to whats been listening by the user | session | P2 | done | - | The 8-second off-screen alarm is now one 0.4 s beep, so other apps' sound carries on. |
 | FB-093 | 2026-12-31 | idea | Calisthenics | session | P2 | new | | Todo, recorded only: not planned or built yet. |
 | FB-094 | 2026-12-31 | idea | Toggle to mute / unmute the timer audio | session | P2 | new | | Todo, recorded only: not planned or built yet. Related to FB-070 (timer sound and vibration). |
-| FB-095 | 2026-12-31 | idea | Undo a workout that was marked done | session | P2 | new | | Todo, recorded only: not planned or built yet. |
+| FB-095 | 2026-12-31 | idea | Undo a workout that was marked done | session | P2 | in review | | Built: "Not done yet? Reopen workout" on the done screen, when no other workout is open. Reopening clears only the finish time; the loads set at finish are recalculated when it is finished again. |
 | FB-096 | 2026-12-31 | idea | Post to Instagram story button after a workout. Needs detailed content | share | P2 | new | | Todo, recorded only: not planned or built yet. Content still to be detailed by Radhiyya. |
 | FB-097 | 2026-12-31 | tweak | Change the "Start today" button when today's workout is already completed | session | P2 | new | | Todo, recorded only: not planned or built yet. |
 | FB-098 | 2026-12-31 | idea | On a finished session, a button to easily post to Instagram (see FB-096) | share | P2 | new | | Todo, recorded only: not planned or built yet. Radhiyya's edit confirmed "ig" means Instagram. |

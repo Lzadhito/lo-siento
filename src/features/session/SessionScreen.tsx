@@ -4,7 +4,7 @@ import { useLiveQuery } from "../../data/useLiveQuery";
 import type { Profile } from "../../data/types";
 import { syncNow } from "../../data/syncRunner";
 import { useProfile } from "../profile/profileStore";
-import { countedWorkouts, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, weakMusclesNow, type Training } from "./history";
+import { canReopen, countedWorkouts, heavySorenessLast, openSession, readTraining, sessionCheck, setsInSession, weakMusclesNow, type Training } from "./history";
 import { buildToday, type PlanItem } from "./plan";
 import { findFocus } from "../../content";
 import { sessionName } from "../progress/copy";
@@ -231,7 +231,21 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
               {(t) => <Run today={t()} notes={notes()} />}
             </Show>
             <Show when={m() === "done"}>
-              <DoneScreen profile={props.profile} sessionId={finishedId()} changes={changes()} recap={recap()} muscles={felt().muscles} weak={felt().weak} />
+              <DoneScreen
+                profile={props.profile}
+                sessionId={finishedId()}
+                changes={changes()}
+                recap={recap()}
+                muscles={felt().muscles}
+                weak={felt().weak}
+                canUndo={!!training() && canReopen(training()!, finishedId())}
+                onUndo={() => {
+                  // FB-095: the workout is open again, so the run screen comes back.
+                  setChanges([]);
+                  setRecap(undefined);
+                  setPhase("auto");
+                }}
+              />
             </Show>
           </>
         )}
