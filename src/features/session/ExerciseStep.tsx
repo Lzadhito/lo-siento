@@ -3,6 +3,7 @@ import { Portal } from "@solidjs/web";
 import type { Profile, SetLog } from "../../data/types";
 import { REST_MIN_S } from "../../domain/constants";
 import { answerAway, canAskAway, unlockSound } from "../timer/alerts";
+import { SoundToggle } from "../timer/SoundToggle";
 import { restRemaining } from "../../domain/session/session";
 import { afterSet, applyMove, isCalibrating, kgOf, parseLoad, stepDown, stepUp, type Load, type Move } from "../../domain/progression/progression";
 import { barIncluded, goalText, platesOnly } from "../safety/copy";
@@ -541,6 +542,7 @@ function RestBar(props: { left: number; ends: number; exercise: string; next: st
             <p class="truncate font-semibold">{props.next}</p>
             <p class="truncate">{props.exercise}</p>
           </div>
+          <SoundToggle />
           <button type="button" class="btn h-11 shrink-0" onClick={props.onSkip}>
             Skip rest
           </button>

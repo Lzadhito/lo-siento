@@ -25,7 +25,7 @@ export function WeekCount(props: { profile: Profile }) {
   return (
     <Show when={workouts() !== null}>
       <div class="mx-2 mt-2 flex flex-col gap-2 border-t border-base-300 pt-3 pb-1" role="group" aria-label="Workout days">
-        <p class="font-semibold">{copy.daysCount(done(), target())}</p>
+        <p class="font-semibold">{copy.weekProgress(done(), target())}</p>
         <div class="flex gap-1.5" aria-hidden="true">
           <For each={Array.from({ length: target() }, (_, i) => i)}>
             {(i) => <span class={`h-3 flex-1 rounded-full ${i < done() ? "bg-success" : "bg-base-300"}`} />}

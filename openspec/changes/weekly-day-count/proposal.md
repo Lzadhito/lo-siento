@@ -18,4 +18,4 @@ Home shows fixed weekdays ("Mon · Wed · Fri") that a busy week breaks. FB-100:
 
 ## Impact
 
-`WeekCount.tsx` replaces `WeekPlanSection.tsx`; `ReminderDays.tsx` is new. One migration replaces `due_workout_reminders` (no table change). The start card's "X of Y this week" still counts workouts.
+`WeekCount.tsx` replaces `WeekPlanSection.tsx`; `ReminderDays.tsx` is new. One migration replaces `due_workout_reminders` (no table change). The start card and the finish screen show the same day count; a complete week still counts workouts.

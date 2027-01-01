@@ -1,6 +1,6 @@
 // Calm and plain (CLAUDE.md rule 3): weeks, never days; nothing is "lost" or "missed".
 
-export const weekProgress = (count: number, target: number) => `${count} of ${target} this week`;
+export const weekProgress = (count: number, target: number) => `${count} of ${target} days this week`;
 export const streak = (n: number) => (n === 0 ? "Your first complete week is close." : n === 1 ? "1 complete week" : `${n} weeks in a row`);
 export const totalSessions = (n: number) => (n === 1 ? "1 workout so far" : `${n} workouts so far`);
 export const shortOffer = "Short on time? 30-minute version";
@@ -38,7 +38,6 @@ export const steadyLines = [
 export const steadyStart = "Start light. Coming back every week matters more than the weight.";
 
 // FB-100: days this week, no fixed days. Any day counts; nothing is said about the others (rule 3).
-export const daysCount = (done: number, target: number) => `${done} of ${target} days this week`;
 export const daysDone = "Week done. Anything more is a bonus.";
 /** FB-058: names the next good day, after a rest day. */
 export const nextGoodDay = (inDays: number, dayName: string) =>
@@ -51,6 +50,8 @@ export const calendarWalk = "Walk done ✓";
 export const calendarToday = "Today";
 export const calendarLegendDone = "Done";
 export const startToday = "Start today's session";
+// FB-097: once today's session is finished, the start button says so instead of asking to start again.
+export const doneToday = "Done for today ✓";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";
 

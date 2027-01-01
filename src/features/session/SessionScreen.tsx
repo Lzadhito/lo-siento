@@ -9,14 +9,14 @@ import { buildToday, type PlanItem } from "./plan";
 import { findFocus } from "../../content";
 import { sessionName } from "../progress/copy";
 import { newLevels } from "../progress/strength";
-import { dropSession, finishSession, type LoadChange } from "./actions";
+import { cancelWorkout, dropSession, finishSession, type LoadChange } from "./actions";
 import { moveLater } from "../../domain/replacement/replacement";
 import { ExerciseStep } from "./ExerciseStep";
 import { WarmupStep, CoreStep, CardioStep, CooldownStep } from "./SimpleSteps";
 import { showClassToast } from "../classes/ClassToast";
 import { FinishStep, DoneScreen, type MuscleChoice, type SessionRecap } from "./FinishStep";
 import { findExercise, patternFocus } from "../../content";
-import { weeks } from "../../domain/consistency/consistency";
+import { daysThisWeek } from "../../domain/week/week";
 import { checkNotes, heavySorenessNote } from "../safety/copy";
 import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
 import { ringFor, WorkBar, type StartWork, type Work } from "./WorkTimer";
@@ -37,6 +37,8 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
   const navigate = useNavigate();
   const [phase, setPhase] = createSignal<Phase>("auto");
+  /** FB-101: the first tap on "Cancel workout" asks again. */
+  const [cancelling, setCancelling] = createSignal(false);
   const [chosen, setChosen] = createSignal<Record<string, string>>({});
   const [changes, setChanges] = createSignal<LoadChange[]>([]);
   /** Weighted exercises in any order (FB-010) and "Do another exercise first": slot order for this session only. */
@@ -191,12 +193,11 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     setChanges(await finishSession(props.profile, s.id, null, weak));
     void syncNow(); // so friends see it, and a Together day shows, without opening the app again
     const after = await readTraining(props.profile.id);
-    const thisWeek = weeks(countedWorkouts(after), props.profile.sessions_per_week, new Date()).at(-1)!;
     setRecap({
       name: sessionName({ template: s.template, focus: findFocus(s.focus)?.name ?? null }),
       exercises: ids.map((id) => findExercise(id)?.name ?? id),
       sets: sets.length,
-      week: { count: thisWeek.count, target: props.profile.sessions_per_week },
+      week: { count: daysThisWeek(countedWorkouts(after), new Date()), target: props.profile.sessions_per_week },
       shareButton: props.profile.share_button ?? false,
       levels: newLevels(after, s.id),
     });
@@ -298,9 +299,29 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
       <>
         <header class="flex items-center justify-between">
           <h1 class="text-2xl font-bold">{sessionName(p.today)}</h1>
-          <span class="text-sm opacity-70">
-            {doneCount()} of {total()} done
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="text-sm opacity-70">
+              {doneCount()} of {total()} done
+            </span>
+            {/* FB-101: a text button, two taps: the first asks, the second cancels the workout in progress. */}
+            <Show when={sessionId()}>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm text-error"
+                data-cancel-workout
+                onClick={async () => {
+                  if (!cancelling()) return setCancelling(true);
+                  const t = training();
+                  const id = sessionId();
+                  if (t && id) await cancelWorkout(t, id);
+                  setCancelling(false);
+                  navigate("/");
+                }}
+              >
+                {cancelling() ? "Tap again to cancel" : "Cancel workout"}
+              </button>
+            </Show>
+          </div>
         </header>
         {/* FB-014: every section on one page. The bar stays at the top; a tap scrolls to that section. Done tabs turn green, the one in progress yellow. */}
         <nav ref={bar} class="sticky top-0 z-20 -mx-4 flex flex-col gap-2 bg-base-100 px-4 pt-2 pb-2 shadow-sm" aria-label="Sections">

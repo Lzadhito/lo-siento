@@ -57,8 +57,9 @@ describe("this week on Home", () => {
   test("this week and the short-version link; the map and total are on Profile (FB-053)", async () => {
     await finished(new Date().toISOString());
     const u = renderAt("/");
-    expect(await u.findByText(copy.weekProgress(1, 2))).toBeTruthy();
-    expect(u.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/today?short=1");
+    const card = within(await u.findByLabelText("This week"));
+    expect(await card.findByText(copy.weekProgress(1, 2))).toBeTruthy();
+    expect(card.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/today?short=1");
     expect(u.queryByText(copy.totalSessions(1))).toBeNull();
     u.unmount();
     const p = renderAt("/profile");
@@ -69,7 +70,7 @@ describe("this week on Home", () => {
   test("a session with no weighted set does not count", async () => {
     await finished(new Date().toISOString(), false);
     const u = renderAt("/");
-    expect(await u.findByText(copy.weekProgress(0, 2))).toBeTruthy();
+    expect(await within(await u.findByLabelText("This week")).findByText(copy.weekProgress(0, 2))).toBeTruthy();
   });
 
   test("a reached reward shows on Home and can be claimed", async () => {
@@ -202,7 +203,8 @@ describe("Home calendar (FB-023)", () => {
     await finished(new Date().toISOString());
     const u = renderAt("/");
     await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarDone(1)));
-    expect((await u.findByRole("link", { name: copy.startToday })).getAttribute("href")).toBe("/today");
+    expect((await u.findByRole("link", { name: copy.doneToday })).getAttribute("href")).toBe("/today");
+    expect(u.queryByRole("link", { name: copy.startToday })).toBeNull();
   });
 
   test("an unfinished session makes the button resume it", async () => {

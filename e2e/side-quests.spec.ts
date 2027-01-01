@@ -23,7 +23,7 @@ test("sports only: Home and Today never lead with the gym (FB-077)", async ({ pa
   await page.getByRole("radio", { name: "Solid" }).check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await celebrate(page, "First workout");
-  await expect(card).toContainText("1 of 1 this week");
+  await expect(card).toContainText("1 of 1 days this week");
   // Opened with nothing picked, Today starts on the first pick. The gym is still there.
   await page.goto("/today");
   await expect(page.getByRole("heading", { name: "Padel" })).toBeVisible();
