@@ -197,7 +197,6 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
       exercises: ids.map((id) => findExercise(id)?.name ?? id),
       sets: sets.length,
       week: { count: thisWeek.count, target: props.profile.sessions_per_week },
-      shareButton: props.profile.share_button ?? false,
       levels: newLevels(after, s.id),
     });
     setPhase("done");

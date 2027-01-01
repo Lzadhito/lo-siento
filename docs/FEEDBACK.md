@@ -106,9 +106,9 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-093 | 2026-12-31 | idea | Calisthenics | session | P2 | new | | Todo, recorded only: not planned or built yet. |
 | FB-094 | 2026-12-31 | idea | Toggle to mute / unmute the timer audio | session | P2 | new | | Todo, recorded only: not planned or built yet. Related to FB-070 (timer sound and vibration). |
 | FB-095 | 2026-12-31 | idea | Undo a workout that was marked done | session | P2 | new | | Todo, recorded only: not planned or built yet. |
-| FB-096 | 2026-12-31 | idea | Post to Instagram story button after a workout. Needs detailed content | share | P2 | new | | Todo, recorded only: not planned or built yet. Content still to be detailed by Radhiyya. |
+| FB-096 | 2026-12-31 | idea | Post to Instagram story button after a workout. Needs detailed content | share | P2 | in review | session-story | "Share to story" on the finish moment and done screen: a picture of the session for the phone's share menu. Gym sessions only. Not tried on a real phone. |
 | FB-097 | 2026-12-31 | tweak | Change the "Start today" button when today's workout is already completed | session | P2 | new | | Todo, recorded only: not planned or built yet. |
-| FB-098 | 2026-12-31 | idea | On a finished session, a button to easily post to Instagram (see FB-096) | share | P2 | new | | Todo, recorded only: not planned or built yet. Radhiyya's edit confirmed "ig" means Instagram. |
+| FB-098 | 2026-12-31 | idea | On a finished session, a button to easily post to Instagram (see FB-096) | share | P2 | in review | session-story | Done with FB-096. |
 | FB-099 | 2026-12-31 | tweak | Remove the "+ Add an activity" button in the calendar | app | P2 | new | | Todo, recorded only: not planned or built yet. The button is `addClass` in `src/features/classes/ClassDay.tsx`. |
 | FB-100 | 2026-12-31 | idea | No fixed days: change the week plan to "X days of Y target this week" | progress | P2 | new | | Todo, recorded only: not planned or built yet. Radhiyya's ask: wordsmith the copy and learn the psychology and gamification behind it first. |
 | FB-101 | 2026-12-31 | idea | Cancel a workout | session | P2 | new | | Todo, recorded only: not planned or built yet. Separate from FB-095 (undo a workout already marked done). Which case is meant (planned, started, or done) is not yet clear. |

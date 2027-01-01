@@ -15,7 +15,6 @@ export function catchUpNote(c: CatchUp | null, extraSets: boolean): string | nul
 export const pickedNote = (focus: string) => `You picked ${focus} after your last workout.`;
 export const tuneNext = "Tune next workout";
 export const backHome = "Back home";
-export const share = "Share";
 export const tooEasyAsk = "Anything feel too easy?";
 export const weakAsk = "Any muscle still feel weak?";
 export const trainNextAsk = "What do you want to train next?";

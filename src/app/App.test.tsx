@@ -111,7 +111,6 @@ describe("with a profile", () => {
   test("settings page holds account and sharing", async () => {
     const { findByRole } = renderAt("/settings");
     expect(await findByRole("heading", { name: "Settings" })).toBeTruthy();
-    expect(await findByRole("checkbox", { name: /Share button after a session/ })).toBeTruthy();
   });
 
   test("setup is skipped when a profile exists", async () => {

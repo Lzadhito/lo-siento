@@ -105,11 +105,11 @@ function write(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 }
 
 /** The picture as a PNG file. Waits for the app's own fonts, which are bundled, so it works offline. */
-export async function renderCard(canvas: HTMLCanvasElement, card: ShareCard): Promise<File> {
+export async function renderCard(canvas: HTMLCanvasElement, card: ShareCard, name = "side-quest-progress.png"): Promise<File> {
   await Promise.all([document.fonts.load(`700 92px ${DISPLAY}`), document.fonts.load(`700 46px ${TEXT}`)]);
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   drawCard(canvas.getContext("2d")!, card);
   const blob = await new Promise<Blob>((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/png"));
-  return new File([blob], "side-quest-progress.png", { type: "image/png" });
+  return new File([blob], name, { type: "image/png" });
 }

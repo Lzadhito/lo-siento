@@ -1,6 +1,5 @@
 import { Show } from "solid-js";
 import { useProfile } from "./profileStore";
-import { setShareButton } from "../progress/actions";
 import { AccountCard } from "../partner/AccountCard";
 import { DeleteAccount } from "../login/DeleteAccount";
 import { DownloadData } from "./DownloadData";
@@ -32,18 +31,6 @@ function SettingsBody(props: { profile: Profile }) {
       <a href="/profile?tab=details" class="btn btn-outline">
         What friends see
       </a>
-      <label class="label flex w-full cursor-pointer justify-between gap-3 whitespace-normal rounded-box border border-base-300 p-3">
-        <span>
-          <span class="block font-medium text-base-content">Share button after a session</span>
-          <span class="block text-sm">Off by default. Shares a short text, never weight or food.</span>
-        </span>
-        <input
-          type="checkbox"
-          class="toggle shrink-0"
-          checked={props.profile.share_button ?? false}
-          onChange={(e) => void setShareButton(props.profile, e.currentTarget.checked)}
-        />
-      </label>
       <TimerAlertSwitch />
       <NotifyCard profile={props.profile} />
       <ThemePicker />

@@ -187,16 +187,6 @@ describe("weight progress (FB-050)", () => {
   });
 });
 
-describe("settings", () => {
-  test("share button is off by default and can be turned on", async () => {
-    const u = renderAt("/settings");
-    const toggle = (await u.findByRole("checkbox", { name: /Share button after a session/ })) as HTMLInputElement;
-    expect(toggle.checked).toBe(false);
-    click(toggle);
-    await waitFor(async () => expect((await list("profiles"))[0]!.share_button).toBe(true));
-  });
-});
-
 describe("Home calendar (FB-023)", () => {
   test("today with a finished session says so; the button below resumes or opens the brief", async () => {
     await finished(new Date().toISOString());
