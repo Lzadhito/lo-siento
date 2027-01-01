@@ -10,7 +10,7 @@
 ## Decisions
 1. **`muscleRound` also returns `rounds`**: for each finished round, the sessions in it, repeats included. The open round stays `done`. One walk over the history means the picker and the shelf can't disagree. *Instead of* a table of shields, which could drift from the workouts and would need a migration.
 2. **The shelf doesn't depend on the package picked now.** A new `splitShields(training)` reads the `upper_lower` package directly, so shields stay after a switch to another package. `splitRound` keeps reading the profile.
-3. **One `Shield` component** (SVG): painted quarters, emblem, gold rim, and optional quarter buttons. The buttons are real `<button>`s laid over a 2 by 2 grid, so focus, `aria-pressed` and disabled work as they do now. At 270 px wide each target is about 120 px.
+3. **One `Shield` component** (SVG): painted quarters, emblem, gold rim, and optional quarter buttons. The buttons are real `<button>`s laid over a 2 by 2 grid, so focus, `aria-pressed` and disabled work as they do now. At 210 px wide each target is about 95 px.
 4. **`MusclePicker` shows the shield for the split only.** Push & Pull keeps the button grid.
 5. **The finish moment gets a `shield` stage** beside `crown`, never both: a crown wins and the shield becomes a row. This keeps the longest finish at today's length.
 6. **Seen mark:** the number of shields celebrated on this phone, next to `steps-seen` in `quest/seen.ts`, with the same rules: the first look and a lower count only move the mark.
