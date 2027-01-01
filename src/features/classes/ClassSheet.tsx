@@ -7,6 +7,7 @@ import { BODY_PARTS, checkClass, dayBefore, daysAgo, EFFORTS, togglePart, type B
 import { CLASS_NAME_MAX } from "../../domain/constants";
 import { lastLogged, saveClass } from "./actions";
 import * as copy from "./copy";
+import { BackClose } from "../../app/backClose";
 
 const DURATIONS = [30, 45, 60, 90];
 const DEFAULT_MINUTES = 60;
@@ -155,6 +156,7 @@ export function ClassSheet(props: Omit<Props, "type"> & { onClose: () => void })
     // In a Portal: a card keeps a transform after its pop animation, which would trap this fixed sheet inside it.
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={title()}>
+        <BackClose onClose={() => props.onClose()} />
         <div class="modal-box flex flex-col gap-4 px-4 pb-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">{title()}</h3>

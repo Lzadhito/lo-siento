@@ -31,6 +31,7 @@ import * as skill from "../skill/copy";
 import { CarryBadge } from "../skill/SkillArt";
 import { activeSkill, skillRows, type ActiveSkill } from "../skill/data";
 import { markSeen, readSeen } from "./seen";
+import { BackClose } from "../../app/backClose";
 
 /** The gym session that was just finished: what it raised, and what Share says. */
 type LastSession = { levels: GroupStrength[]; share: string };
@@ -173,6 +174,7 @@ export function RewardMoment(props: { profile: Profile }) {
   return (
     <Show when={show()}>
       <div class="modal modal-open" role="dialog" aria-modal="true" aria-label="Reward moment">
+        <BackClose onClose={close} />
         <Show
           when={newSteps()}
           fallback={

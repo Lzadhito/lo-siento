@@ -8,6 +8,7 @@ import * as copy from "./copy";
 import type { Progress } from "./data";
 import { renderCard, type ShareCard } from "./shareCard";
 import { fullDay, hoursText, kgByDay, minutesByDay } from "./shareData";
+import { BackClose } from "../../app/backClose";
 
 type RangeId = keyof typeof copy.shareRanges;
 
@@ -99,6 +100,7 @@ function ShareSheet(props: { profile: Profile; data: Progress; onClose: () => vo
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={copy.shareOpen}>
+        <BackClose onClose={() => props.onClose()} />
         <div class="modal-box flex flex-col gap-3 px-4 pb-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">{copy.shareOpen}</h3>

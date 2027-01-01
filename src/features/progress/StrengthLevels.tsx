@@ -4,6 +4,7 @@ import { roadOf, type LevelSet, type Stop } from "../../domain/progression/stren
 import type { Training } from "../session/history";
 import * as copy from "./copy";
 import { groupStrengths, strengthToday, type GroupStrength, type MoveStrength } from "./strength";
+import { BackClose } from "../../app/backClose";
 
 const setText = (s: LevelSet) => `${s.kg}\u00a0kg × ${s.reps}`;
 const nextOf = (m: MoveStrength) => roadOf(m.now, m.base, m.kind).find((s) => s.state === "next");
@@ -180,6 +181,7 @@ function RoadSheet(props: { move: MoveStrength; onClose: () => void }) {
   return (
     <Portal>
       <div class="road-sheet modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={copy.levelRoad(props.move.exercise.name)} onClick={(e) => e.target === e.currentTarget && props.onClose()}>
+        <BackClose onClose={() => props.onClose()} />
         <div class="modal-box px-4 pt-4 pb-[calc(11rem+env(safe-area-inset-bottom))]">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-xl font-bold">{props.move.exercise.name}</h3>

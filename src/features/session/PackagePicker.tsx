@@ -3,6 +3,7 @@ import { Portal } from "@solidjs/web";
 import { findPackage, fullBody, packages, photosFor, type FocusSession } from "../../content";
 import { update } from "../../data/repo";
 import type { Profile } from "../../data/types";
+import { BackClose } from "../../app/backClose";
 
 type Choices = {
   /** The single day on today, or null when today follows the package. */
@@ -59,6 +60,7 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label="Pick a package" onKeyDown={(e) => e.key === "Escape" && props.onClose()}>
+        <BackClose onClose={() => props.onClose()} />
         <div class="modal-box flex flex-col gap-3 px-4 pb-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">Pick a package</h3>

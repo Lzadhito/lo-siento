@@ -5,6 +5,7 @@ import { AVATARS, avatarSrc } from "../../content/avatars";
 import { update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 import { useCrown } from "../quest/useCrown";
+import { BackClose } from "../../app/backClose";
 
 /** FB-051: the person's avatar with a button to swap it for one of our images. Saved on tap, separate from the form below it. */
 export function AvatarPicker(props: { profile: Profile }) {
@@ -39,6 +40,7 @@ function AvatarSheet(props: { profile: Profile; onPick: (id: string | null) => v
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label="Pick your avatar" onKeyDown={(e) => e.key === "Escape" && props.onClose()}>
+        <BackClose onClose={() => props.onClose()} />
         <div class="modal-box flex flex-col gap-4 px-4 pb-6">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold">Pick your avatar</h3>
