@@ -13,9 +13,9 @@ FB-102: "Make a quick functional and a split functional workout, like quick full
 | Day | Moves (3 sets, or 2 where marked) |
 |---|---|
 | Push | Dumbbell floor press, half-kneeling landmine press, standing cable chest press, Pallof press (2), triceps pushdown (2) |
-| Climb | Dumbbell step-up, leg press, side lunge, floor get-up (2), band side walk (2), single-leg calf raise (2) |
+| Climb | Dumbbell step-up, leg press, seated leg curl, floor get-up (2), band side walk (2), single-leg calf raise (2) |
 | Pull | One-arm dumbbell row, lat pulldown, seated cable row, incline reverse fly (2), seated dumbbell curl (2) |
-| Carry | Dumbbell pick-up from a box, front-hug carry, glute bridge, stability ball leg curl, suitcase carry (2), single-leg calf raise (2) |
+| Carry | Dumbbell pick-up from a box, front-hug carry, glute bridge, stability ball leg curl, incline push-up on a bench (2), suitcase carry (2), single-leg calf raise (2) |
 
 - **Same tracking as the full body split:** the last day, the next one, "Done" marks, and any day one tap away.
 - **Same care as Functional:** light first 4 weeks, two extra stretches, the line on when to stop. The 4 weeks are shared, so switching doesn't start them again.
@@ -23,12 +23,12 @@ FB-102: "Make a quick functional and a split functional workout, like quick full
 - The single day "Quick functional" under "Just today" becomes **Everyday moves**, so "Quick" means one thing.
 
 ## What "quick" means here
-Fewer days, with the whole body in each session, like Full body. It doesn't mean a shorter workout: a quick session has 8 moves (about 60 to 70 minutes), a split session 5 or 6. The 30-minute version stays available for both.
+Fewer days, with the whole body in each session, like Full body. It doesn't mean a shorter workout: a quick session has 8 moves (about 60 to 70 minutes), a split session 5 to 7. The 30-minute version stays available for both.
 
 ## How sure we are
-- No new exercises. All moves are in `docs/CONTENT.md`; the side lunge was only in Swap until now.
+- No new exercises. All moves are in `docs/CONTENT.md`.
 - Tried on a throwaway copy: the split reaches every weekly minimum for muscles at 4 days a week, by the app's own test.
-- Which moves go on which day is a coaching guess, not checked with a trainer. Functional is also the package for aches, so the physiotherapist check in `docs/LAUNCH.md` covers the split too.
+- Claude reviewed the days from a trainer's point of view and changed two (`design.md`). That is not a sign-off by a real trainer or physiotherapist. Functional is also the package for aches, so the physiotherapist check in `docs/LAUNCH.md` covers the split too.
 
 ## Left out on purpose
 - A split for the other packages.
