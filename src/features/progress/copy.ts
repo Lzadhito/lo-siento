@@ -59,6 +59,8 @@ export const calendarToday = "Today";
 export const calendarLegendDone = "Done";
 export const calendarLegendPlanned = "Plan";
 export const startToday = "Start today's session";
+// FB-097: once today's session is finished, the start button says so instead of asking to start again.
+export const doneToday = "Done for today ✓";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";
 
