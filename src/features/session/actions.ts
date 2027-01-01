@@ -9,6 +9,7 @@ import { newLevels } from "../progress/strength";
 import { automaticLoad, easingIn, targetFor } from "./plan";
 import { isLegExercise } from "../../domain/safety/safety";
 import {
+  type Training,
   equipmentKind,
   easedSettings,
   kgFromLoad,
@@ -198,5 +199,15 @@ export const reopenSession = (sessionId: string) => update("workout_sessions", s
 
 /** Ends a session with no load work done: nothing is kept, and nothing is counted. */
 export const dropSession = (sessionId: string) => softDelete("workout_sessions", sessionId);
+
+/**
+ * FB-101: cancels the workout in progress. Its sets and pain checks go with it, so nothing is counted or shared.
+ * Loads changed by the person during the workout stay as they are.
+ */
+export async function cancelWorkout(t: Training, sessionId: string): Promise<void> {
+  for (const s of t.sets.filter((x) => x.session_id === sessionId)) await softDelete("set_logs", s.id);
+  for (const p of t.pains.filter((x) => x.session_id === sessionId)) await softDelete("pain_checks", p.id);
+  await softDelete("workout_sessions", sessionId);
+}
 
 export { loadFromKg };

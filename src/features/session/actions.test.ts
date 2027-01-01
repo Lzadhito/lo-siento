@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../../data/db";
 import { create } from "../../data/repo";
 import type { Profile } from "../../data/types";
-import { dropSession, finishSession, logSet, reopenSession, savePain, saveSeatNote, startSession, stopExerciseForPain } from "./actions";
+import { cancelWorkout, dropSession, finishSession, logSet, reopenSession, savePain, saveSeatNote, startSession, stopExerciseForPain } from "./actions";
 import { canReopen, finishedSessions, openSession, readTraining, settingFor } from "./history";
 
 let profile: Profile;
@@ -130,5 +130,19 @@ describe("sessions", () => {
     const t = await readTraining(profile.id);
     expect(openSession(t)?.id).toBe(other.id);
     expect(canReopen(t, first.id)).toBe(false);
+  });
+});
+
+describe("cancelling a workout (FB-101)", () => {
+  test("a cancelled workout takes its sets and checks with it, and is not counted", async () => {
+    const s = await session([[10, 3], [9, 2]]);
+    await savePain(profile, s.id, "knee", { score: 2 });
+    const other = await session([[8, 2]], 40, "B");
+    await cancelWorkout(await readTraining(profile.id), s.id);
+    const t = await readTraining(profile.id);
+    expect(t.sessions.map((x) => x.id)).toEqual([other.id]);
+    expect(t.sets.every((x) => x.session_id === other.id)).toBe(true);
+    expect(t.pains.some((x) => x.session_id === s.id)).toBe(false);
+    expect(finishedSessions(t)).toHaveLength(0);
   });
 });

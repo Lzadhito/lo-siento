@@ -19,6 +19,7 @@ import { ringAlarm, stopAlarm, unlockAlarm } from "./alarm";
 
 const KEY = "side-quest:timer-alerts";
 const ASKED_KEY = "side-quest:timer-alerts-asked";
+const MUTE_KEY = "side-quest:timer-sound-muted";
 const VIBRATION = [300, 150, 300, 150, 500];
 /** Seconds after the start of the chime, and the pitch. */
 const NOTES = [
@@ -55,6 +56,20 @@ export function setAlertsOn(on: boolean): void {
     stopAlarm();
     for (const id of [...running.keys()]) clearAlerts(id);
   }
+}
+
+/** FB-094: silence the timer sounds on this phone. The vibration stays. Off by default. */
+export const soundMuted = () => get(MUTE_KEY) === "on";
+/** Stops the chimes already booked, or books them again when the sound comes back. */
+export function setSoundMuted(muted: boolean): void {
+  put(MUTE_KEY, muted ? "on" : "off");
+  if (muted) {
+    stopAlarm();
+    for (const r of running.values()) {
+      r.chimes.forEach((c) => c.stop());
+      r.chimes.clear();
+    }
+  } else rebook();
 }
 
 let ctx: AudioContext | undefined;
@@ -96,7 +111,7 @@ export function cheer(kind: Cheer): void {
 type Chime = { start: number; stop: () => void };
 
 function chimeIn(seconds: number, soft = false): Chime | null {
-  if (!ctx) return null;
+  if (!ctx || soundMuted()) return null;
   const start = ctx.currentTime + Math.max(0, seconds);
   const notes = strike(start, soft ? SOFT_NOTES : NOTES, 0.9);
   return { start, stop: () => notes.forEach((o) => o.stop()) };
@@ -180,9 +195,11 @@ function fire(id: string, r: Running, m: Moment): void {
   else if (!visible()) {
     // Even a bit late, it's still worth calling the person back.
     chime?.stop();
-    void ringAlarm().then((rang) => {
-      if (!rang) chimeIn(0);
-    });
+    if (!soundMuted()) {
+      void ringAlarm().then((rang) => {
+        if (!rang) chimeIn(0);
+      });
+    }
     void notify(id, m);
   } else {
     // The audio clock stood still for a while (a phone call, a sleeping phone): play now, not later.

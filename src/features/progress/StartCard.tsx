@@ -3,11 +3,13 @@ import { wantsGym } from "../../content";
 import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { lastWeekBelowTarget, reached } from "../../domain/consistency/consistency";
+import { sessionsOn } from "../../domain/week/calendar";
+import { localDate } from "../../domain/week/week";
 import { PATH_STEPS } from "../../domain/constants";
 import * as questCopy from "../quest/copy";
 import { questOf } from "../quest/data";
 import { NextStop, StrengthOffer } from "../quest/NextStop";
-import { openSession } from "../session/history";
+import { finishedSessions, openSession } from "../session/history";
 import { currentTimer } from "../walk/WalkPanel";
 import * as walkCopy from "../walk/copy";
 import { claimReward, type MilestoneType } from "./actions";
@@ -34,6 +36,7 @@ export function StartCard(props: { profile: Profile }) {
         const open = () => !!openSession(d().training);
         const resuming = () => walking || open();
         const first = () => d().training.sessions.length === 0;
+        const doneToday = () => sessionsOn(finishedSessions(d().training).map((s) => s.finished_at!), localDate(new Date())) > 0;
         const gym = () => wantsGym(props.profile.side_quests);
         return (
           <>
@@ -61,7 +64,7 @@ export function StartCard(props: { profile: Profile }) {
               <NextStop quest={quest()} rewards={d().rewards} />
               <Show
                 when={resuming()}
-                fallback={<StartButtons profile={props.profile} first={first()} shortLeads={fresh()} />}
+                fallback={<StartButtons profile={props.profile} first={first()} shortLeads={fresh()} doneToday={doneToday()} />}
               >
                 <a href={!walking && open() ? "/session" : "/today"} class="btn btn-lg btn-primary w-full">
                   {walking ? walkCopy.resume : copy.resumeToday}
