@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { alertWalk } from "../walk/timer";
-import { canAskAway, cheer, clearAlerts, setAlerts, setAlertsOn, unlockSound } from "./alerts";
+import { canAskAway, cheer, clearAlerts, setAlerts, setAlertsOn, setSoundMuted, soundMuted, unlockSound } from "./alerts";
 
 /** FB-070. The audio clock below follows the fake timers, unless a test holds it still. */
 let chimes: { at: number; stopped: boolean }[] = [];
@@ -177,5 +177,36 @@ describe("the finish moment (FB-080)", () => {
     cheer("crown");
     expect(chimes).toHaveLength(4);
     expect(vibrate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("mute the timer sound (FB-094)", () => {
+  test("muting stops the chime that is already booked, and vibration still comes", async () => {
+    setAlerts("rest", [moment(60)], true);
+    expect(starts()).toEqual([60]);
+    setSoundMuted(true);
+    expect(soundMuted()).toBe(true);
+    expect(starts()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(alarms()).toBe(0);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+  });
+
+  test("off screen while muted: no beep, the notification still buzzes", async () => {
+    show("hidden");
+    setSoundMuted(true);
+    setAlerts("rest", [moment(60)], true);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(alarms()).toBe(0);
+    expect(showNotification).toHaveBeenCalledTimes(1);
+  });
+
+  test("unmuting books the chime again for the time still to come", () => {
+    setSoundMuted(true);
+    setAlerts("rest", [moment(60)], true);
+    expect(starts()).toEqual([]);
+    setSoundMuted(false);
+    expect(soundMuted()).toBe(false);
+    expect(starts()).toEqual([60]);
   });
 });
