@@ -68,7 +68,17 @@ describe("My plan", () => {
     };
     expect(editor().getByRole("button", { name: "Add a move to Day 1" })).toHaveProperty("disabled", true);
     click("+ Add exercise");
+    const search = (value: string) => {
+      fireEvent.input(editor().getByRole("searchbox", { name: "Search exercise or muscle" }), { target: { value } });
+      flush();
+    };
+    search("press LEG");
+    expect(editor().queryByRole("button", { name: "Lat pulldown" })).toBeNull();
+    search("zzz");
+    editor().getByText("Nothing found.");
+    search("press LEG");
     click("Leg press");
+    search("back");
     click("Lat pulldown");
     click("Done (2)");
     click("Move Lat pulldown up");

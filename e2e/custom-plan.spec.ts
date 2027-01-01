@@ -23,7 +23,11 @@ test("build a plan offline and start it", async ({ page, context }) => {
   await picker.getByRole("button", { name: "My plan", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "My plan" });
   await editor.getByRole("button", { name: "+ Add exercise" }).click();
+  const search = editor.getByRole("searchbox", { name: "Search exercise or muscle" });
+  await search.fill("press");
+  await shot("6-search");
   await editor.getByRole("button", { name: "Leg press", exact: true }).click();
+  await search.fill("");
   await editor.getByRole("button", { name: "Lat pulldown", exact: true }).click();
   await shot("3-add");
   await editor.getByRole("button", { name: "Done (2)" }).click();

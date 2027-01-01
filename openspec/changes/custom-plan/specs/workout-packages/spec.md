@@ -18,3 +18,10 @@ A person SHALL be able to build a plan of 1 to 6 days with 1 to 10 exercises eac
 #### Scenario: Plan changed or shrunk
 - **WHEN** a person removes days
 - **THEN** past workouts keep their name and logged sets
+
+### Requirement: Find an exercise by typing
+The exercise list SHALL have a search box that narrows it by exercise name or muscle.
+
+#### Scenario: Searching
+- **WHEN** a person types "chest press"
+- **THEN** only the moves matching both words stay, and with no match the list says "Nothing found."

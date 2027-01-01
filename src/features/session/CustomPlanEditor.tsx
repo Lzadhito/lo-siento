@@ -18,14 +18,22 @@ export function CustomPlanEditor(props: Props) {
   const [days, setDays] = createSignal<string[][]>(untrack(() => (props.days.length > 0 ? props.days : [[]])));
   const [at, setAt] = createSignal(0);
   const [adding, setAdding] = createSignal(false);
+  /** What is typed in the search box over the exercise list. */
+  const [query, setQuery] = createSignal("");
+  const openList = () => {
+    setQuery("");
+    setAdding(true);
+  };
   const moves = () => days()[at()] ?? [];
   const setMoves = (next: string[]) => setDays((all) => all.map((d, i) => (i === at() ? next : d)));
   const toggle = (id: string) => setMoves(moves().includes(id) ? moves().filter((m) => m !== id) : [...moves(), id]);
   const up = (i: number) => setMoves(moves().map((m, n) => (n === i - 1 ? moves()[i]! : n === i ? moves()[i - 1]! : m)));
   const empty = () => days().findIndex((d) => d.length === 0);
+  /** Each word typed has to be in the exercise's name or its muscle ("chest press", "biceps curl"). */
+  const matches = (text: string) => query().toLowerCase().split(/\s+/).every((word) => text.toLowerCase().includes(word));
   const groups = () =>
     Object.entries(patternFocus)
-      .map(([pattern, name]) => ({ name, moves: customMoves.filter((e) => e.pattern === pattern && !(props.pregnant && e.heavy_back)) }))
+      .map(([pattern, name]) => ({ name, moves: customMoves.filter((e) => e.pattern === pattern && !(props.pregnant && e.heavy_back) && matches(`${e.name} ${name}`)) }))
       .filter((g) => g.moves.length > 0);
   /** Back steps out of the exercise list first. */
   const back = () => (adding() ? setAdding(false) : props.onClose());
@@ -89,7 +97,7 @@ export function CustomPlanEditor(props: Props) {
                     </For>
                   </ol>
                   <Show when={moves().length < CUSTOM_MAX_MOVES}>
-                    <button type="button" class="btn btn-outline shrink-0" onClick={() => setAdding(true)}>
+                    <button type="button" class="btn btn-outline shrink-0" onClick={openList}>
                       + Add exercise
                     </button>
                   </Show>
@@ -113,7 +121,18 @@ export function CustomPlanEditor(props: Props) {
               </>
             }
           >
+            <input
+              type="search"
+              class="input w-full shrink-0 text-base"
+              placeholder="Search exercise or muscle"
+              aria-label="Search exercise or muscle"
+              value={query()}
+              onInput={(e) => setQuery(e.currentTarget.value)}
+            />
             <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+              <Show when={groups().length === 0}>
+                <p class="text-sm opacity-70">Nothing found.</p>
+              </Show>
               <For each={groups()}>
                 {(g) => (
                   <>
