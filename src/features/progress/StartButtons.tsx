@@ -9,12 +9,14 @@ import * as copy from "./copy";
  * that follows it. The 30-minute version is a gym session, so it only shows with the gym. `shortLeads`: after a quiet
  * week the short version gets the gold button.
  */
-export function StartButtons(props: { profile: Profile; first: boolean; shortLeads: boolean }) {
+export function StartButtons(props: { profile: Profile; first: boolean; shortLeads: boolean; doneToday: boolean }) {
   const quests = () => questsOf(props.profile.side_quests);
   const [tapped, setTapped] = createSignal<string | null>(null);
   const quest = () => quests().find((q) => q.id === tapped()) ?? quests()[0]!;
   const gym = () => quest().id === WORKOUT;
   const shortLeads = () => gym() && props.shortLeads;
+  // FB-097: today's session is done, so the gold button is gone. It still opens Today, so nothing is hidden.
+  const done = () => gym() && props.doneToday;
   return (
     <>
       <Show when={quests().length > 1}>
@@ -33,11 +35,11 @@ export function StartButtons(props: { profile: Profile; first: boolean; shortLea
           </For>
         </div>
       </Show>
-      <a href={gym() ? "/today" : `/today?do=${quest().id}`} class={`btn btn-lg w-full ${shortLeads() ? "btn-outline" : "btn-primary"}`}>
-        {gym() ? (props.first ? copy.startFirst : copy.startToday) : questAction(quest())}
+      <a href={gym() ? "/today" : `/today?do=${quest().id}`} class={`btn btn-lg w-full ${shortLeads() || done() ? "btn-outline" : "btn-primary"}`}>
+        {done() ? copy.doneToday : gym() ? (props.first ? copy.startFirst : copy.startToday) : questAction(quest())}
       </a>
       <Show when={gym()}>
-        <a href="/today?short=1" class={`btn home-short w-full ${shortLeads() ? "btn-primary" : "btn-outline"}`}>
+        <a href="/today?short=1" class={`btn home-short w-full ${shortLeads() && !done() ? "btn-primary" : "btn-outline"}`}>
           {copy.shortOffer}
         </a>
       </Show>
