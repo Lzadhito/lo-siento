@@ -104,7 +104,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-091 | 2026-12-31 | idea | Full body split: thighs and glutes shouldn't be two days; there should be an arm day instead | session | P1 | in review | split-arm-day | Days are now Chest, Legs, Back, Arms. Legs are trained once a week. |
 | FB-092 | 2026-12-31 | tweak | Make the alarm just a simple beep. So it can get back easily to whats been listening by the user | session | P2 | done | - | The 8-second off-screen alarm is now one 0.4 s beep, so other apps' sound carries on. |
 | FB-093 | 2026-12-31 | idea | Calisthenics | session | P2 | new | | Todo, recorded only: not planned or built yet. |
-| FB-094 | 2026-12-31 | idea | Toggle to mute / unmute the timer audio | session | P2 | new | | Todo, recorded only: not planned or built yet. Related to FB-070 (timer sound and vibration). |
+| FB-094 | 2026-12-31 | idea | Toggle to mute / unmute the timer audio | session | P2 | in review | timer-mute | A mute button on the timer bars (work and rest). Silences the timer sounds on this phone, vibration stays. Related to FB-070. |
 | FB-095 | 2026-12-31 | idea | Undo a workout that was marked done | session | P2 | new | | Todo, recorded only: not planned or built yet. |
 | FB-096 | 2026-12-31 | idea | Post to Instagram story button after a workout. Needs detailed content | share | P2 | new | | Todo, recorded only: not planned or built yet. Content still to be detailed by Radhiyya. |
 | FB-097 | 2026-12-31 | tweak | Change the "Start today" button when today's workout is already completed | session | P2 | new | | Todo, recorded only: not planned or built yet. |
