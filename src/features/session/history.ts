@@ -51,6 +51,8 @@ export const finishedSessions = (t: Training) =>
   t.sessions.filter((s) => s.finished_at !== null).sort((a, b) => a.finished_at!.localeCompare(b.finished_at!));
 
 export const openSession = (t: Training) => t.sessions.find((s) => s.finished_at === null);
+/** FB-095: a finished workout can be reopened only when no other workout is open. */
+export const canReopen = (t: Training, sessionId: string) => !t.sessions.some((s) => s.finished_at === null && s.id !== sessionId);
 
 /** kg stored on the phone: 0 means bodyweight, null means nothing saved yet. */
 export const loadFromKg = (kg: number | null): Load | null => (kg === null ? null : kg === 0 ? "bodyweight" : kg);
