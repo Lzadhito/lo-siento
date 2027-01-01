@@ -37,27 +37,19 @@ export const steadyLines = [
 ] as const;
 export const steadyStart = "Start light. Coming back every week matters more than the weight.";
 
-// FB-006: optional week plan. Looks forward only; never says anything about days that went by.
-export const planOffer = "Plan your week? (optional)";
-/** FB-058: no planned days this week. Names the next good day, or the days the person already tends to use. */
-export const noPlanTitle = "No fixed days? That's fine.";
+// FB-100: days this week, no fixed days. Any day counts; nothing is said about the others (rule 3).
+export const daysCount = (done: number, target: number) => `${done} of ${target} days this week`;
+export const daysDone = "Week done. Anything more is a bonus.";
+/** FB-058: names the next good day, after a rest day. */
 export const nextGoodDay = (inDays: number, dayName: string) =>
   inDays === 0 ? "Today is a good day for a workout." : `${inDays === 1 ? "Tomorrow" : dayName} is a good day for your next workout, after some rest.`;
-export const ownDays = (days: string) => `You often train on ${days}. Make it your plan this week?`;
-export const useOwnDays = "Use these days";
-export const planHeader = "This week's plan";
-export const planToday = "Today's on your plan";
-export const planHint = (target: number) => `Pick the days that look free. Aiming for ${target}, but any day you go counts.`;
-export const planDays = (...names: string[]) => (names.length === 0 ? "Plans change. Any day still works." : names.join(" · "));
 
-// FB-023: Home calendar. Marks good news and plans only; a day without a session says nothing.
+// FB-023: Home calendar. Marks good news only; a day without a session says nothing.
 export const calendarDone = (n: number) => (n === 1 ? "Session done ✓" : `${n} sessions done ✓`);
 export const calendarClass = "Activity done ✓";
 export const calendarWalk = "Walk done ✓";
-export const calendarPlanned = "On your plan";
 export const calendarToday = "Today";
 export const calendarLegendDone = "Done";
-export const calendarLegendPlanned = "Plan";
 export const startToday = "Start today's session";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";

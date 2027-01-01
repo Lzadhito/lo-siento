@@ -236,11 +236,11 @@ describe("Today's session page holds the plan, the quick check and the brief (FB
     const today = renderAt("/today");
     expect(await today.findByLabelText("Everyday strength")).toBeTruthy();
     expect(await today.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
-    expect(today.queryByLabelText("Week plan")).toBeNull();
+    expect(today.queryByLabelText("Workout days")).toBeNull();
     today.unmount();
     const home = renderAt("/");
     await home.findByRole("link", { name: copy.startFirst });
-    expect(within(home.getByLabelText("Calendar")).getByLabelText("Week plan")).toBeTruthy();
+    expect(within(home.getByLabelText("Calendar")).getByLabelText("Workout days")).toBeTruthy();
     const start = within(home.getByLabelText("This week"));
     expect(start.getByText(copy.weekProgress(0, 2))).toBeTruthy();
     expect(start.getByRole("link", { name: copy.shortOffer })).toBeTruthy();

@@ -1,6 +1,6 @@
 import "cally";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
-import type { Profile, WeekPlan } from "../../data/types";
+import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { calendarMarks, sessionsOn, type DayMark } from "../../domain/week/calendar";
 import { localDate } from "../../domain/week/week";
@@ -8,25 +8,23 @@ import { finishedSessions, readTraining, type Training } from "../session/histor
 import { ClassDay } from "../classes/ClassDay";
 import { countedWalks } from "../../domain/walk/walk";
 import * as copy from "./copy";
-import { readWeekPlan } from "./weekPlan";
-import { WeekPlanSection } from "./WeekPlanSection";
+import { WeekCount } from "./WeekCount";
 
 type CallyDateElement = HTMLElement & { getDayParts?: (date: Date) => string; value: string };
 
 /**
  * FB-023: the main widget on Home. A month calendar (daisyUI + Cally) that marks days with a finished
- * session or a class (with an icon, FB-026) and the planned days still ahead. Days that went by without a session get no mark (rule 3).
- * The week plan sits below the month, since its days are the ones marked here (FB-059).
+ * session or a class (with an icon, FB-026). Days that went by without a session get no mark (rule 3).
+ * This week's day count sits below the month (FB-059, FB-100).
  */
 export function CalendarCard(props: { profile: Profile }) {
   const training = useLiveQuery<Training | null>(() => readTraining(props.profile.id), null);
-  const plan = useLiveQuery<WeekPlan | null>(() => readWeekPlan(props.profile), null);
   const today = localDate(new Date());
   const [picked, setPicked] = createSignal(today);
   const finished = createMemo(() => (training() ? finishedSessions(training()!).map((s) => s.finished_at!) : []));
   const classes = () => training()?.classes ?? [];
   const walkDays = () => new Set(training() ? countedWalks(training()!.walks).map((w) => w.done_on) : []);
-  const marks = createMemo(() => calendarMarks(finished(), plan()?.days ?? [], new Date(), [...classes().map((c) => c.done_on), ...walkDays()]));
+  const marks = createMemo(() => calendarMarks(finished(), [...classes().map((c) => c.done_on), ...walkDays()]));
   // A class day is a done day with an icon on top.
   const partsOf = (m: Map<string, DayMark>, date: Date) => {
     const mark = m.get(date.toISOString().slice(0, 10));
@@ -44,7 +42,6 @@ export function CalendarCard(props: { profile: Profile }) {
     const n = sessionsOn(finished(), day);
     if (n > 0) return copy.calendarDone(n);
     if (marks().get(day) === "class") return classes().some((c) => c.done_on === day) ? copy.calendarClass : copy.calendarWalk;
-    if (marks().get(day) === "planned") return copy.calendarPlanned;
     return day === today ? copy.calendarToday : "";
   };
 
@@ -76,15 +73,12 @@ export function CalendarCard(props: { profile: Profile }) {
           <span class="flex items-center gap-1">
             <span class="inline-block size-3 rounded-full bg-success" /> {copy.calendarLegendDone}
           </span>
-          <span class="flex items-center gap-1">
-            <span class="inline-block size-3 rounded-full border-2 border-dashed border-current" /> {copy.calendarLegendPlanned}
-          </span>
         </p>
       </div>
       <Show when={training()}>
         <ClassDay profile={props.profile} day={picked()} classes={classes()} walks={training()!.walks} />
       </Show>
-      <WeekPlanSection profile={props.profile} />
+      <WeekCount profile={props.profile} />
     </div>
   );
 }
