@@ -16,7 +16,7 @@ A package with `muscles` already gets rounds (`splitRound` in `src/features/sess
 6. **The card's buttons** say "2-3 days/week"; "2-3 days a week" breaks over two lines at 390 px, so the photo is 80 px wide and the line never wraps. Screen readers hear "Functional, Quick, 2-3 days a week". `aria-pressed` marks the one followed.
 7. **A split day fits today** when at least 3 of its moves are left after the quick check. Worked out with `buildToday`, so there is no second list of rules. The suggestion is the next untrained day that fits; the day left out is switched off, not done. If no untrained day fits, a trained one that fits is suggested. A hurt hand keeps its own rule (Legs & glutes, outside the round). An open session never changes.
 8. **Line after a full round:** "Every muscle trained!" stays for Full body split. Functional split and Push & Pull say "Round done!".
-9. **Tags are data:** `level: "minimum" | "ideal"` on a package, and a test that holds it to its meaning. Minimum: every main muscle on at least 2 days at the fewest recommended days, and the app's weekly minimum. Ideal: at least 2 days, and 10 sets for chest, back, shoulders, front thighs, glutes and hamstrings. Calves and arms are small and get at least 6. A later change can't keep the word and lose the numbers.
+9. **A test holds the packages to the guideline**, by `way`; no tag is shown or stored. Quick: every main muscle on at least 2 days at the fewest recommended days, and the app's weekly minimum. Split: at least 2 days, and 10 sets for chest, back, shoulders, front thighs, glutes and hamstrings. Calves and arms are small and get at least 6.
 10. **Sets are counted as now:** 1 for the main muscle, half for a helper. How ACSM counts helpers wasn't checked.
 11. **The source card** is plain text kept in `src/content/`, so it opens with no signal; only the link needs one. It says "Based on", never "approved by".
 
@@ -26,9 +26,10 @@ Weekly sets with every day done once, at normal set counts:
 | | Chest | Back | Shoulders | Front thighs | Glutes | Hamstrings | Calves | Biceps | Triceps |
 |---|---|---|---|---|---|---|---|---|---|
 | Functional split | 11 | 11 | 10.5 | 11 | 13.5 | 10 | 6 | 7.5 | 9 |
+| Full body split, planned | 12 | 12 | 10.5 | 11 | 10.5 | 11 | 6 | 11 | 11 |
 | Full body split today | 12 | 12 | 13.5 | 8 | 8 | 4.5 | 4 | 12 | 12 |
 
-In the functional split every muscle is trained on two days. Each Functional and Full body session trains all nine, so Quick meets 2 days from two sessions a week, with at least 6 sets for the big muscles except hamstrings (4).
+In both planned splits every muscle is trained on at least two days. Each Functional and Full body session trains all nine, so Quick meets 2 days from two sessions a week, with at least 6 sets for the big muscles except hamstrings (4).
 
 | Moves left | Normal | Back hurts | Knee mode | Knee hurts today |
 |---|---|---|---|---|
@@ -36,16 +37,22 @@ In the functional split every muscle is trained on two days. Each Functional and
 | Climb | 6 | 5 | 5 | 1, so it waits |
 | Pull | 6 | 6 | 6 | 6 |
 | Carry | 7 | 6 | 7 | 4 |
+| Chest | 5 | 5 | 5 | 5 |
+| Legs | 8 | 8 | 7 | 1, so it waits |
+| Back | 5 | 4 | 5 | 5 |
+| Arms | 8 | 7 | 8 | 5 |
 
-For comparison, Legs of the full body split has 1 move left when a knee hurts today. The 30-minute version keeps the first three moves: an upper body day has a push and a pull, a leg day has no three squats in a row.
+The 30-minute version keeps the first three moves: each functional upper body day has a push and a pull, and Arms has a curl, a pushdown and the leg press.
 
 ## History
-The first version trained chest and back on one day each and was only above the app's minimum. A review from a trainer's point of view changed two moves; the owner's ACSM ask then needed the rebuild above.
+The first version trained chest and back on one day each and was only above the app's minimum. A review from a trainer's point of view changed two moves; the owner's ACSM ask then needed the rebuild above, first for Functional and then for the full body split.
 
 ## Risks / Trade-offs
-- ["Minimum" can sound like not enough] → It is the word the owner chose, and it is what the guideline says. The source card says it is for every big muscle.
+- [The Arms day is now half legs, but is called Arms] → The owner asked for an arm day (FB-091), and the button has room for one word. Its line on Today says "Arms, and a second round for the legs".
+- [People on the full body split see two days change] → Session ids stay, so the round and the history go on. An open session keeps its moves.
+- [Hip abduction leaves the full body split] → It stays in Swap. Hamstrings needed the sets more.
 - [Someone does the ideal split only 2 days a week and gets less than Quick] → The days are on the button, and the round waits. No warning in this version.
-- [The first week has 2 sets of everything, and a low-energy day less] → The tag describes a normal week.
+- [The first week has 2 sets of everything, and a low-energy day less] → The source card describes a normal week.
 - [Four days may be much for someone with aches] → The light first weeks apply, and Quick stays the one for whoever already follows Functional.
 - [A phone with an older app version doesn't know the new id] → It shows the full body recommendation until it updates, as with any new package. Nothing is lost.
 - [PR 135 adds Calisthenics to the same picker, PR 134 a shield for the full body split] → Both touch `PackagePicker` or `MusclePicker`. Build this after they are merged or dropped.

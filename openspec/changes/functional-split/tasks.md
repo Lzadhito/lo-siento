@@ -2,7 +2,7 @@
 
 ## 1. Content
 - [ ] 1.1 Open the ACSM paper and compare it with "2 days a week" and "about 10 sets". Verify by noting the page or table in `docs/LAUNCH.md`; if it says something else, stop and ask the owner
-- [ ] 1.2 Add `functional_split` to `src/content/packages.ts` with `family`, `way` and `level`. Verify the weekly sets test passes, a new test holds Minimum and Ideal to their meaning, and no saved id changed
+- [ ] 1.2 Add `functional_split` to `src/content/packages.ts` with `family` and `way`, and change Legs and Arms of `upper_lower`. Verify the weekly sets test passes, a new test holds Quick and Split to the guideline, and no saved id changed
 - [ ] 1.3 Rename the single day `functional` to "Everyday moves", id kept. Verify the tests and e2e that pick it by name
 - [ ] 1.4 Update `docs/CONTENT.md` "Packages" and "Focus sessions", and add the split to the physiotherapist line in `docs/LAUNCH.md`
 
@@ -13,7 +13,7 @@
 
 ## 3. Screens
 - [ ] 3.1 Build the Quick and Split cards in `PackagePicker`. Verify tests for the marked button and switching, and a 360 px screenshot in Light and Dark with no wrapped days
-- [ ] 3.2 Add the tags and the "Based on ACSM guidelines" card. Verify it opens offline, Back closes only the card, and the link opens the paper
+- [ ] 3.2 Add the "Based on ACSM guidelines" button on top and its card. Verify it opens offline, Back closes only the card, and the link opens the paper
 - [ ] 3.3 Make the line after a full round fit days that aren't muscles. Verify Full body split keeps its line
 
 ## 4. Whole check

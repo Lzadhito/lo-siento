@@ -28,23 +28,23 @@ The functional split SHALL have the days Push, Climb, Pull and Carry, built only
 - **WHEN** the quick check says the back hurts on any of the four days
 - **THEN** no move loads the back and at least 3 moves are left
 
-### Requirement: Minimum and Ideal
-The picker SHALL tag Quick as Minimum, and a split as Ideal only when it trains every main muscle on at least 2 days and the big muscles with at least 10 sets a week.
+### Requirement: Weekly training of Quick and Split
+Quick SHALL train every main muscle on at least 2 days a week. Both splits SHALL do so too, with at least 10 sets a week for each big muscle. The picker SHALL NOT label packages as minimum or ideal.
 
-#### Scenario: Functional card
+#### Scenario: Full body split
+- **WHEN** Chest, Legs, Back and Arms are done in a week at normal set counts
+- **THEN** front thighs, glutes and hamstrings get at least 10 sets each, spread over Legs and Arms
+
+#### Scenario: Cards without a label
 - **WHEN** the package picker is open
-- **THEN** Functional shows Minimum on Quick and Ideal on Split
-
-#### Scenario: A split that falls short
-- **WHEN** a split trains a big muscle on one day only
-- **THEN** its button shows the days a week without a tag
+- **THEN** each button shows its name and days a week, and nothing about minimum or ideal
 
 ### Requirement: Source of the guideline
-The picker SHALL name ACSM as the source, with what Minimum and Ideal mean, the year and a link to the paper. It SHALL say that ACSM did not check the workouts, and SHALL NOT suggest an endorsement.
+The picker SHALL have a button "Based on ACSM guidelines" above the packages. It SHALL open what Quick and Split give, which packages that covers, the year and a link to the paper. It SHALL say that ACSM did not check the workouts, and SHALL NOT suggest an endorsement.
 
 #### Scenario: Open the source with no signal
-- **WHEN** the person taps "Based on ACSM guidelines" offline
-- **THEN** both meanings and the source show
+- **WHEN** the person taps the button offline
+- **THEN** the explanation of Quick and Split and the source show
 
 ### Requirement: Shared first weeks
 Both functional packages SHALL have the same gentle start, counted once from the first finished session of either.
