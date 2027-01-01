@@ -12,6 +12,12 @@ export function weekStart(date: Date | string): string {
   return local.toISOString().slice(0, 10);
 }
 
+/** FB-100: how many different days of this week (Jakarta) have a workout. Two on one day are one day. */
+export function daysThisWeek(workouts: readonly string[], now: Date | string): number {
+  const week = weekStart(now);
+  return new Set(workouts.filter((at) => weekStart(at) === week).map((at) => localDate(at))).size;
+}
+
 /** Whole days between two instants. */
 export function daysBetween(from: Date | string, to: Date | string): number {
   return Math.floor((new Date(to).getTime() - new Date(from).getTime()) / DAY_MS);
