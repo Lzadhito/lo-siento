@@ -114,7 +114,7 @@ Idea column = Dito's prompt, word for word (typos included). Claude's analysis g
 | FB-101 | 2026-12-31 | idea | Cancel a workout | session | P2 | new | | Todo, recorded only: not planned or built yet. Separate from FB-095 (undo a workout already marked done). Which case is meant (planned, started, or done) is not yet clear. |
 | FB-102 | 2026-12-31 | idea | Make a quick functional and a split functional workout, like quick full body and split body. Create a selection when choosing them, and show the days a week required in the selection | progress | P2 | new | | Todo, recorded only: not planned or built yet. Related to the workout packages thread and FB-091 (split days). |
 | FB-103 | 2026-12-31 | tweak | Make back button from modal means closing the modal, not navback the page | app | P1 | done | - | Back closes the open sheet, full-screen photo or reward moment and stays on the page. |
-| FB-104 | 2027-01-01 | idea | Add a custom workout plan | session | P2 | in review | custom-plan | My plan in the Packages sheet: 1-6 days of your own moves. Needs migration 20270124000000 on the live database before merge. |
+| FB-104 | 2027-01-01 | idea | Add a custom workout plan | session | P2 | in review | custom-plan | My plan in the Packages sheet: 1-6 days of your own moves. Needs migration 20270125000000 on the live database before merge. |
 
 ## Done / Dropped (archive)
 
