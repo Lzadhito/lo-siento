@@ -102,7 +102,7 @@ describe("swap to another muscle group (FB-036)", () => {
 
   test("a sore back or hand rules replacements out too", async () => {
     const t = await readTraining(profile.id);
-    expect(ids(offersFor(t, "horizontal_push", ex("chest_press"), { ...free, avoid: { hand: "none", back: true } })).sort()).toEqual(["barbell_bench_press", "chest_fly_machine", "db_floor_press", "incline_db_press", "incline_pushup", "pushup", "smith_bench_press", "smith_incline_press"]);
+    expect(ids(offersFor(t, "horizontal_push", ex("chest_press"), { ...free, avoid: { hand: "none", back: true } })).sort()).toEqual(["barbell_bench_press", "chest_fly_machine", "db_floor_press", "incline_db_press", "incline_pushup", "smith_bench_press", "smith_incline_press"]);
     expect(offersFor(t, "horizontal_push", ex("leg_press"), { ...free, avoid: { hand: "both", back: false } })).toEqual([]);
   });
 

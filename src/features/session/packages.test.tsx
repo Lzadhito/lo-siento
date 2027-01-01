@@ -37,6 +37,21 @@ describe("calisthenics (FB-093)", () => {
       expect(isBodyweightOnly(id), id).toBe(true);
     }
   });
+
+  test("the newcomer level keeps the harder moves out", () => {
+    const moves_in = (id: string) => packages.find((p) => p.id === id)!.sessions.flatMap((s) => s.items.map((i) => i.exercise));
+    for (const id of ["pike_pushup", "bench_dip", "negative_pullup"]) {
+      expect(moves_in("calisthenics"), id).not.toContain(id);
+      expect(moves_in("calisthenics_pro"), id).toContain(id);
+    }
+  });
+
+  test("one card, and its buttons pick the level", async () => {
+    const screen = render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
+    await screen.findByRole("button", { name: "Packages" });
+    pickPackage("Experienced");
+    await waitFor(async () => expect((await db.profiles.get(profile.id))!.workout_package).toBe("calisthenics_pro"));
+  });
 });
 
 describe("the plan of a package session", () => {

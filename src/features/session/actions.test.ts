@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../../data/db";
 import { create } from "../../data/repo";
 import type { Profile } from "../../data/types";
-import { dropSession, finishSession, logSet, savePain, saveSeatNote, startSession, stopExerciseForPain } from "./actions";
-import { finishedSessions, openSession, readTraining, settingFor } from "./history";
+import { cancelWorkout, dropSession, finishSession, logSet, reopenSession, savePain, saveSeatNote, startSession, stopExerciseForPain } from "./actions";
+import { canReopen, finishedSessions, openSession, readTraining, settingFor } from "./history";
 
 let profile: Profile;
 beforeEach(async () => {
@@ -111,5 +111,38 @@ describe("sessions", () => {
     };
     expect(await log()).toMatchObject([{ to: 10, reason: "once_more" }]);
     expect(await log()).toMatchObject([{ to: 12, reason: "up" }]);
+  });
+
+  test("FB-095: a finished workout can be reopened, and only when no other is open", async () => {
+    const s = await session([[10, 3]], 40);
+    await finishSession(profile, s.id, 1);
+    expect(openSession(await readTraining(profile.id))).toBeUndefined();
+    await reopenSession(s.id);
+    const t = await readTraining(profile.id);
+    expect(openSession(t)?.id).toBe(s.id);
+    expect(canReopen(t, s.id)).toBe(true);
+  });
+
+  test("FB-095: no undo while another workout is open", async () => {
+    const first = await session([[10, 3]], 40);
+    await finishSession(profile, first.id, 1);
+    const other = await startSession(profile, "B", false);
+    const t = await readTraining(profile.id);
+    expect(openSession(t)?.id).toBe(other.id);
+    expect(canReopen(t, first.id)).toBe(false);
+  });
+});
+
+describe("cancelling a workout (FB-101)", () => {
+  test("a cancelled workout takes its sets and checks with it, and is not counted", async () => {
+    const s = await session([[10, 3], [9, 2]]);
+    await savePain(profile, s.id, "knee", { score: 2 });
+    const other = await session([[8, 2]], 40, "B");
+    await cancelWorkout(await readTraining(profile.id), s.id);
+    const t = await readTraining(profile.id);
+    expect(t.sessions.map((x) => x.id)).toEqual([other.id]);
+    expect(t.sets.every((x) => x.session_id === other.id)).toBe(true);
+    expect(t.pains.some((x) => x.session_id === s.id)).toBe(false);
+    expect(finishedSessions(t)).toHaveLength(0);
   });
 });

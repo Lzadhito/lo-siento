@@ -10,6 +10,7 @@ import {
   isCalibrating,
   nextLoad,
   parseLoad,
+  repGoalFor,
   resultOf,
   stepDown,
   stepUp,
@@ -300,4 +301,12 @@ describe("tooEasyLoad (FB-052)", () => {
     expect(tooEasyLoad({ ...at, needsAnswer: true, sets: sets(40, [10, 10]) })).toBeNull();
     expect(tooEasyLoad({ ...at, needsAnswer: true, sets: sets(40, [10, 10], 3) })).toBe(42.5);
   });
+});
+
+describe("rep goal for a move with no weight (FB-093)", () => {
+  const last = [{ reps: 6, reps_in_reserve: null, load: "bodyweight" as const }];
+  const ask = (startReps: number[], held = false) => repGoalFor({ last, load: "bodyweight", startReps, top: 10, held });
+  test("one more rep in the sets below the top", () => expect(ask([6, 10])).toEqual({ each: [7, 10] }));
+  test("says so when every set is at the top", () => expect(ask([10, 11])).toBe("top"));
+  test("nothing to push for on a held day", () => expect(ask([6], true)).toBeNull());
 });

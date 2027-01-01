@@ -67,6 +67,9 @@ A rest that ends chimes and vibrates (FB-070), and so does each part of a walk. 
 **Timed moves (FB-074):** 5 seconds to get ready or to switch sides **(assumption)**, then a countdown to today's goal. The end logs the set with the seconds of one side and starts the rest. Ended early, it logs the seconds done, and the other side gets the same time.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
+## Rep goals with no weight (FB-093) **(assumption)**
+Incline push-up, the calisthenics moves, bar row, assisted pull-up, ball leg curl and single-leg calf raise have no weight the app adds. Their goal is one more rep than last time in the first sets below the top of the target. Once every set is at the top, the exercise shows one next step (a lower bench, a lower bar). Held on the same days weights are held.
+
 ## Body weight (FB-050)
 - Asked on Today with every workout, always optional, and saved when the session or a class is saved. It can also be saved on Profile and on the Weight page. One value per day: the last one wins.
 - The last weight is only a hint in the field. It is never saved unless the person enters it.

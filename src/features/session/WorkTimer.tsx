@@ -3,6 +3,7 @@ import { Portal } from "@solidjs/web";
 import { TIMER_SCREEN_ON_S } from "../../domain/constants";
 import { endPart, endsOf, partAt, secondsOf, type Part } from "../../domain/session/workTimer";
 import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
+import { SoundToggle } from "../timer/SoundToggle";
 import { beat, slideAway, stamp } from "../../app/motion";
 
 /** FB-074: a countdown that is running. One at a time for the whole session page. */
@@ -138,6 +139,7 @@ export function WorkBar(props: { work: Work; onChange: (work: Work | null) => vo
             </p>
             <p class="truncate">{props.work.name}</p>
           </div>
+          <SoundToggle />
           <button type="button" class="btn btn-circle btn-ghost size-11 min-h-0 shrink-0 text-inherit!" aria-label="Cancel timer" onClick={() => {
             over = true;
             clearAlerts("work");

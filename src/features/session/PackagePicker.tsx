@@ -55,8 +55,11 @@ const pressed = (on: boolean) => (on ? "true" : "false");
 function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
-  const plans = [fullBody, ...packages.filter((p) => !p.mergedInto)];
-  const onPlan = (id: string | null) => props.today === null && props.saved === id;
+  const plans = [fullBody, ...packages.filter((p) => !p.mergedInto && !p.levelOf)];
+  /** The harder level of a package, when it has one. */
+  const harder = (id: string | null) => packages.find((p) => p.levelOf === id && id !== null);
+  const mine = (id: string | null) => props.saved === id || (props.saved !== null && harder(id)?.id === props.saved);
+  const onPlan = (id: string | null) => props.today === null && mine(id);
   return (
     <Portal>
       <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label="Pick a package" onKeyDown={(e) => e.key === "Escape" && props.onClose()}>
@@ -70,16 +73,42 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
           </div>
           <div class="grid grid-cols-2 gap-3">
             <For each={plans}>
-              {(c) => (
-                <button type="button" class={card(onPlan(c.id))} aria-label={c.name} aria-pressed={pressed(onPlan(c.id))} onClick={() => props.onPackage(c.id)}>
-                  <img src={photosFor(c.photo)!.start} alt="" class="h-24 w-full object-cover" decoding="async" />
-                  <span class="flex flex-1 flex-col items-start gap-1 p-3">
-                    <span class="font-bold leading-tight">{c.name}</span>
-                    <span class="flex-1 text-xs opacity-70">{c.why}</span>
-                    <span class={`badge badge-sm ${props.saved === c.id ? "badge-primary" : ""}`}>{props.saved === c.id ? "Yours" : `${c.days} days a week`}</span>
-                  </span>
-                </button>
-              )}
+              {(c) => {
+                const pro = harder(c.id);
+                // The card keeps the level already picked; a new pick starts as a newcomer.
+                const own = () => (pro && props.saved === pro.id ? pro.id : c.id);
+                const plan = (
+                  <button
+                    type="button"
+                    class={pro ? `${card(onPlan(c.id))} w-full` : card(onPlan(c.id))}
+                    aria-label={c.name}
+                    aria-pressed={pressed(onPlan(c.id))}
+                    onClick={() => props.onPackage(own())}
+                  >
+                    <img src={photosFor(c.photo)!.start} alt="" class="h-24 w-full object-cover" decoding="async" />
+                    <span class="flex flex-1 flex-col items-start gap-1 p-3">
+                      <span class="font-bold leading-tight">{c.name}</span>
+                      <span class="flex-1 text-xs opacity-70">{c.why}</span>
+                      <span class={`badge badge-sm ${mine(c.id) ? "badge-primary" : ""}`}>{mine(c.id) ? "Yours" : `${c.days} days a week`}</span>
+                    </span>
+                  </button>
+                );
+                if (!pro) return plan;
+                return (
+                  <div class="col-span-2 flex flex-col gap-2">
+                    {plan}
+                    <div class="join w-full" role="group" aria-label={`${c.name} level`}>
+                      <For each={[[c.id!, "Newcomer"], [pro.id, "Experienced"]] as const}>
+                        {([id, label]) => (
+                          <button type="button" class={`btn join-item flex-1 ${own() === id ? "btn-primary" : ""}`} aria-pressed={pressed(own() === id)} onClick={() => props.onPackage(id)}>
+                            {label}
+                          </button>
+                        )}
+                      </For>
+                    </div>
+                  </div>
+                );
+              }}
             </For>
           </div>
           <h4 id="just-today" class="mt-2 font-bold">

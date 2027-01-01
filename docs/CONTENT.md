@@ -190,17 +190,25 @@ Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULE
 - Thighs: Leg press, Seated cable row, Machine shoulder press, Seated leg curl, Cable pull-through (2 sets), Face pull (2 sets), Dead bug (2 sets)
 - Glutes and torso: Reverse lunge, Incline push-up on a bench, Single-arm cable pulldown, half kneeling, Glute bridge, Lying leg curl, Band side walk (2 sets), Seated calf raise (2 sets)
 
-**Calisthenics** (`calisthenics`, 2-3 days a week, FB-093). Your own body does the lifting; it needs a bench, a bar and a stability ball.
+**Calisthenics** (`calisthenics`, 2-3 days a week, FB-093). Your own body does the lifting; it needs a bench, a bar, a stability ball and, for newcomers, light dumbbells. One card with two levels: Newcomer (default) and Experienced (`calisthenics_pro`).
 
-- Push and row: Bodyweight squat to bench, Push-up, Bar row, Glute bridge, Bench dip, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets), Plank (2 sets)
-- Shoulders and pull-up: Split squat, Pike push-up, Negative pull-up, Glute bridge, Incline push-up on a bench, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets), Dead bug (2 sets)
-- All of it: Reverse lunge, Push-up, Assisted pull-up machine, Glute bridge, Pike push-up, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets), Plank (2 sets)
+Newcomer:
+- Push and row: Bodyweight squat to bench, Incline push-up on a bench, Bar row, Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets), Dead hang (2 sets)
+- Pull-up path: Split squat, Assisted pull-up machine, Incline push-up on a bench, Bar row (2 sets), Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- All of it: Reverse lunge, Push-up, Assisted pull-up machine, Bar row (2 sets), Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+
+Experienced:
+- Push and row: Bodyweight squat to bench, Push-up, Bar row, Glute bridge, Bench dip (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- Pull-ups: Split squat, Negative pull-up (2 sets), Pike push-up, Bar row, Glute bridge, Push-up, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- All of it: Reverse lunge, Push-up, Assisted pull-up machine, Pike push-up, Bar row, Glute bridge, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+
+The newcomer's light lateral raises are there because no easy bodyweight move gives the side shoulders their weekly sets.
 
 Four moves are new with it, also in Swap. All are bodyweight with no kg field; targets and technique points are coaching guesses **(assumption)**. They get harder with more reps.
 
 | Move | What it adds | Target | Flags |
 |---|---|---|---|
-| Push-up | Pushing from the floor | 5-10 reps | uses_hands |
+| Push-up | Pushing from the floor | 5-10 reps | uses_hands, loads_back |
 | Pike push-up | Shoulders without weights | 5-8 reps | uses_hands, loads_back |
 | Bench dip | Triceps, feet on the floor | 6-10 reps | uses_hands |
 | Negative pull-up | The way to a first pull-up | 3-5 reps | uses_hands, loads_back |
