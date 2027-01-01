@@ -202,7 +202,8 @@ describe("Home calendar (FB-023)", () => {
     await finished(new Date().toISOString());
     const u = renderAt("/");
     await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe(copy.calendarDone(1)));
-    expect((await u.findByRole("link", { name: copy.startToday })).getAttribute("href")).toBe("/today");
+    expect((await u.findByRole("link", { name: copy.doneToday })).getAttribute("href")).toBe("/today");
+    expect(u.queryByRole("link", { name: copy.startToday })).toBeNull();
   });
 
   test("an unfinished session makes the button resume it", async () => {
