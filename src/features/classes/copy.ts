@@ -3,7 +3,6 @@ import { classNameOf, findFocus } from "../../content";
 import { CLASS_MAX_MINUTES, CLASS_MIN_MINUTES } from "../../domain/constants";
 
 // FB-026. Casual and short; a class is a workout, never "instead of the real thing" (CLAUDE.md rule 3).
-export const addClass = "Add an activity";
 export const logTitle = "Log an activity";
 export const editTitle = "Edit";
 export const save = "Save";
