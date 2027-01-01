@@ -78,6 +78,8 @@ describe("My plan", () => {
     editor().getByText("Nothing found.");
     search("press LEG");
     click("Leg press");
+    click("Clear search");
+    expect((editor().getByRole("searchbox", { name: "Search exercise or muscle" }) as HTMLInputElement).value).toBe("");
     search("back");
     click("Lat pulldown");
     click("Done (2)");

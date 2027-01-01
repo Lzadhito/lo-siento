@@ -20,6 +20,7 @@ export function CustomPlanEditor(props: Props) {
   const [adding, setAdding] = createSignal(false);
   /** What is typed in the search box over the exercise list. */
   const [query, setQuery] = createSignal("");
+  let searchBox: HTMLInputElement | undefined;
   const openList = () => {
     setQuery("");
     setAdding(true);
@@ -121,14 +122,33 @@ export function CustomPlanEditor(props: Props) {
               </>
             }
           >
-            <input
-              type="search"
-              class="input w-full shrink-0 text-base"
-              placeholder="Search exercise or muscle"
-              aria-label="Search exercise or muscle"
-              value={query()}
-              onInput={(e) => setQuery(e.currentTarget.value)}
-            />
+            {/* The browser's own clear button looks foreign in every theme, so it is hidden and ours takes its place. */}
+            <div class="input w-full shrink-0 pr-1">
+              <input
+                ref={searchBox}
+                type="search"
+                class="min-w-0 grow text-base [&::-webkit-search-cancel-button]:hidden"
+                placeholder="Search exercise or muscle"
+                aria-label="Search exercise or muscle"
+                value={query()}
+                onInput={(e) => setQuery(e.currentTarget.value)}
+              />
+              <Show when={query()}>
+                <button
+                  type="button"
+                  class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery("");
+                    searchBox?.focus();
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </Show>
+            </div>
             <div class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
               <Show when={groups().length === 0}>
                 <p class="text-sm opacity-70">Nothing found.</p>

@@ -27,7 +27,8 @@ test("build a plan offline and start it", async ({ page, context }) => {
   await search.fill("press");
   await shot("6-search");
   await editor.getByRole("button", { name: "Leg press", exact: true }).click();
-  await search.fill("");
+  await editor.getByRole("button", { name: "Clear search" }).click();
+  await expect(search).toHaveValue("");
   await editor.getByRole("button", { name: "Lat pulldown", exact: true }).click();
   await shot("3-add");
   await editor.getByRole("button", { name: "Done (2)" }).click();
