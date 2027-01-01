@@ -75,38 +75,48 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
             <For each={plans}>
               {(c) => {
                 const pro = harder(c.id);
-                // The card keeps the level already picked; a new pick starts as a newcomer.
-                const own = () => (pro && props.saved === pro.id ? pro.id : c.id);
-                const plan = (
-                  <button
-                    type="button"
-                    class={pro ? `${card(onPlan(c.id))} w-full` : card(onPlan(c.id))}
-                    aria-label={c.name}
-                    aria-pressed={pressed(onPlan(c.id))}
-                    onClick={() => props.onPackage(own())}
-                  >
+                const badge = () => <span class={`badge badge-sm ${mine(c.id) ? "badge-primary" : ""}`}>{mine(c.id) ? "Yours" : `${c.days} days a week`}</span>;
+                const face = () => (
+                  <>
                     <img src={photosFor(c.photo)!.start} alt="" class="h-24 w-full object-cover" decoding="async" />
                     <span class="flex flex-1 flex-col items-start gap-1 p-3">
                       <span class="font-bold leading-tight">{c.name}</span>
                       <span class="flex-1 text-xs opacity-70">{c.why}</span>
-                      <span class={`badge badge-sm ${mine(c.id) ? "badge-primary" : ""}`}>{mine(c.id) ? "Yours" : `${c.days} days a week`}</span>
+                      {badge()}
                     </span>
-                  </button>
+                  </>
                 );
-                if (!pro) return plan;
+                const [asking, setAsking] = createSignal(false);
+                // A package with levels asks for one inside its own card, once it is tapped.
                 return (
-                  <div class="col-span-2 flex flex-col gap-2">
-                    {plan}
-                    <div class="join w-full" role="group" aria-label={`${c.name} level`}>
-                      <For each={[[c.id!, "Newcomer"], [pro.id, "Experienced"]] as const}>
-                        {([id, label]) => (
-                          <button type="button" class={`btn join-item flex-1 ${own() === id ? "btn-primary" : ""}`} aria-pressed={pressed(own() === id)} onClick={() => props.onPackage(id)}>
-                            {label}
-                          </button>
-                        )}
-                      </For>
+                  <Show
+                    when={pro && asking()}
+                    fallback={
+                      <button
+                        type="button"
+                        class={card(onPlan(c.id))}
+                        aria-label={c.name}
+                        aria-pressed={pressed(onPlan(c.id))}
+                        onClick={() => (pro ? setAsking(true) : props.onPackage(c.id))}
+                      >
+                        {face()}
+                      </button>
+                    }
+                  >
+                    <div class={card(onPlan(c.id))} role="group" aria-label={`${c.name} level`}>
+                      <img src={photosFor(c.photo)!.start} alt="" class="h-24 w-full object-cover" decoding="async" />
+                      <div class="flex flex-1 flex-col justify-center gap-2 p-3">
+                        <span class="font-bold leading-tight">{c.name}</span>
+                        <For each={[[c.id!, "Newcomer"], [pro!.id, "Experienced"]] as const}>
+                          {([id, label]) => (
+                            <button type="button" class={`btn ${props.saved === id ? "btn-primary" : ""}`} aria-pressed={pressed(props.saved === id)} onClick={() => props.onPackage(id)}>
+                              {label}
+                            </button>
+                          )}
+                        </For>
+                      </div>
                     </div>
-                  </div>
+                  </Show>
                 );
               }}
             </For>
