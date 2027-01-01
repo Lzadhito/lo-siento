@@ -316,6 +316,11 @@ do $$ begin
   update profiles set workout_package = 'Any free text' where user_id = auth.uid();
   raise exception 'FAIL: a workout package that is not an id was saved';
 exception when check_violation then null; end $$;
+update profiles set custom_plan = '{"days":[["leg_press","chest_press"]]}' where user_id = :A;
+do $$ begin
+  update profiles set custom_plan = '{"days":"Any free text"}' where user_id = auth.uid();
+  raise exception 'FAIL: a custom plan without a list of days was saved';
+exception when check_violation then null; end $$;
 update profiles set side_quests = '{workout,padel,muay_thai}' where user_id = :A;
 do $$ begin
   update profiles set side_quests = '{padel,"Any free text"}' where user_id = auth.uid();
