@@ -14,6 +14,7 @@ const names = {
   push_pull: "Push & Pull",
   shoulders_back: "Aesthetics: Shoulders & Chest",
   glutes_legs: "Aesthetics: Legs & Glutes",
+  custom: "My plan",
 } as const;
 
 export type PackageSession = { id: string; name: string; why: string; items: FocusItem[]; /** Full body split: the muscle this session trains. */ muscle?: string };
@@ -130,17 +131,33 @@ split.retired = [
   },
 ];
 
+export const CUSTOM_MAX_DAYS = 6;
+
+/**
+ * FB-104: a person's own plan. Only the names live here, so a saved workout always reads; the exercises of each day are
+ * on the profile (content/custom.ts). Not in `packages`: the picker has its own card for it.
+ */
+export const customPackage: WorkoutPackage = {
+  id: "custom",
+  name: names.custom,
+  why: "Your own days",
+  days: `1-${CUSTOM_MAX_DAYS}`,
+  photo: "chest_press",
+  sessions: Array.from({ length: CUSTOM_MAX_DAYS }, (_, i) => ({ id: `custom_${i + 1}`, name: `${names.custom} ${i + 1}`, why: "Your own picks", items: [] })),
+};
+const known = [...packages, customPackage];
+
 /** The default: sessions A and B. Not a package, only its card in the picker. */
 export const fullBody = { id: null, name: "Full body", why: "Your whole body in every session", days: "2", photo: "leg_press" };
 
 export const findPackage = (id: string | null | undefined): WorkoutPackage | undefined => {
-  const pkg = id ? packages.find((p) => p.id === id) : undefined;
+  const pkg = id ? known.find((p) => p.id === id) : undefined;
   return pkg?.mergedInto ? findPackage(pkg.mergedInto) : pkg;
 };
 
 /** The package a session belongs to, and its place in it (1 for the first). */
 export function packageOf(sessionId: string | null | undefined): { pkg: WorkoutPackage; at: number } | undefined {
-  for (const pkg of packages) {
+  for (const pkg of known) {
     const i = pkg.sessions.findIndex((s) => s.id === sessionId);
     if (i >= 0) return { pkg, at: i + 1 };
     const old = pkg.retired?.find((r) => r.session.id === sessionId);

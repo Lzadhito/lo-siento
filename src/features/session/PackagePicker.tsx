@@ -1,9 +1,11 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { findPackage, fullBody, packages, photosFor, type FocusSession } from "../../content";
+import { customPackage, findPackage, fullBody, packages, photosFor, type FocusSession } from "../../content";
+import { customDays } from "../../content/custom";
 import { update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 import { BackClose } from "../../app/backClose";
+import { CustomPlanEditor } from "./CustomPlanEditor";
 
 type Choices = {
   /** The single day on today, or null when today follows the package. */
@@ -20,7 +22,9 @@ type Choices = {
  */
 export function PackagePicker(props: Choices & { profile: Profile; onPick: (day: string | null) => void }) {
   const [open, setOpen] = createSignal(false);
+  const [editing, setEditing] = createSignal(false);
   const saved = () => findPackage(props.profile.workout_package)?.id ?? null;
+  const days = () => customDays(props.profile);
   return (
     <>
       <button type="button" class="btn shrink-0" onClick={() => setOpen(true)}>
@@ -30,6 +34,11 @@ export function PackagePicker(props: Choices & { profile: Profile; onPick: (day:
         <PackageSheet
           saved={saved()}
           today={props.today}
+          customDays={days().length}
+          onEditCustom={() => {
+            setOpen(false);
+            setEditing(true);
+          }}
           days={props.days}
           fits={props.fits}
           onPackage={(id) => {
@@ -45,6 +54,18 @@ export function PackagePicker(props: Choices & { profile: Profile; onPick: (day:
           onClose={() => setOpen(false)}
         />
       </Show>
+      <Show when={editing()}>
+        <CustomPlanEditor
+          days={days()}
+          pregnant={props.profile.is_pregnant_or_breastfeeding === true}
+          onSave={(next) => {
+            setEditing(false);
+            void update("profiles", props.profile.id, { custom_plan: { days: next }, workout_package: customPackage.id });
+            props.onPick(null);
+          }}
+          onClose={() => setEditing(false)}
+        />
+      </Show>
     </>
   );
 }
@@ -52,7 +73,7 @@ export function PackagePicker(props: Choices & { profile: Profile; onPick: (day:
 const card = (on: boolean) => `card bg-base-200 overflow-hidden text-left disabled:opacity-40 ${on ? "outline-primary outline-4" : ""}`;
 const pressed = (on: boolean) => (on ? "true" : "false");
 
-function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
+function PackageSheet(props: Choices & { saved: string | null; /** Days built in My plan. */ customDays: number; onEditCustom: () => void; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
   const plans = [fullBody, ...packages.filter((p) => !p.mergedInto)];
@@ -69,6 +90,34 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
             </button>
           </div>
           <div class="grid grid-cols-2 gap-3">
+            {/* FB-104: the person's own plan. Without one yet, the card opens the builder. */}
+            <div class="flex flex-col gap-1">
+              <button
+                type="button"
+                class={`${card(onPlan(customPackage.id) && props.customDays > 0)} flex-1`}
+                aria-label={customPackage.name}
+                aria-pressed={pressed(onPlan(customPackage.id) && props.customDays > 0)}
+                onClick={() => (props.customDays > 0 ? props.onPackage(customPackage.id) : props.onEditCustom())}
+              >
+                <span class="flex h-24 w-full items-center justify-center bg-base-300 text-4xl" aria-hidden="true">
+                  ＋
+                </span>
+                <span class="flex flex-1 flex-col items-start gap-1 p-3">
+                  <span class="font-bold leading-tight">{customPackage.name}</span>
+                  <span class="flex-1 text-xs opacity-70">{props.customDays > 0 ? customPackage.why : "Pick your own moves"}</span>
+                  <Show when={props.customDays > 0}>
+                    <span class={`badge badge-sm ${props.saved === customPackage.id ? "badge-primary" : ""}`}>
+                      {props.saved === customPackage.id ? "Yours" : `${props.customDays} ${props.customDays === 1 ? "day" : "days"}`}
+                    </span>
+                  </Show>
+                </span>
+              </button>
+              <Show when={props.customDays > 0}>
+                <button type="button" class="btn" onClick={() => props.onEditCustom()}>
+                  Edit my plan
+                </button>
+              </Show>
+            </div>
             <For each={plans}>
               {(c) => (
                 <button type="button" class={card(onPlan(c.id))} aria-label={c.name} aria-pressed={pressed(onPlan(c.id))} onClick={() => props.onPackage(c.id)}>
