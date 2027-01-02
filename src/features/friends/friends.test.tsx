@@ -113,15 +113,17 @@ describe("friends page", () => {
   test("a level that went up is the headline; ones this phone can't name are ignored (FB-083)", async () => {
     await db.friend_list.put(friend("bo", "Bo"));
     await db.friend_feed.bulkPut([
-      { ...item, session_id: "one", level_ups: [{ group: "legs", level: 4 }] },
+      { ...item, session_id: "one", level_ups: [{ group: "legs", level: 4, kg: 60, reps: 10 }] },
+      { ...item, session_id: "old", level_ups: [{ group: "back", level: 3 }] },
       { ...item, session_id: "two", level_ups: [{ group: "legs", level: 4 }, { group: "chest", level: 2 }] },
       { ...item, session_id: "odd", level_ups: [{ group: "<b>hi</b>", level: 4 }] },
     ]);
     const { u } = await renderBody();
-    expect(await u.findByText("Bo's legs reached level 4")).toBeTruthy();
-    expect(u.getByText("Bo's legs and chest leveled up")).toBeTruthy();
+    expect(await u.findByText("Bo's legs: 60 kg × 10".replace(" kg", "\u00a0kg"), { normalizer: (t) => t })).toBeTruthy();
+    expect(u.getByText("Bo's legs and chest got stronger")).toBeTruthy();
+    expect(u.getByText("Bo's back got stronger")).toBeTruthy();
     expect(u.getByText("Bo finished a workout")).toBeTruthy();
-    expect(u.getAllByRole("button", { name: copy.highFiveFor("Bo") })).toHaveLength(3);
+    expect(u.getAllByRole("button", { name: copy.highFiveFor("Bo") })).toHaveLength(4);
   });
 
   test("a quiet friend is poked with one tap, offline (FB-083)", async () => {
@@ -396,14 +398,14 @@ describe("progress on a profile (FB-053)", () => {
     expect(await withBody.findByRole("img", { name: /^Body weight, kg: .* 76$/ })).toBeTruthy();
   });
 
-  test("their strength levels show, by the same rule as mine (FB-083)", async () => {
+  test("their lifts show, by the same rule as mine (FB-083)", async () => {
     const u = render(() => <FriendProfileBody user="bo" now={now} unfollow={async () => true} load={async () => ({ ...shared, level_sets: [{ exercise_id: "leg_press", kg: 60, reps: 10 }, { exercise_id: "from_a_newer_app", kg: 60, reps: 10 }] })} />);
-    const card = await u.findByLabelText("Strength levels");
+    const card = await u.findByLabelText("Strength");
     expect(card.querySelectorAll("li")).toHaveLength(1);
     const training = { sessions: [{ id: "s", finished_at: "2026-12-01T00:00:00Z", started_at: "2026-12-01T00:00:00Z", deleted_at: null }], sets: [10, 10].map((reps) => ({ session_id: "s", exercise_id: "leg_press", weight_kg: 60, reps, deleted_at: null })), classes: [] };
     const mine = groupStrengths(training as never)[0]!.best.now;
     expect(mine.level).toBeGreaterThan(1);
-    expect(card.textContent).toContain(`Legs level ${mine.level}`);
+    expect(card.textContent).toContain(`Legs${mine.set.kg}\u00a0kg × ${mine.set.reps}`);
   });
 
   test("unfollow is on their profile and asks for a second tap", async () => {

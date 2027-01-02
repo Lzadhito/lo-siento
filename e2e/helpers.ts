@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 export const startLink = /Start (today's|your first) session/;
 
 /** The landing page is on the screen: Home has the same big title, so look for its own first section. */
-export const landingTitle = (page: Page) => page.getByRole("heading", { name: "Watch yourself level up" });
+export const landingTitle = (page: Page) => page.getByRole("heading", { name: "Watch your weights go up" });
 
 /** Someone new in a browser opens on the landing page (openspec landing-page). Goes on to the questions. */
 export async function passLanding(page: Page) {

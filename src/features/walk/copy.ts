@@ -4,7 +4,7 @@ import type { WalkLevel } from "../../domain/walk/walk";
 
 // FB-048. Short, and mostly numbers. Nothing about missing or going down (CLAUDE.md rule 3).
 export const resume = "Back to your walk";
-export const level = (l: WalkLevel) => `Level ${l.level}`;
+export const title = (l: WalkLevel) => `${l.minutes} min walk`;
 export const howLong = "How long?";
 export const phase = { warmup: "Warm up", brisk: "Brisk", cooldown: "Cool down" } as const;
 export const brisk = "Brisk: you can talk, not sing.";

@@ -18,5 +18,5 @@ test("a workout that raised a level keeps it for friends; the first one doesn't 
     return (await list("workout_sessions")).find((x) => x.id === s.id)!;
   };
   expect((await workout(20)).level_ups).toBeUndefined();
-  expect((await workout(22.5)).level_ups).toEqual([{ group: "chest", level: 9 }]);
+  expect((await workout(22.5)).level_ups).toEqual([{ group: "chest", level: 9, kg: 22.5, reps: 10 }]);
 });

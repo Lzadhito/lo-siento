@@ -20,7 +20,7 @@ const me: Made = { display_name: friends.you, avatar: "fox" };
 /** Made-up friends in the app's own feed cards and words, so the page changes when the feed does. */
 const FEED = [
   { look: "workout", people: [sam], title: friends.finished("Sam", "a workout"), sub: "18 sets · 2 h ago" },
-  { look: "level", people: [maya], title: friends.levelUp("Maya", "legs reached level 4"), sub: "Yesterday" },
+  { look: "level", people: [maya], title: friends.levelUp("Maya", "legs: 60 kg × 10"), sub: "Yesterday" },
   { look: "together", people: [me, dina], title: friends.trainedTogether("Dina"), sub: `${friends.togetherSub} · 2 days ago` },
   { look: "workout", people: [ayu], title: friends.finished("Ayu", "a walk"), sub: "2 days ago" },
 ] as const;
@@ -36,7 +36,7 @@ const legs = () => {
   return roadOf(strengthOf([[set, set]], base)!, base, "machine").slice(0, 4);
 };
 
-/** The front door for people who don't know the app yet: levels and friends, drawn with the app's own art. */
+/** The front door for people who don't know the app yet: lifts and friends, drawn with the app's own art. */
 export function LandingScreen() {
   const tiles = TILES.map((id) => sideQuests.find((q) => q.id === id)).filter((q) => q !== undefined);
   return (
@@ -67,22 +67,22 @@ export function LandingScreen() {
         </ul>
       </Block>
 
-      <Block ground="landing-peach" title={copy.levels.title} line={copy.levels.line}>
+      <Block ground="landing-peach" title={copy.lifts.title} line={copy.lifts.line}>
         <div class="landing-card px-3 pt-5 pb-4">
           <h3 class="text-center text-xl">Leg press</h3>
           <Road stops={legs()} />
         </div>
         <ul class="grid grid-cols-3 gap-2">
-          <For each={copy.levels.groups}>
-            {([name, level]) => (
+          <For each={copy.lifts.groups}>
+            {([name, kg]) => (
               <li class="landing-tile text-base-content">
-                <span class="level-badge size-10 text-xl">{level}</span>
+                <strong class="text-xl">{kg} kg</strong>
                 <span class="text-sm font-extrabold">{name}</span>
               </li>
             )}
           </For>
         </ul>
-        <p class="text-center text-lg font-extrabold">{copy.levels.keep}</p>
+        <p class="text-center text-lg font-extrabold">{copy.lifts.keep}</p>
       </Block>
 
       <Block ground="landing-sky" title={copy.feed.title} line={copy.feed.line}>

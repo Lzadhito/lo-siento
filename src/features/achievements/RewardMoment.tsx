@@ -11,7 +11,7 @@ import { markSeen as markFriendsSeen, seenIds } from "../friends/seen";
 import { claimReward } from "../progress/actions";
 import { weeks } from "../../domain/consistency/consistency";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
-import { levelUp } from "../progress/copy";
+import { set, strength } from "../progress/copy";
 import { newLevels, type GroupStrength } from "../progress/strength";
 import { StoryButton } from "../progress/StoryButton";
 import { backHome, tuneNext } from "../session/copy";
@@ -155,7 +155,7 @@ export function RewardMoment(props: { profile: Profile }) {
         </Show>
         <Show when={together()}>{(t) => <Row icon="🤝" title={friends.togetherWith(nameList(t().names))} line={t().line} />}</Show>
         <For each={newSteps() && afterSession() ? (data()?.session?.levels ?? []) : []}>
-          {(g) => <Row icon="💪" title={levelUp(g.name, g.best.now.level)} line={g.best.exercise.name} />}
+          {(g) => <Row icon="💪" title={strength(g.name, set(g.best.now.set.kg, g.best.now.set.reps))} line={g.best.exercise.name} />}
         </For>
         <For each={items().filter((x) => x.group !== "skills" || newSteps())}>{(x) => <Row icon={x.icon} title={x.title} line={x.how} />}</For>
         <Show when={newSteps() && data()?.skill?.progress.unlocked === false && data()!.skill}>

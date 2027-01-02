@@ -22,7 +22,7 @@ const workouts = (n: number) => (n === 1 ? "1 workout" : `${n} workouts`);
 export function win(w: Win): { about: string; big: string; note?: string } {
   switch (w.kind) {
     case "level":
-      return { about: "New walk open", big: `${w.minutes} min`, note: `Walk level ${w.level}` };
+      return { about: "New walk open", big: `${w.minutes} min` };
     case "longest":
       return { about: moves[w.move] ?? `Longest ${findMove(w.move)?.name.toLowerCase() ?? "one"} yet`, big: `${w.minutes} min` };
     case "load":

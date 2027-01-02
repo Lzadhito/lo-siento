@@ -26,8 +26,8 @@ export function WalkPlan(props: { profile: Profile; move: string; walks: readonl
     <>
       <section class="card bg-base-200 gap-4 p-4" aria-label={name()}>
         <div class="flex items-center justify-between">
-          <h2 class="text-xl font-bold">{copy.level(level())}</h2>
-          <span class="flex gap-1" role="img" aria-label={`${level().good} of ${WALKS_PER_LEVEL} walks at this level`}>
+          <h2 class="text-xl font-bold">{copy.title(level())}</h2>
+          <span class="flex gap-1" role="img" aria-label={`${level().good} of ${WALKS_PER_LEVEL} walks before a longer one`}>
             <For each={Array.from({ length: WALKS_PER_LEVEL }, (_, i) => i)}>
               {(i) => <span class={`size-4 rounded-full border-2 border-current ${i < level().good ? "bg-success" : ""}`} />}
             </For>

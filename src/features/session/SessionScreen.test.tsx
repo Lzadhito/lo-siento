@@ -57,7 +57,7 @@ describe("today's brief (FB-023: its own page)", () => {
     await db.profiles.clear();
     await create("profiles", { ...profile, tier: undefined });
     const u = renderAt("/today");
-    expect(await u.findByText(/Pick your level first/)).toBeTruthy();
+    expect(await u.findByText(/Pick your experience first/)).toBeTruthy();
   });
 });
 

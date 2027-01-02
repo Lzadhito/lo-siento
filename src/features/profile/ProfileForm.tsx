@@ -113,7 +113,7 @@ export function ProfileForm(props: Props) {
       )}
       {field(
         "level",
-        "Level",
+        "Experience",
         <LevelPicker
           picked={(level() || recommended()) as LevelId | ""}
           recommended={recommended()}

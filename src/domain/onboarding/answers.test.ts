@@ -12,9 +12,9 @@ describe("errors", () => {
   });
 
   test("a missing level is not asked for while sex is missing too", () => {
-    const level = { path: ["level"], message: "Pick a level" };
+    const level = { path: ["level"], message: "Pick your experience" };
     expect(answerErrors([{ path: ["sex"], message: "Pick one" }, level])).toEqual({ sex: "Pick one" });
-    expect(answerErrors([level])).toEqual({ level: "Pick a level" });
+    expect(answerErrors([level])).toEqual({ level: "Pick your experience" });
   });
 });
 

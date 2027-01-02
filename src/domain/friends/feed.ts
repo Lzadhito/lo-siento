@@ -7,8 +7,9 @@ export const FEED_DAYS = 14;
 /** Friends learn the kind of a class or walk, nothing else about it (FB-049). */
 export type MoveKind = "class" | "walk" | "bike" | "elliptical";
 
-/** FB-083: a strength level this workout raised. `group` is an id; the reader's phone knows the names. */
-export type LevelUp = { group: string; level: number };
+/** FB-083: a muscle this workout made stronger. `group` is an id; the reader's phone knows the names.
+ * `kg` and `reps` are missing on workouts saved before FB-107. */
+export type LevelUp = { group: string; level: number; kg?: number; reps?: number };
 
 export type FeedItem = {
   session_id: string;

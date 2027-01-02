@@ -12,16 +12,16 @@ test("poke a quiet friend from the feed, and they answer", async ({ browser, bas
   ]));
   const ended = new Date(Date.now() - 6 * 86_400_000).toISOString().replace("Z", "+00:00");
   server.tables.set("workout_sessions", new Map([
-    ["w1", { ...stamps, id: "w1", user_id: server.other.id, template: "A", variant: "full", started_at: ended, finished_at: ended, soreness: null, back_note: null, level_ups: [{ group: "legs", level: 4 }] }],
+    ["w1", { ...stamps, id: "w1", user_id: server.other.id, template: "A", variant: "full", started_at: ended, finished_at: ended, soreness: null, back_note: null, level_ups: [{ group: "legs", level: 4, kg: 60, reps: 10 }] }],
   ]));
   const sam = await phone(browser, baseURL, server, server.user);
   await friendsTab(sam).click();
-  await expect(sam.getByText("Bo's legs reached level 4")).toBeVisible();
+  await expect(sam.getByText("Bo's legs: 60 kg × 10")).toBeVisible();
   await expect(sam.getByText("Bo has been quiet for 6 days")).toBeVisible();
   await fits(sam);
   await shot(sam, "1-feed");
   // The card opens the workout; its button still works on its own.
-  await sam.getByRole("link", { name: "Bo's legs reached level 4" }).click({ position: { x: 5, y: 5 } });
+  await sam.getByRole("link", { name: "Bo's legs: 60 kg × 10" }).click({ position: { x: 5, y: 5 } });
   await expect(sam.getByText("40 kg × 12, 12 · 42.5 kg × 10").first()).toBeVisible();
   await fits(sam);
   await shot(sam, "1b-workout");
@@ -52,7 +52,7 @@ test("poke a quiet friend from the feed, and they answer", async ({ browser, bas
   await bo.reload();
   await expect.poll(() => server.rows("profiles").find((p) => p.id === "p2")?.share_quiet).toBe(false);
   await sam.reload();
-  await expect(sam.getByText("Bo's legs reached level 4")).toBeVisible();
+  await expect(sam.getByText("Bo's legs: 60 kg × 10")).toBeVisible();
   await expect(sam.getByText(/quiet for/)).toHaveCount(0);
   await sam.context().close();
   await bo.context().close();

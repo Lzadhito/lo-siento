@@ -16,7 +16,7 @@ export const days = {
   none: "No routine yet? Leave it empty. We'll start with 2 a week and suggest the next good day.",
   count: (n: number) => (n === 1 ? "1 workout a week." : `${n} workouts a week.`),
 };
-export const level = { label: "Your level", steady: "Coming back matters more than the weight." };
+export const level = { label: "Your experience", steady: "Coming back matters more than the weight." };
 export const reminder = {
   label: "Remind me at",
   off: "No reminder",

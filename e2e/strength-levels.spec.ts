@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { celebrate, completeSetup, startLink } from "./helpers";
 
-// FB-075: strength levels in the workout, on the finish screen and on Profile, offline. SHOTS=dir saves screenshots.
+// FB-075, FB-107: strength in kg and reps in the workout, on the finish screen and on Profile, offline. SHOTS=dir saves screenshots.
 const shots = process.env.SHOTS;
 test.use({ viewport: { width: 360, height: 780 }, deviceScaleFactor: shots ? 2 : 1 });
 
@@ -42,7 +42,7 @@ const seed = (page: Page, workouts: Workout[]) =>
   }, workouts);
 
 for (const dark of [false, true]) {
-  test(`strength levels (${dark ? "dark" : "light"})`, async ({ page, context }) => {
+  test(`strength (${dark ? "dark" : "light"})`, async ({ page, context }) => {
     await page.clock.install({ time: new Date("2026-12-14T05:00:00Z") });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
@@ -64,9 +64,9 @@ for (const dark of [false, true]) {
     await celebrate(page, "First workout");
 
     await page.goto("/profile");
-    const card = page.getByLabel("Strength levels", { exact: true });
+    const card = page.getByLabel("Strength", { exact: true });
     await expect(card.getByRole("button")).toHaveCount(6);
-    await expect(card.getByRole("button", { name: /^Chest, strength level 8/ })).toContainText("Next: 22.5");
+    await expect(card.getByRole("button", { name: /^Chest, 20\skg × 12/ })).toContainText("Next: 22.5");
     await card.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("profile");
     await fits();
@@ -76,12 +76,12 @@ for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Start session" }).click();
     // The mix gives the chest another move today: its card shows the chest level and the move that holds it.
     const floor = page.getByRole("article", { name: "Standing cable chest press" });
-    await expect(floor.getByRole("button", { name: /^Chest, strength level 8/ })).toContainText("Machine chest press");
+    await expect(floor.getByRole("button", { name: /^Chest, 20\skg × 12/ })).toContainText("Machine chest press");
     await floor.getByRole("button", { name: /Swap/ }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Use Machine chest press" }).click();
     const press = page.getByRole("article", { name: "Machine chest press" });
-    const row = press.getByRole("button", { name: /strength level/ });
-    await expect(row).toContainText("Chest level 8");
+    const row = press.getByRole("button", { name: /See the road/ });
+    await expect(row).toContainText("Chest: 20 kg × 12");
     await expect(row).toContainText("Next: 22.5");
 
     for (const n of [1, 2]) {
@@ -92,7 +92,7 @@ for (const dark of [false, true]) {
       await press.getByRole("button", { name: `Log set ${n}` }).click();
       await expect(press.getByRole("button", { name: `Set ${n} logged` })).toBeVisible();
     }
-    await expect(row).toContainText("Chest level 9");
+    await expect(row).toContainText("Chest: 22.5 kg");
     await expect(row).toContainText("New");
     await row.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("workout");
@@ -114,12 +114,12 @@ for (const dark of [false, true]) {
     await expect(press.getByRole("button", { name: "Log set 3" })).toBeVisible();
 
     await page.getByRole("button", { name: "Finish session" }).click();
-    await expect(page.getByLabel("New strength levels")).toContainText("Chest level 9");
-    await expect(page.getByLabel("New strength levels").getByRole("button")).toHaveCount(1);
+    await expect(page.getByLabel("Stronger today")).toContainText("Chest: 22.5 kg");
+    await expect(page.getByLabel("Stronger today").getByRole("button")).toHaveCount(1);
     const nice = page.getByRole("button", { name: "Tune next workout" });
     await nice.click();
     await expect(nice).toBeHidden();
-    await page.getByLabel("New strength levels").evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page.getByLabel("Stronger today").evaluate((e) => e.scrollIntoView({ block: "center" }));
     await shot("finish");
     await fits();
   });

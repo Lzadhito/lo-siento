@@ -83,6 +83,8 @@ Incline push-up, the calisthenics moves, bar row, assisted pull-up, ball leg cur
 - A lighter day is shown as a number, never commented on.
 
 ## Strength levels (FB-075) **(assumption)**
+The app never says "level" (owner, FB-107): a muscle shows the kg and reps of the set behind it, and the road shows kg. Levels below are only the internal 10% steps that decide when a muscle got stronger.
+
 One level each for legs, glutes, chest, back, shoulders and arms, on Profile and above the sets in the workout.
 - A set scores kg x (1 + reps / 30), with at most 25 reps. Level 1 is 10 reps at the move's Tier 2 start (`CONTENT.md`), 4 kg for a dumbbell move and 10 kg for a barbell move that start at bodyweight. Each 10% more is one level.
 - Each workout counts with its second-best set of a move, so one lucky set or a typo makes no level.
@@ -268,7 +270,7 @@ Why 15 to 30: a [12-week beginner plan](https://howdyhealth.tamu.edu/wp-content/
 - Every workout that counts is one step on a path of 12, with stops at 1, 3, 6, 9 and 12. Then a new path starts.
 - The first workout after 5 full days without one is a double step. The app never says how long it was.
 - The person's own rewards sit at steps 3, 6 and 12 of each path.
-- After each workout one true thing shows, the first that fits: a new walk level, longest walk, best load, minutes this week, a sport's or class's own minutes, workouts this week, workouts in total. Never a drop, never a comparison with others.
+- After each workout one true thing shows, the first that fits: a new walk length, longest walk, best load, minutes this week, a sport's or class's own minutes, workouts this week, workouts in total. Never a drop, never a comparison with others.
 - The finish moment (FB-080) looks the same after a gym session, a walk or a sport. A normal step takes about 2 seconds, a treat and a crown get more. No points, no random prizes. It asks nothing: how sore, what was too easy, what still feels weak and what to train next are optional and come after it.
 - Nothing moves the path back except deleting a workout.
 

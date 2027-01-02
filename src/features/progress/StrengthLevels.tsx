@@ -6,42 +6,35 @@ import * as copy from "./copy";
 import { groupStrengths, strengthToday, type GroupStrength, type MoveStrength } from "./strength";
 import { BackClose } from "../../app/backClose";
 
-const setText = (s: LevelSet) => `${s.kg}\u00a0kg × ${s.reps}`;
+const setText = (s: LevelSet) => copy.set(s.kg, s.reps);
+const nowText = (g: GroupStrength) => copy.strength(g.name, setText(g.best.now.set));
 const nextOf = (m: MoveStrength) => roadOf(m.now, m.base, m.kind).find((s) => s.state === "next");
 
-function LevelBadge(props: { level: number }) {
-  return (
-    <span class="level-badge size-11 shrink-0 text-xl" aria-hidden="true">
-      {props.level}
-    </span>
-  );
-}
-
 function LevelBar(props: { move: MoveStrength }) {
-  return <progress class="progress progress-primary block w-full" value={Math.round(props.move.now.toNext * 100)} max={100} aria-label={copy.levelBar} />;
+  return <progress class="progress progress-primary block w-full" value={Math.round(props.move.now.toNext * 100)} max={100} aria-label={copy.strengthBar} />;
 }
 
-/** FB-075: on Profile, every muscle group with its level and the weight that gives the next one. */
+/** FB-075: on Profile, every muscle group with the set that shows its strength and the next weight to reach. */
 export function StrengthCard(props: { training: Training }) {
   const groups = createMemo(() => groupStrengths(props.training));
   const [open, setOpen] = createSignal<MoveStrength | null>(null);
   return (
-    <div class="card bg-base-200 p-4" aria-label={copy.levelsTitle}>
-      <h2 class="font-bold">{copy.levelsTitle}</h2>
-      <Show when={groups().length > 0} fallback={<p class="text-sm opacity-70">{copy.levelsEmpty}</p>}>
+    <div class="card bg-base-200 p-4" aria-label={copy.strengthTitle}>
+      <h2 class="font-bold">{copy.strengthTitle}</h2>
+      <Show when={groups().length > 0} fallback={<p class="text-sm opacity-70">{copy.strengthEmpty}</p>}>
         <ul class="mt-1 flex flex-col divide-y divide-base-300">
           <For each={groups()}>
             {(g) => (
               <li>
-                <button type="button" class="flex w-full items-center gap-3 py-2.5 text-left" aria-label={copy.levelOpen(g.name, g.best.now.level)} onClick={() => setOpen(g.best)}>
-                  <LevelBadge level={g.best.now.level} />
+                <button type="button" class="flex w-full items-center gap-3 py-2.5 text-left" aria-label={copy.strengthOpen(g.name, setText(g.best.now.set))} onClick={() => setOpen(g.best)}>
                   <span class="min-w-0 flex-1">
                     <span class="flex items-baseline justify-between gap-2">
                       <strong>{g.name}</strong>
-                      <span class="truncate text-xs opacity-70">{g.best.exercise.name}</span>
+                      <strong class="text-lg">{setText(g.best.now.set)}</strong>
                     </span>
+                    <span class="block truncate text-xs opacity-70">{g.best.exercise.name}</span>
                     <LevelBar move={g.best} />
-                    <Show when={nextOf(g.best)}>{(n) => <span class="text-xs opacity-70">{copy.levelNext(setText(n()))}</span>}</Show>
+                    <Show when={nextOf(g.best)}>{(n) => <span class="text-xs opacity-70">{copy.strengthNext(setText(n()))}</span>}</Show>
                   </span>
                 </button>
               </li>
@@ -54,25 +47,22 @@ export function StrengthCard(props: { training: Training }) {
   );
 }
 
-/** FB-083: the same levels on a friend's profile. Nothing to tap, and no next weight: that is theirs to go for. */
+/** FB-083: the same lifts on a friend's profile. Nothing to tap, and no next weight: that is theirs to go for. */
 export function FriendLevels(props: { groups: GroupStrength[] }) {
   return (
     <Show when={props.groups.length > 0}>
-      <div class="card bg-base-200 p-4" aria-label={copy.levelsTitle}>
-        <h2 class="font-bold">{copy.levelsTitle}</h2>
+      <div class="card bg-base-200 p-4" aria-label={copy.strengthTitle}>
+        <h2 class="font-bold">{copy.strengthTitle}</h2>
         <ul class="mt-1 flex flex-col divide-y divide-base-300">
           <For each={props.groups}>
             {(g) => (
-              <li class="flex items-center gap-3 py-2.5">
-                <LevelBadge level={g.best.now.level} />
-                <span class="min-w-0 flex-1">
-                  <strong class="sr-only">{copy.levelUp(g.name, g.best.now.level)}</strong>
-                  <strong class="block" aria-hidden="true">{g.name}</strong>
-                  <LevelBar move={g.best} />
-                  <span class="block truncate text-xs opacity-70">
-                    {g.best.exercise.name} · {setText(g.best.now.set)}
-                  </span>
+              <li class="py-2.5">
+                <span class="flex items-baseline justify-between gap-2">
+                  <strong>{g.name}</strong>
+                  <strong class="text-lg">{setText(g.best.now.set)}</strong>
                 </span>
+                <span class="block truncate text-xs opacity-70">{g.best.exercise.name}</span>
+                <LevelBar move={g.best} />
               </li>
             )}
           </For>
@@ -83,8 +73,8 @@ export function FriendLevels(props: { groups: GroupStrength[] }) {
 }
 
 /**
- * FB-075: in the workout, above the sets: the level of the muscle this exercise trains. The next weight shows only on
- * the move that holds the level, and not on days when weights don't go up; other moves name the one that holds it.
+ * FB-075: in the workout, above the sets: the strength of the muscle this exercise trains. The next weight shows only on
+ * the move that holds it, and not on days when weights don't go up; other moves name the one that holds it.
  */
 export function LevelRow(props: { training: Training; exerciseId: string; sessionId: string; held: boolean }) {
   const today = createMemo(() => strengthToday(props.training, props.exerciseId, props.sessionId));
@@ -92,7 +82,7 @@ export function LevelRow(props: { training: Training; exerciseId: string; sessio
   const under = (group: GroupStrength, mine: boolean) => {
     if (!mine) return group.best.exercise.name;
     const next = props.held ? undefined : nextOf(group.best);
-    return next && copy.levelNext(setText(next));
+    return next && copy.strengthNext(setText(next));
   };
   return (
     <Show when={today()}>
@@ -101,15 +91,14 @@ export function LevelRow(props: { training: Training; exerciseId: string; sessio
           <button
             type="button"
             class="btn h-auto w-full justify-start gap-3 bg-base-200 py-2 text-left font-normal"
-            aria-label={copy.levelOpen(s().group.name, s().group.best.now.level)}
+            aria-label={copy.strengthOpen(s().group.name, setText(s().group.best.now.set))}
             onClick={() => setOpen(true)}
           >
-            <LevelBadge level={s().group.best.now.level} />
             <span class="min-w-0 flex-1">
               <span class="mb-1 flex items-center gap-2">
-                {copy.levelUp(s().group.name, s().group.best.now.level)}
+                {nowText(s().group)}
                 <Show when={s().isNew}>
-                  <span class="badge badge-success badge-sm">{copy.levelNew}</span>
+                  <span class="badge badge-success badge-sm">{copy.strengthNew}</span>
                 </Show>
               </span>
               <LevelBar move={s().group.best} />
@@ -131,18 +120,15 @@ export function NewLevels(props: { groups: GroupStrength[] }) {
   const [open, setOpen] = createSignal<MoveStrength | null>(null);
   return (
     <Show when={props.groups.length > 0}>
-      <div class="card bg-base-200 p-4" aria-label={copy.levelsNew}>
+      <div class="card bg-base-200 p-4" aria-label={copy.strengthUp}>
         <ul class="flex flex-col divide-y divide-base-300">
           <For each={props.groups}>
             {(g) => (
               <li>
                 <button type="button" class="flex w-full items-center gap-3 py-2 text-left" onClick={() => setOpen(g.best)}>
-                  <LevelBadge level={g.best.now.level} />
                   <span class="min-w-0 flex-1">
-                    <strong class="block text-lg leading-tight">{copy.levelUp(g.name, g.best.now.level)}</strong>
-                    <span class="text-sm opacity-70">
-                      {g.best.exercise.name} · {setText(g.best.now.set)}
-                    </span>
+                    <strong class="block text-lg leading-tight">{nowText(g)}</strong>
+                    <span class="text-sm opacity-70">{g.best.exercise.name}</span>
                   </span>
                 </button>
               </li>
@@ -180,7 +166,7 @@ function RoadSheet(props: { move: MoveStrength; onClose: () => void }) {
   });
   return (
     <Portal>
-      <div class="road-sheet modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={copy.levelRoad(props.move.exercise.name)} onClick={(e) => e.target === e.currentTarget && props.onClose()}>
+      <div class="road-sheet modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={copy.road(props.move.exercise.name)} onClick={(e) => e.target === e.currentTarget && props.onClose()}>
         <BackClose onClose={() => props.onClose()} />
         <div class="modal-box px-4 pt-4 pb-[calc(11rem+env(safe-area-inset-bottom))]">
           <div class="flex items-center justify-between gap-2">
@@ -211,7 +197,7 @@ export function Road(props: { stops: Stop[] }) {
   /** It runs on past the last stop: there is no end. */
   const whole = () => line([...points(), { x: WIDTH / 2, y: -20 }]);
   const passed = () => line(points().slice(0, props.stops.findIndex((s) => s.state === "here") + 1));
-  const label = (s: Stop) => (s.state === "here" ? copy.levelHere : s.state === "next" ? copy.levelNextStop : s.state === "done" ? copy.levelDone : null);
+  const label = (s: Stop) => (s.state === "here" ? copy.roadHere : s.state === "next" ? copy.roadNext : s.state === "done" ? copy.roadDone : null);
   return (
     <div class="relative mx-auto mt-2" style={{ width: `${WIDTH}px`, height: `${height()}px` }}>
       <svg viewBox={`0 0 ${WIDTH} ${height()}`} class="level-road absolute inset-0 h-full w-full overflow-hidden" fill="none" stroke-linecap="round" aria-hidden="true">
@@ -231,13 +217,11 @@ export function Road(props: { stops: Stop[] }) {
                 style={{ top: `${p().y}px`, ...(right() ? { right: `${WIDTH - p().x - 25}px` } : { left: `${p().x - 25}px` }) }}
                 aria-current={s.state === "here" ? "step" : undefined}
               >
-                <span class={`level-stop level-stop-${s.state}`} aria-label={copy.level(s.level)}>
-                  {s.level}
-                </span>
+                <span class={`level-stop level-stop-${s.state} whitespace-nowrap ${String(s.kg).length > 2 ? "text-sm!" : ""}`}>{s.kg}kg</span>
                 <span>
-                  <Show when={label(s)} fallback={<strong>{setText(s)}</strong>}>
+                  <Show when={label(s)} fallback={<strong>{copy.roadReps(s.reps)}</strong>}>
                     <strong class="block leading-tight">{label(s)}</strong>
-                    <span class="text-sm opacity-70">{setText(s)}</span>
+                    <span class="text-sm opacity-70">{copy.roadReps(s.reps)}</span>
                   </Show>
                 </span>
               </li>
