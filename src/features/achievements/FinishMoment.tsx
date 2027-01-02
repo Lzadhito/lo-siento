@@ -9,6 +9,9 @@ import * as quest from "../quest/copy";
 import { Crowning } from "../quest/Crowning";
 import { placeOf, Road, ROAD_WIDTH } from "../quest/Road";
 import { cheer } from "../timer/alerts";
+import * as shieldCopy from "../shields/copy";
+import type { Earned } from "../shields/data";
+import { EarnedShield } from "../shields/EarnedShield";
 
 const START_MS = 350;
 const HOP_MS = 720;
@@ -19,8 +22,8 @@ const TREAT_MS = 900;
 const CROWN_MS = 2300;
 const BITS = ["var(--gold)", "#ff7d6b", "var(--color-primary)", "var(--color-success)", "#fff"];
 
-/** On the way to the next step, then the crown on the whole screen (only when one was earned), then everything else. */
-type Stage = "hop" | "crown" | "rest";
+/** On the way to the next step, then the crown or else a finished shield on the whole screen, then everything else. */
+type Stage = "hop" | "crown" | "shield" | "rest";
 
 /**
  * FB-080: what every finished workout ends on. The avatar hops to its new step, lands with a sound and confetti, and
@@ -34,6 +37,8 @@ export function FinishMoment(props: {
   doubled: boolean;
   /** A treat of their own waits on this step. */
   treat: boolean;
+  /** FB-090: a shield finished by this workout. A crown in the same workout wins, and the shield is a row below. */
+  shield: Earned | null;
   week: { count: number; target: number };
   next: string;
   /** What else is new: unlocks, a Together day, treats. */
@@ -41,6 +46,9 @@ export function FinishMoment(props: {
   buttons: JSX.Element;
 }) {
   const crown = () => newCrown(props.from, props.to);
+  const shield = () => (crown() ? null : props.shield);
+  /** Whether something takes the whole screen. */
+  const big = () => !!crown() || !!shield();
   const at = () => stepOnPath(props.to);
   const [stage, setStage] = createSignal<Stage>("hop");
   const [landed, setLanded] = createSignal(false);
@@ -53,7 +61,7 @@ export function FinishMoment(props: {
     const running: Animation[] = [];
     const land = () => {
       setLanded(true);
-      cheer(crown() ? "step" : props.treat ? "treat" : "step");
+      cheer(!big() && props.treat ? "treat" : "step");
     };
     const finish = () => {
       if (gone) return;
@@ -102,8 +110,8 @@ export function FinishMoment(props: {
       burst(scene!, end[0] * unit, end[1] * unit, props.treat ? 22 : 12, props.treat ? 120 : 75);
       await wait(props.treat ? TREAT_MS : LANDED_MS);
       if (gone) return;
-      if (crown()) {
-        setStage("crown");
+      if (big()) {
+        setStage(crown() ? "crown" : "shield");
         await wait(700);
         if (gone) return;
         cheer("crown");
@@ -114,7 +122,7 @@ export function FinishMoment(props: {
     }
 
     if (still) {
-      cheer(crown() ? "crown" : props.treat ? "treat" : "step");
+      cheer(big() ? "crown" : props.treat ? "treat" : "step");
       finish();
     } else {
       skip = finish;
@@ -127,9 +135,9 @@ export function FinishMoment(props: {
   });
 
   return (
-    <div ref={box} class={`finish-moment ${stage() === "crown" ? "finish-crown" : ""}`} data-stage={stage()} onClick={() => stage() !== "rest" && skip()}>
+    <div ref={box} class={`finish-moment ${stage() === "crown" || stage() === "shield" ? "finish-crown" : ""}`} data-stage={stage()} onClick={() => stage() !== "rest" && skip()}>
       <Show
-        when={crown() && stage() !== "hop"}
+        when={big() && stage() !== "hop"}
         fallback={
           <div ref={scene} class="finish-scene">
             <Road profile={props.profile} steps={props.to} at={at()} wide arriving={!landed()} crown={landed() && !crown() ? undefined : crownStage(props.from)} />
@@ -137,15 +145,20 @@ export function FinishMoment(props: {
         }
       >
         <div class="finish-sky">
-          <Crowning profile={props.profile} stage={untrack(crown)!} />
+          <Show when={crown()} fallback={<Show when={shield()}>{(e) => <EarnedShield shield={e()} width={220} />}</Show>}>
+            <Crowning profile={props.profile} stage={untrack(crown)!} />
+          </Show>
           <Show when={stage() === "crown"}>
             <p class="font-display text-4xl">{quest.newCrown}</p>
+          </Show>
+          <Show when={stage() === "shield"}>
+            <p class="font-display text-4xl">{shieldCopy.yours(shield()!.n)}</p>
           </Show>
         </div>
       </Show>
       <Show when={stage() === "rest"}>
         <div class="finish-panel">
-          <h2 class="text-2xl font-bold">{crown() ? quest.newCrown : null} {at() === PATH_STEPS ? quest.pathDone : quest.momentTitle(at())}</h2>
+          <h2 class="text-2xl font-bold">{crown() ? quest.newCrown : shield() ? shieldCopy.yours(shield()!.n) : null} {at() === PATH_STEPS ? quest.pathDone : quest.momentTitle(at())}</h2>
           <Show when={props.win && quest.win(props.win)}>
             {(w) => (
               <div class="finish-win">

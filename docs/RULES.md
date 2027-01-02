@@ -291,6 +291,13 @@ Product picks, not from a study. In `src/domain/friends/`, `claim_friend_push` a
 - A race moves at most one step per Asia/Jakarta day, for a workout that counts as under Together day, also a private one: saying yes to the race is the yes to that number. The first day somebody reaches the goal ends it; the same day is a win for both. The result shows for 7 days. It says who got there first, nothing about the other. Only the two racers see it, and it ends for both when one leaves or unfollows. One open race per pair.
 - Never shown: who hasn't answered a question, counts per friend, a ranking of friends.
 
+## Shields (FB-090) **(assumption)**
+- Every package has a shield of 3 or 4 parts (table in `CONTENT.md`). A finished workout with at least one set paints one part of the shield its day belongs to, in any order. Both Calisthenics levels paint the same shield.
+- The last part finishes the shield: it goes on the shelf and the next one starts empty. Finished shields of all packages share one numbering and eight emblems in a fixed order, then again with a gold rim.
+- A repeated day paints nothing new. Nothing resets over time, and painted parts stay when the package changes.
+- Only an undone or deleted workout takes paint back. Shields add no crown steps.
+- Counted from the sessions on the phone, so there is no new table. Friends don't see shields.
+
 ## Skill quest (FB-088) (signed off 30 Dec)
 A real-life skill to train for. First one: carry my child upstairs. Code: `src/content/skill-quests.ts`, `src/domain/skill/`.
 - Picked by the person, never preset. One quest at a time; it can be stopped before it is unlocked.

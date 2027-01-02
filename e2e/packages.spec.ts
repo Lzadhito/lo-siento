@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { completeSetup } from "./helpers";
+import { celebrate, completeSetup } from "./helpers";
 
 // FB-063: follow a ready-made package, offline. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
@@ -46,16 +46,22 @@ for (const dark of [false, true]) {
         const r = indexedDB.open(name);
         r.onsuccess = () => ok(r.result);
       });
-      const store = db.transaction("workout_sessions", "readwrite").objectStore("workout_sessions");
+      const tx = db.transaction(["workout_sessions", "set_logs"], "readwrite");
+      const store = tx.objectStore("workout_sessions");
       const rows = await new Promise<Record<string, unknown>[]>((ok) => {
         const r = store.getAll();
         r.onsuccess = () => ok(r.result);
       });
-      await new Promise((ok) => (store.put({ ...rows[0], finished_at: new Date().toISOString() }).onsuccess = ok));
+      const now = new Date().toISOString();
+      store.put({ ...rows[0], finished_at: now });
+      // A day counts once it has a set (FB-090).
+      tx.objectStore("set_logs").put({ id: "e2e-set", profile_id: rows[0]!.profile_id, session_id: rows[0]!.id, exercise_id: "goblet_squat", pattern: "squat", set_no: 1, reps: 10, weight_kg: 10, reps_in_reserve: 2, created_at: now, updated_at: now, deleted_at: null });
+      await new Promise((ok) => (tx.oncomplete = ok));
       db.close();
     });
     await page.goto("/today");
     await expect(page.getByTestId("package-place")).toHaveText("2 of 3");
+    await celebrate(page, "First workout");
     await expect(page.getByTestId("session-carousel").getByRole("group").first()).toHaveAttribute("aria-label", /Dumbbell step-up$/);
     await page.getByTestId("session-card").evaluate((e) => e.scrollIntoView());
     await shot("package-2");

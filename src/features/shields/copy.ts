@@ -1,0 +1,10 @@
+export const heading = "Shields";
+export const yours = (n: number) => `Shield ${n} is yours!`;
+export const title = (n: number) => `Shield ${n}`;
+export const painted = (name: string, done: number, of: number) => `${name} shield: ${done} of ${of}`;
+export const workouts = (n: number) => `${n} ${n === 1 ? "workout" : "workouts"}`;
+export const sets = (n: number) => `${n} ${n === 1 ? "set" : "sets"}`;
+export const tapHint = "Tap a shield to see its round";
+export const done = "done";
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+export const range = (from: string, to: string) => (day(from) === day(to) ? day(to) : `${day(from)} to ${day(to)}`);

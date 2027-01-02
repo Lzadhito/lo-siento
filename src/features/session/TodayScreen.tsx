@@ -20,8 +20,10 @@ import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { PackagePicker } from "./PackagePicker";
 import { customDays } from "../../content/custom";
-import { MusclePicker } from "./MusclePicker";
-import { buildToday, dueInPackage, splitRound } from "./plan";
+import { ShieldPicker } from "./ShieldPicker";
+import { partOf, shieldFor } from "../../content/shields";
+import { paintingOf } from "../shields/data";
+import { buildToday, dayRound, dueInPackage, splitRound } from "./plan";
 import { activitiesFor, customPackage, findFocus, findFocusDay, findMove, focusSessions, packageOf, patternFocus, wantsGym, WORKOUT } from "../../content";
 import { alertWalk, saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
@@ -140,6 +142,13 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
     const other = fittingLabel(round.labels, round.done, label, (l) => enough(t, round.sessionOf[l]!));
     return other ? round.sessionOf[other]! : id;
   };
+  /** The day due today: the round's next one, unless that doesn't fit the quick check. */
+  const suggestedLabel = (t: Training) => {
+    const round = dayRound(props.profile, t);
+    if (!round) return "";
+    const id = inRound(t, round.next);
+    return partOf(shieldFor(props.profile.workout_package), id ?? "")?.label ?? round.nextLabel;
+  };
   /** The session on today: the person's pick, or the recommendation: the package's next one (FB-063) or A and B, which a shorter week can change (FB-039). */
   const chosen = (t: Training) => {
     // A full body split follows its muscle round, so a shorter week doesn't swap in another session.
@@ -252,16 +261,17 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                       />
                     </Show>
                   </div>
-                  <Show when={!open() && splitRound(props.profile, t())}>
-                    {(round) => (
-                      <MusclePicker
-                        round={round()}
-                        suggested={packageOf(inRound(t(), round().next))?.pkg.sessions.find((s) => s.id === inRound(t(), round().next))?.muscle ?? round().nextLabel}
-                        selected={today().focus?.id}
-                        fits={(id) => fitsToday(t(), id)}
-                        onPick={setPicked}
-                      />
-                    )}
+                  {/* FB-090: the shield is the day picker; Full body and My plan only show its progress. */}
+                  <Show when={!open()}>
+                    <ShieldPicker
+                      def={shieldFor(props.profile.workout_package)}
+                      painted={paintingOf(shieldFor(props.profile.workout_package), t()).painted}
+                      round={dayRound(props.profile, t())}
+                      suggested={suggestedLabel(t())}
+                      selected={today().focus?.id}
+                      fits={(id) => fitsToday(t(), id)}
+                      onPick={setPicked}
+                    />
                   </Show>
                   <p class="text-sm opacity-70">
                     {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.filter((i) => !i.skipped).length > 5 ? "About 60 to 70 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {setsText(today())}.
