@@ -12,6 +12,8 @@ type Props = {
   timed: boolean;
   onSave: (load: Load, reps: number) => Promise<void>;
   onCancel: () => void;
+  /** FB-108: on a finished workout a set can also be removed. */
+  onRemove?: () => void;
 };
 
 const textOf = (load: Load) => (load === "bodyweight" ? "" : String(load));
@@ -62,9 +64,16 @@ export function SetEditor(props: Props) {
         <p class="text-sm" role={hint() ? "status" : undefined}>
           {hint() ? "Try a number like 7.5." : `Fix set ${props.setNo}, then tap ✓`}
         </p>
-        <button type="button" class="btn btn-ghost btn-sm" onClick={props.onCancel}>
-          Cancel
-        </button>
+        <div class="flex shrink-0">
+          <Show when={props.onRemove}>
+            <button type="button" class="btn btn-ghost btn-sm" onClick={() => props.onRemove!()}>
+              Remove set
+            </button>
+          </Show>
+          <button type="button" class="btn btn-ghost btn-sm" onClick={props.onCancel}>
+            Cancel
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -278,7 +278,7 @@ export function RewardMoment(props: { profile: Profile }) {
   );
 }
 
-function Row(props: { icon: string; title: string; line: string }) {
+export function Row(props: { icon: string; title: string; line: string }) {
   return (
     <li class="rounded-box bg-base-200 flex items-center gap-3 p-3 text-left">
       <span class="text-3xl" aria-hidden="true">
