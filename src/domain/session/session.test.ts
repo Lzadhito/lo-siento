@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { restRemaining, focusForToday, glutePick, nextInPackage, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
+import { restRemaining, focusForToday, glutePick, fittingLabel, nextInPackage, nextTemplate, readyToStepUp, warmupChoices, type WarmupOption } from "./session";
 
 const opts: WarmupOption[] = [
   { id: "bike_warmup" },
@@ -123,5 +123,19 @@ describe("packages (FB-063)", () => {
     expect(focusForToday("p1", "none", true, false, true)).toBe("legs");
     expect(focusForToday("p1", "stop_legs", true, false, true)).toBe("core");
     expect(focusForToday("p1", "stop_legs", false, true, true)).toBe("p1");
+  });
+});
+
+describe("fittingLabel", () => {
+  const labels = ["Push", "Climb", "Pull", "Carry"];
+  const notClimb = (l: string) => l !== "Climb";
+  test("the next untrained day that fits, after the due one", () => {
+    expect(fittingLabel(labels, ["Push"], "Climb", notClimb)).toBe("Pull");
+  });
+  test("only the day that doesn't fit is left: a trained one that fits", () => {
+    expect(fittingLabel(labels, ["Push", "Pull", "Carry"], "Climb", notClimb)).toBe("Pull");
+  });
+  test("nothing fits", () => {
+    expect(fittingLabel(labels, [], "Climb", () => false)).toBeNull();
   });
 });

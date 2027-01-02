@@ -117,6 +117,8 @@ export const MAP_WEEKS = 12;
 export const WORKOUT_MAX_MINUTES = 180;
 /** ASSUMPTION (RULES.md ±30-minute session): warm-up minutes and weighted exercises in the short version. */
 export const SHORT_WARMUP_MINUTES = 3;
+/** RULES.md "Muscle rounds": a split day with fewer moves than this left after the quick check waits. Assumed. */
+export const SPLIT_DAY_MIN_MOVES = 3;
 export const SHORT_LOAD_EXERCISES = 3;
 
 // Shorter week (FB-039). RULES.md "Shorter week".

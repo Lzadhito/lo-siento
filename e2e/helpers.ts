@@ -42,10 +42,18 @@ export async function celebrate(page: Page, title: string) {
   await expect(moment).toBeHidden();
 }
 
+/** Full body and Functional share a card with a Quick and a Split button. */
+const ways: Record<string, string> = {
+  "Full body": "Full body, Quick, 2 days a week",
+  "Full body split": "Full body, Split, 4 days a week",
+  Functional: "Functional, Quick, 2-3 days a week",
+  "Functional split": "Functional, Split, 4 days a week",
+};
+
 /** Today's Packages sheet: picks a package, or a day under "Just today". */
 export async function pickPackage(page: Page, name: string) {
   await page.getByRole("button", { name: "Packages", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Pick a package" });
-  await sheet.getByRole("button", { name, exact: true }).click();
+  await sheet.getByRole("button", { name: ways[name] ?? name, exact: true }).click();
   await expect(sheet).toBeHidden();
 }
