@@ -52,6 +52,34 @@ export function PackagePicker(props: Choices & { profile: Profile; onPick: (day:
 const card = (on: boolean) => `card bg-base-200 overflow-hidden text-left disabled:opacity-40 ${on ? "outline-primary outline-4" : ""}`;
 const pressed = (on: boolean) => (on ? "true" : "false");
 
+/** A package with two levels: a wide card, with one button for each (owner, 2 Jan 2027). */
+function LevelCard(props: { plan: { id: string | null; name: string; days: string; photo: string }; harder: string; saved: string | null; on: boolean; onPackage: (id: string | null) => void }) {
+  return (
+    <div class={`${card(props.on)} card-side col-span-2`} role="group" aria-label={props.plan.name}>
+      <img src={photosFor(props.plan.photo)!.start} alt="" class="w-20 shrink-0 object-cover" decoding="async" />
+      <div class="flex flex-1 flex-col gap-2 p-3">
+        <span class="font-bold leading-tight">{props.plan.name}</span>
+        <div class="grid grid-cols-2 gap-2">
+          <For each={[[props.plan.id!, "Newcomer"], [props.harder, "Experienced"]] as const}>
+            {([id, label]) => (
+              <button
+                type="button"
+                class={`btn h-auto flex-col gap-0 px-1 py-2 ${props.saved === id ? "btn-primary" : ""}`}
+                aria-label={label}
+                aria-pressed={pressed(props.saved === id)}
+                onClick={() => props.onPackage(id)}
+              >
+                <span>{label}</span>
+                <span class="text-xs font-normal">{props.plan.days} days/week</span>
+              </button>
+            )}
+          </For>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
@@ -75,48 +103,16 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
             <For each={plans}>
               {(c) => {
                 const pro = harder(c.id);
-                const badge = () => <span class={`badge badge-sm ${mine(c.id) ? "badge-primary" : ""}`}>{mine(c.id) ? "Yours" : `${c.days} days a week`}</span>;
-                const face = () => (
-                  <>
+                if (pro) return <LevelCard plan={c} harder={pro.id} saved={props.saved} on={onPlan(c.id)} onPackage={props.onPackage} />;
+                return (
+                  <button type="button" class={card(onPlan(c.id))} aria-label={c.name} aria-pressed={pressed(onPlan(c.id))} onClick={() => props.onPackage(c.id)}>
                     <img src={photosFor(c.photo)!.start} alt="" class="h-24 w-full object-cover" decoding="async" />
                     <span class="flex flex-1 flex-col items-start gap-1 p-3">
                       <span class="font-bold leading-tight">{c.name}</span>
                       <span class="flex-1 text-xs opacity-70">{c.why}</span>
-                      {badge()}
+                      <span class={`badge badge-sm ${props.saved === c.id ? "badge-primary" : ""}`}>{props.saved === c.id ? "Yours" : `${c.days} days a week`}</span>
                     </span>
-                  </>
-                );
-                const [asking, setAsking] = createSignal(false);
-                // A package with levels asks for one inside its own card, once it is tapped.
-                return (
-                  <Show
-                    when={pro && asking()}
-                    fallback={
-                      <button
-                        type="button"
-                        class={card(onPlan(c.id))}
-                        aria-label={c.name}
-                        aria-pressed={pressed(onPlan(c.id))}
-                        onClick={() => (pro ? setAsking(true) : props.onPackage(c.id))}
-                      >
-                        {face()}
-                      </button>
-                    }
-                  >
-                    <div class={card(onPlan(c.id))} role="group" aria-label={`${c.name} level`}>
-                      <img src={photosFor(c.photo)!.start} alt="" class="h-24 w-full object-cover" decoding="async" />
-                      <div class="flex flex-1 flex-col justify-center gap-2 p-3">
-                        <span class="font-bold leading-tight">{c.name}</span>
-                        <For each={[[c.id!, "Newcomer"], [pro!.id, "Experienced"]] as const}>
-                          {([id, label]) => (
-                            <button type="button" class={`btn ${props.saved === id ? "btn-primary" : ""}`} aria-pressed={pressed(props.saved === id)} onClick={() => props.onPackage(id)}>
-                              {label}
-                            </button>
-                          )}
-                        </For>
-                      </div>
-                    </div>
-                  </Show>
+                  </button>
                 );
               }}
             </For>

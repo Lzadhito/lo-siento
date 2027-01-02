@@ -46,11 +46,9 @@ describe("calisthenics (FB-093)", () => {
     }
   });
 
-  test("the level is asked only after its card is tapped", async () => {
+  test("one card, with a button for each level", async () => {
     const screen = render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
     await screen.findByRole("button", { name: "Packages" });
-    expect(document.body.textContent).not.toContain("Experienced");
-    pickPackage("Calisthenics");
     pickPackage("Experienced");
     await waitFor(async () => expect((await db.profiles.get(profile.id))!.workout_package).toBe("calisthenics_pro"));
   });
