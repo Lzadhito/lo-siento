@@ -17,6 +17,8 @@ import { FriendsScreen } from "../features/friends/FriendsScreen";
 import { WorkoutScreen } from "../features/friends/WorkoutScreen";
 import { RaceNewScreen } from "../features/friends/RaceNewScreen";
 import { TrainScreen } from "../features/friends/TrainScreen";
+import { WorkoutLogScreen } from "../features/session/WorkoutLogScreen";
+import { RecapScreen } from "../features/session/RecapScreen";
 import { LiftsScreen } from "../features/progress/LiftsScreen";
 import { FriendProfileScreen } from "../features/friends/FriendProfileScreen";
 import { LandingScreen } from "../features/landing/LandingScreen";
@@ -28,6 +30,10 @@ export function createAppRouter(history?: RouterHistory) {
     routes: [
       { path: "/", component: Home },
       { path: "/session", component: SessionScreen },
+      // FB-108: one finished workout, opened from the Home calendar.
+      { path: "/log/:id", component: WorkoutLogScreen },
+      // FB-109: that workout's finish screen, again.
+      { path: "/log/:id/recap", component: RecapScreen },
       // FB-056: a walk is picked on Today; old links land there.
       { path: "/walk", component: () => <Redirect to="/today?do=walk" /> },
       { path: "/food", component: FoodScreen },

@@ -43,6 +43,7 @@ export const nextGoodDay = (inDays: number, dayName: string) =>
 
 // FB-023: Home calendar. Marks good news only; a day without a session says nothing.
 export const calendarDone = (n: number) => (n === 1 ? "Session done ✓" : `${n} sessions done ✓`);
+export const setCount = (n: number) => (n === 1 ? "1 set" : `${n} sets`);
 export const calendarClass = "Activity done ✓";
 export const calendarWalk = "Walk done ✓";
 export const calendarToday = "Today";
