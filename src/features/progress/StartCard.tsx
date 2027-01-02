@@ -4,12 +4,12 @@ import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { lastWeekBelowTarget, reached } from "../../domain/consistency/consistency";
 import { sessionsOn } from "../../domain/week/calendar";
-import { localDate } from "../../domain/week/week";
+import { daysThisWeek, localDate } from "../../domain/week/week";
 import { PATH_STEPS } from "../../domain/constants";
 import * as questCopy from "../quest/copy";
 import { questOf } from "../quest/data";
 import { NextStop, StrengthOffer } from "../quest/NextStop";
-import { finishedSessions, openSession } from "../session/history";
+import { countedWorkouts, finishedSessions, openSession } from "../session/history";
 import { currentTimer } from "../walk/WalkPanel";
 import * as walkCopy from "../walk/copy";
 import { claimReward, type MilestoneType } from "./actions";
@@ -54,7 +54,7 @@ export function StartCard(props: { profile: Profile }) {
             <div class="card bg-base-100 gap-3 p-4" aria-label="This week">
               <div>
                 <div class="flex items-baseline justify-between gap-3">
-                  <h2 class="text-xl">{copy.weekProgress(thisWeek().count, props.profile.sessions_per_week)}</h2>
+                  <h2 class="text-xl">{copy.weekProgress(daysThisWeek(countedWorkouts(d().training), new Date()), props.profile.sessions_per_week)}</h2>
                   <p class="shrink-0 text-sm opacity-70">{questCopy.step(quest().path.at, PATH_STEPS)}</p>
                 </div>
                 <Show when={fresh()}>

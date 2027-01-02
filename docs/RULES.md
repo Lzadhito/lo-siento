@@ -219,9 +219,12 @@ Why: with the same weekly sets, how often you train matters little ([2019 meta-a
 ## No fixed days (FB-058) **(assumption)**
 Training days are optional in onboarding, for people without a routine yet.
 - No days picked: the weekly goal starts at 2 (`FLEXIBLE_SESSIONS_PER_WEEK`), the least muscle training per week that [WHO 2020](https://bjsm.bmj.com/node/121498.full) advises. It can be changed in Profile. With days picked, the goal is their number.
-- In a week without a plan, Home names the next good day: today, or the day after one rest day when the last workout was today or yesterday. Everything that counts for the week counts here too. It is a hint, any day still works.
-- Once a weekday was used in 2 different weeks of the last 28 days, Home offers those days (at most the weekly goal) as this week's plan, one tap. Not when they are all behind this week.
+- Home shows "X of Y days this week" (FB-100): days with anything that counts, so two workouts on one day are one day. Y is the weekly goal.
+- Until the week is done, it names the next good day: today, or the day after one rest day when the last workout was today or yesterday. It is a hint, any day still works.
+- No weekdays are set or shown on Home. Days can be picked only for reminders (Settings), and they repeat every week.
 - It never says anything about days that went by.
+
+Why: in a field experiment with 2,508 people, paying for gym visits on any day built a longer-lasting habit than paying for visits in a fixed window ([Beshears et al. 2021](https://pubsonline.informs.org/doi/fpi/10.1287/mnsc.2020.3706)), and progress that is visible toward a goal tends to speed people up as they get close ([goal-gradient](https://business.columbia.edu/insights/chazen-global-insights/goal-gradient-hypothesis-resurrected-purchase-acceleration)). The wording is our own pick.
 
 ## Today's activity (FB-056)
 - "Start today's session" is the one way in. The activity picker on top of Today starts on Workout, or on the first pick of a person who came only for sports (FB-077).

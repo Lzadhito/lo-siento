@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { completeSetup, passLanding } from "./helpers";
 
-test("no training days: Home names a good day instead of a plan (FB-058)", async ({ page }) => {
+test("no training days: Home counts the week and names a good day (FB-058, FB-100)", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/");
   await completeSetup(page, []);
-  const card = page.getByLabel("Week plan");
+  const card = page.getByLabel("Workout days");
   await expect(card.getByText("Today is a good day for a workout.")).toBeVisible();
-  await expect(card.getByRole("button", { name: "Plan your week? (optional)" })).toBeVisible();
-  await expect(page.getByLabel("This week")).toContainText("0 of 2 this week");
+  await expect(card).toContainText("0 of 2 days this week");
+  await expect(page.getByLabel("This week")).toContainText("0 of 2 days this week");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
