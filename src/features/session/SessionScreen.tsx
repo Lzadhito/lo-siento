@@ -16,7 +16,7 @@ import { WarmupStep, CoreStep, CardioStep, CooldownStep } from "./SimpleSteps";
 import { showClassToast } from "../classes/ClassToast";
 import { FinishStep, DoneScreen, type MuscleChoice, type SessionRecap } from "./FinishStep";
 import { findExercise, patternFocus } from "../../content";
-import { weeks } from "../../domain/consistency/consistency";
+import { daysThisWeek } from "../../domain/week/week";
 import { checkNotes, heavySorenessNote } from "../safety/copy";
 import { clearAlerts, setAlerts, unlockSound } from "../timer/alerts";
 import { ringFor, WorkBar, type StartWork, type Work } from "./WorkTimer";
@@ -193,12 +193,11 @@ function SessionFlow(props: { profile: Profile; short: boolean }) {
     setChanges(await finishSession(props.profile, s.id, null, weak));
     void syncNow(); // so friends see it, and a Together day shows, without opening the app again
     const after = await readTraining(props.profile.id);
-    const thisWeek = weeks(countedWorkouts(after), props.profile.sessions_per_week, new Date()).at(-1)!;
     setRecap({
       name: sessionName({ template: s.template, focus: findFocus(s.focus)?.name ?? null }),
       exercises: ids.map((id) => findExercise(id)?.name ?? id),
       sets: sets.length,
-      week: { count: thisWeek.count, target: props.profile.sessions_per_week },
+      week: { count: daysThisWeek(countedWorkouts(after), new Date()), target: props.profile.sessions_per_week },
       shareButton: props.profile.share_button ?? false,
       levels: newLevels(after, s.id),
     });

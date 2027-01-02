@@ -5,6 +5,7 @@ import { supabase } from "../../data/supabase";
 import { syncState } from "../../data/syncRunner";
 import { DEFAULT_PREFS, enablePush, formatHour, hasSubscription, pushSupported, readPrefs, REMIND_HOURS, savePrefs, vapidPublicKey, type NotifyPrefs } from "./push";
 import * as copy from "./copy";
+import { ReminderDays } from "./ReminderDays";
 
 /** FB-007 / FB-008 in Settings. Everything starts off; each line is its own opt-in. */
 export function NotifyCard(props: { profile: Profile }) {
@@ -79,8 +80,9 @@ function NotifyBody(props: { client: SupabaseClient; userId: string; vapid: stri
         <Show when={prefs()}>
           {(p) => (
             <>
-              {toggle("Remind me on my planned days", copy.remindHint, "remind_workout")}
+              {toggle("Remind me to train", copy.remindHint, "remind_workout")}
               <Show when={p().remind_workout}>
+                <ReminderDays profile={props.profile} />
                 <label class="floating-label">
                   <span>Reminder time</span>
                   <select class="select select-lg w-full" aria-label="Reminder time" value={p().remind_hour} onChange={(e) => void change({ remind_hour: Number(e.currentTarget.value) })}>

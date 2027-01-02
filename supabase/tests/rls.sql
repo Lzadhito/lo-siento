@@ -249,6 +249,8 @@ update notify_prefs set remind_workout = true, remind_hour = 10 where user_id = 
 select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0())) = 0, 'no reminder on a day a session already started');
 select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '1 day')) = 1, 'reminder on a planned day at the chosen hour');
 select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '1 day 1 hour')) = 0, 'no reminder at another hour');
+delete from week_plans where user_id = :B and week > (now() at time zone 'Asia/Jakarta')::date;
+select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '7 days')) = 1, 'picked days repeat the next week');
 update week_plans set days = '{}' where user_id = :B;
 select pg_temp.check((select count(*) from due_workout_reminders(pg_temp.t0() + interval '1 day')) = 0, 'no reminder on a day not in the plan');
 update notify_prefs set remind_workout = false where user_id = :B;
