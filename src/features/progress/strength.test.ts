@@ -17,7 +17,7 @@ describe("strength levels (FB-075)", () => {
   test("every main move that the app adds weight to has a level 1 weight", () => {
     const main = ["squat", "knee_flexion", "hinge", "horizontal_push", "vertical_pull", "horizontal_pull", "vertical_push", "elbow_flexion", "elbow_extension"];
     const without = allExercises.filter((e) => main.includes(e.pattern ?? "") && baseOf(e) === null).map((e) => e.id);
-    expect(without.sort()).toEqual(["assisted_pullup_machine", "ball_leg_curl", "band_pulldown", "bar_row", "floor_get_up", "glute_bridge", "incline_pushup"]);
+    expect(without.sort()).toEqual(["assisted_pullup_machine", "ball_leg_curl", "band_pulldown", "bar_row", "bench_dip", "floor_get_up", "glute_bridge", "incline_pushup", "negative_pullup", "pike_pushup", "pushup"]);
     expect([baseOf(findExercise("chest_press")!), baseOf(findExercise("goblet_squat")!), baseOf(findExercise("hip_thrust")!)]).toEqual([10, 4, 10]);
   });
 

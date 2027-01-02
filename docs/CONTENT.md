@@ -190,6 +190,29 @@ Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULE
 - Thighs: Leg press, Seated cable row, Machine shoulder press, Seated leg curl, Cable pull-through (2 sets), Face pull (2 sets), Dead bug (2 sets)
 - Glutes and torso: Reverse lunge, Incline push-up on a bench, Single-arm cable pulldown, half kneeling, Glute bridge, Lying leg curl, Band side walk (2 sets), Seated calf raise (2 sets)
 
+**Calisthenics** (`calisthenics`, 2-3 days a week, FB-093). Your own body does the lifting; it needs a bench, a bar, a stability ball and, for newcomers, light dumbbells. One card with two levels: Newcomer (default) and Experienced (`calisthenics_pro`).
+
+Newcomer:
+- Push and row: Bodyweight squat to bench, Incline push-up on a bench, Bar row, Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets), Dead hang (2 sets)
+- Pull-up path: Split squat, Assisted pull-up machine, Incline push-up on a bench, Bar row (2 sets), Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- All of it: Reverse lunge, Push-up, Assisted pull-up machine, Bar row (2 sets), Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+
+Experienced:
+- Push and row: Bodyweight squat to bench, Push-up, Bar row, Glute bridge, Bench dip (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- Pull-ups: Split squat, Negative pull-up (2 sets), Pike push-up, Bar row, Glute bridge, Push-up, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- All of it: Reverse lunge, Push-up, Assisted pull-up machine, Pike push-up, Bar row, Glute bridge, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+
+The newcomer's light lateral raises are there because no easy bodyweight move gives the side shoulders their weekly sets.
+
+Four moves are new with it, also in Swap. All are bodyweight with no kg field; targets and technique points are coaching guesses **(assumption)**. They get harder with more reps.
+
+| Move | What it adds | Target | Flags |
+|---|---|---|---|
+| Push-up | Pushing from the floor | 5-10 reps | uses_hands, loads_back |
+| Pike push-up | Shoulders without weights | 5-8 reps | uses_hands, loads_back |
+| Bench dip | Triceps, feet on the floor | 6-10 reps | uses_hands |
+| Negative pull-up | The way to a first pull-up | 3-5 reps | uses_hands, loads_back |
+
 Functional also has: 12-15 reps with about 3 left and no automatic weight increases for its first 4 weeks, the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It never says that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
 
 ### New moves (also in Swap)
@@ -358,7 +381,7 @@ Body part icons on the done screen (FB-052) come from [Game Icons](https://game-
 
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when there is no picture of the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
-Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, the five calf raises, the two toe raises, and the split squat. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
+Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, the five calf raises, the two toe raises, the split squat, the pike push-up and the bench dip (feet on the floor). They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
 Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).
 

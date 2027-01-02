@@ -38,7 +38,7 @@ describe("swap logic with data", () => {
   test("knee mode leaves only knee-friendly offers", async () => {
     const t = await readTraining(profile.id);
     expect(offersFor(t, "squat", ex("leg_press"), { kneeMode: true })).toEqual([]);
-    expect(offersFor(t, "horizontal_push", ex("chest_press"), { kneeMode: true }).length).toBe(8);
+    expect(offersFor(t, "horizontal_push", ex("chest_press"), { kneeMode: true }).length).toBe(9);
   });
 
   test("a today swap replaces the slot in this session only, with its own start load", async () => {
@@ -80,7 +80,7 @@ describe("swap to another muscle group (FB-036)", () => {
 
   test("another group offers its own exercises; the hip thrust keeps its own offer", async () => {
     const t = await readTraining(profile.id);
-    expect(ids(offersFor(t, "horizontal_push", ex("leg_press"), free)).sort()).toEqual(["barbell_bench_press", "cable_chest_press", "chest_fly_machine", "chest_press", "db_floor_press", "incline_db_press", "incline_pushup", "smith_bench_press", "smith_incline_press"]);
+    expect(ids(offersFor(t, "horizontal_push", ex("leg_press"), free)).sort()).toEqual(["barbell_bench_press", "cable_chest_press", "chest_fly_machine", "chest_press", "db_floor_press", "incline_db_press", "incline_pushup", "pushup", "smith_bench_press", "smith_incline_press"]);
     expect(ids(offersFor(t, "hinge", ex("leg_press"), free))).not.toContain("hip_thrust");
   });
 
