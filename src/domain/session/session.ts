@@ -52,6 +52,16 @@ export function muscleRound(
   return { done: [...done], last: lastLabel, next: sessionOf[nextLabel]!, nextLabel, justCompleted, labels, sessionOf };
 }
 
+/**
+ * A split day that doesn't fit today waits (RULES.md "Muscle rounds"): the next untrained day that fits after the due
+ * one, otherwise a trained one that fits. Null when nothing fits.
+ */
+export function fittingLabel(labels: readonly string[], done: readonly string[], from: string, fits: (label: string) => boolean): string | null {
+  const start = Math.max(labels.indexOf(from), 0);
+  const inTurn = labels.map((_, i) => labels[(start + i) % labels.length]!);
+  return inTurn.find((l) => !done.includes(l) && fits(l)) ?? inTurn.find(fits) ?? null;
+}
+
 export type WarmupOption = { id: string; knee_heavy?: true };
 
 /**

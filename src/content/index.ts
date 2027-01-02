@@ -52,5 +52,6 @@ export { coreBundles, type CoreBundle } from "./core-bundles";
 export const focusFor = (e: { pattern: string | null }) => (e.pattern ? (patternFocus[e.pattern] ?? null) : null);
 export { focusSessions, focusIds, bodyPartFocus, isFocusId, findFocus as findFocusDay, type FocusId, type FocusSession, type FocusItem } from "./focus-sessions";
 export { packages, customPackage, CUSTOM_MAX_DAYS, fullBody, findPackage, packageOf, findFocus, type WorkoutPackage, type PackageSession } from "./packages";
+export { guideline } from "./guideline";
 export { classTypes, findClassType, moveTypes, findMove, classNameOf, activities, WORKOUT, OTHER_CLASS, type ClassType } from "./class-types";
 export { sideQuests, questsOf, wantsGym, toggleQuest, activitiesFor, questAction, type SideQuest } from "./side-quests";
