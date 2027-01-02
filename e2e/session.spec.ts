@@ -189,7 +189,7 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   const recap = page.getByLabel("Session recap");
   await expect(recap).toContainText("1 of 3 days this week");
   await expect(recap).not.toContainText("kg");
-  await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /story/ }).first()).toBeEnabled();
 
   await celebrate(page, "Short still counts");
   await page.getByRole("link", { name: "Back home" }).click();

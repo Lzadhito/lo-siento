@@ -22,4 +22,3 @@ export function saveCheckin(profile: Profile, answers: Baseline): Promise<Checki
   return create("checkins", { profile_id: profile.id, date: localDate(new Date()), answers, photo_path: null });
 }
 
-export const setShareButton = (profile: Profile, on: boolean) => update("profiles", profile.id, { share_button: on });

@@ -30,7 +30,7 @@ Use the latest stable versions when scaffolding, then pin them in the lockfile. 
 ## Rules that must not be broken
 1. **Wife's privacy.** Visibility is enforced in the database (RLS), not just hidden in the UI. Default: hidden. Two exceptions (Dito, 27 and 29 Dec): any signed-in person can find a name and avatar, and new profiles start with sessions and lifting progress shown to friends they accepted. Body weight stays off.
 2. **Offline-first.** All actions at the gym and food logging must work without signal. The UI reads from Dexie, not directly from Supabase.
-3. **No judgment.** No "failed", "debt", daily streaks, red color for missed sessions, or exercise as punishment. Two exceptions (owner, 29 Dec): friends may see "quiet for N days" in the feed, never the person themselves, and two people may race once both agree. No ranking of all friends.
+3. **No judgment.** No "failed", "debt", daily streaks, red color for missed sessions, or exercise as punishment. Three exceptions (owner): friends may see "quiet for N days" in the feed, never the person themselves, and two people may race once both agree (29 Dec); the story picture shows a day streak that follows the weekly goal and never says it was lost (2 Jan, `docs/RULES.md` "Day streak"). No ranking of all friends.
 4. **AI is only for calorie/protein estimates** from free-text input. Keys stay on the server only. Send only the food description and the reference list.
 5. **Back-friendly by choice.** Every lift is pickable, and one that isn't back-safe carries a "Not safe for back pain" chip (`docs/RULES.md` "Barbell"). Recommended sessions stay back-friendly. Don't add exercises beyond `docs/CONTENT.md`.
 6. **No manual steps outside the app.** No spreadsheets. Content lives in `src/content/`.

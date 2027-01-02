@@ -9,12 +9,12 @@ import { nameList } from "../../domain/friends/highFive";
 import * as friends from "../friends/copy";
 import { markSeen as markFriendsSeen, seenIds } from "../friends/seen";
 import { claimReward } from "../progress/actions";
-import { findFocus } from "../../content";
 import { weeks } from "../../domain/consistency/consistency";
 import { SaveProgressCard } from "../onboarding/SaveProgressCard";
-import { levelUp, sessionName, shareText } from "../progress/copy";
+import { levelUp } from "../progress/copy";
 import { newLevels, type GroupStrength } from "../progress/strength";
-import { backHome, share, tuneNext } from "../session/copy";
+import { StoryButton } from "../progress/StoryButton";
+import { backHome, tuneNext } from "../session/copy";
 import { IstiqamahCard } from "../session/IstiqamahCard";
 import { countedWorkouts, finishedSessions, openSession, readTraining, type Training } from "../session/history";
 import { newCrown, toNextCrown } from "../../domain/quest/crown";
@@ -33,16 +33,14 @@ import { activeSkill, skillRows, type ActiveSkill } from "../skill/data";
 import { markSeen, readSeen } from "./seen";
 import { BackClose } from "../../app/backClose";
 
-/** The gym session that was just finished: what it raised, and what Share says. */
-type LastSession = { levels: GroupStrength[]; share: string };
+/** The gym session that was just finished, and what it raised. */
+type LastSession = { id: string; levels: GroupStrength[] };
 type Data = AchievementsData & { inSession: boolean; quest: Quest; week: number; together: TogetherDay[]; session: LastSession | null; skill: ActiveSkill | null };
 
 function lastSession(t: Training): LastSession | null {
   const s = finishedSessions(t).at(-1);
   if (!s) return null;
-  const sets = t.sets.filter((x) => x.session_id === s.id);
-  const name = sessionName({ template: s.template, focus: findFocus(s.focus)?.name ?? null });
-  return { levels: newLevels(t, s.id), share: shareText(name, new Set(sets.map((x) => x.exercise_id)).size, sets.length) };
+  return { id: s.id, levels: newLevels(t, s.id) };
 }
 
 /**
@@ -167,9 +165,6 @@ export function RewardMoment(props: { profile: Profile }) {
       {copy.nice}
     </button>
   );
-  const shareSession = async () => {
-    if (navigator.share) await navigator.share({ text: data()!.session!.share }).catch(() => undefined);
-  };
 
   return (
     <Show when={show()}>
@@ -216,19 +211,13 @@ export function RewardMoment(props: { profile: Profile }) {
                     </>
                   }
                 >
+                  <Show when={data()?.session}>{(s) => <StoryButton profile={props.profile} sessionId={s().id} class="btn-secondary btn-lg w-full" />}</Show>
                   <a href="/" class="btn btn-primary btn-lg w-full" onClick={close}>
                     {backHome}
                   </a>
-                  <div class="flex gap-2">
-                    <button type="button" class="btn btn-ghost flex-1" onClick={close}>
-                      {tuneNext}
-                    </button>
-                    <Show when={props.profile.share_button}>
-                      <button type="button" class="btn btn-ghost flex-1" onClick={() => void shareSession()}>
-                        {share}
-                      </button>
-                    </Show>
-                  </div>
+                  <button type="button" class="btn btn-ghost w-full" onClick={close}>
+                    {tuneNext}
+                  </button>
                   <SaveProgressCard />
                   <IstiqamahCard profileId={props.profile.id} />
                 </Show>
