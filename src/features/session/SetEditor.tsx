@@ -12,7 +12,7 @@ type Props = {
   timed: boolean;
   onSave: (load: Load, reps: number) => Promise<void>;
   onCancel: () => void;
-  /** FB-105: on a finished workout a set can also be removed. */
+  /** FB-108: on a finished workout a set can also be removed. */
   onRemove?: () => void;
 };
 

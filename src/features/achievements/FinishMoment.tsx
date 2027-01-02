@@ -41,7 +41,7 @@ export function FinishMoment(props: {
   shield: Earned | null;
   week: { count: number; target: number };
   next?: string;
-  /** FB-106: opened again later, so it starts at the end, with no sound. */
+  /** FB-109: opened again later, so it starts at the end, with no sound. */
   revisit?: boolean;
   /** What else is new: unlocks, a Together day, treats. */
   children?: JSX.Element;

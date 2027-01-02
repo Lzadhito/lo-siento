@@ -5,7 +5,7 @@ import type { Profile } from "../../data/types";
 import { syncNow } from "../../data/syncRunner";
 import { removeWorkout } from "./actions";
 
-/** FB-105, FB-106: "Delete workout" with a warning to confirm. Then Home. */
+/** FB-108, FB-109: "Delete workout" with a warning to confirm. Then Home. */
 export function DeleteWorkout(props: { profile: Profile; sessionId: string; onDeleting?: () => void }) {
   const navigate = useNavigate();
   const [asking, setAsking] = createSignal(false);

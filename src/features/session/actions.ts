@@ -204,7 +204,7 @@ export async function easeAfterBreak(profile: Profile, now: string): Promise<voi
 /** FB-095: takes a finished workout back to open, so it can be logged on. The session's saved loads are set again when it is finished. */
 export const reopenSession = (sessionId: string) => update("workout_sessions", sessionId, { finished_at: null });
 
-/** FB-105: what the finished sessions say the next load should be. Null with no finished session left for the exercise. */
+/** FB-108: what the finished sessions say the next load should be. Null with no finished session left for the exercise. */
 function savedLoadFrom(profile: Profile, t: Training, ex: Exercise, now: string): { load: Load; calibrated: boolean } | null {
   const last = finishedSessions(t).findLast((s) => t.sets.some((x) => x.session_id === s.id && x.exercise_id === ex.id));
   if (!last) return null;
@@ -217,7 +217,7 @@ function savedLoadFrom(profile: Profile, t: Training, ex: Exercise, now: string)
 }
 
 /**
- * FB-105: changes a finished workout. Where the change alters what the finished sessions say about an exercise's next
+ * FB-108: changes a finished workout. Where the change alters what the finished sessions say about an exercise's next
  * load, the saved load follows; otherwise it is left alone, so a weight set by hand stays.
  */
 async function changeFinished(profile: Profile, sessionId: string, change: () => Promise<unknown>): Promise<void> {
@@ -247,11 +247,11 @@ async function changeFinished(profile: Profile, sessionId: string, change: () =>
 export const correctFinishedSet = (profile: Profile, set: SetLog, load: Load, reps: number) =>
   changeFinished(profile, set.session_id, () => editSet(set.id, load, reps));
 
-/** FB-105: a forgotten set, as a copy of the last one of that exercise. Reps left stays unanswered, so it never raises a weight by itself. */
+/** FB-108: a forgotten set, as a copy of the last one of that exercise. Reps left stays unanswered, so it never raises a weight by itself. */
 export const addFinishedSet = (profile: Profile, last: SetLog) =>
   changeFinished(profile, last.session_id, () => logSet(profile, last.session_id, last.exercise_id, last.pattern, last.set_no + 1, loadFromKg(last.weight_kg) ?? "bodyweight", last.reps, null));
 
-/** FB-105: removes one set and closes the gap in the numbering. */
+/** FB-108: removes one set and closes the gap in the numbering. */
 export const removeFinishedSet = (profile: Profile, set: SetLog) =>
   changeFinished(profile, set.session_id, async () => {
     const t = await readTraining(profile.id);
@@ -259,7 +259,7 @@ export const removeFinishedSet = (profile: Profile, set: SetLog) =>
     for (const s of setsInSession(t, set.session_id, set.exercise_id)) if (s.set_no > set.set_no) await update("set_logs", s.id, { set_no: s.set_no - 1 });
   });
 
-/** FB-105: removes a finished workout and its sets. Its pain checks stay: they still count for knee and back care. */
+/** FB-108: removes a finished workout and its sets. Its pain checks stay: they still count for knee and back care. */
 export const removeWorkout = (profile: Profile, sessionId: string) =>
   changeFinished(profile, sessionId, async () => {
     const t = await readTraining(profile.id);

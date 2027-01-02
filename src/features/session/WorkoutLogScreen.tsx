@@ -16,7 +16,7 @@ import { isTimed, takesKg } from "./plan";
 import { SetEditor } from "./SetEditor";
 import { setRow } from "./SetSteppers";
 
-/** FB-105: one finished workout, opened from the Home calendar. Sets can be fixed, added and removed, or the whole workout. */
+/** FB-108: one finished workout, opened from the Home calendar. Sets can be fixed, added and removed, or the whole workout. */
 export function WorkoutLogScreen() {
   const { profile } = useProfile();
   const params = useParams<{ id: string }>();

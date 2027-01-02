@@ -195,7 +195,7 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - A move marked for 2 sets gets no more than 2 on a normal day. More than 2 weeks since the last workout: 2 sets of everything that day.
 - Functional (`functional`) and Functional split, first 4 weeks from the first finished session of either (workouts from the old Gentle strength count): 10-12 rep moves ask for 12-15 and no weight goes up by itself.
 
-## Fixing a finished workout (FB-105) **(assumption)**
+## Fixing a finished workout (FB-108) **(assumption)**
 - A finished workout can be corrected (kg, reps, add or remove a set) or deleted.
 - The saved load follows only when the change alters what the finished sessions give for that exercise under the "Load" rules. Otherwise a weight set by hand stays. The break easing still applies.
 - An added set has no "reps left" answer, so by itself it never raises a weight.

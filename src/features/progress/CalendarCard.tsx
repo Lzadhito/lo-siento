@@ -41,7 +41,7 @@ export function CalendarCard(props: { profile: Profile }) {
 
   const navigate = useNavigate();
   const sessionsOf = (day: string) => (training() ? finishedSessions(training()!).filter((s) => localDate(s.finished_at!) === day) : []);
-  /** FB-105: a day with one gym workout and nothing else opens it; with more, they are listed below the calendar. */
+  /** FB-108: a day with one gym workout and nothing else opens it; with more, they are listed below the calendar. */
   const pick = (day: string) => {
     setPicked(day);
     const gym = sessionsOf(day);

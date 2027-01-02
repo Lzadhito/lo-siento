@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { celebrate, completeSetup } from "./helpers";
 
-// FB-105: open a finished workout from the calendar, fix it, remove it. SHOTS=dir saves screenshots for review.
+// FB-108: open a finished workout from the calendar, fix it, remove it. SHOTS=dir saves screenshots for review.
 const shots = process.env.SHOTS;
 test.use({ deviceScaleFactor: shots ? 2 : 1 });
 
@@ -90,7 +90,7 @@ for (const dark of [false, true]) {
     await page.getByRole("button", { name: "Remove set" }).click();
     await expect(page.getByRole("button", { name: /Machine chest press set 4/ })).toHaveCount(0);
 
-    // FB-106: the finish screen again, and delete from there after a warning.
+    // FB-109: the finish screen again, and delete from there after a warning.
     await page.getByRole("link", { name: "See the celebration" }).click();
     const recap = page.getByRole("dialog", { name: "Workout celebration" });
     await expect(recap).toContainText("days this week");

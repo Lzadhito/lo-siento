@@ -24,7 +24,7 @@ async function workout(load: number, sets = 2) {
 const saved = async () => settingFor(await readTraining(profile.id), "leg_press")?.current_weight_kg;
 const rows = async (id: string) => setsInSession(await readTraining(profile.id), id);
 
-describe("FB-105: changing a finished workout", () => {
+describe("FB-108: changing a finished workout", () => {
   test("a corrected weight in the latest workout moves the saved load", async () => {
     const id = await workout(400, 1);
     await correctFinishedSet(profile, (await rows(id))[0]!, 40, 10);
@@ -65,7 +65,7 @@ describe("FB-105: changing a finished workout", () => {
   });
 });
 
-describe("FB-106: a past workout's finish screen", () => {
+describe("FB-109: a past workout's finish screen", () => {
   test("shows what that workout did, not what came after", async () => {
     const first = await workout(40);
     const second = await workout(45);

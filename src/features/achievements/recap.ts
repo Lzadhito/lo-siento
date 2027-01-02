@@ -7,7 +7,7 @@ import { countedSessionRows, countedWorkouts, finishedSessions, type Training } 
 import { earnedShields, paintedBySession, type Earned, type ShieldNews } from "../shields/data";
 import { eventsOf } from "./data";
 
-/** What the finish screen of one past gym workout showed (FB-106). */
+/** What the finish screen of one past gym workout showed (FB-109). */
 export type Recap = {
   from: number;
   quest: Quest;

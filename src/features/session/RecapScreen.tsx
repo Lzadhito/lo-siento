@@ -14,7 +14,7 @@ import { Shield } from "../shields/Shield";
 import { DeleteWorkout } from "./DeleteWorkout";
 import { readTraining } from "./history";
 
-/** FB-106: the finish screen of a past workout, to look at or share again. */
+/** FB-109: the finish screen of a past workout, to look at or share again. */
 export function RecapScreen() {
   const { profile } = useProfile();
   const params = useParams<{ id: string }>();
