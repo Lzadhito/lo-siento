@@ -1,5 +1,7 @@
 import "cally";
-import { createEffect, createMemo, createSignal, Show } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { findFocus } from "../../content";
 import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { calendarMarks, sessionsOn, type DayMark } from "../../domain/week/calendar";
@@ -37,6 +39,17 @@ export function CalendarCard(props: { profile: Profile }) {
     if (el) el.getDayParts = (date: Date) => partsOf(m, date);
   });
 
+  const navigate = useNavigate();
+  const sessionsOf = (day: string) => (training() ? finishedSessions(training()!).filter((s) => localDate(s.finished_at!) === day) : []);
+  /** FB-105: a day with one gym workout and nothing else opens it; with more, they are listed below the calendar. */
+  const pick = (day: string) => {
+    setPicked(day);
+    const gym = sessionsOf(day);
+    const others = [...classes(), ...(training()?.walks ?? [])].filter((c) => c.done_on === day);
+    if (gym.length === 1 && others.length === 0) navigate(`/log/${gym[0]!.id}`);
+  };
+  const setCount = (id: string) => training()!.sets.filter((s) => s.session_id === id).length;
+
   const note = () => {
     const day = picked();
     const n = sessionsOn(finished(), day);
@@ -57,7 +70,7 @@ export function CalendarCard(props: { profile: Profile }) {
         today={today}
         first-day-of-week="1"
         locale="en-GB"
-        onChange={(e: Event) => setPicked((e.currentTarget as CallyDateElement).value || today)}
+        onChange={(e: Event) => pick((e.currentTarget as CallyDateElement).value || today)}
       >
         <svg aria-label="Previous month" class="size-4 fill-current" slot="previous" viewBox="0 0 24 24">
           <path d="M15.75 19.5 8.25 12l7.5-7.5" fill="none" stroke="currentColor" stroke-width="2.5" />
@@ -75,6 +88,20 @@ export function CalendarCard(props: { profile: Profile }) {
           </span>
         </p>
       </div>
+      <Show when={sessionsOf(picked()).length > 0}>
+        <ul class="mt-2 flex flex-col gap-2 px-2" aria-label="Workouts">
+          <For each={sessionsOf(picked())}>
+            {(s) => (
+              <li>
+                <a href={`/log/${s.id}`} class="btn w-full justify-between">
+                  <span>{copy.sessionName({ template: s.template, focus: findFocus(s.focus)?.name ?? null })}</span>
+                  <span class="font-normal opacity-70">{copy.setCount(setCount(s.id))} ›</span>
+                </a>
+              </li>
+            )}
+          </For>
+        </ul>
+      </Show>
       <Show when={training()}>
         <ClassDay profile={props.profile} day={picked()} classes={classes()} walks={training()!.walks} />
       </Show>

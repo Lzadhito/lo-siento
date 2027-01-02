@@ -40,7 +40,9 @@ export function FinishMoment(props: {
   /** FB-090: a shield finished by this workout. A crown in the same workout wins, and the shield is a row below. */
   shield: Earned | null;
   week: { count: number; target: number };
-  next: string;
+  next?: string;
+  /** FB-106: opened again later, so it starts at the end, with no sound. */
+  revisit?: boolean;
   /** What else is new: unlocks, a Together day, treats. */
   children?: JSX.Element;
   buttons: JSX.Element;
@@ -121,7 +123,8 @@ export function FinishMoment(props: {
       finish();
     }
 
-    if (still) {
+    if (props.revisit) finish();
+    else if (still) {
       cheer(big() ? "crown" : props.treat ? "treat" : "step");
       finish();
     } else {
@@ -182,7 +185,9 @@ export function FinishMoment(props: {
             </div>
           </Show>
           {props.children}
-          <p class="font-bold">{props.next}</p>
+          <Show when={props.next}>
+            <p class="font-bold">{props.next}</p>
+          </Show>
           <div class="mt-auto flex w-full flex-col gap-1 pt-2">{props.buttons}</div>
         </div>
       </Show>
