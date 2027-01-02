@@ -16,7 +16,6 @@ export const pickedNote = (focus: string) => `You picked ${focus} after your las
 export const tuneNext = "Tune next workout";
 export const backHome = "Back home";
 export const undoFinish = "Not done yet? Reopen workout";
-export const share = "Share";
 export const tooEasyAsk = "Anything feel too easy?";
 export const weakAsk = "Any muscle still feel weak?";
 export const trainNextAsk = "What do you want to train next?";

@@ -1,4 +1,5 @@
-import { shareText, steadyLines, weekProgress } from "../progress/copy";
+import { steadyLines, weekProgress } from "../progress/copy";
+import { StoryButton } from "../progress/StoryButton";
 import { lineOfTheDay } from "../../domain/consistency/consistency";
 import { createSignal, For, Show, untrack } from "solid-js";
 import type { Load } from "../../domain/progression/progression";
@@ -93,7 +94,7 @@ function Chips(props: { ask: string; choices: { id: string; name: string }[]; on
   );
 }
 
-export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes". */ name: string; exercises: string[]; sets: number; week: { count: number; target: number }; shareButton: boolean; /** FB-075 */ levels: GroupStrength[] };
+export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes". */ name: string; exercises: string[]; sets: number; week: { count: number; target: number }; /** FB-075 */ levels: GroupStrength[] };
 
 /**
  * F25: screenshot-friendly. Never shows body weight or food. The finish moment (FB-080) covers it; "Tune next workout"
@@ -135,11 +136,6 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
     await reopenSession(props.sessionId);
     void syncNow();
     props.onUndo?.();
-  };
-  const share = async () => {
-    const r = props.recap!;
-    const text = shareText(r.name, r.exercises.length, r.sets);
-    if (navigator.share) await navigator.share({ text }).catch(() => undefined);
   };
   return (
     <div class="flex flex-col gap-4">
@@ -195,10 +191,8 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
           </ul>
         </div>
       </Show>
-      <Show when={props.recap?.shareButton}>
-        <button type="button" class="btn btn-outline btn-lg w-full" onClick={() => void share()}>
-          {copy.share}
-        </button>
+      <Show when={props.recap}>
+        <StoryButton profile={props.profile} sessionId={props.sessionId} class="btn-secondary btn-lg w-full" />
       </Show>
       <SaveProgressCard />
       <IstiqamahCard profileId={props.profile.id} />

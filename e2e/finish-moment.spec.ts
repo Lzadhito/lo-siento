@@ -91,3 +91,35 @@ for (const look of ["light", "dark"]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("one tap sends a story picture of the session to the share menu, offline (FB-096)", async ({ page, context }) => {
+  // A phone with a share menu: remember what it was given.
+  await page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = async (data) => {
+      const tapped = navigator.userActivation.isActive;
+      const file = data!.files![0]!;
+      const bitmap = await createImageBitmap(file);
+      const url = await new Promise<string>((done) => {
+        const r = new FileReader();
+        r.onload = () => done(r.result as string);
+        r.readAsDataURL(file);
+      });
+      Object.assign(window, { shared: { name: file.name, size: [bitmap.width, bitmap.height], tapped, url } });
+    };
+  });
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await completeSetup(page);
+  await context.setOffline(true);
+  await train(page);
+  const moment = page.getByRole("dialog", { name: "Reward moment" });
+  await moment.locator("[data-stage]").click({ position: { x: 20, y: 20 } });
+  const share = moment.getByRole("button", { name: "Share to story" });
+  await expect(moment.locator("[data-stage]")).toHaveAttribute("data-stage", "rest");
+  if (shots) await page.waitForTimeout(900).then(() => page.screenshot({ path: `${shots}/story-moment.png` }));
+  await share.click();
+  const shared = () => page.evaluate(() => (window as unknown as { shared?: { name: string; size: number[]; tapped: boolean; url: string } }).shared);
+  await expect.poll(shared).toMatchObject({ name: "side-quest-workout.png", size: [1080, 1920], tapped: true });
+  if (shots) (await import("node:fs")).writeFileSync(`${shots}/story-card.png`, Buffer.from((await shared())!.url.split(",")[1]!, "base64"));
+});

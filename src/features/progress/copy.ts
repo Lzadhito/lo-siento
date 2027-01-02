@@ -23,8 +23,6 @@ export const same = "same as at the start";
 /** "Session A", or a focus session's name (FB-024). */
 export const sessionName = (s: { template: string; focus?: { name: string } | string | null }) =>
   s.focus ? (typeof s.focus === "string" ? s.focus : s.focus.name) : `Session ${s.template}`;
-export const shareText = (name: string, exercises: number, sets: number) =>
-  `${name} done: ${exercises} exercises, ${sets} sets. Side Quest`;
 
 // FB-004: consistency over pushing hard. Short, casual, no guilt, no days or streaks.
 export const steadyLines = [
@@ -88,6 +86,21 @@ export const shareSend = "Share picture";
 export const shareHow = "Pick Instagram, or any other app, in your phone's share menu.";
 export const shareSave = "Save picture";
 export const shareFailed = "Couldn't make the picture on this phone.";
+// FB-096: the story picture of one session.
+export const storyShare = "Share to story";
+export const storySave = "Save story picture";
+export const storyWins = "What got better";
+export const storySteady = "Still showing up";
+export const storyStreak = "day streak";
+export const storyBest = "best yet";
+export const storyLevel = "level";
+export const storyLevelUp = "level up";
+export const storyBadge = "new badge";
+export const storyDone = "done";
+export const storyWeeks = (n: number) => (n === 1 ? "week" : "weeks");
+export const storyStats = (min: number, moves: number, sets: number) =>
+  [...(min > 0 ? [`${min} min`] : []), `${moves} ${moves === 1 ? "move" : "moves"}`, `${sets} ${sets === 1 ? "set" : "sets"}`].join(" · ");
+export const storySite = "sidequest.lzadhito.com";
 
 // FB-075: strength levels. Only ever up, so there is nothing to say about a lighter day.
 export const levelsTitle = "Strength levels";

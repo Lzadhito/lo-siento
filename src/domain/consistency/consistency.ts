@@ -43,6 +43,22 @@ export function weekStreak(all: WeekCount[]): number {
   return n;
 }
 
+/**
+ * FB-096: days trained in a row of weeks. This week's days count as they happen; earlier weeks count while each reached
+ * the weekly goal. Rest days never break it. After a week below the goal it starts again. Two workouts on a day are one.
+ */
+export function dayStreak(counted: readonly string[], target: number, now: Date | string): number {
+  const days = new Map<string, Set<string>>();
+  for (const t of counted) {
+    const week = weekStart(t);
+    days.set(week, (days.get(week) ?? new Set()).add(localDate(t)));
+  }
+  let week = weekStart(now);
+  let n = days.get(week)?.size ?? 0;
+  for (week = addWeeks(week, -1); (days.get(week)?.size ?? 0) >= Math.max(1, target); week = addWeeks(week, -1)) n += days.get(week)!.size;
+  return n;
+}
+
 export const completeWeeks = (all: WeekCount[]) => all.filter((w) => w.complete).length;
 
 /** Last week ended below the target, and there was history before it. PRD F20: offer the short version. */

@@ -266,6 +266,13 @@ Why 15 to 30: a [12-week beginner plan](https://howdyhealth.tamu.edu/wp-content/
 - The finish moment (FB-080) looks the same after a gym session, a walk or a sport. A normal step takes about 2 seconds, a treat and a crown get more. No points, no random prizes. It asks nothing: how sore, what was too easy, what still feels weak and what to train next are optional and come after it.
 - Nothing moves the path back except deleting a workout.
 
+## Day streak (FB-096) (owner, 2 Jan)
+- Only on the story picture of a finished session.
+- Each day with a workout that counts adds 1. Two workouts on one day are one day. Weeks start on Monday (Asia/Jakarta).
+- Earlier weeks count back while each reached the weekly goal; rest days never break it. This week's days count as they happen.
+- After a week below the goal it starts again from the next training day. The app never says a streak ended.
+- The current goal is used for every week, so changing it changes the count. **(assumption)**
+
 ## Crowns (FB-054) **(assumption)**
 - The crown comes from the total steps of the quest path: leaves at 1, bronze at 6, silver at 12, gold at 24, jewels at 48, royal at 96.
 - Time without workouts never changes it. Deleting a workout takes its step back, and the crown follows.
