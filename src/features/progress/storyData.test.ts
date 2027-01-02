@@ -27,10 +27,9 @@ const training = (kg: number) =>
   }) as unknown as Training;
 
 describe("storyOf", () => {
-  test("a heavier weight is a win, biggest first", () => {
+  test("a muscle that got stronger shows its kg, once", () => {
     const s = storyOf(training(60), "wed", 3)!;
-    expect(s.wins[0]).toMatchObject({ big: "60", small: "kg", line: "best yet" });
-    expect(s.wins[1]).toMatchObject({ line: "level up" });
+    expect(s.wins).toEqual([{ big: "60", small: "kg", title: "Legs", line: "stronger" }, expect.objectContaining({ title: "Going up" })]);
     expect(s.streak).toBe(2);
     expect(s.weeks[1]).toEqual([true, false, true, false, false, false, false]);
     expect(s.stats).toBe("40 min · 1 move · 2 sets");

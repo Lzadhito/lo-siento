@@ -12,7 +12,7 @@ After a gym session the app SHALL offer "Share to story", a 1080x1920 picture gi
 The picture SHALL show the avatar with its crown, the days trained last week and this week, minutes, moves, sets and sidequest.lzadhito.com.
 
 #### Scenario: A day with wins
-- **WHEN** the session has a new best weight, a muscle level up or a new training badge
+- **WHEN** the session has a new best weight, a muscle that got stronger (shown as kg, never a level number) or a new training badge
 - **THEN** the picture is titled "What got better" with up to three medals, and the day streak
 
 #### Scenario: A day with nothing new
