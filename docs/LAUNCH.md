@@ -47,7 +47,8 @@ All app numbers live in `src/domain/constants.ts` unless another file is named.
 - [ ] Session order (FB-010, RULES.md "Session order"): warm-up first, then every section in any order.
 - [ ] Focus sessions (FB-024, CONTENT.md "Focus sessions", `src/content/focus-sessions.ts`): Chest = 3 presses + 2 pulls; Core = Big 3 (same 3 x 10 s) plus bridge and two carries, a shorter day; a Legs & glutes pick becomes Upper body when the knee check says stop legs.
 - [ ] Packages (FB-063, CONTENT.md "Packages"): the six lists (owner OK'd the plan and new moves, 31 Dec), start loads and technique points (guesses).
-- [ ] A physiotherapist checks Functional (also the pain avoider) and the new moves before they go live (advised, not done).
+- [x] ACSM (FB-102, shown in the app): Currier et al., Med Sci Sports Exerc 2026;58(4):851-872, DOI 10.1249/MSS.0000000000003897, read 2 Jan 2027. Train all major muscle groups at least 2 days a week; 10+ sets per muscle a week helps size (a target, not a minimum). Its strength advice (80%+ of 1RM) is not followed. Healthy adults; our workouts are not checked by ACSM.
+- [ ] A physiotherapist checks Functional, Functional split (also the pain avoider) and the new moves before they go live (advised, not done).
 - [ ] Hurt hand (RULES.md "Hands"): which exercises count as `uses_hands` (exercises.ts, replacements.ts), the goblet squat to bench-squat stand-in, Upper body or Chest becoming Legs & glutes, and the session note wording.
 - [ ] Class day (FB-026, RULES.md "Class day"): `CLASS_REST_DAYS` 2 days for the suggestion, and the preset body parts per class and sport (`src/content/class-types.ts`).
 

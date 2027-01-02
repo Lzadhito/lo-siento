@@ -19,9 +19,10 @@ import { catchUpAt, finishedSessions, hasScreening, kneeChecks, openSession, pic
 import { saveScreening } from "./actions";
 import { beginSession } from "./begin";
 import { PackagePicker } from "./PackagePicker";
+import { customDays } from "../../content/custom";
 import { MusclePicker } from "./MusclePicker";
 import { buildToday, dueInPackage, splitRound } from "./plan";
-import { activitiesFor, findFocus, findFocusDay, findMove, focusSessions, packageOf, patternFocus, wantsGym, WORKOUT } from "../../content";
+import { activitiesFor, customPackage, findFocus, findFocusDay, findMove, focusSessions, packageOf, patternFocus, wantsGym, WORKOUT } from "../../content";
 import { alertWalk, saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
 import { ActivityIcon } from "./ActivityIcon";
@@ -236,7 +237,7 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                       <Show when={packageOf(today().focus?.id)}>
                         {(p) => (
                           <span class="badge badge-primary my-1" data-testid="package-place">
-                            {p().pkg.sessions[p().at - 1]!.muscle ?? `${p().at} of ${p().pkg.sessions.length}`}
+                            {p().pkg.sessions[p().at - 1]!.muscle ?? `${p().at} of ${p().pkg === customPackage ? customDays(props.profile).length : p().pkg.sessions.length}`}
                           </span>
                         )}
                       </Show>

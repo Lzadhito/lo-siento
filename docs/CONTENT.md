@@ -145,7 +145,7 @@ Picked on Today under "Packages", in "Just today", instead of the recommended se
 | Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, standing calf raise (FB-062), suitcase carry |
 | Core **(assumption)** | Glute bridge, dead bug, Pallof press, plank, suitcase carry (Big 3 as usual, no extra rounds) |
 | Grip & core (FB-040) **(assumption)** | Farmer carry, dead bug, dead hang, Pallof press, wrist curl: grip and core take turns |
-| Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
+| Everyday moves (id `functional`) | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
 | Barbell (FB-019) | Landmine squat, bench press, bar row, glute bridge (hip thrust offer), landmine press |
 | Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. |
 
@@ -154,11 +154,20 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 
 10-12 reps, carries and holds in seconds. 3 sets unless marked; 2 sets of everything in the first week and after more than 2 weeks off.
 
-**Functional** (`functional`, 2-3 days a week). Also the pain avoider.
+Full body and Functional each have a **Quick** and a **Split** way on one card (FB-102). Based on the ACSM 2026 guidelines (`LAUNCH.md` "ACSM"): Quick trains every main muscle on at least 2 days a week, Split on 2 days with at least 10 sets for each big muscle (calves and arms at least 6).
+
+**Functional** (`functional`, Quick, 2-3 days a week). Also the pain avoider.
 
 - Lift and carry: Goblet squat to bench, Incline push-up on a bench, Chest-supported dumbbell row, Dumbbell pick-up from a box, Front-hug carry, Seated lateral raise (2 sets), Dumbbell shrug (2 sets), Single-leg calf raise (2 sets)
 - Climb and reach: Dumbbell step-up, Dumbbell floor press, Lat pulldown, Stability ball leg curl, Suitcase carry, Half-kneeling landmine press (2 sets), Reverse wrist curl (2 sets), Single-leg calf raise (2 sets)
 - One side at a time: Leg press, Standing cable chest press, One-arm dumbbell row, Glute bridge, Floor get-up, Seated leg curl (2 sets), Incline reverse fly (2 sets), Single-leg calf raise (2 sets)
+
+**Functional split** (`functional_split`, Split, 4 days a week). Days Push, Climb, Pull, Carry in rounds (`RULES.md` "Muscle rounds"). Same care as Functional.
+
+- Push: Dumbbell floor press, One-arm dumbbell row, Half-kneeling landmine press, Standing cable chest press, Single-arm cable pulldown (2 sets), Triceps pushdown (2 sets)
+- Climb: Dumbbell step-up, Leg press, Seated leg curl, Floor get-up (2 sets), Glute bridge (2 sets), Single-leg calf raise
+- Pull: Lat pulldown, Incline push-up on a bench, Seated cable row, Incline reverse fly (2 sets), Incline dumbbell press (2 sets), Seated dumbbell curl (2 sets)
+- Carry: Dumbbell pick-up from a box, Goblet squat to bench, Front-hug carry, Glute bridge, Stability ball leg curl, Suitcase carry (2 sets), Single-leg calf raise
 
 **Gentle strength** (`gentle`) is merged into Functional and not offered. Whoever picked it follows Functional; its saved workouts keep their names.
 
@@ -167,9 +176,9 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULES.md` "Muscle rounds"). Thighs and glutes share one day and arms have their own (owner, 31 Dec). Push & Pull: Push, Pull, Push, Pull; pick either on Today. A saved workout from the old Glutes day counts as Legs.
 
 - Chest (upper, chest focus): Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Chest fly machine
-- Legs (thighs, glutes and calves): Leg press, Glute bridge, Seated leg curl, Reverse lunge, Leg extension machine (2 sets), Hip abduction machine (2 sets), Standing calf raise (2 sets), Seated calf raise (2 sets)
+- Legs (thighs, glutes and calves): Leg press, Glute bridge, Seated leg curl, Reverse lunge, Leg extension machine (2 sets), Lying leg curl (2 sets), Standing calf raise (2 sets), Seated calf raise (2 sets)
 - Back (upper, back focus): Seated cable row, Dumbbell floor press, Assisted pull-up machine, Machine shoulder press, Incline reverse fly
-- Arms (biceps, triceps and side shoulders): Seated dumbbell curl, Triceps pushdown, Hammer curl, Seated overhead triceps extension, Seated lateral raise
+- Arms (arms, and a second round for the legs): Seated dumbbell curl, Triceps pushdown, Leg press, Lying leg curl, Glute drive machine, Hammer curl (2 sets), Seated overhead triceps extension (2 sets), Standing calf raise (2 sets)
 
 **Push & Pull** (`push_pull`, 4 days a week)
 
@@ -190,7 +199,7 @@ Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULE
 - Thighs: Leg press, Seated cable row, Machine shoulder press, Seated leg curl, Cable pull-through (2 sets), Face pull (2 sets), Dead bug (2 sets)
 - Glutes and torso: Reverse lunge, Incline push-up on a bench, Single-arm cable pulldown, half kneeling, Glute bridge, Lying leg curl, Band side walk (2 sets), Seated calf raise (2 sets)
 
-Functional also has: 12-15 reps with about 3 left and no automatic weight increases for its first 4 weeks, the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It never says that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
+Both Functional ways also have: 12-15 reps with about 3 left and no automatic weight increases for the first 4 weeks (counted once for both), the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It never says that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
 
 ### New moves (also in Swap)
 | Move | What it adds | Tier 1 start | Tier 2 start | Flags |
@@ -216,6 +225,9 @@ Start loads and technique points are coaching guesses, not checked with a traine
 
 ### Weekly sets per muscle
 1 set for a move's main muscle, half for a helper. At the fewest recommended days, whichever session the week starts on: chest, back, shoulders, front thighs and glutes at least 6; hamstrings and calves at least 4; biceps and triceps at least 3. Checked by `src/content/weeklySets.test.ts`.
+
+## My plan (FB-104)
+A person's own plan: 1 to 6 days of 1 to 10 moves each, picked from every strength move in this file (core, warm-up and cardio come by themselves). Days are recommended in turn like a package. Sets, reps and loads follow the usual rules. Moves that aren't back-safe are pickable with the chip, and left out for a person who is pregnant or breastfeeding. Source: `src/content/custom.ts`; day ids `custom_1` to `custom_6` never change.
 
 ## Not in the app
 Loaded sit-ups/crunches, Russian twists, barbell good mornings, loaded back extensions.

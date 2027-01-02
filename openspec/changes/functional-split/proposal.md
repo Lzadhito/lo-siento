@@ -40,7 +40,7 @@ The Arms day goes from 15 to 21 sets (about 60 to 70 minutes). Biceps and tricep
 Fewer days, with the whole body in each session, like Full body. It doesn't mean a shorter workout: a quick session has 8 moves (about 60 to 70 minutes), a split session 5 to 8. Split gives more because of the extra days. The 30-minute version stays available for both.
 
 ## How sure we are
-- **The ACSM numbers come from search summaries.** The paper and acsm.org couldn't be opened from here. Someone has to check both lines against [the paper](https://doi.org/10.1249/MSS.0000000000003897) before they are shown in the app (task 1.1).
+- **The ACSM numbers were checked against the paper** (`docs/LAUNCH.md`). 10+ sets is its target for muscle size, not a minimum.
 - The guidelines are for healthy adults, and Functional is also the package for aches. So the light first 4 weeks stay, and the 10 sets count from after them.
 - Their strength advice, about 80% of the most you can lift once, is not followed: too heavy for beginners and sore backs.
 - No new exercises. All moves are in `docs/CONTENT.md`.
