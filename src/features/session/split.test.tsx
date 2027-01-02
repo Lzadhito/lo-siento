@@ -6,7 +6,7 @@ import { App } from "../../app/App";
 import { createAppRouter } from "../../app/router";
 import { findFocus } from "../../content";
 import { db } from "../../data/db";
-import { create, update } from "../../data/repo";
+import { create, list, update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 import { finishSession, logSet, startSession } from "./actions";
 import { readTraining } from "./history";
@@ -74,6 +74,35 @@ test("Today names the last muscle and lets any muscle be picked", async () => {
   flush();
   expect(u.getByTestId("package-place").textContent).toBe("Chest");
   expect(chest.getAttribute("aria-pressed")).toBe("true");
+});
+
+describe("a split day that doesn't fit today waits", () => {
+  const today = () => render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
+  const days = (u: ReturnType<typeof today>) => [...u.getByTestId("muscle-picker").querySelectorAll("button")];
+
+  test("knee hurts on Climb day: Pull is suggested and Climb stays untrained", async () => {
+    await update("profiles", profile.id, { workout_package: "functional_split" });
+    const s = await startSession(profile, "A", false, "full", "functional_split_1");
+    await logSet(profile, s.id, "db_floor_press", "horizontal_push", 1, 10, 10, 2);
+    await finishSession(profile, s.id, 1);
+    const u = today();
+    await waitFor(() => expect(u.getByTestId("muscle-line").textContent).toBe("Last time: Push. Next up: Climb."));
+    fireEvent.click(u.getByLabelText("Knee hurts"));
+    flush();
+    await waitFor(() => expect(u.getByTestId("muscle-line").textContent).toBe("Last time: Push. Next up: Pull."));
+    expect(u.getByTestId("package-place").textContent).toBe("Pull");
+    expect(days(u).map((b) => b.disabled)).toEqual([false, true, false, false]);
+    expect(splitRound((await list("profiles"))[0]!, await training())!.done).toEqual(["Push"]);
+  });
+
+  test("knee hurts on Legs day of the full body split: Back is suggested", async () => {
+    await train(1);
+    const u = today();
+    await waitFor(() => expect(u.getByTestId("package-place").textContent).toBe("Legs"));
+    fireEvent.click(u.getByLabelText("Knee hurts"));
+    flush();
+    await waitFor(() => expect(u.getByTestId("package-place").textContent).toBe("Back"));
+  });
 });
 
 describe("Push & Pull picks Push or Pull", () => {

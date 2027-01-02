@@ -143,8 +143,9 @@ const standInsFor = (slot: string) => {
 export function easingIn(sessionId: string | null | undefined, t: Training, now: string): boolean {
   const pkg = packageOf(sessionId)?.pkg;
   if (!pkg?.easeInDays) return false;
-  // Weeks already done in a package merged into this one count too.
-  const ids = new Set(packages.filter((p) => p.id === pkg.id || p.mergedInto === pkg.id).flatMap((p) => p.sessions.map((s) => s.id)));
+  // Weeks done the other way (Quick or Split), or in a package merged into this family, count too.
+  const own = new Set(packages.filter((p) => p.id === pkg.id || (pkg.family && p.family === pkg.family)).map((p) => p.id));
+  const ids = new Set(packages.filter((p) => own.has(p.id) || (p.mergedInto && own.has(p.mergedInto))).flatMap((p) => p.sessions.map((s) => s.id)));
   const first = finishedSessions(t).filter((s) => s.focus && ids.has(s.focus)).map((s) => s.finished_at!).sort()[0];
   return !first || daysBetween(first, now) < pkg.easeInDays;
 }

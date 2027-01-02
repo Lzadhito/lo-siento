@@ -25,7 +25,8 @@ import { activitiesFor, findFocus, findFocusDay, findMove, focusSessions, packag
 import { alertWalk, saveTimer, type Timer } from "../walk/timer";
 import { currentTimer, WalkPlan, WalkTimer } from "../walk/WalkPanel";
 import { ActivityIcon } from "./ActivityIcon";
-import { focusForToday } from "../../domain/session/session";
+import { fittingLabel, focusForToday } from "../../domain/session/session";
+import { SPLIT_DAY_MIN_MOVES } from "../../domain/constants";
 import { hasDangerSign, kneeFromChip, kneeStatus } from "../../domain/safety/safety";
 import { BodyWeightToday, logBodyWeight } from "../body/BodyWeight";
 import { PageTitle } from "../../app/PageTitle";
@@ -123,11 +124,26 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
   const pregnant = () => props.profile.is_pregnant_or_breastfeeding;
   /** What a pick turns into with today's check (RULES.md "Knees" and "Hands"). The person's own pick is kept underneath. */
   const fitted = (t: Training, id: string | null) => focusForToday(id, check(t).knee, check(t).hand !== "none", pregnant() || check(t).back, packageOf(id) !== undefined);
+  /** A split day with too little left after the quick check waits for another day. */
+  const enough = (t: Training, id: string) => {
+    if (packageOf(id)?.pkg.way !== "split") return true;
+    const day = buildToday({ profile: props.profile, training: t, now: new Date().toISOString(), ...check(t), focus: id });
+    return day.items.filter((i) => !i.skipped).length >= SPLIT_DAY_MIN_MOVES;
+  };
+  const fitsToday = (t: Training, id: string) => fitted(t, id) === id && enough(t, id);
+  /** The pick, or the day that takes its place when it doesn't fit today. */
+  const inRound = (t: Training, id: string | null) => {
+    const round = splitRound(props.profile, t);
+    const label = round && Object.keys(round.sessionOf).find((l) => round.pkg.sessions.find((s) => s.id === id)?.muscle === l);
+    if (!round || !label || id === null || enough(t, id)) return id;
+    const other = fittingLabel(round.labels, round.done, label, (l) => enough(t, round.sessionOf[l]!));
+    return other ? round.sessionOf[other]! : id;
+  };
   /** The session on today: the person's pick, or the recommendation: the package's next one (FB-063) or A and B, which a shorter week can change (FB-039). */
   const chosen = (t: Training) => {
     // A full body split follows its muscle round, so a shorter week doesn't swap in another session.
     const week = picked() || isShort() || splitRound(props.profile, t) ? null : catchUpAt(t, props.profile.sessions_per_week, new Date().toISOString());
-    return fitted(t, picked() ?? week?.pick ?? dueInPackage(props.profile, t));
+    return inRound(t, fitted(t, picked() ?? week?.pick ?? dueInPackage(props.profile, t)));
   };
   const plan = (t: Training) =>
     buildToday({
@@ -236,7 +252,15 @@ function TodayBody(props: { profile: Profile; short: boolean; /** The activity t
                     </Show>
                   </div>
                   <Show when={!open() && splitRound(props.profile, t())}>
-                    {(round) => <MusclePicker round={round()} selected={today().focus?.id} fits={(id) => fitted(t(), id) === id} onPick={setPicked} />}
+                    {(round) => (
+                      <MusclePicker
+                        round={round()}
+                        suggested={packageOf(inRound(t(), round().next))?.pkg.sessions.find((s) => s.id === inRound(t(), round().next))?.muscle ?? round().nextLabel}
+                        selected={today().focus?.id}
+                        fits={(id) => fitsToday(t(), id)}
+                        onPick={setPicked}
+                      />
+                    )}
                   </Show>
                   <p class="text-sm opacity-70">
                     {pickWhy(today().focus)} {isShort() ? "About 30 minutes" : today().items.filter((i) => !i.skipped).length > 5 ? "About 60 to 70 minutes" : today().items.some((i) => i.extra && !i.skipped) ? "About 60 minutes" : "About 50 minutes"}, {setsText(today())}.

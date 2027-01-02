@@ -1,6 +1,6 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { findPackage, fullBody, packages, photosFor, type FocusSession } from "../../content";
+import { findPackage, fullBody, guideline, packages, photosFor, type FocusSession } from "../../content";
 import { update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 import { BackClose } from "../../app/backClose";
@@ -49,13 +49,51 @@ export function PackagePicker(props: Choices & { profile: Profile; onPick: (day:
   );
 }
 
+const wayName = { quick: "Quick", split: "Split" };
+
+/** What Quick and Split follow. Plain text from src/content, so it opens with no signal; only the link needs one. */
+function GuidelineCard(props: { onClose: () => void }) {
+  let close: HTMLButtonElement | undefined;
+  onSettled(() => close?.focus());
+  return (
+    <div class="modal modal-open modal-bottom" role="dialog" aria-modal="true" aria-label={guideline.title} onKeyDown={(e) => e.key === "Escape" && props.onClose()}>
+      <BackClose onClose={() => props.onClose()} />
+      <div class="modal-box flex flex-col gap-3">
+        <h3 class="text-lg font-bold">{guideline.title}</h3>
+        <p>
+          <b>Quick:</b> {guideline.quick}
+        </p>
+        <p>
+          <b>Split:</b> {guideline.split}
+        </p>
+        <p class="text-sm opacity-70">{guideline.about}</p>
+        <a class="link min-h-11 content-center" href={guideline.url} target="_blank" rel="noreferrer">
+          Read the paper
+        </a>
+        <button ref={close} type="button" class="btn btn-primary btn-lg" onClick={() => props.onClose()}>
+          Got it
+        </button>
+      </div>
+      <button type="button" class="modal-backdrop" aria-label="Close guidelines" onClick={() => props.onClose()} />
+    </div>
+  );
+}
+
 const card = (on: boolean) => `card bg-base-200 overflow-hidden text-left disabled:opacity-40 ${on ? "outline-primary outline-4" : ""}`;
 const pressed = (on: boolean) => (on ? "true" : "false");
 
 function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: string | null) => void; onDay: (id: string) => void; onClose: () => void }) {
   let close: HTMLButtonElement | undefined;
   onSettled(() => close?.focus());
-  const plans = [fullBody, ...packages.filter((p) => !p.mergedInto)];
+  const offered = packages.filter((p) => !p.mergedInto);
+  /** One card for a family, with its Quick and Split ways; the other packages have their own card. */
+  const families = (["full_body", "functional"] as const).map((family) => {
+    const ways = [fullBody, ...offered].filter((p) => p.family === family);
+    const first = ways.find((p) => p.way === "quick")!;
+    return { name: first.name, photo: first.photo, ways };
+  });
+  const plans = offered.filter((p) => !p.family);
+  const [source, setSource] = createSignal(false);
   const onPlan = (id: string | null) => props.today === null && props.saved === id;
   return (
     <Portal>
@@ -68,7 +106,36 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
               ✕
             </button>
           </div>
-          <div class="grid grid-cols-2 gap-3">
+          <button type="button" class="btn btn-sm h-11 shrink-0 self-start" onClick={() => setSource(true)}>
+            {guideline.title}
+          </button>
+          <For each={families}>
+            {(f) => (
+              <div role="group" aria-label={f.name} class={`card card-side shrink-0 bg-base-200 overflow-hidden ${f.ways.some((w) => onPlan(w.id)) ? "outline-primary outline-4" : ""}`}>
+                <img src={photosFor(f.photo)!.start} alt="" class="w-20 shrink-0 object-cover" decoding="async" />
+                <div class="flex min-w-0 flex-1 flex-col gap-2 p-3">
+                  <span class="font-bold leading-tight">{f.name}</span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <For each={f.ways}>
+                      {(w) => (
+                        <button
+                          type="button"
+                          class={`btn h-auto min-h-14 flex-col gap-0 px-1 py-1 whitespace-nowrap ${props.saved === w.id ? "btn-primary" : ""}`}
+                          aria-label={`${f.name}, ${wayName[w.way!]}, ${w.days} days a week`}
+                          aria-pressed={pressed(onPlan(w.id))}
+                          onClick={() => props.onPackage(w.id)}
+                        >
+                          <span>{wayName[w.way!]}</span>
+                          <span class="text-xs">{w.days} days/week</span>
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </div>
+              </div>
+            )}
+          </For>
+          <div class="grid shrink-0 grid-cols-2 gap-3">
             <For each={plans}>
               {(c) => (
                 <button type="button" class={card(onPlan(c.id))} aria-label={c.name} aria-pressed={pressed(onPlan(c.id))} onClick={() => props.onPackage(c.id)}>
@@ -105,6 +172,9 @@ function PackageSheet(props: Choices & { saved: string | null; onPackage: (id: s
         </div>
         <button type="button" class="modal-backdrop" aria-label="Close packages" onClick={() => props.onClose()} />
       </div>
+      <Show when={source()}>
+        <GuidelineCard onClose={() => setSource(false)} />
+      </Show>
     </Portal>
   );
 }

@@ -9,6 +9,7 @@ import type { Target } from "./schemas";
 
 const names = {
   functional: "Functional",
+  functional_split: "Functional split",
   gentle: "Gentle strength",
   upper_lower: "Full body split",
   push_pull: "Push & Pull",
@@ -36,6 +37,9 @@ export type WorkoutPackage = {
   muscles?: readonly string[];
   /** Days no longer offered. Their saved ids keep their name and moves, and count as the session at `countsAs`. */
   retired?: { session: PackageSession; countsAs: string }[];
+  /** The picker shows a family on one card, with a Quick and a Split button. */
+  family?: "full_body" | "functional";
+  way?: "quick" | "split";
   /** No longer offered: whoever picked it follows this package instead. */
   mergedInto?: keyof typeof names;
 };
@@ -76,10 +80,19 @@ export const packages: WorkoutPackage[] = [
   // Also the pain avoider (owner, 31 Dec 2026): light first weeks, extra stretches and a safety line.
   pack(
     "functional",
-    { why: "Everyday strength that goes easy on aches", days: "2-3", photo: "one_arm_db_row", ...painSafe },
+    { why: "Everyday strength that goes easy on aches", days: "2-3", photo: "one_arm_db_row", family: "functional", way: "quick", ...painSafe },
     ["Lift and carry", "goblet_squat incline_pushup chest_supported_db_row box_pickup front_hug_carry seated_lateral_raise:2 db_shrug:2 single_leg_calf_raise:2"],
     ["Climb and reach", "db_step_up db_floor_press lat_pulldown ball_leg_curl suitcase_carry landmine_press:2 reverse_wrist_curl:2 single_leg_calf_raise:2"],
     ["One side at a time", "leg_press cable_chest_press one_arm_db_row glute_bridge floor_get_up leg_curl:2 reverse_fly:2 single_leg_calf_raise:2"],
+  ),
+  // The Split way of Functional (FB-102): upper body and legs take turns, so every muscle gets 2 days.
+  pack(
+    "functional_split",
+    { why: "Everyday strength over four days", days: "4", photo: "one_arm_db_row", family: "functional", way: "split", muscles: ["Push", "Climb", "Pull", "Carry"], ...painSafe },
+    ["Upper body, leading with a press", "db_floor_press one_arm_db_row landmine_press cable_chest_press single_arm_cable_pulldown:2 triceps_pushdown:2"],
+    ["Legs, leading with a step-up", "db_step_up leg_press leg_curl floor_get_up:2 glute_bridge:2 single_leg_calf_raise"],
+    ["Upper body, leading with a pull", "lat_pulldown incline_pushup cable_row reverse_fly:2 incline_db_press:2 db_curl:2"],
+    ["Legs, lifting and carrying", "box_pickup goblet_squat front_hug_carry glute_bridge ball_leg_curl suitcase_carry:2 single_leg_calf_raise"],
   ),
   // Merged into Functional. Kept, not offered: its session ids are on saved workouts.
   pack(
@@ -90,11 +103,11 @@ export const packages: WorkoutPackage[] = [
   ),
   pack(
     "upper_lower",
-    { why: "One muscle group each session", days: "4", photo: "leg_press", muscles: ["Chest", "Legs", "Back", "Arms"] },
+    { why: "One muscle group each session", days: "4", photo: "leg_press", muscles: ["Chest", "Legs", "Back", "Arms"], family: "full_body", way: "split" },
     ["Upper, chest focus", "chest_press lat_pulldown smith_incline_press machine_row chest_fly_machine"],
-    ["Thighs, glutes and calves", "leg_press glute_bridge leg_curl reverse_lunge leg_extension_machine:2 hip_abduction_machine:2 standing_calf_raise:2 seated_calf_raise:2"],
+    ["Thighs, glutes and calves", "leg_press glute_bridge leg_curl reverse_lunge leg_extension_machine:2 lying_leg_curl:2 standing_calf_raise:2 seated_calf_raise:2"],
     ["Upper, back focus", "cable_row db_floor_press assisted_pullup_machine shoulder_press reverse_fly"],
-    ["Biceps, triceps and side shoulders", "db_curl triceps_pushdown hammer_curl overhead_triceps_extension seated_lateral_raise"],
+    ["Arms, and a second round for the legs", "db_curl triceps_pushdown leg_press lying_leg_curl glute_drive_machine hammer_curl:2 overhead_triceps_extension:2 standing_calf_raise:2"],
   ),
   pack(
     "push_pull",
@@ -131,7 +144,7 @@ split.retired = [
 ];
 
 /** The default: sessions A and B. Not a package, only its card in the picker. */
-export const fullBody = { id: null, name: "Full body", why: "Your whole body in every session", days: "2", photo: "leg_press" };
+export const fullBody = { id: null, name: "Full body", why: "Your whole body in every session", days: "2", photo: "leg_press", family: "full_body", way: "quick" } as const;
 
 export const findPackage = (id: string | null | undefined): WorkoutPackage | undefined => {
   const pkg = id ? packages.find((p) => p.id === id) : undefined;

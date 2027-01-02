@@ -3,6 +3,8 @@ import type { splitRound } from "./plan";
 
 type Props = {
   round: NonNullable<ReturnType<typeof splitRound>>;
+  /** The label due today: the round's next one, unless that doesn't fit the quick check. */
+  suggested: string;
   /** The session on today. */
   selected: string | undefined;
   /** Whether a session fits today's quick check. */
@@ -14,10 +16,12 @@ type Props = {
 export function MusclePicker(props: Props) {
   const labelOfId = (id: string) => props.round.pkg.sessions.find((s) => s.id === id)?.muscle ?? id;
   const line = () => {
-    const { last, nextLabel, justCompleted } = props.round;
-    if (last === null) return `Start with ${nextLabel}, or pick another.`;
-    if (justCompleted) return `Every muscle trained! New round: ${nextLabel} next.`;
-    return `Last time: ${last}. Next up: ${nextLabel}.`;
+    const { last, justCompleted, pkg } = props.round;
+    const next = props.suggested;
+    if (last === null) return `Start with ${next}, or pick another.`;
+    // Only the full body split's days are muscles.
+    if (justCompleted) return `${pkg.id === "upper_lower" ? "Every muscle trained!" : "Round done!"} New round: ${next} next.`;
+    return `Last time: ${last}. Next up: ${next}.`;
   };
   const selectedLabel = () => (props.selected ? labelOfId(props.selected) : undefined);
   return (
