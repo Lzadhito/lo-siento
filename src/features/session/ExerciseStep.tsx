@@ -328,6 +328,9 @@ export function ExerciseStep(props: Props) {
         <span class="font-semibold">{total()} {total() === 1 ? "set" : "sets"}</span>
         <span class={props.item.goal ? "font-semibold" : "opacity-70"}> · {aim()}</span>
       </p>
+      <Show when={props.item.nextStep}>
+        <p class="-mt-2 text-sm font-semibold">Next step: {props.item.nextStep}</p>
+      </Show>
       <Show when={props.item.kind === "barbell" && !isBodyweightOnly(ex().id) && load() !== "bodyweight"}>
         <p class="-mt-2 text-xs opacity-70">{barIncluded}</p>
       </Show>

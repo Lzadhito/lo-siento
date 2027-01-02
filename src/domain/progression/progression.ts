@@ -22,6 +22,7 @@ import {
   TOP_REPS_BY_STEP,
 } from "../constants";
 import type { SetResult } from "../session/session";
+import type { LastSet } from "./guide";
 
 /** "bodyweight" means no added load. */
 export type Load = number | "bodyweight";
@@ -223,6 +224,14 @@ export function tooEasyLoad(i: Pick<NextLoadInput, "kind" | "calibrating" | "hel
 export type GoalInput = { last: LoadedSet[] | null; load: Load; kind: EquipmentKind; startReps: number[]; seconds: number | null; held: boolean };
 /** What to aim for per set, or one floor for every set after the weight changed. */
 export type Goal = { each: number[] } | { atLeast: number };
+
+/** RULES.md "Goal", moves with no weight to add: one more rep in the first sets still below the top. "top" when every set is there. */
+export function repGoalFor({ last, load, startReps, top, held }: { last: LastSet[] | null; load: Load; startReps: number[]; top: number; held: boolean }): { each: number[] } | "top" | null {
+  if (!last?.length || held || load !== workingLoad(last)) return null;
+  if (startReps.every((r) => r >= top)) return "top";
+  let left = GOAL_SETS;
+  return { each: startReps.map((r) => (r < top && left-- > 0 ? r + 1 : Math.min(r, top))) };
+}
 
 /** Today's goal (RULES.md "Goal"). Text only: the set rows keep starting at last time's reps. Null when there is nothing to push for. */
 export function goalFor({ last, load, kind, startReps, seconds, held }: GoalInput): Goal | null {
