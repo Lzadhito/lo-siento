@@ -254,7 +254,7 @@ test("a friend's profile opens from the Friends page, and is gone once they stop
   await expect(page.getByText("14 workouts so far")).toBeVisible();
   await expect(page.locator(".crown-in [data-crown=silver]")).toBeVisible();
   await expect(page.getByLabel("Achievements", { exact: true }).getByRole("listitem")).toHaveCount(5);
-  await expect(page.getByLabel("Strength levels").getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByLabel("Strength", { exact: true }).getByRole("listitem")).toHaveCount(3);
   await expect(page.getByRole("img", { name: /^Leg press, kg/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /^Body weight, kg/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

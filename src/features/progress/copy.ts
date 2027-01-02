@@ -101,17 +101,18 @@ export const storyStats = (min: number, moves: number, sets: number) =>
   [...(min > 0 ? [`${min} min`] : []), `${moves} ${moves === 1 ? "move" : "moves"}`, `${sets} ${sets === 1 ? "set" : "sets"}`].join(" · ");
 export const storySite = "sidequest.lzadhito.com";
 
-// FB-075: strength levels. Only ever up, so there is nothing to say about a lighter day.
-export const levelsTitle = "Strength levels";
-export const levelsEmpty = "Finish a workout with weights and your levels show up here.";
-export const levelsNew = "New strength levels";
-export const level = (n: number) => `Level ${n}`;
-export const levelNew = "New";
-export const levelUp = (group: string, n: number) => `${group} level ${n}`;
-export const levelNext = (what: string) => `Next: ${what}`;
-export const levelBar = "To the next level";
-export const levelOpen = (name: string, n: number) => `${name}, strength level ${n}. See the road`;
-export const levelRoad = (name: string) => `${name}, the road ahead`;
-export const levelHere = "You are here";
-export const levelNextStop = "Next";
-export const levelDone = "Done";
+// FB-075, FB-106: strength as kg and reps, never a level number. Only ever up, so there is nothing to say about a lighter day.
+export const strengthTitle = "Strength";
+export const strengthEmpty = "Finish a workout with weights and your lifts show up here.";
+export const strengthUp = "Stronger today";
+export const strengthNew = "New";
+export const set = (kg: number, reps: number) => `${kg}\u00a0kg × ${reps}`;
+export const strength = (group: string, what: string) => `${group}: ${what}`;
+export const strengthNext = (what: string) => `Next: ${what}`;
+export const strengthBar = "To the next weight";
+export const strengthOpen = (name: string, what: string) => `${name}, ${what}. See the road`;
+export const road = (name: string) => `${name}, the road ahead`;
+export const roadReps = (reps: number) => `× ${reps} reps`;
+export const roadHere = "You are here";
+export const roadNext = "Next";
+export const roadDone = "Done";

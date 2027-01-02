@@ -110,7 +110,7 @@ describe("onboarding", () => {
     const u = render(() => <OnboardingScreen onDone={onDone} />);
     click(u, "Let's go");
     for (const message of ["Add a nickname", "Add your birth year", "Add your height", "Add your weight", "Pick one", "Pick at least one"]) expect(u.getByText(message), message).toBeTruthy();
-    expect(u.queryByText("Pick a level")).toBeNull();
+    expect(u.queryByText("Pick your experience")).toBeNull();
     expect(document.activeElement).toBe(u.getByLabelText("Nickname"));
     expect(onDone).not.toHaveBeenCalled();
     expect(await list("profiles")).toEqual([]);
@@ -170,11 +170,11 @@ describe("onboarding", () => {
   test("sports only: no gym level asked, and the picks are saved (FB-077)", async () => {
     const onDone = vi.fn();
     const u = render(() => <OnboardingScreen onDone={onDone} />);
-    expect(u.queryByRole("group", { name: "Your level" })).toBeNull();
+    expect(u.queryByRole("group", { name: "Your experience" })).toBeNull();
     fill(u, "Male");
-    expect(u.getByRole("group", { name: "Your level" })).toBeTruthy();
+    expect(u.getByRole("group", { name: "Your experience" })).toBeTruthy();
     click(u, "Gym");
-    expect(u.queryByRole("group", { name: "Your level" })).toBeNull();
+    expect(u.queryByRole("group", { name: "Your experience" })).toBeNull();
     click(u, "Let's go");
     expect(u.getByText("Pick at least one")).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();

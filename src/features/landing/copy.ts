@@ -1,19 +1,19 @@
 // Landing copy. English, casual, short. No judgment words (CLAUDE.md rule 3). Names are made up.
 
 export const title = "Side Quest";
-export const pitch = "Level up in real life. Bring your friends.";
+export const pitch = "Lift a bit more. Bring your friends.";
 export const start = "Start your quest";
 export const signIn = "Have an account? Sign in";
 export const free = "No account needed to start.";
 
-export const levels = {
-  title: "Watch yourself level up",
-  line: "Your muscles get levels. Lift a bit more, reach the next one.",
-  keep: "Levels never go down.",
-  groups: [["Legs", 4], ["Glutes", 3], ["Back", 3], ["Chest", 2], ["Shoulders", 2], ["Arms", 1]] as const,
+export const lifts = {
+  title: "Watch your weights go up",
+  line: "Every muscle shows its lift. Add a bit, reach the next one.",
+  keep: "Your best stays yours.",
+  groups: [["Legs", 55], ["Glutes", 40], ["Back", 30], ["Chest", 20], ["Shoulders", 12.5], ["Arms", 15]] as const,
 };
 export const quests = { title: "Any move counts", line: "Gym, a sport, or just a walk." };
-export const feed = { title: "See your friends move", line: "Workouts, new levels, days trained together. Tap to high five." };
+export const feed = { title: "See your friends move", line: "Workouts, new lifts, days trained together. Tap to high five." };
 export const poke = { title: "Friend gone quiet? Poke!", line: "A tap says: come move with me." };
 export const invite = { title: "Train together", line: "Pick a friend, a day, and go.", card: "Gym with Dina", when: "Thursday evening", answer: "Dina's in" };
 export const race = { title: "Race to the castle", line: "Pick a friend and a goal you both like.", card: "First to 5 workouts" };
