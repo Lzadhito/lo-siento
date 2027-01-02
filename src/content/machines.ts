@@ -19,7 +19,7 @@ export const machines: Machine[] = [
   { id: "bench_rack", name_id: "Bench press rack", aliases: ["Bench press"], body_group: "chest", image: null, exercise_ids: ["barbell_bench_press", "close_grip_bench_press"] },
   { id: "squat_rack", name_id: "Squat rack", aliases: ["Power rack"], body_group: "legs", image: null, exercise_ids: ["back_squat", "overhead_press", "bar_row", "barbell_shrug"] },
   { id: "landmine", name_id: "Landmine", aliases: ["T-bar"], body_group: "legs", image: null, exercise_ids: ["landmine_squat", "landmine_press"] },
-  { id: "pullup_bar", name_id: "Pull-up bar", aliases: ["Chin-up bar"], body_group: "back", image: null, exercise_ids: ["dead_hang", "hanging_knee_raise"] },
+  { id: "pullup_bar", name_id: "Pull-up bar", aliases: ["Chin-up bar"], body_group: "back", image: null, exercise_ids: ["dead_hang", "hanging_knee_raise", "negative_pullup"] },
   // FB-044
   { id: "smith_machine", name_id: "Smith machine", aliases: ["Barbell machine", "Bar on rails"], body_group: "shoulders", image: null, exercise_ids: ["smith_shoulder_press", "smith_bench_press", "smith_incline_press", "smith_squat", "smith_romanian_deadlift", "smith_row"] },
   // FB-062

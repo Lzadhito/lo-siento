@@ -45,6 +45,26 @@ describe("weekly sets per muscle", () => {
     }
   });
 
+  // The ACSM guideline Quick and Split are built on (src/content/guideline.ts): every main muscle on 2 days a week,
+  // and in a Split about 10 sets for each big one. Calves and arms are small.
+  test("Quick and Split meet the guideline", () => {
+    const big: Muscle[] = ["chest", "back", "shoulders", "quads", "glutes", "hamstrings"];
+    const small: Muscle[] = ["calves", "biceps", "triceps"];
+    const twice = (name: string, week: Move[][]) => {
+      for (const m of [...big, ...small]) expect(week.filter((d) => count([d])[m] > 0).length, `${name}: ${m} days`).toBeGreaterThanOrEqual(2);
+    };
+    for (const p of packages.filter((x) => x.way)) {
+      const days = Number(p.days[0]);
+      for (let from = 0; from < p.sessions.length; from++) {
+        const week = Array.from({ length: days }, (_, i) => p.sessions[(from + i) % p.sessions.length]!.items);
+        twice(p.name, week);
+        if (p.way !== "split") continue;
+        for (const m of big) expect(count(week)[m], `${p.name}: ${m}`).toBeGreaterThanOrEqual(10);
+        for (const m of small) expect(count(week)[m], `${p.name}: ${m}`).toBeGreaterThanOrEqual(6);
+      }
+    }
+  });
+
   test("full body on 2 days, whichever moves have their turn", () => {
     const [a, b] = programs.map((p) => p.items.map((i) => ({ exercise: typeof i.exercise === "string" ? i.exercise : i.exercise.recommended, sets: i.sets })));
     const variants = (moves: { exercise: string; sets?: number }[]) =>

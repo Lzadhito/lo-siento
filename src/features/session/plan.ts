@@ -8,7 +8,7 @@ import { waitedLongest } from "../../domain/session/variety";
 import { pushToday } from "../../domain/session/weak";
 import { BREAK_DAYS, EASE_IN_REPS, KNEE_SQUAT_ID, KNEE_WARMUP_ID, SHORT_LOAD_EXERCISES, SHORT_WARMUP_MINUTES } from "../../domain/constants";
 import { levelOf } from "../../domain/profile/level";
-import { goalFor, increasesHeld, isCalibrating, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
+import { goalFor, increasesHeld, isCalibrating, repGoalFor, topReps, type EquipmentKind, type Goal, type Load } from "../../domain/progression/progression";
 import { prefill, type LastSet } from "../../domain/progression/guide";
 import { areaOf, type CatchUp } from "../../domain/week/catchUp";
 import { coreChoices, pickedCore, type CoreChoice } from "./core";
@@ -49,6 +49,8 @@ export type PlanItem = {
   last: LastSet[] | null;
   /** FB-045: what to aim for today, or null when there is nothing to push for. */
   goal: Goal | null;
+  /** FB-093: how to make a move with no weight to add harder, once its reps are at the top. */
+  nextStep: string | null;
   /** FB-045: the reps that move the weight up. */
   top: number;
   /** FB-045: the weight doesn't go up by itself today. */
@@ -113,16 +115,28 @@ const pickChoice = <T,>(v: T | { recommended: T }): T =>
   typeof v === "object" && v !== null && "recommended" in v ? (v as { recommended: T }).recommended : (v as T);
 
 /** Bodyweight only: the bridge moves on to the hip thrust, the bar row gets harder with a lower bar, the rest with more time or reps. */
-const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel", "assisted_pullup_machine"]);
+const BODYWEIGHT_ONLY = new Set(["glute_bridge", "bar_row", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel", "assisted_pullup_machine", "pushup", "pike_pushup", "bench_dip", "negative_pullup"]);
 /** Carries and holds count seconds: they add time first, then weight (FB-045). */
 export const isTimed = (e: Exercise) => (targetFor(e.id)?.seconds ?? null) !== null;
 /** Core moves and hangs have no kg field (FB-040). The bridge and the bar row do take a weight (FB-050). */
 // The assisted pull-up's weight helps, so the app's "more is harder" rules must not touch it.
-const NO_KG = new Set(["assisted_pullup_machine", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel"]);
+const NO_KG = new Set(["assisted_pullup_machine", "dead_bug", "dead_hang", "plank", "hanging_knee_raise", "ab_wheel", "pushup", "pike_pushup", "bench_dip", "negative_pullup"]);
 export const takesKg = (id: string) => !NO_KG.has(id);
 export const isBodyweightOnly = (id: string) => BODYWEIGHT_ONLY.has(id);
 /** Done without weight. The app never adds the first kilos to these by itself; a weight set by hand does continue. */
 const NO_ADDED_WEIGHT = new Set(["incline_pushup", "band_pulldown", "ball_leg_curl", "standing_calf_raise", "single_leg_calf_raise", "standing_leg_raise", "band_hip_adduction", "tibialis_raise", "seated_toe_raise", "floor_get_up", "band_side_walk"]);
+/** How a move with no weight to add gets harder, said once every set reaches the top of its reps (FB-093). */
+const NEXT_STEP: Record<string, string> = {
+  incline_pushup: "Use a lower bench",
+  pushup: "Lower for 3 seconds",
+  pike_pushup: "Walk your feet closer to your hands",
+  bench_dip: "Straighten your legs more",
+  negative_pullup: "Lower for 5 seconds, then try one pull-up",
+  bar_row: "Set the bar one notch lower",
+  assisted_pullup_machine: "Use less help from the stack",
+  ball_leg_curl: "Pause with your hips high",
+  single_leg_calf_raise: "Pause 2 seconds at the top",
+};
 /** FB-045: whether the app moves this exercise's weight by itself. */
 export const automaticLoad = (e: Exercise, load: Load) => !isBodyweightOnly(e.id) && !(load === "bodyweight" && NO_ADDED_WEIGHT.has(e.id));
 
@@ -144,8 +158,9 @@ const standInsFor = (slot: string) => {
 export function easingIn(sessionId: string | null | undefined, t: Training, now: string): boolean {
   const pkg = packageOf(sessionId)?.pkg;
   if (!pkg?.easeInDays) return false;
-  // Weeks already done in a package merged into this one count too.
-  const ids = new Set(packages.filter((p) => p.id === pkg.id || p.mergedInto === pkg.id).flatMap((p) => p.sessions.map((s) => s.id)));
+  // Weeks done the other way (Quick or Split), or in a package merged into this family, count too.
+  const own = new Set(packages.filter((p) => p.id === pkg.id || (pkg.family && p.family === pkg.family)).map((p) => p.id));
+  const ids = new Set(packages.filter((p) => own.has(p.id) || (p.mergedInto && own.has(p.mergedInto))).flatMap((p) => p.sessions.map((s) => s.id)));
   const first = finishedSessions(t).filter((s) => s.focus && ids.has(s.focus)).map((s) => s.finished_at!).sort()[0];
   return !first || daysBetween(first, now) < pkg.easeInDays;
 }
@@ -343,6 +358,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
     const more = tooEasyLastTime(training, id, load) && pushToday([e.pattern ?? ""], { reduced, back, short, knee: knee !== "none" }).length > 0;
     const count = pushed || extra || more ? Math.max(start.sets, planned_sets + 1) : start.sets;
     const startReps = Array.from({ length: count }, (_, i) => start.reps[i] ?? start.reps.at(-1)!);
+    const repGoal = !automatic && target.reps && NEXT_STEP[id] ? repGoalFor({ last, load, startReps, top: target.reps.max, held }) : null;
     return {
       exercise: e,
       machineName: machines.find((m) => m.id === e.machine_id)?.name_id ?? null,
@@ -352,7 +368,8 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
       pushed,
       extra,
       last,
-      goal: automatic ? goalFor({ last, load, kind, startReps, seconds: target.seconds ?? null, held }) : null,
+      goal: automatic ? goalFor({ last, load, kind, startReps, seconds: target.seconds ?? null, held }) : repGoal === "top" ? null : repGoal,
+      nextStep: repGoal === "top" ? NEXT_STEP[id]! : null,
       top: topReps(load, kind),
       held,
       automatic,

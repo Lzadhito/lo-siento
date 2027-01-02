@@ -67,6 +67,9 @@ A rest that ends chimes and vibrates (FB-070), and so does each part of a walk. 
 **Timed moves (FB-074):** 5 seconds to get ready or to switch sides **(assumption)**, then a countdown to today's goal. The end logs the set with the seconds of one side and starts the rest. Ended early, it logs the seconds done, and the other side gets the same time.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
+## Rep goals with no weight (FB-093) **(assumption)**
+Incline push-up, the calisthenics moves, bar row, assisted pull-up, ball leg curl and single-leg calf raise have no weight the app adds. Their goal is one more rep than last time in the first sets below the top of the target. Once every set is at the top, the exercise shows one next step (a lower bench, a lower bar). Held on the same days weights are held.
+
 ## Body weight (FB-050)
 - Asked on Today with every workout, always optional, and saved when the session or a class is saved. It can also be saved on Profile and on the Weight page. One value per day: the last one wins.
 - The last weight is only a hint in the field. It is never saved unless the person enters it.
@@ -187,9 +190,10 @@ Pain spreading down the legs, numbness or weakness, chest pain, dizziness, unusu
 - The recommendation is the opposite of the last finished A or B, A when there is none. A week with too few days left can change it ("Shorter week" below).
 - Focus sessions (FB-024) count for the week but don't move the A/B rotation.
 - With a package picked (FB-063), the recommendation is the session after the last finished one of that package, the first when there is none. Other workouts and days off don't move it, and A and B keep their own turn. A shorter week can still recommend Upper body or Legs & glutes for a day; the package waits.
-- **Muscle rounds** (FB-089), for the full body split (Full body split, `upper_lower`) instead of "the session after the last": each session is one muscle (Chest, Legs, Back, Arms). The recommendation is the next muscle after the last trained one that isn't done this round. Any muscle can be picked, also a done one. A round is done when all four were trained, then a new one starts. A muscle counts once its finished session has a logged set. A shorter week doesn't change this recommendation. Single days under "Just today" don't count. Push & Pull (`push_pull`) uses the same rounds with Push and Pull, not each day.
+- **Muscle rounds** (FB-089), for the full body split (Full body split, `upper_lower`) instead of "the session after the last": each session is one muscle (Chest, Legs, Back, Arms). The recommendation is the next muscle after the last trained one that isn't done this round. Any muscle can be picked, also a done one. A round is done when all four were trained, then a new one starts. A muscle counts once its finished session has a logged set. A shorter week doesn't change this recommendation. Single days under "Just today" don't count. Push & Pull (`push_pull`) uses the same rounds with Push and Pull, not each day. Functional split (`functional_split`) uses them with Push, Climb, Pull and Carry.
+- **A split day that doesn't fit today waits** (Full body split and Functional split) **(assumption)**: with fewer than 3 moves left after the quick check, the day can't be picked and isn't marked done. The next untrained day that fits is recommended, otherwise a trained one that fits.
 - A move marked for 2 sets gets no more than 2 on a normal day. More than 2 weeks since the last workout: 2 sets of everything that day.
-- Functional (`functional`), first 4 weeks from its first finished session (workouts from the old Gentle strength count): 10-12 rep moves ask for 12-15 and no weight goes up by itself.
+- Functional (`functional`) and Functional split, first 4 weeks from the first finished session of either (workouts from the old Gentle strength count): 10-12 rep moves ask for 12-15 and no weight goes up by itself.
 
 ## Full body mix (FB-073) **(assumption)**
 The recommended full body session is a new mix each time. A and B still take turns and set the muscles; lists are in `CONTENT.md` "Full body mix".

@@ -145,7 +145,7 @@ Picked on Today under "Packages", in "Just today", instead of the recommended se
 | Legs & glutes | Leg press, goblet squat, glute bridge (hip thrust offer), leg curl, standing calf raise (FB-062), suitcase carry |
 | Core **(assumption)** | Glute bridge, dead bug, Pallof press, plank, suitcase carry (Big 3 as usual, no extra rounds) |
 | Grip & core (FB-040) **(assumption)** | Farmer carry, dead bug, dead hang, Pallof press, wrist curl: grip and core take turns |
-| Functional | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
+| Everyday moves (id `functional`) | Goblet squat, glute bridge, cable row, farmer carry, suitcase carry |
 | Barbell (FB-019) | Landmine squat, bench press, bar row, glute bridge (hip thrust offer), landmine press |
 | Powerlifting (FB-019) | Back squat, bench press, deadlift, barbell shoulder press, bar row. |
 
@@ -154,11 +154,20 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 
 10-12 reps, carries and holds in seconds. 3 sets unless marked; 2 sets of everything in the first week and after more than 2 weeks off.
 
-**Functional** (`functional`, 2-3 days a week). Also the pain avoider.
+Full body and Functional each have a **Quick** and a **Split** way on one card (FB-102). Based on the ACSM 2026 guidelines (`LAUNCH.md` "ACSM"): Quick trains every main muscle on at least 2 days a week, Split on 2 days with at least 10 sets for each big muscle (calves and arms at least 6).
+
+**Functional** (`functional`, Quick, 2-3 days a week). Also the pain avoider.
 
 - Lift and carry: Goblet squat to bench, Incline push-up on a bench, Chest-supported dumbbell row, Dumbbell pick-up from a box, Front-hug carry, Seated lateral raise (2 sets), Dumbbell shrug (2 sets), Single-leg calf raise (2 sets)
 - Climb and reach: Dumbbell step-up, Dumbbell floor press, Lat pulldown, Stability ball leg curl, Suitcase carry, Half-kneeling landmine press (2 sets), Reverse wrist curl (2 sets), Single-leg calf raise (2 sets)
 - One side at a time: Leg press, Standing cable chest press, One-arm dumbbell row, Glute bridge, Floor get-up, Seated leg curl (2 sets), Incline reverse fly (2 sets), Single-leg calf raise (2 sets)
+
+**Functional split** (`functional_split`, Split, 4 days a week). Days Push, Climb, Pull, Carry in rounds (`RULES.md` "Muscle rounds"). Same care as Functional.
+
+- Push: Dumbbell floor press, One-arm dumbbell row, Half-kneeling landmine press, Standing cable chest press, Single-arm cable pulldown (2 sets), Triceps pushdown (2 sets)
+- Climb: Dumbbell step-up, Leg press, Seated leg curl, Floor get-up (2 sets), Glute bridge (2 sets), Single-leg calf raise
+- Pull: Lat pulldown, Incline push-up on a bench, Seated cable row, Incline reverse fly (2 sets), Incline dumbbell press (2 sets), Seated dumbbell curl (2 sets)
+- Carry: Dumbbell pick-up from a box, Goblet squat to bench, Front-hug carry, Glute bridge, Stability ball leg curl, Suitcase carry (2 sets), Single-leg calf raise
 
 **Gentle strength** (`gentle`) is merged into Functional and not offered. Whoever picked it follows Functional; its saved workouts keep their names.
 
@@ -167,9 +176,9 @@ A ready-made plan of several sessions, picked once with "Packages" on Today. The
 Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULES.md` "Muscle rounds"). Thighs and glutes share one day and arms have their own (owner, 31 Dec). Push & Pull: Push, Pull, Push, Pull; pick either on Today. A saved workout from the old Glutes day counts as Legs.
 
 - Chest (upper, chest focus): Machine chest press, Lat pulldown, Smith machine incline press, Seated row machine, Chest fly machine
-- Legs (thighs, glutes and calves): Leg press, Glute bridge, Seated leg curl, Reverse lunge, Leg extension machine (2 sets), Hip abduction machine (2 sets), Standing calf raise (2 sets), Seated calf raise (2 sets)
+- Legs (thighs, glutes and calves): Leg press, Glute bridge, Seated leg curl, Reverse lunge, Leg extension machine (2 sets), Lying leg curl (2 sets), Standing calf raise (2 sets), Seated calf raise (2 sets)
 - Back (upper, back focus): Seated cable row, Dumbbell floor press, Assisted pull-up machine, Machine shoulder press, Incline reverse fly
-- Arms (biceps, triceps and side shoulders): Seated dumbbell curl, Triceps pushdown, Hammer curl, Seated overhead triceps extension, Seated lateral raise
+- Arms (arms, and a second round for the legs): Seated dumbbell curl, Triceps pushdown, Leg press, Lying leg curl, Glute drive machine, Hammer curl (2 sets), Seated overhead triceps extension (2 sets), Standing calf raise (2 sets)
 
 **Push & Pull** (`push_pull`, 4 days a week)
 
@@ -190,7 +199,30 @@ Full body split: the four days are the muscles Chest, Legs, Back and Arms (`RULE
 - Thighs: Leg press, Seated cable row, Machine shoulder press, Seated leg curl, Cable pull-through (2 sets), Face pull (2 sets), Dead bug (2 sets)
 - Glutes and torso: Reverse lunge, Incline push-up on a bench, Single-arm cable pulldown, half kneeling, Glute bridge, Lying leg curl, Band side walk (2 sets), Seated calf raise (2 sets)
 
-Functional also has: 12-15 reps with about 3 left and no automatic weight increases for its first 4 weeks, the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It never says that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
+Both Functional ways also have: 12-15 reps with about 3 left and no automatic weight increases for the first 4 weeks (counted once for both), the half-kneeling hip stretch and the lying open-book stretch in the cool-down, and a line on when to stop and see a doctor. It never says that it prevents or treats pain. **A physiotherapist should check it and the new moves before launch.**
+
+**Calisthenics** (`calisthenics`, 2-3 days a week, FB-093). Your own body does the lifting; it needs a bench, a bar, a stability ball and, for newcomers, light dumbbells. One card with two levels: Newcomer (default) and Experienced (`calisthenics_pro`).
+
+Newcomer:
+- Push and row: Bodyweight squat to bench, Incline push-up on a bench, Bar row, Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets), Dead hang (2 sets)
+- Pull-up path: Split squat, Assisted pull-up machine, Incline push-up on a bench, Bar row (2 sets), Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- All of it: Reverse lunge, Push-up, Assisted pull-up machine, Bar row (2 sets), Glute bridge, Seated lateral raise (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+
+Experienced:
+- Push and row: Bodyweight squat to bench, Push-up, Bar row, Glute bridge, Bench dip (2 sets), Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- Pull-ups: Split squat, Negative pull-up (2 sets), Pike push-up, Bar row, Glute bridge, Push-up, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+- All of it: Reverse lunge, Push-up, Assisted pull-up machine, Pike push-up, Bar row, Glute bridge, Stability ball leg curl (2 sets), Single-leg calf raise (2 sets)
+
+The newcomer's light lateral raises are there because no easy bodyweight move gives the side shoulders their weekly sets.
+
+Four moves are new with it, also in Swap. All are bodyweight with no kg field; targets and technique points are coaching guesses **(assumption)**. They get harder with more reps.
+
+| Move | What it adds | Target | Flags |
+|---|---|---|---|
+| Push-up | Pushing from the floor | 5-10 reps | uses_hands, loads_back |
+| Pike push-up | Shoulders without weights | 5-8 reps | uses_hands, loads_back |
+| Bench dip | Triceps, feet on the floor | 6-10 reps | uses_hands |
+| Negative pull-up | The way to a first pull-up | 3-5 reps | uses_hands, loads_back |
 
 ### New moves (also in Swap)
 | Move | What it adds | Tier 1 start | Tier 2 start | Flags |
@@ -358,7 +390,7 @@ Body part icons on the done screen (FB-052) come from [Game Icons](https://game-
 
 Start and end photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense, public domain), stored in `public/media/exercises/` as 640 px WebP and precached for offline use (about 2 MB in total).
 `src/content/media.ts` maps every exercise and replacement to a photo folder, or `null` when there is no picture of the same movement. ExerciseDB GIFs are personal use only, so they are not used in this public repo.
-Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, the five calf raises, the two toe raises, and the split squat. They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
+Where no free photo shows the move, the app shows our own start and end drawings (SVG, credited "Drawing: Side Quest"): suitcase carry, curl-up, bird dog, arm bike, band pulldown, glute drive machine, landmine squat to bench, half-kneeling landmine press, the five calf raises, the two toe raises, the split squat, the pike push-up and the bench dip (feet on the floor). They are made by `scripts/exercise-drawings.mjs`; edit a pose there and run it again. To swap a drawing for a real photo, add the WebP folder, point `src/content/media.ts` at it, and delete the drawing.
 Every exercise now has a picture, and a unit test fails if a new one doesn't.
 Close matches worth a look: easy walk (the treadmill photo), back of thigh stretch (the other leg is straight, not bent), glute bridge (shown as a bodyweight bridge), machine row (lever iso row), bodyweight squat to bench (plain bodyweight squat), side plank (side bridge from the knees), dead hang (the start photo of a pull-up).
 

@@ -4,13 +4,13 @@ import { flush } from "solid-js";
 import { beforeEach, describe, expect, test } from "vitest";
 import { App } from "../../app/App";
 import { createAppRouter } from "../../app/router";
-import { packages } from "../../content";
+import { guideline, packages } from "../../content";
 import { db } from "../../data/db";
 import { create, list, update } from "../../data/repo";
 import type { Profile } from "../../data/types";
 import { finishSession, savePain, startSession } from "./actions";
 import { readTraining } from "./history";
-import { buildToday, dueInPackage, type TodayInput } from "./plan";
+import { buildToday, dueInPackage, isBodyweightOnly, takesKg, type TodayInput } from "./plan";
 import { isPicked, packageCard, pickPackage } from "../../test-packages";
 
 const base = {
@@ -27,6 +27,32 @@ const training = () => readTraining(profile.id);
 const plan = async (focus: string | null, o: Partial<TodayInput> = {}) =>
   buildToday({ profile, training: await training(), now: new Date().toISOString(), lowEnergy: false, knee: "none", focus, ...o });
 const ids = (t: { items: { exercise: { id: string }; skipped: boolean }[] }) => t.items.filter((i) => !i.skipped).map((i) => i.exercise.id);
+
+describe("calisthenics (FB-093)", () => {
+  const moves = ["pushup", "pike_pushup", "bench_dip", "negative_pullup"];
+
+  test("the new moves have no kg field and the app never adds weight to them", () => {
+    for (const id of moves) {
+      expect(takesKg(id), id).toBe(false);
+      expect(isBodyweightOnly(id), id).toBe(true);
+    }
+  });
+
+  test("the newcomer level keeps the harder moves out", () => {
+    const moves_in = (id: string) => packages.find((p) => p.id === id)!.sessions.flatMap((s) => s.items.map((i) => i.exercise));
+    for (const id of ["pike_pushup", "bench_dip", "negative_pullup"]) {
+      expect(moves_in("calisthenics"), id).not.toContain(id);
+      expect(moves_in("calisthenics_pro"), id).toContain(id);
+    }
+  });
+
+  test("one card, with a button for each level", async () => {
+    const screen = render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
+    await screen.findByRole("button", { name: "Packages" });
+    pickPackage("Experienced");
+    await waitFor(async () => expect((await db.profiles.get(profile.id))!.workout_package).toBe("calisthenics_pro"));
+  });
+});
 
 describe("the plan of a package session", () => {
   test("the due session follows the finished ones; A and B keep their turn", async () => {
@@ -102,6 +128,20 @@ describe("set counts and the ease-in", () => {
     expect((await plan("push_pull_1")).easing).toBe(false);
   });
 
+  test("Quick and Split share the first 4 weeks", async () => {
+    const first = await startSession(profile, "A", false, "full", "functional_1");
+    await finishSession(profile, first.id, 1);
+    const now = new Date(Date.now() + 29 * 86_400_000).toISOString();
+    expect((await plan("functional_split_1", { now })).easing).toBe(false);
+    expect((await plan("functional_split_1")).easing).toBe(true);
+  });
+
+  test("weeks done in Split count for Quick too", async () => {
+    const first = await startSession(profile, "A", false, "full", "functional_split_1");
+    await finishSession(profile, first.id, 1);
+    expect((await plan("functional_1", { now: new Date(Date.now() + 29 * 86_400_000).toISOString() })).easing).toBe(false);
+  });
+
   test("a saved Gentle strength pick follows Functional, and its weeks count", async () => {
     await update("profiles", profile.id, { workout_package: "gentle" });
     const old = await startSession(profile, "A", false, "full", "gentle_1");
@@ -113,32 +153,40 @@ describe("set counts and the ease-in", () => {
 
 describe("the picker on Today", () => {
   const open = () => render(() => <App Router={createAppRouter(memoryHistory("/today"))} />);
-  const page = document.body;
   const click = (el: Element) => {
     fireEvent.click(el);
     flush();
   };
-  const button = (name: string) => [...page.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") ?? b.textContent?.trim()) === name)!;
-
   test("pick Functional, then go back to Full body", async () => {
     await update("profiles", profile.id, { workout_package: null });
     const u = open();
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
     expect(u.queryByTestId("package-place")).toBeNull();
-    click(button("Packages"));
-    expect(button("Full body").getAttribute("aria-pressed")).toBe("true");
-    click(button("Functional"));
+    expect(isPicked("Full body")).toBe(true);
+    pickPackage("Functional");
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Functional"));
     expect(u.getByTestId("package-place").textContent).toBe("1 of 3");
     expect((await list("profiles"))[0]!.workout_package).toBe("functional");
 
-    click(button("Packages"));
-    click(button("Full body"));
+    pickPackage("Full body");
     await waitFor(() => expect(u.getByTestId("brief-title").textContent).toBe("Recommended"));
     const sent = (await db.outbox.toArray()).map((e) => (e.payload as { workout_package?: string | null }).workout_package);
     // Null is sent, not left out. The outbox has no fixed order.
     expect(sent).toContain(null);
     expect((await list("profiles"))[0]!.workout_package).toBeNull();
+  });
+
+  test("the guideline source opens over the picker and closes on its own", async () => {
+    const u = open();
+    await waitFor(() => u.getByTestId("brief-title"));
+    const dialog = (name: string) => document.body.querySelector(`[role="dialog"][aria-label="${name}"]`);
+    packageCard("Functional");
+    click([...document.body.querySelectorAll("button")].find((b) => b.textContent === guideline.title)!);
+    expect(dialog(guideline.title)!.querySelector("a")!.getAttribute("href")).toBe(guideline.url);
+    expect(dialog(guideline.title)!.textContent).toContain("not checked by ACSM");
+    click([...dialog(guideline.title)!.querySelectorAll("button")].find((b) => b.textContent === "Got it")!);
+    expect(dialog(guideline.title)).toBeNull();
+    expect(dialog("Pick a package")).toBeTruthy();
   });
 
   test("a day under Just today is for this session only: the package stays yours", async () => {
@@ -148,7 +196,7 @@ describe("the picker on Today", () => {
     expect(u.getByTestId("brief-title").textContent).toBe("Chest");
     expect(isPicked("Chest")).toBe(true);
     expect(isPicked("Functional")).toBe(false);
-    expect(packageCard("Functional").textContent).toContain("Yours");
+    expect(packageCard("Functional").classList.contains("btn-primary")).toBe(true);
     expect((await list("profiles"))[0]!.workout_package).toBe("functional");
     pickPackage("Functional");
     expect(u.getByTestId("package-place").textContent).toBe("1 of 3");
