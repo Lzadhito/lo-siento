@@ -9,6 +9,7 @@ import { readProgress, type Progress } from "../progress/data";
 import { Rewards } from "../progress/ProgressCards";
 import { useCrown } from "../quest/useCrown";
 import { CrownShelf } from "./CrownShelf";
+import { ShieldShelf } from "../shields/ShieldShelf";
 import { PageTitle } from "../../app/PageTitle";
 
 const GROUPS: Group[] = ["skills", "training", "weeks", "food"];
@@ -41,6 +42,7 @@ function AchievementsBody(props: { profile: Profile }) {
                 </div>
               </div>
               <CrownShelf stage={crown()} />
+              <ShieldShelf profileId={props.profile.id} />
               <Show when={progress()}>{(pr) => <Rewards profile={props.profile} rewards={pr().rewards} steps={pr().steps} />}</Show>
               <For each={GROUPS.filter((g) => d().all.some((x) => x.group === g))}>
                 {(g) => (

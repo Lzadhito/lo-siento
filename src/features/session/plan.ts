@@ -1,4 +1,5 @@
 import { customDays, packageSessionIds } from "../../content/custom";
+import { shieldFor } from "../../content/shields";
 import { allExercises, customPackage, exercises, findExercise, findFocus, findPackage, focusSessions, machines, packageOf, packages, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets, daysBetween } from "../../domain/week/week";
@@ -165,13 +166,32 @@ export function easingIn(sessionId: string | null | undefined, t: Training, now:
   return !first || daysBetween(first, now) < pkg.easeInDays;
 }
 
+/**
+ * FB-090: the round of the days on this person's shield. Packages with muscles keep `splitRound`; the other packages
+ * with set days can be done in any order too. Null for Full body and My plan, whose shields only show progress.
+ */
+export function dayRound(profile: Profile, t: Training) {
+  const split = splitRound(profile, t);
+  if (split) return split;
+  const pkg = findPackage(profile.workout_package);
+  const def = shieldFor(profile.workout_package);
+  if (!pkg || !def.pick) return null;
+  const worked = new Set(t.sets.map((s) => s.session_id));
+  // The other level, and Gentle strength, count as this level's day with the same part.
+  const trained = finishedSessions(t)
+    .filter((s) => worked.has(s.id))
+    .map((s) => ({ finished_at: s.finished_at!, focus: pkg.sessions[def.parts.findIndex((p) => p.ids.includes(s.focus ?? ""))]?.id ?? null }));
+  const sessions = pkg.sessions.map((s, i) => ({ id: s.id, label: def.parts[i]!.label }));
+  return { pkg, ...muscleRound(sessions, trained) };
+}
+
 /** FB-063: the session that is due in this person's package, or null when they follow A and B. */
 export function dueInPackage(profile: Profile, t: Training): string | null {
   const pkg = findPackage(profile.workout_package);
   const ids = packageSessionIds(profile);
   if (!pkg || ids.length === 0) return null;
-  const split = splitRound(profile, t);
-  return split ? split.next : nextInPackage(ids, finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null })));
+  const round = dayRound(profile, t);
+  return round ? round.next : nextInPackage(ids, finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null })));
 }
 
 /** This person's muscle round, or null when their package has no rounds (full body split, Push & Pull). A session counts once a set is logged. */

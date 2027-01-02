@@ -26,3 +26,8 @@ export const markStepsSeen = (profileId: string, steps: number) => write(stepsKe
 
 export const strengthQuiet = (profileId: string, now = Date.now()) => now - (read(offerKey(profileId)) ?? 0) < STRENGTH_OFFER_QUIET_DAYS * 86_400_000;
 export const quietStrength = (profileId: string, now = Date.now()) => write(offerKey(profileId), now);
+
+const shieldsKey = (profileId: string) => `side-quest:shields-seen:${profileId}`;
+/** FB-090: finished shields already celebrated here, or null when this phone hasn't looked yet. */
+export const readShieldsSeen = (profileId: string) => read(shieldsKey(profileId));
+export const markShieldsSeen = (profileId: string, n: number) => write(shieldsKey(profileId), n);

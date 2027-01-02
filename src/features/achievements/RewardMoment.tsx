@@ -22,7 +22,11 @@ import * as quest from "../quest/copy";
 import { ISTIQAMAH_URL, istiqamah } from "../istiqamah/links";
 import { questOf, type Quest } from "../quest/data";
 import { nextTreat } from "../quest/NextStop";
-import { markStepsSeen, readStepsSeen } from "../quest/seen";
+import { markShieldsSeen, markStepsSeen, readShieldsSeen, readStepsSeen } from "../quest/seen";
+import * as shieldCopy from "../shields/copy";
+import { shieldNews, type ShieldNews } from "../shields/data";
+import { EarnedShield } from "../shields/EarnedShield";
+import { Shield } from "../shields/Shield";
 import * as copy from "./copy";
 import { FinishMoment } from "./FinishMoment";
 import { readAchievements, type AchievementsData } from "./data";
@@ -35,7 +39,7 @@ import { BackClose } from "../../app/backClose";
 
 /** The gym session that was just finished, and what it raised. */
 type LastSession = { id: string; levels: GroupStrength[] };
-type Data = AchievementsData & { inSession: boolean; quest: Quest; week: number; together: TogetherDay[]; session: LastSession | null; skill: ActiveSkill | null };
+type Data = AchievementsData & { inSession: boolean; quest: Quest; week: number; together: TogetherDay[]; session: LastSession | null; skill: ActiveSkill | null; shields: ShieldNews };
 
 function lastSession(t: Training): LastSession | null {
   const s = finishedSessions(t).at(-1);
@@ -52,7 +56,7 @@ export function RewardMoment(props: { profile: Profile }) {
   const location = useLocation();
   const data = useLiveQuery<Data | null>(async () => {
     const [d, t, rows] = await Promise.all([readAchievements(props.profile), readTraining(props.profile.id), skillRows(props.profile.id)]);
-    return { ...d, skill: activeSkill(rows, t), inSession: !!openSession(t), quest: questOf(t), week: weeks(countedWorkouts(t), props.profile.sessions_per_week, new Date()).at(-1)?.count ?? 0, session: lastSession(t), together: await db.together_days.toArray() };
+    return { ...d, skill: activeSkill(rows, t), inSession: !!openSession(t), quest: questOf(t), week: weeks(countedWorkouts(t), props.profile.sessions_per_week, new Date()).at(-1)?.count ?? 0, session: lastSession(t), shields: shieldNews(t), together: await db.together_days.toArray() };
   }, null);
   // localStorage isn't reactive; bump this after writing to it.
   const [tick, setTick] = createSignal(0);
@@ -81,13 +85,23 @@ export function RewardMoment(props: { profile: Profile }) {
     if (seen === null || d.quest.steps < seen) markStepsSeen(props.profile.id, d.quest.steps);
     return seen !== null && d.quest.steps > seen ? { from: seen, to: d.quest.steps } : null;
   });
+  /** FB-090: a shield finished since this phone last looked. The first look, or an undone workout, only moves the mark. */
+  const newShield = createMemo(() => {
+    tick();
+    const d = data();
+    if (!d) return null;
+    const count = d.shields.earned.length;
+    const seen = readShieldsSeen(props.profile.id);
+    if (seen === null || count < seen) markShieldsSeen(props.profile.id, count);
+    return seen !== null && count > seen ? d.shields.earned.at(-1)! : null;
+  });
   const me = () => props.profile.user_id ?? "";
   const together = createMemo(() => {
     tick();
     const t = newTogether(data()?.together ?? [], seenIds(me()), new Date());
     return t && { ...t, line: t.names.length > 1 ? (t.today ? friends.togetherManyToday : friends.togetherManyYesterday) : t.today ? friends.togetherToday : friends.togetherYesterday };
   });
-  const show = () => (items().length > 0 || newSteps() !== null || together() !== null) && !data()?.inSession && !location.pathname.startsWith("/setup");
+  const show = () => (items().length > 0 || newSteps() !== null || together() !== null || newShield() !== null) && !data()?.inSession && !location.pathname.startsWith("/setup");
   const rewards = () => [
     ...(newSteps() ? data()!.rewards.filter((r) => r.milestone_type === "steps" && !r.claimed_at && r.milestone_value > newSteps()!.from && r.milestone_value <= newSteps()!.to) : []),
     ...items().flatMap((x) => {
@@ -103,6 +117,7 @@ export function RewardMoment(props: { profile: Profile }) {
     );
     if (together()) markFriendsSeen(me(), together()!.keys);
     if (data()) markStepsSeen(props.profile.id, data()!.quest.steps);
+    if (data()) markShieldsSeen(props.profile.id, data()!.shields.earned.length);
     setTick((n) => n + 1);
   };
 
@@ -125,6 +140,19 @@ export function RewardMoment(props: { profile: Profile }) {
   const news = () => (
     <>
       <ul class="flex w-full flex-col gap-2">
+        {/* FB-090: the part this workout painted. A finished shield takes the whole screen instead, unless a crown has it. */}
+        <Show when={newSteps() && afterSession() && (!newShield() || newCrown(newSteps()!.from, newSteps()!.to) !== null) && data()?.shields.latest}>
+          {(s) => (
+            <li class="rounded-box bg-base-200 flex items-center gap-3 px-3 py-1 text-left">
+              <div class="shrink-0">
+                <Shield parts={s().def.parts} painted={s().painted} width={36} label={shieldCopy.painted(s().def.name, s().painted.filter(Boolean).length, s().painted.length)} />
+              </div>
+              <strong class="leading-tight">
+                {newShield() ? shieldCopy.yours(newShield()!.n) : shieldCopy.painted(s().def.name, s().painted.filter(Boolean).length, s().painted.length)}
+              </strong>
+            </li>
+          )}
+        </Show>
         <Show when={together()}>{(t) => <Row icon="🤝" title={friends.togetherWith(nameList(t().names))} line={t().line} />}</Show>
         <For each={newSteps() && afterSession() ? (data()?.session?.levels ?? []) : []}>
           {(g) => <Row icon="💪" title={levelUp(g.name, g.best.now.level)} line={g.best.exercise.name} />}
@@ -177,14 +205,31 @@ export function RewardMoment(props: { profile: Profile }) {
               <Show
                 when={skillUnlocked()}
                 fallback={
-                  <div class="reward-burst" aria-hidden="true">
-                    <span class="text-6xl">{items().at(-1)?.icon ?? "🤝"}</span>
-                  </div>
+                  <Show
+                    when={!items().length && newShield()}
+                    fallback={
+                      <div class="reward-burst" aria-hidden="true">
+                        <span class="text-6xl">{items().at(-1)?.icon ?? "🤝"}</span>
+                      </div>
+                    }
+                  >
+                    {(e) => <EarnedShield shield={e()} width={160} />}
+                  </Show>
                 }
               >
                 <CarryBadge avatar={props.profile.avatar} />
               </Show>
-              <h2 class="text-3xl font-bold">{skillUnlocked() ? findSkillQuest("carry-child")!.done : items().length ? copy.momentHeading(items().length) : friends.togetherTitle}</h2>
+              <h2 class="text-3xl font-bold">
+                {skillUnlocked() ? findSkillQuest("carry-child")!.done : items().length ? copy.momentHeading(items().length) : newShield() ? shieldCopy.yours(newShield()!.n) : friends.togetherTitle}
+              </h2>
+              <Show when={items().length > 0 && newShield()}>
+                {(e) => (
+                  <>
+                    <EarnedShield shield={e()} width={110} />
+                    <p class="font-bold">{shieldCopy.yours(e().n)}</p>
+                  </>
+                )}
+              </Show>
               {news()}
               {niceButton()}
               <Show when={items().length > 0}>{seeAll()}</Show>
@@ -199,6 +244,7 @@ export function RewardMoment(props: { profile: Profile }) {
               win={data()?.quest.win ?? null}
               doubled={data()?.quest.doubled ?? false}
               treat={rewards().length > 0}
+              shield={newShield()}
               week={{ count: data()?.week ?? 0, target: props.profile.sessions_per_week }}
               next={next()}
               buttons={

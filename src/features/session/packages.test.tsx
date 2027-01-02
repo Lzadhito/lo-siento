@@ -8,7 +8,7 @@ import { guideline, packages } from "../../content";
 import { db } from "../../data/db";
 import { create, list, update } from "../../data/repo";
 import type { Profile } from "../../data/types";
-import { finishSession, savePain, startSession } from "./actions";
+import { finishSession, logSet, savePain, startSession } from "./actions";
 import { readTraining } from "./history";
 import { buildToday, dueInPackage, isBodyweightOnly, takesKg, type TodayInput } from "./plan";
 import { isPicked, packageCard, pickPackage } from "../../test-packages";
@@ -58,6 +58,7 @@ describe("the plan of a package session", () => {
   test("the due session follows the finished ones; A and B keep their turn", async () => {
     expect(dueInPackage(profile, await training())).toBe("functional_1");
     const s = await startSession(profile, "A", false, "full", "functional_1");
+    await logSet(profile, s.id, "goblet_squat", "squat", 1, 10, 10, 2);
     await finishSession(profile, s.id, 1);
     expect(dueInPackage(profile, await training())).toBe("functional_2");
     expect((await plan(null)).template).toBe("A");

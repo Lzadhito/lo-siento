@@ -252,6 +252,21 @@ Start loads and technique points are coaching guesses, not checked with a traine
 ## My plan (FB-104)
 A person's own plan: 1 to 6 days of 1 to 10 moves each, picked from every strength move in this file (core, warm-up and cardio come by themselves). Days are recommended in turn like a package. Sets, reps and loads follow the usual rules. Moves that aren't back-safe are pickable with the chip, and left out for a person who is pregnant or breastfeeding. Source: `src/content/custom.ts`; day ids `custom_1` to `custom_6` never change.
 
+## Shield parts (FB-090) **(assumption)**
+Source: `src/content/shields.ts`.
+
+| Package | Parts |
+|---|---|
+| Full body | any 4 workouts |
+| Full body split | Chest, Legs, Back, Arms |
+| Functional | Lift, Climb, One side |
+| Functional split | Push, Climb, Pull, Carry |
+| Calisthenics | Push, Pull, All |
+| Push & Pull | Push, Pull, Push, Pull |
+| Shoulders & back | Width, Thick, Both |
+| Glutes & legs | Glutes, Thighs, Torso |
+| My plan | any 4 workouts |
+
 ## Not in the app
 Loaded sit-ups/crunches, Russian twists, barbell good mornings, loaded back extensions.
 

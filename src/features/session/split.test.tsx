@@ -69,7 +69,7 @@ test("Today names the last muscle and lets any muscle be picked", async () => {
   expect(u.getByTestId("package-place").textContent).toBe("Legs");
   const chest = [...u.getByTestId("muscle-picker").querySelectorAll("button")][0]!;
   expect(chest.textContent).toContain("✓");
-  expect(chest.classList.contains("btn-success")).toBe(true);
+  expect(chest.dataset.done).toBe("true");
   fireEvent.click(chest);
   flush();
   expect(u.getByTestId("package-place").textContent).toBe("Chest");
