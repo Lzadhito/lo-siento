@@ -83,7 +83,7 @@ Incline push-up, the calisthenics moves, bar row, assisted pull-up, ball leg cur
 - A lighter day is shown as a number, never commented on.
 
 ## Strength levels (FB-075) **(assumption)**
-The app never says "level" (owner, FB-106): a muscle shows the kg and reps of the set behind it, and the road shows kg. Levels below are only the internal 10% steps that decide when a muscle got stronger.
+The app never says "level" (owner, FB-107): a muscle shows the kg and reps of the set behind it, and the road shows kg. Levels below are only the internal 10% steps that decide when a muscle got stronger.
 
 One level each for legs, glutes, chest, back, shoulders and arms, on Profile and above the sets in the workout.
 - A set scores kg x (1 + reps / 30), with at most 25 reps. Level 1 is 10 reps at the move's Tier 2 start (`CONTENT.md`), 4 kg for a dumbbell move and 10 kg for a barbell move that start at bodyweight. Each 10% more is one level.

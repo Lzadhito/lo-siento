@@ -8,7 +8,7 @@ export const FEED_DAYS = 14;
 export type MoveKind = "class" | "walk" | "bike" | "elliptical";
 
 /** FB-083: a muscle this workout made stronger. `group` is an id; the reader's phone knows the names.
- * `kg` and `reps` are missing on workouts saved before FB-106. */
+ * `kg` and `reps` are missing on workouts saved before FB-107. */
 export type LevelUp = { group: string; level: number; kg?: number; reps?: number };
 
 export type FeedItem = {

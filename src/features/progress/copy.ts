@@ -101,7 +101,7 @@ export const storyStats = (min: number, moves: number, sets: number) =>
   [...(min > 0 ? [`${min} min`] : []), `${moves} ${moves === 1 ? "move" : "moves"}`, `${sets} ${sets === 1 ? "set" : "sets"}`].join(" · ");
 export const storySite = "sidequest.lzadhito.com";
 
-// FB-075, FB-106: strength as kg and reps, never a level number. Only ever up, so there is nothing to say about a lighter day.
+// FB-075, FB-107: strength as kg and reps, never a level number. Only ever up, so there is nothing to say about a lighter day.
 export const strengthTitle = "Strength";
 export const strengthEmpty = "Finish a workout with weights and your lifts show up here.";
 export const strengthUp = "Stronger today";

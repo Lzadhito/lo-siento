@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { celebrate, completeSetup, startLink } from "./helpers";
 
-// FB-075, FB-106: strength in kg and reps in the workout, on the finish screen and on Profile, offline. SHOTS=dir saves screenshots.
+// FB-075, FB-107: strength in kg and reps in the workout, on the finish screen and on Profile, offline. SHOTS=dir saves screenshots.
 const shots = process.env.SHOTS;
 test.use({ viewport: { width: 360, height: 780 }, deviceScaleFactor: shots ? 2 : 1 });
 
