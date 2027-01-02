@@ -217,10 +217,7 @@ export function Road(props: { stops: Stop[] }) {
                 style={{ top: `${p().y}px`, ...(right() ? { right: `${WIDTH - p().x - 25}px` } : { left: `${p().x - 25}px` }) }}
                 aria-current={s.state === "here" ? "step" : undefined}
               >
-                <span class={`level-stop level-stop-${s.state} flex-col leading-none`}>
-                  <span class={String(s.kg).length > 3 ? "text-sm" : ""}>{s.kg}</span>
-                  <span class="text-[0.65rem]">kg</span>
-                </span>
+                <span class={`level-stop level-stop-${s.state} whitespace-nowrap ${String(s.kg).length > 2 ? "text-sm!" : ""}`}>{s.kg}kg</span>
                 <span>
                   <Show when={label(s)} fallback={<strong>{copy.roadReps(s.reps)}</strong>}>
                     <strong class="block leading-tight">{label(s)}</strong>

@@ -7,7 +7,7 @@ import { FinishMoment } from "../achievements/FinishMoment";
 import { recapOf, type Recap } from "../achievements/recap";
 import { Row } from "../achievements/RewardMoment";
 import { useProfile } from "../profile/profileStore";
-import { levelUp } from "../progress/copy";
+import { set, strength } from "../progress/copy";
 import { StoryButton } from "../progress/StoryButton";
 import * as shieldCopy from "../shields/copy";
 import { Shield } from "../shields/Shield";
@@ -72,7 +72,7 @@ function RecapPage(props: { profile: Profile; id: string }) {
                       );
                     }}
                   </Show>
-                  <For each={r().levels}>{(g) => <Row icon="💪" title={levelUp(g.name, g.best.now.level)} line={g.best.exercise.name} />}</For>
+                  <For each={r().levels}>{(g) => <Row icon="💪" title={strength(g.name, set(g.best.now.set.kg, g.best.now.set.reps))} line={g.best.exercise.name} />}</For>
                   <For each={r().unlocked}>{(x) => <Row icon={x.icon} title={x.title} line={x.how} />}</For>
                 </ul>
               </FinishMoment>
