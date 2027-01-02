@@ -36,6 +36,7 @@ async function jumpTo(page: Page, name: string) {
 }
 
 test("one full session works offline at 390 px", async ({ page, context }) => {
+  test.slow(); // a whole workout takes longer than the default 30 s
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
@@ -90,7 +91,7 @@ test("one full session works offline at 390 px", async ({ page, context }) => {
   await page.reload();
   // Today is marked done on the calendar, and the next brief is Session B (titled Recommended; B has the lat pulldown).
   await expect(page.getByTestId("calendar-note")).toHaveText("Session done ✓");
-  await page.getByRole("link", { name: startLink }).click();
+  await page.getByRole("link", { name: "Done for today ✓" }).click();
   await expect(page.getByTestId("brief-title")).toHaveText("Recommended");
   await expect(page.getByTestId("session-card").getByText("Lat pulldown", { exact: true })).toBeVisible();
   await expect(page.getByTestId("session-card").getByText("Leg press", { exact: true })).toHaveCount(0);
@@ -186,13 +187,13 @@ test("a short session finishes offline and counts toward the week", async ({ pag
   // No cardio in the short version: straight to finishing.
   await page.getByRole("button", { name: "Finish session" }).click();
   const recap = page.getByLabel("Session recap");
-  await expect(recap).toContainText("1 of 3 this week");
+  await expect(recap).toContainText("1 of 3 days this week");
   await expect(recap).not.toContainText("kg");
   await expect(page.getByRole("button", { name: "Share" })).toHaveCount(0);
 
   await celebrate(page, "Short still counts");
   await page.getByRole("link", { name: "Back home" }).click();
-  await expect(page.getByText("1 of 3 this week")).toBeVisible();
+  await expect(page.getByLabel("This week", { exact: true }).getByText("1 of 3 days this week")).toBeVisible();
 });
 
 test("Everyday strength is an optional card below the workout, one question at a time, and one fixed Start session button saves it and starts (FB-023)", async ({ page }) => {

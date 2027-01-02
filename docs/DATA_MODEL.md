@@ -40,7 +40,7 @@ On the phone, `sync_meta` (Dexie only) remembers how far each table was restored
 | Table | Key columns |
 |---|---|
 | rewards | user_id, milestone_type, milestone_value, text, shared, claimed_at |
-| week_plans | user_id, week (Monday, Asia/Jakarta), days (0 = Mon ... 6 = Sun). Optional (FB-006). Owner only, never shared, even while sharing is on |
+| week_plans | user_id, week (Monday, Asia/Jakarta), days (0 = Mon ... 6 = Sun). The days picked for reminders; the latest pick up to this week applies (FB-100). Owner only, never shared, even while sharing is on |
 | skill_quests | user_id, quest_id (`src/content/skill-quests.ts`), started_at, tests_passed, unlocked_at (null until the last test), used_days (Jakarta dates). Owner only, never shared (FB-088) |
 | reactions | from_user, to_user, session_id (a session or a class log), emoji. ✋ is a high five; the hand back is a second row on the same session_id (FB-049). Receiver and session can't change afterwards |
 

@@ -36,7 +36,7 @@ test("log a Spin class offline: it counts, shows on the calendar and shapes the 
   await sheet.getByRole("button", { name: "Save" }).click();
 
   await celebrate(page, "First workout");
-  await expect(page.getByText("1 of 3 this week")).toBeVisible();
+  await expect(page.getByLabel("This week", { exact: true }).getByText("1 of 3 days this week")).toBeVisible();
   const calendar = page.getByLabel("Calendar");
   await expect(calendar.getByTestId("calendar-note")).toHaveText("Activity done ✓");
   await expect(calendar.getByRole("list", { name: "Classes" })).toContainText("60 min · Hard · Legs");

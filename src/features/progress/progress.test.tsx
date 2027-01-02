@@ -57,8 +57,9 @@ describe("this week on Home", () => {
   test("this week and the short-version link; the map and total are on Profile (FB-053)", async () => {
     await finished(new Date().toISOString());
     const u = renderAt("/");
-    expect(await u.findByText(copy.weekProgress(1, 2))).toBeTruthy();
-    expect(u.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/today?short=1");
+    const card = within(await u.findByLabelText("This week"));
+    expect(await card.findByText(copy.weekProgress(1, 2))).toBeTruthy();
+    expect(card.getByRole("link", { name: copy.shortOffer }).getAttribute("href")).toBe("/today?short=1");
     expect(u.queryByText(copy.totalSessions(1))).toBeNull();
     u.unmount();
     const p = renderAt("/profile");
@@ -69,7 +70,7 @@ describe("this week on Home", () => {
   test("a session with no weighted set does not count", async () => {
     await finished(new Date().toISOString(), false);
     const u = renderAt("/");
-    expect(await u.findByText(copy.weekProgress(0, 2))).toBeTruthy();
+    expect(await within(await u.findByLabelText("This week")).findByText(copy.weekProgress(0, 2))).toBeTruthy();
   });
 
   test("a reached reward shows on Home and can be claimed", async () => {
@@ -237,11 +238,11 @@ describe("Today's session page holds the plan, the quick check and the brief (FB
     const today = renderAt("/today");
     expect(await today.findByLabelText("Everyday strength")).toBeTruthy();
     expect(await today.findByRole("heading", { name: "Quick check first" })).toBeTruthy();
-    expect(today.queryByLabelText("Week plan")).toBeNull();
+    expect(today.queryByLabelText("Workout days")).toBeNull();
     today.unmount();
     const home = renderAt("/");
     await home.findByRole("link", { name: copy.startFirst });
-    expect(within(home.getByLabelText("Calendar")).getByLabelText("Week plan")).toBeTruthy();
+    expect(within(home.getByLabelText("Calendar")).getByLabelText("Workout days")).toBeTruthy();
     const start = within(home.getByLabelText("This week"));
     expect(start.getByText(copy.weekProgress(0, 2))).toBeTruthy();
     expect(start.getByRole("link", { name: copy.shortOffer })).toBeTruthy();
