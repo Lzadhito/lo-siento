@@ -4,4 +4,4 @@
 - [x] Photos and drawings
 - [x] Docs and feedback row
 - [x] Typecheck, tests, build, screenshot at 390 px
-- [ ] Owner's OK on the four new moves
+- [x] Owner's OK on the four new moves (2 Jan 2027, merge asked)

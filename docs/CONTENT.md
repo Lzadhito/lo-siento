@@ -240,6 +240,9 @@ Start loads and technique points are coaching guesses, not checked with a traine
 ### Weekly sets per muscle
 1 set for a move's main muscle, half for a helper. At the fewest recommended days, whichever session the week starts on: chest, back, shoulders, front thighs and glutes at least 6; hamstrings and calves at least 4; biceps and triceps at least 3. Checked by `src/content/weeklySets.test.ts`.
 
+## My plan (FB-104)
+A person's own plan: 1 to 6 days of 1 to 10 moves each, picked from every strength move in this file (core, warm-up and cardio come by themselves). Days are recommended in turn like a package. Sets, reps and loads follow the usual rules. Moves that aren't back-safe are pickable with the chip, and left out for a person who is pregnant or breastfeeding. Source: `src/content/custom.ts`; day ids `custom_1` to `custom_6` never change.
+
 ## Not in the app
 Loaded sit-ups/crunches, Russian twists, barbell good mornings, loaded back extensions.
 
