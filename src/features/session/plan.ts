@@ -1,4 +1,5 @@
-import { allExercises, exercises, findExercise, findFocus, findPackage, focusSessions, machines, packageOf, packages, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
+import { customDays, packageSessionIds } from "../../content/custom";
+import { allExercises, customPackage, exercises, findExercise, findFocus, findPackage, focusSessions, machines, packageOf, packages, programs, replacements, sessionOrder, slotVariants, type Exercise, type StartLoad, type Target } from "../../content";
 import type { Profile } from "../../data/types";
 import { baseSets, daysBetween } from "../../domain/week/week";
 import { allowedToday, isRuledOut, restFor, setsForToday, isLegExercise, type Avoid, type HandStatus, type KneeStatus } from "../../domain/safety/safety";
@@ -152,9 +153,10 @@ export function easingIn(sessionId: string | null | undefined, t: Training, now:
 /** FB-063: the session that is due in this person's package, or null when they follow A and B. */
 export function dueInPackage(profile: Profile, t: Training): string | null {
   const pkg = findPackage(profile.workout_package);
-  if (!pkg) return null;
+  const ids = packageSessionIds(profile);
+  if (!pkg || ids.length === 0) return null;
   const split = splitRound(profile, t);
-  return split ? split.next : nextInPackage(pkg.sessions.map((s) => s.id), finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null })));
+  return split ? split.next : nextInPackage(ids, finishedSessions(t).map((s) => ({ finished_at: s.finished_at!, focus: s.focus ?? null })));
 }
 
 /** This person's muscle round, or null when their package has no rounds (full body split, Push & Pull). A session counts once a set is logged. */
@@ -188,6 +190,19 @@ export type TodayInput = {
   /** Today's sore back from the quick check. */
   back?: boolean;
 };
+
+/**
+ * The ready-made session of an id, with this person's exercises for a day of My plan (FB-104). A day that is gone
+ * (removed on another phone) takes the last one; with no plan left, it is A or B.
+ */
+function sessionFor(profile: Profile, id: string | null) {
+  const found = findFocus(id);
+  const at = packageOf(id);
+  if (!found || at?.pkg !== customPackage) return found;
+  const days = customDays(profile);
+  const day = days[at.at - 1] ?? days.at(-1);
+  return day && { ...found, items: day.map((exercise) => ({ exercise, target: targetFor(exercise) ?? { reps: { min: 10, max: 12 }, seconds: null, per: null } })) };
+}
 
 /** Starting load of any exercise for a tier: a program item's, or a replacement's own. */
 export function startLoadFor(tier: string, exerciseId: string): Load {
@@ -254,7 +269,7 @@ export function buildToday({ profile, training, now, lowEnergy, knee, chosen = {
   const template = nextTemplate(
     finished.map((s) => ({ template: s.template, finished_at: s.finished_at!, focus: s.focus ?? null })),
   );
-  const focusSession = findFocus(focus);
+  const focusSession = sessionFor(profile, focus);
   const level = levelOf(profile);
   // Read as of the session's start, so nothing changes halfway or past midnight.
   const startedAt = training.sessions.find((s) => s.id === sessionId)?.started_at ?? now;

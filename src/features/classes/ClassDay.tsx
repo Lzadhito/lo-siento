@@ -1,7 +1,6 @@
 import { createSignal, For, Show } from "solid-js";
 import { classNameOf, findMove } from "../../content";
 import type { ClassLog, Profile } from "../../data/types";
-import { daysAgo } from "../../domain/classes/classes";
 import { removeClass } from "./actions";
 import { ClassSheet } from "./ClassSheet";
 import { showClassToast } from "./ClassToast";
@@ -9,13 +8,12 @@ import { WalkSheet } from "../walk/WalkSheet";
 import * as walkCopy from "../walk/copy";
 import * as copy from "./copy";
 
-/** FB-026: under the Home calendar, the picked day's classes and walks with Edit and Delete, and a way to add one for today or yesterday. */
+/** FB-026: under the Home calendar, the picked day's classes and walks with Edit and Delete. Adding is done on Today (FB-099 removed the calendar button). */
 export function ClassDay(props: { profile: Profile; day: string; classes: readonly ClassLog[]; walks: readonly ClassLog[] }) {
   const onDay = () => [...props.classes, ...props.walks].filter((c) => c.done_on === props.day).sort((a, b) => a.done_at.localeCompare(b.done_at));
-  /** What the sheet is open for: a class to change, or "new". */
-  const [sheet, setSheet] = createSignal<ClassLog | "new" | null>(null);
+  /** The class or walk being edited, if any. */
+  const [sheet, setSheet] = createSignal<ClassLog | null>(null);
   const [confirming, setConfirming] = createSignal<string | null>(null);
-  const canAdd = () => [0, 1].includes(daysAgo(props.day, new Date()));
 
   async function remove(c: ClassLog) {
     if (confirming() !== c.id) return void setConfirming(c.id);
@@ -46,14 +44,9 @@ export function ClassDay(props: { profile: Profile; day: string; classes: readon
           </For>
         </ul>
       </Show>
-      <Show when={canAdd()}>
-        <button type="button" class="btn btn-ghost btn-sm mt-1 self-start" onClick={() => setSheet("new")}>
-          + {copy.addClass}
-        </button>
-      </Show>
       <Show when={sheet()} keyed>
         {(s) =>
-          s !== "new" && findMove(s.class_type) ? (
+          findMove(s.class_type) ? (
             <WalkSheet
               profile={props.profile}
               editing={s}
@@ -67,11 +60,11 @@ export function ClassDay(props: { profile: Profile; day: string; classes: readon
           <ClassSheet
             profile={props.profile}
             classes={props.classes}
-            editing={s === "new" ? undefined : s}
+            editing={s}
             day={props.day}
             onSaved={() => {
               setSheet(null);
-              showClassToast(s === "new" ? copy.logged : copy.updated);
+              showClassToast(copy.updated);
             }}
             onClose={() => setSheet(null)}
           />

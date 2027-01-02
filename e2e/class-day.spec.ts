@@ -36,7 +36,7 @@ test("log a Spin class offline: it counts, shows on the calendar and shapes the 
   await sheet.getByRole("button", { name: "Save" }).click();
 
   await celebrate(page, "First workout");
-  await expect(page.getByText("1 of 3 this week")).toBeVisible();
+  await expect(page.getByLabel("This week", { exact: true }).getByText("1 of 3 days this week")).toBeVisible();
   const calendar = page.getByLabel("Calendar");
   await expect(calendar.getByTestId("calendar-note")).toHaveText("Activity done ✓");
   await expect(calendar.getByRole("list", { name: "Classes" })).toContainText("60 min · Hard · Legs");
@@ -50,19 +50,4 @@ test("log a Spin class offline: it counts, shows on the calendar and shapes the 
   await page.getByRole("button", { name: "Use it" }).click();
   await expect(page.getByTestId("brief-title")).toHaveText("Upper body");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
-});
-
-test("the class sheet covers the screen when opened from the calendar card on Home", async ({ page }) => {
-  await page.goto("/");
-  await completeSetup(page);
-  await page.getByRole("button", { name: "Add an activity" }).click();
-  const sheet = page.getByRole("dialog", { name: "Log an activity" });
-  await expect(sheet).toBeVisible();
-  // A card keeps a transform after its pop animation, which would trap a fixed sheet inside it.
-  await expect.poll(async () => await sheet.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize()! });
-  await sheet.getByRole("radio", { name: "Yoga" }).check();
-  await sheet.getByRole("radio", { name: "Easy" }).check();
-  await sheet.getByRole("button", { name: "Save" }).click();
-  await expect(sheet).toBeHidden();
-  await expect(page.getByLabel("Calendar").getByRole("list", { name: "Classes" })).toContainText("Yoga");
 });

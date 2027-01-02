@@ -8,7 +8,7 @@ import { syncNow } from "../../data/syncRunner";
 import { WalkSheet } from "../walk/WalkSheet";
 import * as walkCopy from "../walk/copy";
 import { bodyPartFocus } from "../../content";
-import { markTooEasy, pickNext, saveFeel, type LoadChange } from "./actions";
+import { markTooEasy, pickNext, reopenSession, saveFeel, type LoadChange } from "./actions";
 import * as copy from "./copy";
 import { NewLevels } from "../progress/StrengthLevels";
 import type { GroupStrength } from "../progress/strength";
@@ -99,7 +99,7 @@ export type SessionRecap = { /** "Session A" or a focus name like "Legs & glutes
  * F25: screenshot-friendly. Never shows body weight or food. The finish moment (FB-080) covers it; "Tune next workout"
  * there opens it, so every question here comes after the reward and is optional.
  */
-export function DoneScreen(props: { profile: Profile; sessionId: string; changes: LoadChange[]; recap?: SessionRecap; /** FB-015: the muscles trained today, and those saved as weak. */ muscles: MuscleChoice[]; weak: readonly string[] }) {
+export function DoneScreen(props: { profile: Profile; sessionId: string; changes: LoadChange[]; recap?: SessionRecap; /** FB-015: the muscles trained today, and those saved as weak. */ muscles: MuscleChoice[]; weak: readonly string[]; /** FB-095: shown when no other workout is open. */ canUndo?: boolean; onUndo?: () => void }) {
   // FB-052: two optional questions. Every tap is saved, and "Next time" below follows.
   const [easy, setEasy] = createSignal<string[]>([]);
   const [nextFocus, setNextFocus] = createSignal<string | null>(null);
@@ -130,6 +130,11 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
     const to = more && more !== "set" ? more.load : c.to;
     const weight = c.from === to ? loadLabel(to) : `${loadLabel(c.from)} to ${loadLabel(to)}`;
     return more === "set" ? `${weight}, ${copy.oneMoreSet}` : weight;
+  };
+  const undo = async () => {
+    await reopenSession(props.sessionId);
+    void syncNow();
+    props.onUndo?.();
   };
   const share = async () => {
     const r = props.recap!;
@@ -197,6 +202,11 @@ export function DoneScreen(props: { profile: Profile; sessionId: string; changes
       </Show>
       <SaveProgressCard />
       <IstiqamahCard profileId={props.profile.id} />
+      <Show when={props.canUndo}>
+        <button type="button" class="btn btn-ghost w-full" onClick={() => void undo()}>
+          {copy.undoFinish}
+        </button>
+      </Show>
       <a href="/" class="btn btn-primary btn-lg w-full">
         {copy.backHome}
       </a>

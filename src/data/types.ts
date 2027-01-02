@@ -54,6 +54,8 @@ export interface Profile extends BaseRow {
   avatar?: string | null;
   /** FB-063: the ready-made plan this person follows (src/content/packages.ts). Null or missing: sessions A and B. */
   workout_package?: string | null;
+  /** FB-104: the person's own days, as exercise ids in order. */
+  custom_plan?: { days: string[][] } | null;
   /** FB-077: what the person comes here for, ids from src/content/side-quests.ts. Null or missing on profiles from before: the gym. */
   side_quests?: string[] | null;
   /** cp06: show a share button on the session-complete screen. Off unless the person turns it on. */

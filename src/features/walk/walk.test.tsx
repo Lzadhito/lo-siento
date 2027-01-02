@@ -186,7 +186,7 @@ describe("the path", () => {
     const text = (await moment(u)).textContent!;
     expect(text).toContain("Step 3!");
     expect(text).toContain(questCopy.welcomeBack);
-    expect(text).not.toMatch(/\bdays?\b|away|missed/i);
+    expect(text).not.toMatch(/\bdays? (away|off|since|ago)\b|away|missed/i);
   });
 
   test("a new level is the win", async () => {
