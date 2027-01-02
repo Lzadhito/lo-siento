@@ -29,7 +29,7 @@ const DAY = 86_400_000;
 const HELPED = new Set(["assisted_pullup_machine"]);
 
 /** Exercises whose top weight beat every earlier session, biggest jump first. */
-function newBests(t: Training, sessionId: string, earlier: ReadonlySet<string>): Medal[] {
+function newBests(t: Training, sessionId: string, earlier: ReadonlySet<string>): (Medal & { id: string })[] {
   const top = new Map<string, { now: number; before: number }>();
   for (const x of t.sets) {
     const mine = x.session_id === sessionId;
@@ -45,7 +45,7 @@ function newBests(t: Training, sessionId: string, earlier: ReadonlySet<string>):
       return e && !isTimed(e) && !HELPED.has(id) && w.before > 0 && w.now > w.before;
     })
     .sort(([, a], [, b]) => b.now / b.before - a.now / a.before)
-    .map(([id, w]) => ({ big: String(w.now), small: "kg", title: findExercise(id)!.name, line: copy.storyBest }));
+    .map(([id, w]) => ({ id, big: String(w.now), small: "kg", title: findExercise(id)!.name, line: copy.storyBest }));
 }
 
 /** The training badges these workouts have earned. */
@@ -88,13 +88,18 @@ export function storyOf(all: Training, sessionId: string, target: number): Story
   const earlier = new Set(t.sessions.filter((x) => x.id !== s.id).map((x) => x.id));
   const had = new Set(badges({ ...t, sessions: t.sessions.filter((x) => x.id !== s.id) }, target, end).map((b) => b.id));
 
-  const bests = newBests(t, s.id, earlier);
-  const levels = newLevels(t, s.id).map((g) => ({ big: String(g.best.now.level), small: copy.storyLevel, title: g.name, line: copy.storyLevelUp }));
+  // A muscle that got stronger shows its weight, never a level number.
+  const grown = newLevels(t, s.id);
+  const muscles = grown.map((g) => ({ big: String(g.best.now.set.kg), small: "kg", title: g.name, line: copy.storyStronger }));
+  // The same lift isn't shown twice.
+  const bests = newBests(t, s.id, earlier)
+    .filter((b) => !grown.some((g) => g.best.exercise.id === b.id))
+    .map(({ id: _, ...medal }) => medal);
   const earned = badges(t, target, end)
     .filter((b) => !had.has(b.id))
     .map(badgeMedal);
   // One of each kind first, then whatever is left.
-  const kinds = [bests, levels, earned];
+  const kinds = [muscles, bests, earned];
   const wins = [...kinds.flatMap((k) => k.slice(0, 1)), ...kinds.flatMap((k) => k.slice(1))].slice(0, 3);
 
   const counted = countedWorkouts(t);
