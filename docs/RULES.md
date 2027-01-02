@@ -67,6 +67,9 @@ A rest that ends chimes and vibrates (FB-070), and so does each part of a walk. 
 **Timed moves (FB-074):** 5 seconds to get ready or to switch sides **(assumption)**, then a countdown to today's goal. The end logs the set with the seconds of one side and starts the rest. Ended early, it logs the seconds done, and the other side gets the same time.
 Level "Going strong" (FB-003): 3 sets from the first week. **(assumption)** Low energy still removes a set.
 
+## Rep goals with no weight (FB-093) **(assumption)**
+Incline push-up, the calisthenics moves, bar row, assisted pull-up, ball leg curl and single-leg calf raise have no weight the app adds. Their goal is one more rep than last time in the first sets below the top of the target. Once every set is at the top, the exercise shows one next step (a lower bench, a lower bar). Held on the same days weights are held.
+
 ## Body weight (FB-050)
 - Asked on Today with every workout, always optional, and saved when the session or a class is saved. It can also be saved on Profile and on the Weight page. One value per day: the last one wins.
 - The last weight is only a hint in the field. It is never saved unless the person enters it.
@@ -216,9 +219,12 @@ Why: with the same weekly sets, how often you train matters little ([2019 meta-a
 ## No fixed days (FB-058) **(assumption)**
 Training days are optional in onboarding, for people without a routine yet.
 - No days picked: the weekly goal starts at 2 (`FLEXIBLE_SESSIONS_PER_WEEK`), the least muscle training per week that [WHO 2020](https://bjsm.bmj.com/node/121498.full) advises. It can be changed in Profile. With days picked, the goal is their number.
-- In a week without a plan, Home names the next good day: today, or the day after one rest day when the last workout was today or yesterday. Everything that counts for the week counts here too. It is a hint, any day still works.
-- Once a weekday was used in 2 different weeks of the last 28 days, Home offers those days (at most the weekly goal) as this week's plan, one tap. Not when they are all behind this week.
+- Home shows "X of Y days this week" (FB-100): days with anything that counts, so two workouts on one day are one day. Y is the weekly goal.
+- Until the week is done, it names the next good day: today, or the day after one rest day when the last workout was today or yesterday. It is a hint, any day still works.
+- No weekdays are set or shown on Home. Days can be picked only for reminders (Settings), and they repeat every week.
 - It never says anything about days that went by.
+
+Why: in a field experiment with 2,508 people, paying for gym visits on any day built a longer-lasting habit than paying for visits in a fixed window ([Beshears et al. 2021](https://pubsonline.informs.org/doi/fpi/10.1287/mnsc.2020.3706)), and progress that is visible toward a goal tends to speed people up as they get close ([goal-gradient](https://business.columbia.edu/insights/chazen-global-insights/goal-gradient-hypothesis-resurrected-purchase-acceleration)). The wording is our own pick.
 
 ## Today's activity (FB-056)
 - "Start today's session" is the one way in. The activity picker on top of Today starts on Workout, or on the first pick of a person who came only for sports (FB-077).
@@ -258,6 +264,13 @@ Why 15 to 30: a [12-week beginner plan](https://howdyhealth.tamu.edu/wp-content/
 - After each workout one true thing shows, the first that fits: a new walk level, longest walk, best load, minutes this week, a sport's or class's own minutes, workouts this week, workouts in total. Never a drop, never a comparison with others.
 - The finish moment (FB-080) looks the same after a gym session, a walk or a sport. A normal step takes about 2 seconds, a treat and a crown get more. No points, no random prizes. It asks nothing: how sore, what was too easy, what still feels weak and what to train next are optional and come after it.
 - Nothing moves the path back except deleting a workout.
+
+## Day streak (FB-096) (owner, 2 Jan)
+- Only on the story picture of a finished session.
+- Each day with a workout that counts adds 1. Two workouts on one day are one day. Weeks start on Monday (Asia/Jakarta).
+- Earlier weeks count back while each reached the weekly goal; rest days never break it. This week's days count as they happen.
+- After a week below the goal it starts again from the next training day. The app never says a streak ended.
+- The current goal is used for every week, so changing it changes the count. **(assumption)**
 
 ## Crowns (FB-054) **(assumption)**
 - The crown comes from the total steps of the quest path: leaves at 1, bronze at 6, silver at 12, gold at 24, jewels at 48, royal at 96.

@@ -43,9 +43,9 @@ describe("more muscles (FB-068)", () => {
     const t = await readTraining(profile.id);
     expect(swapGroups(t, press, { kneeMode: false }).map((g) => g.pattern)).toEqual(expect.arrayContaining(patterns));
     const moves = [...exercises, ...replacements].filter((e) => e.pattern && patterns.includes(e.pattern));
-    expect(moves).toHaveLength(26);
+    expect(moves).toHaveLength(27);
     for (const e of moves) {
-      expect(targetFor(e.id)?.reps, e.id).toEqual({ min: 10, max: 12 });
+      expect(targetFor(e.id)?.reps, e.id).toEqual(e.id === "bench_dip" ? { min: 6, max: 10 } : { min: 10, max: 12 });
       expect(startLoadFor("tier_1", e.id), e.id).toBe(e.start_load!["tier_1"]);
     }
   });

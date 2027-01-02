@@ -1,4 +1,5 @@
-- [x] Session card and its test
+- [x] Story data: wins and day streak, with tests
+- [x] Draw the picked picture
 - [x] "Share to story" on the finish moment and done screen; old text share and setting removed
 - [x] e2e: the picture reaches the share menu, offline
 - [ ] Try on a real phone with Instagram

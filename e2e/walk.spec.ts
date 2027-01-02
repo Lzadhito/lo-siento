@@ -80,7 +80,7 @@ test("a 15-minute walk offline counts, moves the path and brings the next reward
   await expect(moment).toContainText("Step 1!");
   await shot("moment");
   await celebrate(page, "First workout");
-  await expect(page.getByText("1 of 3 this week")).toBeVisible();
+  await expect(page.getByLabel("This week", { exact: true }).getByText("1 of 3 days this week")).toBeVisible();
   await expect(page.getByTestId("path-next")).toHaveText("2 more to: Foot massage");
   await fits();
   await page.clock.runFor(5000);

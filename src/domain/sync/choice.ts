@@ -28,6 +28,6 @@ export const hasLogged = (rows: Partial<Record<(typeof LOGGED_TABLES)[number], r
 export function phoneProfileInAccount<P extends { id: string }>(phone: P, account: P, now: string): P {
   const mine = Object.entries(phone).filter(([k]) => !ACCOUNT_OWNED.has(k) && !k.startsWith("share_"));
   // Left out on the phone means "none", and the account's own pick would otherwise stay.
-  return { ...account, avatar: null, workout_package: null, side_quests: null, ...Object.fromEntries(mine), updated_at: now };
+  return { ...account, avatar: null, workout_package: null, custom_plan: null, side_quests: null, ...Object.fromEntries(mine), updated_at: now };
 }
 const ACCOUNT_OWNED = new Set(["id", "trophies", "user_id", "household_id", "who", "created_at", "updated_at", "deleted_at"]);

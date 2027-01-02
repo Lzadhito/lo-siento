@@ -3,22 +3,27 @@ import type { Profile } from "../../data/types";
 import { useLiveQuery } from "../../data/useLiveQuery";
 import { readTraining } from "../session/history";
 import * as copy from "./copy";
-import { renderCard, type ShareCard } from "./shareCard";
-import { sessionCard } from "./shareData";
+import { initial } from "../../app/Avatar";
+import { renderStory } from "./storyCard";
+import { storyOf, type Story } from "./storyData";
 
 /**
  * FB-096, FB-098: one tap from a finished session to the phone's share menu, where Instagram is listed. A web app can't
  * open a story itself. A phone that can't share files saves the picture instead.
  */
 export function StoryButton(props: { profile: Profile; sessionId: string; class: string }) {
-  const card = useLiveQuery<ShareCard | null>(async () => sessionCard(await readTraining(props.profile.id), props.sessionId, props.profile.sessions_per_week), null);
+  const story = useLiveQuery<Story | null>(async () => storyOf(await readTraining(props.profile.id), props.sessionId, props.profile.sessions_per_week), null);
   /** Made before the tap: iPhone only opens the share menu straight from a tap. */
   const [file, setFile] = createSignal<File | null>(null);
   const [failed, setFailed] = createSignal(false);
-  createEffect(card, (c) => {
-    if (!c) return;
-    void renderCard(document.createElement("canvas"), c, "side-quest-workout.png").then(setFile, () => setFailed(true));
-  });
+  createEffect(
+    () => [story(), props.profile.avatar] as const,
+    ([c, avatar]) => {
+      if (!c) return;
+      const who = { avatar, letter: initial(props.profile.display_name) };
+      void renderStory(document.createElement("canvas"), c, who).then(setFile, () => setFailed(true));
+    },
+  );
   const canShare = () => !!file() && !!navigator.canShare?.({ files: [file()!] });
   const send = () => {
     const f = file()!;

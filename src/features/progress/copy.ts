@@ -1,6 +1,6 @@
 // Calm and plain (CLAUDE.md rule 3): weeks, never days; nothing is "lost" or "missed".
 
-export const weekProgress = (count: number, target: number) => `${count} of ${target} this week`;
+export const weekProgress = (count: number, target: number) => `${count} of ${target} days this week`;
 export const streak = (n: number) => (n === 0 ? "Your first complete week is close." : n === 1 ? "1 complete week" : `${n} weeks in a row`);
 export const totalSessions = (n: number) => (n === 1 ? "1 workout so far" : `${n} workouts so far`);
 export const shortOffer = "Short on time? 30-minute version";
@@ -35,28 +35,21 @@ export const steadyLines = [
 ] as const;
 export const steadyStart = "Start light. Coming back every week matters more than the weight.";
 
-// FB-006: optional week plan. Looks forward only; never says anything about days that went by.
-export const planOffer = "Plan your week? (optional)";
-/** FB-058: no planned days this week. Names the next good day, or the days the person already tends to use. */
-export const noPlanTitle = "No fixed days? That's fine.";
+// FB-100: days this week, no fixed days. Any day counts; nothing is said about the others (rule 3).
+export const daysDone = "Week done. Anything more is a bonus.";
+/** FB-058: names the next good day, after a rest day. */
 export const nextGoodDay = (inDays: number, dayName: string) =>
   inDays === 0 ? "Today is a good day for a workout." : `${inDays === 1 ? "Tomorrow" : dayName} is a good day for your next workout, after some rest.`;
-export const ownDays = (days: string) => `You often train on ${days}. Make it your plan this week?`;
-export const useOwnDays = "Use these days";
-export const planHeader = "This week's plan";
-export const planToday = "Today's on your plan";
-export const planHint = (target: number) => `Pick the days that look free. Aiming for ${target}, but any day you go counts.`;
-export const planDays = (...names: string[]) => (names.length === 0 ? "Plans change. Any day still works." : names.join(" · "));
 
-// FB-023: Home calendar. Marks good news and plans only; a day without a session says nothing.
+// FB-023: Home calendar. Marks good news only; a day without a session says nothing.
 export const calendarDone = (n: number) => (n === 1 ? "Session done ✓" : `${n} sessions done ✓`);
 export const calendarClass = "Activity done ✓";
 export const calendarWalk = "Walk done ✓";
-export const calendarPlanned = "On your plan";
 export const calendarToday = "Today";
 export const calendarLegendDone = "Done";
-export const calendarLegendPlanned = "Plan";
 export const startToday = "Start today's session";
+// FB-097: once today's session is finished, the start button says so instead of asking to start again.
+export const doneToday = "Done for today ✓";
 export const resumeToday = "Resume session";
 export const startFirst = "Start your first session";
 
@@ -96,8 +89,18 @@ export const shareFailed = "Couldn't make the picture on this phone.";
 // FB-096: the story picture of one session.
 export const storyShare = "Share to story";
 export const storySave = "Save story picture";
-export const storyDone = "workout done";
-export const storyExercises = (n: number) => (n === 1 ? "exercise" : "exercises");
+export const storyWins = "What got better";
+export const storySteady = "Still showing up";
+export const storyStreak = "day streak";
+export const storyBest = "best yet";
+export const storyLevel = "level";
+export const storyLevelUp = "level up";
+export const storyBadge = "new badge";
+export const storyDone = "done";
+export const storyWeeks = (n: number) => (n === 1 ? "week" : "weeks");
+export const storyStats = (min: number, moves: number, sets: number) =>
+  [...(min > 0 ? [`${min} min`] : []), `${moves} ${moves === 1 ? "move" : "moves"}`, `${sets} ${sets === 1 ? "set" : "sets"}`].join(" · ");
+export const storySite = "sidequest.lzadhito.com";
 
 // FB-075: strength levels. Only ever up, so there is nothing to say about a lighter day.
 export const levelsTitle = "Strength levels";

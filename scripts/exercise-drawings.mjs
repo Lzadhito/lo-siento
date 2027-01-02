@@ -432,7 +432,38 @@ const cableLateralRaise = (end) => {
   ].join("");
 };
 
+// Hips high, hands and feet on the floor: the head goes down between the hands.
+const pikePushup = (end) => {
+  const hip = end ? [270, 210] : [262, 190];
+  const shoulder = end ? [356, 290] : [338, 262];
+  const hand = [412, 362];
+  return figure({
+    back: mat(110, 420),
+    hip, shoulder, head: end ? [396, 332] : [374, 300], tilt: end ? 60 : 40,
+    armFar: { hand: [hand[0] + 14, hand[1]], bend: 1 },
+    legFar: { foot: [184, 356], toe: [18, 12], bend: -1 },
+    legNear: { foot: [170, 358], toe: [18, 12], bend: -1 },
+    armNear: { hand, bend: 1 },
+  });
+};
+
+// Hands on the bench behind, feet on the floor: the easier dip. The free photo has the feet up on a box.
+const benchDip = (end) => {
+  const drop = end ? 54 : 0;
+  const hand = [234, 268];
+  return figure({
+    back: box(132, 276, 112, 18, C.pad) + box(146, 294, 14, FLOOR - 294, C.steel, 3) + box(218, 294, 14, FLOOR - 294, C.steel, 3),
+    hip: [270, 260 + drop], shoulder: [252, 162 + drop], head: [258, 112 + drop],
+    armFar: { hand: [hand[0] - 12, hand[1]], bend: 1 },
+    legFar: { foot: [392, 362], bend: -1 },
+    legNear: { foot: [406, 364], bend: -1 },
+    armNear: { hand, bend: 1 },
+  });
+};
+
 const drawings = {
+  Drawing_Pike_Pushup: [pikePushup],
+  Drawing_Bench_Dip: [benchDip],
   Drawing_Cable_Lateral_Raise: [cableLateralRaise],
   Drawing_Box_Pickup: [boxPickup],
   Drawing_Front_Hug_Carry: [frontHugCarry],

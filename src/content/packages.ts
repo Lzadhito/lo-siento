@@ -14,6 +14,9 @@ const names = {
   push_pull: "Push & Pull",
   shoulders_back: "Aesthetics: Shoulders & Chest",
   glutes_legs: "Aesthetics: Legs & Glutes",
+  calisthenics: "Calisthenics",
+  calisthenics_pro: "Calisthenics",
+  custom: "My plan",
 } as const;
 
 export type PackageSession = { id: string; name: string; why: string; items: FocusItem[]; /** Full body split: the muscle this session trains. */ muscle?: string };
@@ -36,6 +39,8 @@ export type WorkoutPackage = {
   muscles?: readonly string[];
   /** Days no longer offered. Their saved ids keep their name and moves, and count as the session at `countsAs`. */
   retired?: { session: PackageSession; countsAs: string }[];
+  /** A harder level of that package: picked with a button on its card, not a card of its own. */
+  levelOf?: keyof typeof names;
   /** No longer offered: whoever picked it follows this package instead. */
   mergedInto?: keyof typeof names;
 };
@@ -45,7 +50,13 @@ const farmer: Target = { reps: null, seconds: 30, per: "hand" };
 const hug: Target = { reps: null, seconds: 30, per: null };
 const suitcase: Target = { reps: null, seconds: 20, per: "side" };
 const getUp: Target = { reps: { min: 3, max: 5 }, seconds: null, per: "side" };
-const targets: Record<string, Target> = { farmer_carry: farmer, front_hug_carry: hug, suitcase_carry: suitcase, floor_get_up: getUp };
+// Calisthenics (FB-093): fewer reps than a machine, and a hang counted in seconds.
+const upTo = (min: number, max: number): Target => ({ reps: { min, max }, seconds: null, per: null });
+const hold: Target = { reps: null, seconds: 20, per: null };
+const targets: Record<string, Target> = {
+  farmer_carry: farmer, front_hug_carry: hug, suitcase_carry: suitcase, floor_get_up: getUp,
+  pushup: upTo(5, 10), pike_pushup: upTo(5, 8), bench_dip: upTo(6, 10), negative_pullup: upTo(3, 5), dead_hang: hold,
+};
 
 /** "leg_press" for the day's own set count, "standing_calf_raise:2" for two sets. */
 function session(pkg: keyof typeof names, n: number, why: string, moves: string): PackageSession {
@@ -118,6 +129,21 @@ export const packages: WorkoutPackage[] = [
     ["Thighs", "leg_press cable_row shoulder_press leg_curl cable_pull_through:2 face_pull:2 dead_bug:2"],
     ["Glutes and torso", "reverse_lunge incline_pushup single_arm_cable_pulldown glute_bridge lying_leg_curl band_side_walk:2 seated_calf_raise:2"],
   ),
+  // FB-093: your own body does the lifting. Two levels, picked on one card (owner, 2 Jan 2027).
+  pack(
+    "calisthenics",
+    { why: "Strength with your own body", days: "2-3", photo: "pushup" },
+    ["Push and row", "bodyweight_box_squat incline_pushup bar_row glute_bridge seated_lateral_raise:2 ball_leg_curl:2 single_leg_calf_raise:2 dead_hang:2"],
+    ["Pull-up path", "split_squat assisted_pullup_machine incline_pushup bar_row:2 glute_bridge seated_lateral_raise:2 ball_leg_curl:2 single_leg_calf_raise:2"],
+    ["All of it", "reverse_lunge pushup assisted_pullup_machine bar_row:2 glute_bridge seated_lateral_raise:2 ball_leg_curl:2 single_leg_calf_raise:2"],
+  ),
+  pack(
+    "calisthenics_pro",
+    { why: "Strength with your own body", days: "2-3", photo: "pushup", levelOf: "calisthenics" },
+    ["Push and row", "bodyweight_box_squat pushup bar_row glute_bridge bench_dip:2 ball_leg_curl:2 single_leg_calf_raise:2"],
+    ["Pull-ups", "split_squat negative_pullup:2 pike_pushup bar_row glute_bridge pushup ball_leg_curl:2 single_leg_calf_raise:2"],
+    ["All of it", "reverse_lunge pushup assisted_pullup_machine pike_pushup bar_row glute_bridge ball_leg_curl:2 single_leg_calf_raise:2"],
+  ),
 ];
 
 // The split had a Glutes day until 31 Dec 2026; it is now part of Legs. Arms has a new id, so an old Glutes workout never reads as Arms.
@@ -130,17 +156,33 @@ split.retired = [
   },
 ];
 
+export const CUSTOM_MAX_DAYS = 6;
+
+/**
+ * FB-104: a person's own plan. Only the names live here, so a saved workout always reads; the exercises of each day are
+ * on the profile (content/custom.ts). Not in `packages`: the picker has its own card for it.
+ */
+export const customPackage: WorkoutPackage = {
+  id: "custom",
+  name: names.custom,
+  why: "Your own days",
+  days: `1-${CUSTOM_MAX_DAYS}`,
+  photo: "chest_press",
+  sessions: Array.from({ length: CUSTOM_MAX_DAYS }, (_, i) => ({ id: `custom_${i + 1}`, name: `${names.custom} ${i + 1}`, why: "Your own picks", items: [] })),
+};
+const known = [...packages, customPackage];
+
 /** The default: sessions A and B. Not a package, only its card in the picker. */
 export const fullBody = { id: null, name: "Full body", why: "Your whole body in every session", days: "2", photo: "leg_press" };
 
 export const findPackage = (id: string | null | undefined): WorkoutPackage | undefined => {
-  const pkg = id ? packages.find((p) => p.id === id) : undefined;
+  const pkg = id ? known.find((p) => p.id === id) : undefined;
   return pkg?.mergedInto ? findPackage(pkg.mergedInto) : pkg;
 };
 
 /** The package a session belongs to, and its place in it (1 for the first). */
 export function packageOf(sessionId: string | null | undefined): { pkg: WorkoutPackage; at: number } | undefined {
-  for (const pkg of packages) {
+  for (const pkg of known) {
     const i = pkg.sessions.findIndex((s) => s.id === sessionId);
     if (i >= 0) return { pkg, at: i + 1 };
     const old = pkg.retired?.find((r) => r.session.id === sessionId);

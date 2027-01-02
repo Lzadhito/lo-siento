@@ -9,7 +9,7 @@ Personal data has `user_id`.
 | Table | Key columns |
 |---|---|
 | households | name. One per account, made by the server; no two accounts share one (unique index) |
-| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (F42; the app sets it on for new profiles, FB-057, the column default stays false), share_classes_with_friends (null = not asked yet = no, FB-049), share_progress (the app sets it on for new profiles, FB-083, the column default stays false) and share_body_weight (default false, FB-053), share_quiet (default true, FB-083), trophies (FB-083: `{crown, achievements}` for friends, worked out by the phone, null unless progress is shared), share_button (default false, cp06), avatar (id of a ready-made avatar, null for the name's first letter, FB-051; friends see it next to the name), workout_package (FB-063: id of the ready-made plan, null for A and B; owner only), side_quests (FB-077: ids of the picks, gym and sports, at least one; null for a profile from before, read as the gym; owner only) |
+| profiles | user_id, household_id, display_name, sex, birth_year, height_cm, activity_factor, sessions_per_week, tier, level (starting/steady/strong, FB-003), is_pregnant_or_breastfeeding, share_with_partner (default false, legacy household sharing), share_with_friends (F42; the app sets it on for new profiles, FB-057, the column default stays false), share_classes_with_friends (null = not asked yet = no, FB-049), share_progress (the app sets it on for new profiles, FB-083, the column default stays false) and share_body_weight (default false, FB-053), share_quiet (default true, FB-083), trophies (FB-083: `{crown, achievements}` for friends, worked out by the phone, null unless progress is shared), share_button (default false, cp06), avatar (id of a ready-made avatar, null for the name's first letter, FB-051; friends see it next to the name), workout_package (FB-063: id of the ready-made plan, null for A and B; owner only), custom_plan (FB-104: `{days: [[exercise id]]}`, the person's own plan; owner only), side_quests (FB-077: ids of the picks, gym and sports, at least one; null for a profile from before, read as the gym; owner only) |
 
 | ai_calls | user_id, day (Asia/Jakarta), count. Owner reads. Server only writes |
 | ai_calls_total | day (Asia/Jakarta), count. AI calls by everyone together. Server only |
@@ -40,7 +40,7 @@ On the phone, `sync_meta` (Dexie only) remembers how far each table was restored
 | Table | Key columns |
 |---|---|
 | rewards | user_id, milestone_type, milestone_value, text, shared, claimed_at |
-| week_plans | user_id, week (Monday, Asia/Jakarta), days (0 = Mon ... 6 = Sun). Optional (FB-006). Owner only, never shared, even while sharing is on |
+| week_plans | user_id, week (Monday, Asia/Jakarta), days (0 = Mon ... 6 = Sun). The days picked for reminders; the latest pick up to this week applies (FB-100). Owner only, never shared, even while sharing is on |
 | skill_quests | user_id, quest_id (`src/content/skill-quests.ts`), started_at, tests_passed, unlocked_at (null until the last test), used_days (Jakarta dates). Owner only, never shared (FB-088) |
 | reactions | from_user, to_user, session_id (a session or a class log), emoji. ✋ is a high five; the hand back is a second row on the same session_id (FB-049). Receiver and session can't change afterwards |
 

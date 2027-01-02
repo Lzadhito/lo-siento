@@ -56,7 +56,7 @@ describe("logging a class", () => {
     expect((u.getByRole("checkbox", { name: "Full body" }) as HTMLInputElement).checked).toBe(true);
     click(u.getByRole("radio", { name: "Hard" }));
     click(saveButton(u));
-    expect(await u.findByText("1 of 3 this week")).toBeTruthy();
+    expect(await within(await u.findByLabelText("This week")).findByText("1 of 3 days this week")).toBeTruthy();
     expect(u.getByText(copy.logged)).toBeTruthy();
     await waitFor(() => expect(u.getByTestId("calendar-note").textContent).toBe("Activity done ✓"));
     expect((await classes())[0]).toMatchObject({ class_type: "muay_thai", custom_name: null, body_parts: ["full"], duration_min: 60, effort: "hard", done_on: dayBefore(new Date(), 0) });
@@ -78,7 +78,7 @@ describe("logging a class", () => {
     click(u.getByRole("radio", { name: "90" }));
     click(u.getByRole("radio", { name: "Solid" }));
     click(saveButton(u));
-    expect(await u.findByText("1 of 3 this week")).toBeTruthy();
+    expect(await within(await u.findByLabelText("This week")).findByText("1 of 3 days this week")).toBeTruthy();
     expect((await classes())[0]).toMatchObject({ class_type: "padel", body_parts: ["full"], duration_min: 90, effort: "solid", done_on: dayBefore(new Date(), 0) });
   });
 
